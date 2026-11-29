@@ -89,9 +89,15 @@ type ValidationError struct {
 	// prints a shorter form (see [ValidationError.Error]).
 	Rule string
 	// Section is the section of OCPP 1.6 Edition 2 that states the rule,
-	// for example "7.14". It is empty for a package limit that no section
-	// states, such as a leap second, which time.Time cannot hold; Rule then
-	// starts with "package limit: ".
+	// for example "7.14". It is empty when no section states the rule, in
+	// two cases:
+	//   - A package limit, such as a leap second, which time.Time cannot
+	//     hold. Rule then starts with "package limit: ".
+	//   - The decimal notation that [NewDecimal] checks. Chapter 7 uses the
+	//     field type decimal but has no section that defines its notation.
+	//     Rule then starts with "decimal notation: ".
+	//
+	// To find a package limit, check the Rule prefix, not an empty Section.
 	Section string
 	// Err is [ErrInvalidValue] or [ErrEmptyValue].
 	Err error

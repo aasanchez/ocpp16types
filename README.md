@@ -276,7 +276,7 @@ Every constructor returns its validation failures as `*ValidationError`. Each on
 | `Type` | OCPP type of the field | `decimal` |
 | `Value` | Rejected value as text, exactly as received. Not part of the error text (see below). | `8.15` |
 | `Rule` | Rule that the value breaks: the exact spec text where the spec states it, then any package note in square brackets, as in `<spec text> [errata v4.0 item 4.17]`. A package limit starts with `package limit: `. | `Accepts at most one digit fraction (e.g. 8.1).` |
-| `Section` | Section of OCPP 1.6 Edition 2 that states the rule. Empty for a package limit, such as a leap second, which `time.Time` cannot hold. | `7.14` |
+| `Section` | Section of OCPP 1.6 Edition 2 that states the rule. Empty when no section states it: a package limit, such as a leap second, which `time.Time` cannot hold (`Rule` starts with `package limit: `), or the decimal notation of `NewDecimal` (`Rule` starts with `decimal notation: `). | `7.14` |
 | `Err` | `ErrEmptyValue` or `ErrInvalidValue` (see the rule below) | `ErrInvalidValue` |
 
 One rule decides which sentinel error wraps the failure:
