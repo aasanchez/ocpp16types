@@ -7,10 +7,10 @@ import (
 func TestRecurrencyKind_IsValid_Daily(t *testing.T) {
 	t.Parallel()
 
-	if !RecurrencyKindDaily.IsValid() {
+	if !RecurrencyKindTypeDaily.IsValid() {
 		t.Errorf(
 			ErrorIsValidFalse,
-			"RecurrencyKindDaily",
+			"RecurrencyKindTypeDaily",
 		)
 	}
 }
@@ -18,10 +18,10 @@ func TestRecurrencyKind_IsValid_Daily(t *testing.T) {
 func TestRecurrencyKind_IsValid_Weekly(t *testing.T) {
 	t.Parallel()
 
-	if !RecurrencyKindWeekly.IsValid() {
+	if !RecurrencyKindTypeWeekly.IsValid() {
 		t.Errorf(
 			ErrorIsValidFalse,
-			"RecurrencyKindWeekly",
+			"RecurrencyKindTypeWeekly",
 		)
 	}
 }
@@ -53,7 +53,7 @@ func TestRecurrencyKind_IsValid_Unknown(t *testing.T) {
 func TestRecurrencyKind_String(t *testing.T) {
 	t.Parallel()
 
-	got := RecurrencyKindDaily.String()
+	got := RecurrencyKindTypeDaily.String()
 	want := "Daily"
 
 	if got != want {

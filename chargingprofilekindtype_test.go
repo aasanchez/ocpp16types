@@ -16,10 +16,10 @@ func TestProfileKind_IsValid_Absolute(
 ) {
 	t.Parallel()
 
-	if !ChargingProfileKindAbsolute.IsValid() {
+	if !ChargingProfileKindTypeAbsolute.IsValid() {
 		t.Errorf(
 			ErrorIsValidFalse,
-			"ChargingProfileKindAbsolute",
+			"ChargingProfileKindTypeAbsolute",
 		)
 	}
 }
@@ -29,10 +29,10 @@ func TestProfileKind_IsValid_Recurring(
 ) {
 	t.Parallel()
 
-	if !ChargingProfileKindRecurring.IsValid() {
+	if !ChargingProfileKindTypeRecurring.IsValid() {
 		t.Errorf(
 			ErrorIsValidFalse,
-			"ChargingProfileKindRecurring",
+			"ChargingProfileKindTypeRecurring",
 		)
 	}
 }
@@ -42,10 +42,10 @@ func TestProfileKind_IsValid_Relative(
 ) {
 	t.Parallel()
 
-	if !ChargingProfileKindRelative.IsValid() {
+	if !ChargingProfileKindTypeRelative.IsValid() {
 		t.Errorf(
 			ErrorIsValidFalse,
-			"ChargingProfileKindRelative",
+			"ChargingProfileKindTypeRelative",
 		)
 	}
 }
@@ -95,7 +95,7 @@ func TestProfileKind_String_Absolute(
 ) {
 	t.Parallel()
 
-	got := ChargingProfileKindAbsolute.String()
+	got := ChargingProfileKindTypeAbsolute.String()
 	if got != profKindAbsoluteStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -111,7 +111,7 @@ func TestProfileKind_String_Recurring(
 ) {
 	t.Parallel()
 
-	got := ChargingProfileKindRecurring.String()
+	got := ChargingProfileKindTypeRecurring.String()
 	if got != profKindRecurringStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -127,7 +127,7 @@ func TestProfileKind_String_Relative(
 ) {
 	t.Parallel()
 
-	got := ChargingProfileKindRelative.String()
+	got := ChargingProfileKindTypeRelative.String()
 	if got != profKindRelativeStr {
 		t.Errorf(
 			ErrorMethodMismatch,

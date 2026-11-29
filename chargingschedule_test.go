@@ -48,8 +48,9 @@ func TestNewChargingSchedule_AllFields(t *testing.T) {
 		t,
 		"String()",
 		schedule.String(),
-		"ChargingSchedule{RateUnit: W, Periods: [2 items], Duration: 7200, "+
-			"StartSchedule: 2025-01-02T15:00:00Z, MinChargingRate: 6.1}",
+		"ChargingSchedule{duration: 7200, startSchedule: 2025-01-02T15:00:00Z, "+
+			"chargingRateUnit: W, chargingSchedulePeriod: [2 items], "+
+			"minChargingRate: 6.1}",
 	)
 }
 
@@ -67,7 +68,7 @@ func TestNewChargingSchedule_Minimal(t *testing.T) {
 		t,
 		"String()",
 		schedule.String(),
-		"ChargingSchedule{RateUnit: A, Periods: [2 items]}",
+		"ChargingSchedule{chargingRateUnit: A, chargingSchedulePeriod: [2 items]}",
 	)
 }
 

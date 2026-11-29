@@ -31,7 +31,7 @@ func TestNewKeyValue_WithValue(t *testing.T) {
 		t,
 		"String()",
 		keyValue.String(),
-		"KeyValue{Key: HeartbeatInterval, Readonly: true, Value: 300}",
+		"KeyValue{key: HeartbeatInterval, readonly: true, value: 300}",
 	)
 }
 
@@ -49,5 +49,5 @@ func TestNewKeyValue_WithoutValue(t *testing.T) {
 		t.Errorf("Value() = %v, want nil", keyValue.Value())
 	}
 
-	wantString(t, "String()", keyValue.String(), "KeyValue{Key: , Readonly: false}")
+	wantString(t, "String()", keyValue.String(), "KeyValue{key: , readonly: false}")
 }

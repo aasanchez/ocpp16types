@@ -27,5 +27,5 @@ func ExampleNewKeyValue() {
 		Value:    &value,
 	}))
 	// Output:
-	// KeyValue{Key: HeartbeatInterval, Readonly: false, Value: 300}
+	// KeyValue{key: HeartbeatInterval, readonly: false, value: 300}
 }

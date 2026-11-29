@@ -24,7 +24,7 @@ func TestNewAuthorizationData_WithIdTagInfo(t *testing.T) {
 		t,
 		"String()",
 		data.String(),
-		"AuthorizationData{IdTag: RFID-1, IdTagInfo: IdTagInfo{Status: Blocked}}",
+		"AuthorizationData{idTag: RFID-1, idTagInfo: IdTagInfo{status: Blocked}}",
 	)
 }
 
@@ -45,7 +45,7 @@ func TestNewAuthorizationData_WithoutIdTagInfo(t *testing.T) {
 		t.Errorf("IdTagInfo() = %v, want nil", data.IdTagInfo())
 	}
 
-	wantString(t, "String()", data.String(), "AuthorizationData{IdTag: RFID-1}")
+	wantString(t, "String()", data.String(), "AuthorizationData{idTag: RFID-1}")
 }
 
 func TestNewAuthorizationData_ZeroIdTagInfo(t *testing.T) {

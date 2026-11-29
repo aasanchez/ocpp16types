@@ -14,7 +14,7 @@ const (
 func TestChargingProfilePurposeType_IsValid_CPMaxProfile(t *testing.T) {
 	t.Parallel()
 
-	if !ChargingProfilePurposeChargePointMaxProfile.IsValid() {
+	if !ChargingProfilePurposeTypeChargePointMaxProfile.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "ChargePointMaxProfile")
 	}
 }
@@ -22,7 +22,7 @@ func TestChargingProfilePurposeType_IsValid_CPMaxProfile(t *testing.T) {
 func TestChargingProfilePurposeType_IsValid_TxDefaultProfile(t *testing.T) {
 	t.Parallel()
 
-	if !ChargingProfilePurposeTxDefaultProfile.IsValid() {
+	if !ChargingProfilePurposeTypeTxDefaultProfile.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "TxDefaultProfile")
 	}
 }
@@ -30,7 +30,7 @@ func TestChargingProfilePurposeType_IsValid_TxDefaultProfile(t *testing.T) {
 func TestChargingProfilePurposeType_IsValid_TxProfile(t *testing.T) {
 	t.Parallel()
 
-	if !ChargingProfilePurposeTxProfile.IsValid() {
+	if !ChargingProfilePurposeTypeTxProfile.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "TxProfile")
 	}
 }
@@ -68,7 +68,7 @@ func TestChargingProfilePurposeType_IsValid_Lowercase(t *testing.T) {
 func TestChargingProfilePurposeType_String_ChargePointMaxProfile(t *testing.T) {
 	t.Parallel()
 
-	got := ChargingProfilePurposeChargePointMaxProfile.String()
+	got := ChargingProfilePurposeTypeChargePointMaxProfile.String()
 	if got != purposeChargePointMaxProfileStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -82,7 +82,7 @@ func TestChargingProfilePurposeType_String_ChargePointMaxProfile(t *testing.T) {
 func TestChargingProfilePurposeType_String_TxDefaultProfile(t *testing.T) {
 	t.Parallel()
 
-	got := ChargingProfilePurposeTxDefaultProfile.String()
+	got := ChargingProfilePurposeTypeTxDefaultProfile.String()
 	if got != purposeTxDefaultProfileStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -96,7 +96,7 @@ func TestChargingProfilePurposeType_String_TxDefaultProfile(t *testing.T) {
 func TestChargingProfilePurposeType_String_TxProfile(t *testing.T) {
 	t.Parallel()
 
-	got := ChargingProfilePurposeTxProfile.String()
+	got := ChargingProfilePurposeTypeTxProfile.String()
 	if got != purposeTxProfileStr {
 		t.Errorf(
 			ErrorMethodMismatch,

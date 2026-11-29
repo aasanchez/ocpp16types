@@ -132,20 +132,25 @@ func (i IdTagInfo) ParentIdTag() *IdToken {
 	return &copiedParentIdTag
 }
 
-// String implements the fmt.Stringer interface, returning a human-readable
-// representation of the IdTagInfo for debugging purposes.
+// String returns a text form of the IdTagInfo for debugging. It lists
+// each field that is set, in spec order, under its spec field name.
+// For example:
+//
+//	IdTagInfo{expiryDate: 2025-01-02T15:04:05Z, status: Accepted}
+//
+// The format may change between releases; do not parse it.
 func (i IdTagInfo) String() string {
-	result := "IdTagInfo{Status: " + i.status.String()
+	result := "IdTagInfo{"
 
 	if i.expiryDate != nil {
-		result += ", ExpiryDate: " + i.expiryDate.String()
+		result += "expiryDate: " + i.expiryDate.String() + ", "
 	}
 
 	if i.parentIdTag != nil {
-		result += ", ParentIdTag: " + i.parentIdTag.String()
+		result += "parentIdTag: " + i.parentIdTag.String() + ", "
 	}
 
-	result += "}"
+	result += "status: " + i.status.String() + "}"
 
 	return result
 }

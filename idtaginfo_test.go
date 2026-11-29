@@ -49,7 +49,7 @@ func TestNewIdTagInfo_AllFields(t *testing.T) {
 		t,
 		"String()",
 		info.String(),
-		"IdTagInfo{Status: Accepted, ExpiryDate: 2024-12-31T23:59:59Z, ParentIdTag: PARENT}",
+		"IdTagInfo{expiryDate: 2024-12-31T23:59:59Z, parentIdTag: PARENT, status: Accepted}",
 	)
 }
 

@@ -61,7 +61,7 @@ func ExampleValidationErrors() {
 		ChargingProfileId:      st.Integer{},
 		TransactionId:          &transactionId,
 		StackLevel:             stackLevel,
-		ChargingProfilePurpose: st.ChargingProfilePurposeTxDefaultProfile,
+		ChargingProfilePurpose: st.ChargingProfilePurposeTypeTxDefaultProfile,
 		ChargingProfileKind:    st.ChargingProfileKindType("Bogus"),
 		ChargingSchedule:       st.ChargingSchedule{},
 	})

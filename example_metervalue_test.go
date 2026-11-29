@@ -29,7 +29,7 @@ func ExampleNewSampledValue() {
 
 	fmt.Println(sampledValue)
 	// Output:
-	// SampledValue{Value: 12.5, Measurand: Energy.Active.Import.Register, Unit: kWh}
+	// SampledValue{value: 12.5, measurand: Energy.Active.Import.Register, unit: kWh}
 }
 
 // ExampleNewSampledValue_notPrintableASCII shows the rule of section 2.2:
@@ -73,6 +73,6 @@ func ExampleNewMeterValue() {
 	_, err = st.NewMeterValue(st.MeterValueFields{Timestamp: timestamp})
 	fmt.Println(err)
 	// Output:
-	// MeterValue{Timestamp: 2025-01-02T15:00:00Z, SampledValue: [1 items]}
+	// MeterValue{timestamp: 2025-01-02T15:00:00Z, sampledValue: [1 items]}
 	// sampledValue: value cannot be empty: Required. One or more measured values (cardinality 1..*) (SampledValue, OCPP 1.6 section 7.33)
 }

@@ -23,7 +23,7 @@ func TestNewMeterValue_ReusesSampledValues(t *testing.T) {
 		t,
 		"String()",
 		meterValue.String(),
-		"MeterValue{Timestamp: 2025-01-02T15:00:00Z, SampledValue: [1 items]}",
+		"MeterValue{timestamp: 2025-01-02T15:00:00Z, sampledValue: [1 items]}",
 	)
 }
 

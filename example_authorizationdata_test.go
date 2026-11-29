@@ -37,7 +37,7 @@ func ExampleNewAuthorizationData() {
 
 	fmt.Println(entry)
 	// Output:
-	// AuthorizationData{IdTag: RFID-ABC123, IdTagInfo: IdTagInfo{Status: Accepted}}
+	// AuthorizationData{idTag: RFID-ABC123, idTagInfo: IdTagInfo{status: Accepted}}
 }
 
 // ExampleNewAuthorizationData_deleteEntry shows an entry without idTagInfo.
@@ -62,5 +62,5 @@ func ExampleNewAuthorizationData_deleteEntry() {
 
 	fmt.Println(entry, entry.IdTagInfo() == nil)
 	// Output:
-	// AuthorizationData{IdTag: RFID-OLD} true
+	// AuthorizationData{idTag: RFID-OLD} true
 }

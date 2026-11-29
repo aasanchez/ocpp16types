@@ -73,12 +73,12 @@ func NewInteger(value int) (Integer, error) {
 }
 
 // Value returns the underlying int32 value of the Integer.
-func (integer Integer) Value() int32 {
-	return integer.value
+func (i Integer) Value() int32 {
+	return i.value
 }
 
 // String implements the fmt.Stringer interface, returning the decimal string
 // representation of the integer value.
-func (integer Integer) String() string {
-	return strconv.FormatInt(int64(integer.value), decimalBase)
+func (i Integer) String() string {
+	return strconv.FormatInt(int64(i.value), decimalBase)
 }

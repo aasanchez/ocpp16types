@@ -185,8 +185,8 @@ func isDigits(text string) bool {
 // FractionDigits returns the number of digits after the decimal point,
 // without trailing zeros. For example, 8.1 and 8.10 have 1 fraction digit,
 // and 32 has 0.
-func (decimal Decimal) FractionDigits() int {
-	_, fraction, found := strings.Cut(decimal.value, decimalPoint)
+func (d Decimal) FractionDigits() int {
+	_, fraction, found := strings.Cut(d.value, decimalPoint)
 	if !found {
 		return 0
 	}
@@ -201,13 +201,13 @@ func (decimal Decimal) FractionDigits() int {
 // wrapping ErrInvalidValue when the value is outside the float64 range:
 // too large (the result would be positive or negative infinity) or so close
 // to zero that the result would be 0.
-func (decimal Decimal) Float64() (float64, error) {
-	value, err := strconv.ParseFloat(decimal.String(), float64BitSize)
-	if err != nil || (value == 0 && decimal.value != "") {
+func (d Decimal) Float64() (float64, error) {
+	value, err := strconv.ParseFloat(d.String(), float64BitSize)
+	if err != nil || (value == 0 && d.value != "") {
 		return 0, invalidValue(
 			"",
 			decimalType,
-			decimal.String(),
+			d.String(),
 			"the value is outside the float64 range",
 			"",
 		)
@@ -218,10 +218,10 @@ func (decimal Decimal) Float64() (float64, error) {
 
 // String implements the fmt.Stringer interface, returning the exact value
 // in canonical decimal notation, for example "8.1", "-0.5" or "32".
-func (decimal Decimal) String() string {
-	if decimal.value == "" {
+func (d Decimal) String() string {
+	if d.value == "" {
 		return decimalZero
 	}
 
-	return decimal.value
+	return d.value
 }

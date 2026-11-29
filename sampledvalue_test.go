@@ -39,9 +39,9 @@ func TestNewSampledValue_AllFields(t *testing.T) {
 		t,
 		"String()",
 		sampledValue.String(),
-		"SampledValue{Value: 12.5, Context: Sample.Periodic, Format: Raw, "+
-			"Measurand: Energy.Active.Import.Register, Phase: L1, "+
-			"Location: Outlet, Unit: kWh}",
+		"SampledValue{value: 12.5, context: Sample.Periodic, format: Raw, "+
+			"measurand: Energy.Active.Import.Register, phase: L1, "+
+			"location: Outlet, unit: kWh}",
 	)
 }
 
@@ -60,7 +60,7 @@ func TestNewSampledValue_Minimal(t *testing.T) {
 		t.Errorf("NewSampledValue() = %v, want no optional fields", sampledValue)
 	}
 
-	wantString(t, "String()", sampledValue.String(), "SampledValue{Value: }")
+	wantString(t, "String()", sampledValue.String(), "SampledValue{value: }")
 }
 
 func TestNewSampledValue_NotPrintableASCII(t *testing.T) {

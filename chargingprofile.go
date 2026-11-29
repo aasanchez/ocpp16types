@@ -169,7 +169,7 @@ func checkChargingProfile(fields ChargingProfileFields) []error {
 	}
 
 	if fields.TransactionId != nil &&
-		fields.ChargingProfilePurpose != ChargingProfilePurposeTxProfile {
+		fields.ChargingProfilePurpose != ChargingProfilePurposeTypeTxProfile {
 		errs = append(errs, invalidValue(
 			"transactionId",
 			integerType,
@@ -180,7 +180,7 @@ func checkChargingProfile(fields ChargingProfileFields) []error {
 	}
 
 	if fields.RecurrencyKind != nil &&
-		fields.ChargingProfileKind != ChargingProfileKindRecurring {
+		fields.ChargingProfileKind != ChargingProfileKindTypeRecurring {
 		errs = append(errs, invalidValue(
 			"recurrencyKind",
 			"RecurrencyKindType",
@@ -380,30 +380,38 @@ func (c ChargingProfile) ChargingSchedule() ChargingSchedule {
 	return c.chargingSchedule
 }
 
-// String implements the fmt.Stringer interface, returning a human-readable
-// representation of the ChargingProfile for debugging purposes.
+// String returns a text form of the ChargingProfile for debugging. It lists
+// each field that is set, in spec order, under its spec field name.
+// For example:
+//
+//	ChargingProfile{chargingProfileId: 1, stackLevel: 0, ...}
+//
+// The format may change between releases; do not parse it.
 func (c ChargingProfile) String() string {
-	result := "ChargingProfile{Id: " + c.chargingProfileId.String()
-	result += ", Purpose: " + c.chargingProfilePurpose.String()
-	result += ", Kind: " + c.chargingProfileKind.String()
-	result += ", StackLevel: " + c.stackLevel.String()
+	result := "ChargingProfile{chargingProfileId: " +
+		c.chargingProfileId.String()
 
 	if c.transactionId != nil {
-		result += ", TransactionId: " + c.transactionId.String()
+		result += ", transactionId: " + c.transactionId.String()
 	}
 
+	result += ", stackLevel: " + c.stackLevel.String()
+	result += ", chargingProfilePurpose: " + c.chargingProfilePurpose.String()
+	result += ", chargingProfileKind: " + c.chargingProfileKind.String()
+
 	if c.recurrencyKind != nil {
-		result += ", RecurrencyKind: " + c.recurrencyKind.String()
+		result += ", recurrencyKind: " + c.recurrencyKind.String()
 	}
 
 	if c.validFrom != nil {
-		result += ", ValidFrom: " + c.validFrom.String()
+		result += ", validFrom: " + c.validFrom.String()
 	}
 
 	if c.validTo != nil {
-		result += ", ValidTo: " + c.validTo.String()
+		result += ", validTo: " + c.validTo.String()
 	}
 
+	result += ", chargingSchedule: " + c.chargingSchedule.String()
 	result += "}"
 
 	return result

@@ -161,33 +161,38 @@ func (s SampledValue) Unit() *UnitOfMeasure {
 	return &copiedUnit
 }
 
-// String implements the fmt.Stringer interface, returning a human-readable
-// representation of the SampledValue for debugging purposes.
+// String returns a text form of the SampledValue for debugging. It lists
+// each field that is set, in spec order, under its spec field name.
+// For example:
+//
+//	SampledValue{value: 1234, measurand: Energy.Active.Import.Register}
+//
+// The format may change between releases; do not parse it.
 func (s SampledValue) String() string {
-	result := "SampledValue{Value: " + s.value
+	result := "SampledValue{value: " + s.value
 
 	if s.context != nil {
-		result += ", Context: " + s.context.String()
+		result += ", context: " + s.context.String()
 	}
 
 	if s.format != nil {
-		result += ", Format: " + s.format.String()
+		result += ", format: " + s.format.String()
 	}
 
 	if s.measurand != nil {
-		result += ", Measurand: " + s.measurand.String()
+		result += ", measurand: " + s.measurand.String()
 	}
 
 	if s.phase != nil {
-		result += ", Phase: " + s.phase.String()
+		result += ", phase: " + s.phase.String()
 	}
 
 	if s.location != nil {
-		result += ", Location: " + s.location.String()
+		result += ", location: " + s.location.String()
 	}
 
 	if s.unit != nil {
-		result += ", Unit: " + s.unit.String()
+		result += ", unit: " + s.unit.String()
 	}
 
 	result += "}"

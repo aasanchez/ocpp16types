@@ -97,6 +97,8 @@ go get github.com/aasanchez/ocpp16types
 
 All 35 enumerations follow one pattern, so what you learn from one applies to all: a string type, one typed constant for each value in its spec section (the godoc of each constant quotes the spec text), an `IsValid() bool` method, a `String() string` method and a `Parse<Type>(string)` function.
 
+Every constant is the full type name followed by the spec value, for example `ChargingProfileKindTypeAbsolute`, `ChargingRateUnitTypeW` and `AuthorizationStatusAccepted`.
+
 Each enumeration also has a `Parse<Type>(string)` function, for example `ParseChargePointStatus`. It accepts only the exact spelling of a value in the spec section of the type. The match is case-sensitive and the input is not trimmed, so `"Accepted"` is an `AuthorizationStatus` and `"accepted"` or `" Accepted"` is not. Any other input returns a `*ValidationError` that wraps `ErrInvalidValue` and names the type and its section.
 
 ### Composite Types
@@ -114,6 +116,8 @@ Each enumeration also has a `Parse<Type>(string)` function, for example `ParseCh
 | `KeyValue` | 7.29 | Configuration key–value pair | `NewKeyValue(KeyValueFields)` |
 
 Every class has one constructor, `New<Class>(<Class>Fields)`. The fields are values that are already validated: an `Integer`, a `DateTime`, a `Decimal`, an enumeration value or another class, such as a `ChargingSchedule`, a `[]SampledValue` or an `IdTagInfo`. Build each field with its own constructor (`NewInteger`, `NewDateTime`, `NewDecimal`, `Parse<Type>`, the CiString constructors), then the class. The class constructor checks the rules that its section adds, such as "transactionId only with TxProfile" (7.8). It also checks enumeration fields with `IsValid`, because a typed value can hold any string.
+
+`String()` on a class is for debugging. It lists each field that is set, in spec order, under its spec field name, for example `ChargingSchedulePeriod{startPeriod: 0, limit: 16}`. A list shows only its length. The format may change between releases; do not parse it.
 
 The package does not parse a whole message from raw text. Converting wire data, such as JSON, into these types is the work of the transport library (OCPP-J).
 
@@ -199,7 +203,7 @@ if err != nil {
 }
 
 fmt.Println(info)
-// IdTagInfo{Status: Accepted, ExpiryDate: 2026-12-31T23:59:59Z, ParentIdTag: ParentTag001}
+// IdTagInfo{expiryDate: 2026-12-31T23:59:59Z, parentIdTag: ParentTag001, status: Accepted}
 ```
 
 ### Reading Optional Fields

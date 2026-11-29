@@ -18,33 +18,33 @@ type ChargingProfilePurposeType string
 // ChargingProfilePurposeType values, as defined in OCPP 1.6 Edition 2,
 // section 7.10.
 const (
-	// ChargingProfilePurposeChargePointMaxProfile is
+	// ChargingProfilePurposeTypeChargePointMaxProfile is
 	// "ChargePointMaxProfile": "Configuration for the maximum power or
 	// current available for an entire Charge Point."
-	ChargingProfilePurposeChargePointMaxProfile ChargingProfilePurposeType = "ChargePointMaxProfile"
-	// ChargingProfilePurposeTxDefaultProfile is "TxDefaultProfile":
+	ChargingProfilePurposeTypeChargePointMaxProfile ChargingProfilePurposeType = "ChargePointMaxProfile"
+	// ChargingProfilePurposeTypeTxDefaultProfile is "TxDefaultProfile":
 	// "Default profile that can be configured in the Charge Point. When
 	// a new transaction is started, this profile SHALL be used, unless
 	// it was a transaction that was started by a
 	// RemoteStartTransaction.req with a ChargeProfile that is accepted
 	// by the Charge Point."
-	ChargingProfilePurposeTxDefaultProfile ChargingProfilePurposeType = "TxDefaultProfile"
-	// ChargingProfilePurposeTxProfile is "TxProfile": "Profile with
+	ChargingProfilePurposeTypeTxDefaultProfile ChargingProfilePurposeType = "TxDefaultProfile"
+	// ChargingProfilePurposeTypeTxProfile is "TxProfile": "Profile with
 	// constraints to be imposed by the Charge Point on the current
 	// transaction, or on a new transaction when this is started via a
 	// RemoteStartTransaction.req with a ChargeProfile. A profile with
 	// this purpose SHALL cease to be valid when the transaction
 	// terminates."
-	ChargingProfilePurposeTxProfile ChargingProfilePurposeType = "TxProfile"
+	ChargingProfilePurposeTypeTxProfile ChargingProfilePurposeType = "TxProfile"
 )
 
 // IsValid reports whether the value is one of the ChargingProfilePurposeType
 // values in OCPP 1.6 Edition 2, section 7.10.
 func (c ChargingProfilePurposeType) IsValid() bool {
 	switch c {
-	case ChargingProfilePurposeChargePointMaxProfile,
-		ChargingProfilePurposeTxDefaultProfile,
-		ChargingProfilePurposeTxProfile:
+	case ChargingProfilePurposeTypeChargePointMaxProfile,
+		ChargingProfilePurposeTypeTxDefaultProfile,
+		ChargingProfilePurposeTypeTxProfile:
 		return true
 	default:
 		return false
@@ -60,7 +60,7 @@ func (c ChargingProfilePurposeType) String() string {
 // value is exactly input, as spelled in OCPP 1.6 Edition 2, section 7.10. The
 // match is case-sensitive and input is not trimmed. For example,
 // ParseChargingProfilePurposeType("ChargePointMaxProfile") returns
-// ChargingProfilePurposeChargePointMaxProfile, but
+// ChargingProfilePurposeTypeChargePointMaxProfile, but
 // ParseChargingProfilePurposeType("chargepointmaxprofile") returns an error.
 //
 // It returns a *ValidationError that wraps:

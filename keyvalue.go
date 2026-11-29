@@ -80,15 +80,19 @@ func (k KeyValue) Value() *CiString500Type {
 	return &copiedValue
 }
 
-// String implements the fmt.Stringer interface, returning a human-readable
-// representation of the KeyValue for debugging purposes.
+// String returns a text form of the KeyValue for debugging. It lists
+// each field that is set, in spec order, under its spec field name.
+// For example:
+//
+//	KeyValue{key: HeartbeatInterval, readonly: false, value: 300}
+//
+// The format may change between releases; do not parse it.
 func (k KeyValue) String() string {
-	result := "KeyValue{Key: " + k.key.String()
-
-	result += fmt.Sprintf(", Readonly: %t", k.readonly)
+	result := "KeyValue{key: " + k.key.String()
+	result += fmt.Sprintf(", readonly: %t", k.readonly)
 
 	if k.value != nil {
-		result += ", Value: " + k.value.String()
+		result += ", value: " + k.value.String()
 	}
 
 	result += "}"

@@ -11,8 +11,8 @@ func validProfileFields(t *testing.T) ChargingProfileFields {
 	return ChargingProfileFields{
 		ChargingProfileId:      mustInteger(t, 1),
 		StackLevel:             mustInteger(t, 0),
-		ChargingProfilePurpose: ChargingProfilePurposeTxDefaultProfile,
-		ChargingProfileKind:    ChargingProfileKindRelative,
+		ChargingProfilePurpose: ChargingProfilePurposeTypeTxDefaultProfile,
+		ChargingProfileKind:    ChargingProfileKindTypeRelative,
 		ChargingSchedule:       mustSchedule(t),
 	}
 }
@@ -21,7 +21,7 @@ func TestNewChargingProfile_AllFields(t *testing.T) {
 	t.Parallel()
 
 	transactionId := mustInteger(t, 42)
-	recurrency := RecurrencyKindDaily
+	recurrency := RecurrencyKindTypeDaily
 	from := mustDateTime(t, "2025-01-01T00:00:00Z")
 	to := mustDateTime(t, "2025-12-31T23:59:59Z")
 
@@ -29,8 +29,8 @@ func TestNewChargingProfile_AllFields(t *testing.T) {
 	fields.ChargingProfileId = mustInteger(t, 7)
 	fields.TransactionId = &transactionId
 	fields.StackLevel = mustInteger(t, 2)
-	fields.ChargingProfilePurpose = ChargingProfilePurposeTxProfile
-	fields.ChargingProfileKind = ChargingProfileKindRecurring
+	fields.ChargingProfilePurpose = ChargingProfilePurposeTypeTxProfile
+	fields.ChargingProfileKind = ChargingProfileKindTypeRecurring
 	fields.RecurrencyKind = &recurrency
 	fields.ValidFrom = &from
 	fields.ValidTo = &to
@@ -55,15 +55,18 @@ func TestNewChargingProfile_AllFields(t *testing.T) {
 		t,
 		"ChargingSchedule()",
 		profile.ChargingSchedule().String(),
-		"ChargingSchedule{RateUnit: A, Periods: [2 items]}",
+		"ChargingSchedule{chargingRateUnit: A, chargingSchedulePeriod: [2 items]}",
 	)
 	wantString(
 		t,
 		"String()",
 		profile.String(),
-		"ChargingProfile{Id: 7, Purpose: TxProfile, Kind: Recurring, "+
-			"StackLevel: 2, TransactionId: 42, RecurrencyKind: Daily, "+
-			"ValidFrom: 2025-01-01T00:00:00Z, ValidTo: 2025-12-31T23:59:59Z}",
+		"ChargingProfile{chargingProfileId: 7, transactionId: 42, "+
+			"stackLevel: 2, chargingProfilePurpose: TxProfile, "+
+			"chargingProfileKind: Recurring, recurrencyKind: Daily, "+
+			"validFrom: 2025-01-01T00:00:00Z, validTo: 2025-12-31T23:59:59Z, "+
+			"chargingSchedule: ChargingSchedule{chargingRateUnit: A, "+
+			"chargingSchedulePeriod: [2 items]}}",
 	)
 }
 
@@ -85,7 +88,7 @@ func TestNewChargingProfile_RecurringWithoutRecurrencyKind(t *testing.T) {
 	t.Parallel()
 
 	fields := validProfileFields(t)
-	fields.ChargingProfileKind = ChargingProfileKindRecurring
+	fields.ChargingProfileKind = ChargingProfileKindTypeRecurring
 
 	_, err := NewChargingProfile(fields)
 	if err != nil {
@@ -133,7 +136,7 @@ func TestNewChargingProfile_TransactionIdOnlyWithTxProfile(t *testing.T) {
 func TestNewChargingProfile_RecurrencyKindOnlyWithRecurring(t *testing.T) {
 	t.Parallel()
 
-	recurrency := RecurrencyKindWeekly
+	recurrency := RecurrencyKindTypeWeekly
 	fields := validProfileFields(t)
 	fields.RecurrencyKind = &recurrency
 

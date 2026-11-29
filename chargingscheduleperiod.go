@@ -140,15 +140,19 @@ func (c ChargingSchedulePeriod) NumberPhases() *Integer {
 	return &copiedNumberPhases
 }
 
-// String implements the fmt.Stringer interface, returning a human-readable
-// representation of the ChargingSchedulePeriod for debugging purposes.
+// String returns a text form of the ChargingSchedulePeriod for debugging. It
+// lists each field that is set, in spec order, under its spec field name.
+// For example:
+//
+//	ChargingSchedulePeriod{startPeriod: 0, limit: 16}
+//
+// The format may change between releases; do not parse it.
 func (c ChargingSchedulePeriod) String() string {
-	result := "ChargingSchedulePeriod{StartPeriod: " + c.startPeriod.String()
-
-	result += ", Limit: " + c.limit.String()
+	result := "ChargingSchedulePeriod{startPeriod: " + c.startPeriod.String()
+	result += ", limit: " + c.limit.String()
 
 	if c.numberPhases != nil {
-		result += ", NumberPhases: " + c.numberPhases.String()
+		result += ", numberPhases: " + c.numberPhases.String()
 	}
 
 	result += "}"

@@ -37,8 +37,8 @@ func ExampleNewChargingProfile() {
 		profile, err := st.NewChargingProfile(st.ChargingProfileFields{
 			ChargingProfileId:      profileId,
 			StackLevel:             st.Integer{},
-			ChargingProfilePurpose: st.ChargingProfilePurposeTxDefaultProfile,
-			ChargingProfileKind:    st.ChargingProfileKindRelative,
+			ChargingProfilePurpose: st.ChargingProfilePurposeTypeTxDefaultProfile,
+			ChargingProfileKind:    st.ChargingProfileKindTypeRelative,
 			ChargingSchedule:       schedule,
 		})
 		if err != nil {
@@ -50,8 +50,8 @@ func ExampleNewChargingProfile() {
 		fmt.Println(profile)
 	}
 	// Output:
-	// ChargingProfile{Id: 1, Purpose: TxDefaultProfile, Kind: Relative, StackLevel: 0}
-	// ChargingProfile{Id: 2, Purpose: TxDefaultProfile, Kind: Relative, StackLevel: 0}
+	// ChargingProfile{chargingProfileId: 1, stackLevel: 0, chargingProfilePurpose: TxDefaultProfile, chargingProfileKind: Relative, chargingSchedule: ChargingSchedule{chargingRateUnit: W, chargingSchedulePeriod: [1 items]}}
+	// ChargingProfile{chargingProfileId: 2, stackLevel: 0, chargingProfilePurpose: TxDefaultProfile, chargingProfileKind: Relative, chargingSchedule: ChargingSchedule{chargingRateUnit: W, chargingSchedulePeriod: [1 items]}}
 }
 
 // ExampleNewChargingProfile_recurrencyKindOnlyWithRecurring shows the rule
@@ -75,13 +75,13 @@ func ExampleNewChargingProfile_recurrencyKindOnlyWithRecurring() {
 		return
 	}
 
-	recurrency := st.RecurrencyKindDaily
+	recurrency := st.RecurrencyKindTypeDaily
 
 	_, err = st.NewChargingProfile(st.ChargingProfileFields{
 		ChargingProfileId:      st.Integer{},
 		StackLevel:             st.Integer{},
-		ChargingProfilePurpose: st.ChargingProfilePurposeTxDefaultProfile,
-		ChargingProfileKind:    st.ChargingProfileKindAbsolute,
+		ChargingProfilePurpose: st.ChargingProfilePurposeTypeTxDefaultProfile,
+		ChargingProfileKind:    st.ChargingProfileKindTypeAbsolute,
 		RecurrencyKind:         &recurrency,
 		ChargingSchedule:       schedule,
 	})
@@ -96,8 +96,8 @@ func ExampleNewChargingProfile_zeroSchedule() {
 	_, err := st.NewChargingProfile(st.ChargingProfileFields{
 		ChargingProfileId:      st.Integer{},
 		StackLevel:             st.Integer{},
-		ChargingProfilePurpose: st.ChargingProfilePurposeTxDefaultProfile,
-		ChargingProfileKind:    st.ChargingProfileKindRelative,
+		ChargingProfilePurpose: st.ChargingProfilePurposeTypeTxDefaultProfile,
+		ChargingProfileKind:    st.ChargingProfileKindTypeRelative,
 		ChargingSchedule:       st.ChargingSchedule{},
 	})
 	fmt.Println(err)

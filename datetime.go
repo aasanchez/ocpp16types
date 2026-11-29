@@ -73,7 +73,7 @@ type DateTime struct {
 // (format "date-time"). Section 3.15 says receivers "must be able to handle
 // fractional seconds and time zone offsets", so NewDateTime accepts both.
 //
-// The input must have exactly this shape:
+// value must have exactly this shape:
 //
 //	YYYY-MM-DDThh:mm:ss[.fraction](Z|+hh:mm|-hh:mm)
 //
@@ -91,8 +91,8 @@ type DateTime struct {
 //     cuts a value.
 //
 // It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if the input is empty.
-//   - ErrInvalidValue if the input does not have the shape above, if a
+//   - ErrEmptyValue if value is empty.
+//   - ErrInvalidValue if value does not have the shape above, if a
 //     field is out of range (for example month 13, February 30, hour 24 or
 //     an offset outside -23:59 to +23:59), if the fraction is finer than a
 //     nanosecond, or if the value in UTC falls outside the years 0000 to
@@ -102,8 +102,8 @@ type DateTime struct {
 //     "2016-12-31T23:59:60Z"). ISO 8601 and RFC 3339 allow it, but
 //     time.Time cannot hold it. This is a package limit, not a spec rule:
 //     the error has no spec section.
-func NewDateTime(input string) (DateTime, error) {
-	if input == "" {
+func NewDateTime(value string) (DateTime, error) {
+	if value == "" {
 		return DateTime{}, emptyValue(
 			"",
 			dateTimeType,
@@ -112,7 +112,7 @@ func NewDateTime(input string) (DateTime, error) {
 		)
 	}
 
-	parts, err := splitDateTime(input)
+	parts, err := splitDateTime(value)
 	if err != nil {
 		return DateTime{}, err
 	}
@@ -122,14 +122,14 @@ func NewDateTime(input string) (DateTime, error) {
 		return DateTime{}, invalidValue(
 			"",
 			dateTimeType,
-			input,
+			value,
 			dateTimeRule+" (RFC 3339): a date or time field is out of "+
 				"range",
 			dateTimeSection,
 		)
 	}
 
-	return newDateTimeUTC(input, timestamp.UTC())
+	return newDateTimeUTC(value, timestamp.UTC())
 }
 
 // newDateTimeUTC checks the year of a UTC value and returns the DateTime.
@@ -294,13 +294,13 @@ func validateOffset(input string) error {
 }
 
 // Value returns the point in time as a time.Time in UTC.
-func (dt DateTime) Value() time.Time {
-	return dt.value
+func (d DateTime) Value() time.Time {
+	return d.value
 }
 
 // String implements fmt.Stringer. It returns the value in UTC in RFC 3339
 // notation, with fractional seconds only when they are significant
 // (section 3.15: senders MAY omit insignificant fractions of seconds).
-func (dt DateTime) String() string {
-	return dt.value.Format(time.RFC3339Nano)
+func (d DateTime) String() string {
+	return d.value.Format(time.RFC3339Nano)
 }

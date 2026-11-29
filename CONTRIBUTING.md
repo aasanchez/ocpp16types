@@ -72,8 +72,24 @@ the code.
   example `IdToken.Value()` returns `CiString20Type` (7.28). On a class,
   `Value()` exists only for a spec field named `value` (`KeyValue`,
   `SampledValue`) and returns that field, like every other accessor.
-- Enumeration constants use the spelling of the spec value:
-  `DataTransferStatusUnknownMessageId` for `UnknownMessageId` (7.23).
+- Enumeration constants are the full type name followed by the spec value:
+  `ChargingProfileKindTypeAbsolute` (7.9), `ChargingRateUnitTypeW` (7.12),
+  `DataTransferStatusUnknownMessageId` for `UnknownMessageId` (7.23). Keep a
+  `Type` suffix when the type name has one. Drop the characters that Go does
+  not allow (`Current.Export` becomes `MeasurandCurrentExport`, `L1-N`
+  becomes `PhaseL1N`) and write a lower-case first letter in upper case
+  (`kWh` becomes `UnitOfMeasureKWh`).
+- Parameters are named `value` in the constructor of a field type
+  (`NewCiString20Type(value string)`, `NewDecimal(value string)`,
+  `NewDateTime(value string)`, `NewIdToken(value CiString20Type)`), `input`
+  in a `Parse<Type>` function and `fields` in a class constructor.
+- Receivers are one letter, the first letter of the type name in lower case:
+  `(c ChargingProfile)`, `(d Decimal)`, `(i IdToken)`.
+- `String()` on a class lists each field that is set, in the order of the
+  spec table, under its spec field name, and prints a list only by its
+  length: `ChargingSchedulePeriod{startPeriod: 0, limit: 16}`,
+  `MeterValue{timestamp: ..., sampledValue: [1 items]}`. The format is for
+  debugging; the godoc says it may change.
 - Do not change `Id` to `ID`, even though Go style
   ([Initialisms](https://go.dev/wiki/CodeReviewComments#initialisms)) asks for
   it. Do not add aliases with the Go spelling.

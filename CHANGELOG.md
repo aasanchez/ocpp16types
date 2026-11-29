@@ -74,9 +74,18 @@ The new names use the spelling of the spec.
 - The `Unit...` constants are now `UnitOfMeasure...`, for example `UnitKWh`
   is now `UnitOfMeasureKWh` (7.45).
 - `ChargePointMaxProfile`, `TxDefaultProfile` and `TxProfile` are now
-  `ChargingProfilePurposeChargePointMaxProfile`,
-  `ChargingProfilePurposeTxDefaultProfile` and
-  `ChargingProfilePurposeTxProfile` (7.10).
+  `ChargingProfilePurposeTypeChargePointMaxProfile`,
+  `ChargingProfilePurposeTypeTxDefaultProfile` and
+  `ChargingProfilePurposeTypeTxProfile` (7.10).
+- `ChargingProfileKindAbsolute`, `ChargingProfileKindRecurring` and
+  `ChargingProfileKindRelative` are now `ChargingProfileKindTypeAbsolute`,
+  `ChargingProfileKindTypeRecurring` and `ChargingProfileKindTypeRelative`
+  (7.9).
+- `RecurrencyKindDaily` and `RecurrencyKindWeekly` are now
+  `RecurrencyKindTypeDaily` and `RecurrencyKindTypeWeekly` (7.37).
+- Every enumeration constant is now the full type name followed by the spec
+  value, as in `ChargingRateUnitTypeW`. The three renames above complete
+  this rule.
 
 ### Changed signatures
 
@@ -145,6 +154,12 @@ The new names use the spelling of the spec.
   `chargingRateUnit` (7.13), `chargingProfilePurpose` or
   `chargingProfileKind` (7.8) wraps `ErrEmptyValue`. A value that is not in
   the enumeration wraps `ErrInvalidValue`.
+- **`String()` on classes.** Every class prints its fields under their spec
+  field names, in spec order, for example
+  `ChargingSchedulePeriod{startPeriod: 0, limit: 16}`. v0.1.0 mixed Go names
+  (`Status`) and short names (`Id`, `Purpose`, `RateUnit`, `Periods`).
+  `ChargingProfile` now also prints its `chargingSchedule`. The format is for
+  debugging and may change; do not parse it.
 - **Class fields.** A class constructor checks a class field that no
   constructor built, such as `ChargingSchedule{}` or `&IdTagInfo{}`, and
   reports each failing rule with a path such as
@@ -192,6 +207,10 @@ The new names use the spelling of the spec.
   and `NewIdToken` takes a `CiString20Type` for the same reason. On
   `KeyValue` (7.29) and `SampledValue` (7.43), `Value()` is the accessor of
   the spec field `value`.
+- Parameter names follow one rule: `value` in the constructor of a field
+  type (for example `NewDateTime(value string)` and
+  `NewIdToken(value CiString20Type)`), `input` in `Parse<Type>` and
+  `fields` in a class constructor. Receivers are one letter.
 
 ## [0.1.0] - 2026-03-29
 
