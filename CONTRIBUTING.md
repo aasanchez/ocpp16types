@@ -167,7 +167,7 @@ Name every incompatible change in the pull request description.
 - Keep PRs focused and small where possible.
 - Ensure Markdown changes pass `markdownlint`.
 - Prefer atomic tests (one behavior per test function).
-
-## Code of Conduct
-
-This project follows `CODE_OF_CONDUCT.md`.
+- Add a line to the `Unreleased` section of `CHANGELOG.md` for every change
+  to the public API or to a validation rule. Name the type or function, say
+  what changed and cite the spec section. Say when the change breaks code
+  written for an earlier version.
