@@ -54,9 +54,10 @@ func (c ChargingProfileKindType) String() string {
 // ParseChargingProfileKindType("Absolute") returns ChargingProfileKindAbsolute,
 // but ParseChargingProfileKindType("absolute") returns an error.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if:
-//   - input is not one of the ChargingProfileKindType values of section 7.9.
-//     This includes an empty input.
+// It returns a *ValidationError that wraps:
+//   - ErrEmptyValue if input is empty.
+//   - ErrInvalidValue if input is any other text that is not one of the
+//     ChargingProfileKindType values of section 7.9.
 func ParseChargingProfileKindType(input string) (ChargingProfileKindType, error) {
 	return parseEnum[ChargingProfileKindType](input, "ChargingProfileKindType", "7.9")
 }

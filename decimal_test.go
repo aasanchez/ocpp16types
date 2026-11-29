@@ -57,7 +57,6 @@ func TestNewDecimal_Invalid(t *testing.T) {
 	t.Parallel()
 
 	tests := []string{
-		"",
 		"-",
 		"+",
 		".",
@@ -90,6 +89,29 @@ func TestNewDecimal_Invalid(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestNewDecimal_Empty(t *testing.T) {
+	t.Parallel()
+
+	decimal, err := NewDecimal("")
+	if errors.Is(err, ErrInvalidValue) {
+		t.Errorf("NewDecimal(\"\") error = %v, want no ErrInvalidValue", err)
+	}
+
+	if decimal != (Decimal{}) {
+		t.Errorf("NewDecimal(\"\") = %v, want zero value on error", decimal)
+	}
+
+	requireValidationError(t, err, ValidationError{
+		Field: "",
+		Type:  "decimal",
+		Value: "",
+		Rule: "decimal notation: an optional sign, digits, and an optional " +
+			"decimal point followed by digits",
+		Section: "",
+		Err:     ErrEmptyValue,
+	})
 }
 
 func TestNewDecimal_ErrorMessage(t *testing.T) {

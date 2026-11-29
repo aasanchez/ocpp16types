@@ -109,6 +109,13 @@ The new names use the spelling of the spec.
   constructor reports every failing rule, joined with `errors.Join`, not only
   the first. The error text has a new format. It never contains the rejected
   value, only its length in bytes.
+- **Empty input.** One rule for every constructor and `Parse` function: an
+  empty input where the spec does not allow an empty value wraps
+  `ErrEmptyValue`, and any other wrong input wraps `ErrInvalidValue`.
+  `NewDecimal("")`, every `Parse<Enum>("")` (sections 7.2 to 7.49) and an
+  optional enumeration field of `SampledValue` (7.43) or `ChargingProfile`
+  (7.8) that points to `""` now wrap `ErrEmptyValue`. Before this change they
+  wrapped `ErrInvalidValue`. A CiString can still be empty (7.15 to 7.19).
 - **`Integer`.** Accepts the full signed 32-bit range, -2147483648 to
   2147483647. v0.1.0 accepted only 0 to 65535. Field rules, such as
   `stackLevel` >= 0 (7.8), are checked on the field.

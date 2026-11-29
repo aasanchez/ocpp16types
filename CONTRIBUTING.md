@@ -99,7 +99,12 @@ an ad-hoc `fmt.Errorf` or `errors.New` error from a constructor.
   rules of one field: a CiString that is too long and not printable ASCII
   reports both rules.
 
-- Build the error with `invalidValue`, `emptyValue` or `invalidEnum`. Set
+- Use one rule for empty input: an empty input where the spec does not allow
+  an empty value wraps `ErrEmptyValue` (`emptyValue`, or `emptyEnum` for an
+  enumeration). Any other wrong input wraps `ErrInvalidValue`. Check for the
+  empty input first, so that it never reaches the `ErrInvalidValue` path.
+- Build the error with `invalidValue`, `emptyValue`, `invalidEnum` or
+  `emptyEnum`. Set
   `Type` to the OCPP type name, `Rule` to the spec wording of the rule, and
   `Section` to the section that states it. When the rule does not come from
   the spec (for example RFC 3339), leave `Section` empty and name the source

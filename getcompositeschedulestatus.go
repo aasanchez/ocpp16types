@@ -50,9 +50,10 @@ func (g GetCompositeScheduleStatus) String() string {
 // GetCompositeScheduleStatusAccepted, but
 // ParseGetCompositeScheduleStatus("accepted") returns an error.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if:
-//   - input is not one of the GetCompositeScheduleStatus values of section
-//     7.26. This includes an empty input.
+// It returns a *ValidationError that wraps:
+//   - ErrEmptyValue if input is empty.
+//   - ErrInvalidValue if input is any other text that is not one of the
+//     GetCompositeScheduleStatus values of section 7.26.
 func ParseGetCompositeScheduleStatus(input string) (GetCompositeScheduleStatus, error) {
 	return parseEnum[GetCompositeScheduleStatus](input, "GetCompositeScheduleStatus", "7.26")
 }

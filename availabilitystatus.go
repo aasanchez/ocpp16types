@@ -52,9 +52,10 @@ func (a AvailabilityStatus) String() string {
 // ParseAvailabilityStatus("Accepted") returns AvailabilityStatusAccepted, but
 // ParseAvailabilityStatus("accepted") returns an error.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if:
-//   - input is not one of the AvailabilityStatus values of section 7.3. This
-//     includes an empty input.
+// It returns a *ValidationError that wraps:
+//   - ErrEmptyValue if input is empty.
+//   - ErrInvalidValue if input is any other text that is not one of the
+//     AvailabilityStatus values of section 7.3.
 func ParseAvailabilityStatus(input string) (AvailabilityStatus, error) {
 	return parseEnum[AvailabilityStatus](input, "AvailabilityStatus", "7.3")
 }

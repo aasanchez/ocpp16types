@@ -69,9 +69,10 @@ func (f FirmwareStatus) String() string {
 // returns FirmwareStatusDownloaded, but ParseFirmwareStatus("downloaded")
 // returns an error.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if:
-//   - input is not one of the FirmwareStatus values of section 7.25. This
-//     includes an empty input.
+// It returns a *ValidationError that wraps:
+//   - ErrEmptyValue if input is empty.
+//   - ErrInvalidValue if input is any other text that is not one of the
+//     FirmwareStatus values of section 7.25.
 func ParseFirmwareStatus(input string) (FirmwareStatus, error) {
 	return parseEnum[FirmwareStatus](input, "FirmwareStatus", "7.25")
 }

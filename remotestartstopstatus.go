@@ -52,9 +52,10 @@ func (r RemoteStartStopStatus) String() string {
 // ParseRemoteStartStopStatus("Accepted") returns RemoteStartStopStatusAccepted,
 // but ParseRemoteStartStopStatus("accepted") returns an error.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if:
-//   - input is not one of the RemoteStartStopStatus values of section 7.39.
-//     This includes an empty input.
+// It returns a *ValidationError that wraps:
+//   - ErrEmptyValue if input is empty.
+//   - ErrInvalidValue if input is any other text that is not one of the
+//     RemoteStartStopStatus values of section 7.39.
 func ParseRemoteStartStopStatus(input string) (RemoteStartStopStatus, error) {
 	return parseEnum[RemoteStartStopStatus](input, "RemoteStartStopStatus", "7.39")
 }

@@ -45,9 +45,10 @@ func (v ValueFormat) String() string {
 // input is not trimmed. For example, ParseValueFormat("Raw") returns
 // ValueFormatRaw, but ParseValueFormat("raw") returns an error.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if:
-//   - input is not one of the ValueFormat values of section 7.49. This
-//     includes an empty input.
+// It returns a *ValidationError that wraps:
+//   - ErrEmptyValue if input is empty.
+//   - ErrInvalidValue if input is any other text that is not one of the
+//     ValueFormat values of section 7.49.
 func ParseValueFormat(input string) (ValueFormat, error) {
 	return parseEnum[ValueFormat](input, "ValueFormat", "7.49")
 }

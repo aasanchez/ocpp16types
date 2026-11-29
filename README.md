@@ -268,7 +268,14 @@ Every constructor returns its validation failures as `*ValidationError`. Each on
 | `Value` | Rejected value as text, exactly as received. Not part of the error text (see below). | `8.15` |
 | `Rule` | Rule that the value breaks, in the spec wording where the spec states it | `Accepts at most one digit fraction (e.g. 8.1)` |
 | `Section` | Section of OCPP 1.6 Edition 2 that states the rule. Empty when the rule comes from another source, such as RFC 3339. | `7.14` |
-| `Err` | `ErrInvalidValue` or `ErrEmptyValue` | `ErrInvalidValue` |
+| `Err` | `ErrEmptyValue` or `ErrInvalidValue` (see the rule below) | `ErrInvalidValue` |
+
+One rule decides which sentinel error wraps the failure:
+
+- `ErrEmptyValue`: the input is empty and the spec does not allow an empty value. Examples: `NewDateTime("")`, `NewDecimal("")`, `ParseChargePointStatus("")`, and a required class field that is not set, such as the `status` of `IdTagInfo` (7.27).
+- `ErrInvalidValue`: any other input that breaks a rule of the spec.
+
+A CiString can be empty (7.15 to 7.19), so `NewCiString20Type("")` returns no error.
 
 ```go
 limit, _ := types.NewDecimal("8.15")
@@ -294,7 +301,7 @@ The error text (`err.Error()`) never includes the rejected value. It gives the l
 A constructor that checks many rules, such as `NewChargingProfile`, joins one error for each rule that fails. `types.ValidationErrors(err)` returns all of them, in order.
 
 ```go
-_, err = types.NewDateTime("")
+_, err = types.ParseChargePointStatus("")
 if errors.Is(err, types.ErrEmptyValue) {
     // handle empty input
 }

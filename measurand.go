@@ -171,9 +171,10 @@ func (m Measurand) String() string {
 // MeasurandCurrentExport, but ParseMeasurand("current.export") returns an
 // error.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if:
-//   - input is not one of the Measurand values of section 7.31. This includes
-//     an empty input.
+// It returns a *ValidationError that wraps:
+//   - ErrEmptyValue if input is empty.
+//   - ErrInvalidValue if input is any other text that is not one of the
+//     Measurand values of section 7.31.
 func ParseMeasurand(input string) (Measurand, error) {
 	return parseEnum[Measurand](input, "Measurand", "7.31")
 }

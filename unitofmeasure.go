@@ -87,9 +87,10 @@ func (u UnitOfMeasure) String() string {
 // input is not trimmed. For example, ParseUnitOfMeasure("Wh") returns
 // UnitOfMeasureWh, but ParseUnitOfMeasure("wh") returns an error.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if:
-//   - input is not one of the UnitOfMeasure values of section 7.45. This
-//     includes an empty input.
+// It returns a *ValidationError that wraps:
+//   - ErrEmptyValue if input is empty.
+//   - ErrInvalidValue if input is any other text that is not one of the
+//     UnitOfMeasure values of section 7.45.
 func ParseUnitOfMeasure(input string) (UnitOfMeasure, error) {
 	return parseEnum[UnitOfMeasure](input, "UnitOfMeasure", "7.45")
 }

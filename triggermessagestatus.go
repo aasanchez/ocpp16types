@@ -53,9 +53,10 @@ func (t TriggerMessageStatus) String() string {
 // ParseTriggerMessageStatus("Accepted") returns TriggerMessageStatusAccepted,
 // but ParseTriggerMessageStatus("accepted") returns an error.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if:
-//   - input is not one of the TriggerMessageStatus values of section 7.44.
-//     This includes an empty input.
+// It returns a *ValidationError that wraps:
+//   - ErrEmptyValue if input is empty.
+//   - ErrInvalidValue if input is any other text that is not one of the
+//     TriggerMessageStatus values of section 7.44.
 func ParseTriggerMessageStatus(input string) (TriggerMessageStatus, error) {
 	return parseEnum[TriggerMessageStatus](input, "TriggerMessageStatus", "7.44")
 }

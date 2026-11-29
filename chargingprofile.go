@@ -111,7 +111,8 @@ type ChargingProfile struct {
 //   - ChargingProfileKind is "Required" and is a ChargingProfileKindType
 //     value (section 7.9). An empty kind wraps ErrEmptyValue.
 //   - RecurrencyKind, when set, is a RecurrencyKindType value
-//     (section 7.37).
+//     (section 7.37). A RecurrencyKind that points to an empty string
+//     wraps ErrEmptyValue.
 //   - ChargingSchedule is "Required" (1..1). The zero value
 //     ChargingSchedule{} fails with errors that wrap ErrEmptyValue, with
 //     a Field that starts with "chargingSchedule.". A schedule from

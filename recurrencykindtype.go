@@ -52,9 +52,10 @@ func (r RecurrencyKindType) String() string {
 // ParseRecurrencyKindType("Daily") returns RecurrencyKindDaily, but
 // ParseRecurrencyKindType("daily") returns an error.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if:
-//   - input is not one of the RecurrencyKindType values of section 7.37. This
-//     includes an empty input.
+// It returns a *ValidationError that wraps:
+//   - ErrEmptyValue if input is empty.
+//   - ErrInvalidValue if input is any other text that is not one of the
+//     RecurrencyKindType values of section 7.37.
 func ParseRecurrencyKindType(input string) (RecurrencyKindType, error) {
 	return parseEnum[RecurrencyKindType](input, "RecurrencyKindType", "7.37")
 }

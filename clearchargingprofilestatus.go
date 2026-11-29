@@ -50,9 +50,10 @@ func (c ClearChargingProfileStatus) String() string {
 // ClearChargingProfileStatusAccepted, but
 // ParseClearChargingProfileStatus("accepted") returns an error.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if:
-//   - input is not one of the ClearChargingProfileStatus values of section
-//     7.21. This includes an empty input.
+// It returns a *ValidationError that wraps:
+//   - ErrEmptyValue if input is empty.
+//   - ErrInvalidValue if input is any other text that is not one of the
+//     ClearChargingProfileStatus values of section 7.21.
 func ParseClearChargingProfileStatus(input string) (ClearChargingProfileStatus, error) {
 	return parseEnum[ClearChargingProfileStatus](input, "ClearChargingProfileStatus", "7.21")
 }

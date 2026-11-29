@@ -7,16 +7,22 @@ import (
 )
 
 var (
-	// ErrEmptyValue is the sentinel error for a required value that is
-	// empty, for example an empty dateTime (section 3.15). Use errors.Is to
-	// check for it.
+	// ErrEmptyValue is the sentinel error for an empty value where the
+	// spec does not allow an empty value. For example, an empty dateTime
+	// (section 3.15), an empty decimal, the empty string given to a
+	// Parse<Enum> function, or a required class field that is not set,
+	// such as the status of IdTagInfo (section 7.27). Every constructor and
+	// Parse function follows this rule: an empty input that is not allowed
+	// wraps ErrEmptyValue, never ErrInvalidValue. A CiString can be empty
+	// (sections 7.15 to 7.19), so NewCiString20Type("") returns no error.
+	// Use errors.Is to check for it.
 	ErrEmptyValue = errors.New("value cannot be empty")
 
-	// ErrInvalidValue is the sentinel error for a value that breaks a rule
-	// of the OCPP 1.6 spec, for example a CiString that is too long
-	// (sections 7.15 to 7.19) or a value that is not in an enumeration. The
-	// godoc of each constructor lists the rules it checks and the spec
-	// section of each rule. Use errors.Is to check for it.
+	// ErrInvalidValue is the sentinel error for a value that is not empty
+	// and breaks a rule of the OCPP 1.6 spec, for example a CiString that
+	// is too long (sections 7.15 to 7.19) or a value that is not in an
+	// enumeration. The godoc of each constructor lists the rules it checks
+	// and the spec section of each rule. Use errors.Is to check for it.
 	ErrInvalidValue = errors.New("invalid value")
 )
 
@@ -207,14 +213,21 @@ func emptyValue(field, ocppType, rule, section string) *ValidationError {
 	}
 }
 
+// emptyEnum returns a *ValidationError that wraps ErrEmptyValue for an
+// empty value of the enumeration ocppType, defined in the given spec
+// section. The empty string is not a value of any enumeration.
+func emptyEnum(field, ocppType, section string) *ValidationError {
+	return emptyValue(field, ocppType, enumRule(ocppType), section)
+}
+
+// enumRule returns the rule that a value of the enumeration ocppType
+// breaks when it is not one of the values of ocppType.
+func enumRule(ocppType string) string {
+	return "not a value of the " + ocppType + " enumeration"
+}
+
 // invalidEnum returns a *ValidationError for a value that is not one of the
 // values of the enumeration ocppType, defined in the given spec section.
 func invalidEnum(field, ocppType, value, section string) *ValidationError {
-	return invalidValue(
-		field,
-		ocppType,
-		value,
-		"not a value of the "+ocppType+" enumeration",
-		section,
-	)
+	return invalidValue(field, ocppType, value, enumRule(ocppType), section)
 }

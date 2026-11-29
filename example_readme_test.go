@@ -173,7 +173,7 @@ func Example_readmeChargingRate() {
 // Example_readmeErrors mirrors the README section
 // "Error Handling with Sentinel Errors".
 func Example_readmeErrors() {
-	_, err := types.NewDateTime("")
+	_, err := types.ParseChargePointStatus("")
 	if errors.Is(err, types.ErrEmptyValue) {
 		fmt.Println("empty input")
 	}

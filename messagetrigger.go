@@ -66,9 +66,10 @@ func (m MessageTrigger) String() string {
 // MessageTriggerBootNotification, but ParseMessageTrigger("bootnotification")
 // returns an error.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if:
-//   - input is not one of the MessageTrigger values of section 7.32. This
-//     includes an empty input.
+// It returns a *ValidationError that wraps:
+//   - ErrEmptyValue if input is empty.
+//   - ErrInvalidValue if input is any other text that is not one of the
+//     MessageTrigger values of section 7.32.
 func ParseMessageTrigger(input string) (MessageTrigger, error) {
 	return parseEnum[MessageTrigger](input, "MessageTrigger", "7.32")
 }
