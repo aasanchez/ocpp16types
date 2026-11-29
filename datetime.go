@@ -48,6 +48,13 @@ const (
 	// leapSecond is second 60, which ISO 8601 and RFC 3339 allow for a
 	// leap second. time.Time cannot hold it.
 	leapSecond = "60"
+	// lastSecond replaces a leap second for the range check of time.Parse,
+	// which rejects second 60.
+	lastSecond = "59"
+	// leapSecondHour and leapSecondMinute are the UTC hour and minute of a
+	// leap second: 23:59:60 UTC (RFC 3339 section 5.7).
+	leapSecondHour   = 23
+	leapSecondMinute = 59
 )
 
 // DateTime is an OCPP 1.6 dateTime value: a point in time written in
@@ -110,10 +117,17 @@ type DateTime struct {
 //     nanosecond, or if the value in UTC falls outside the years 0000 to
 //     9999 (an RFC 3339 year has four digits, so String could not write
 //     it).
-//   - ErrInvalidValue for a leap second (second 60, as in
+//   - ErrInvalidValue for a leap second (second 60 at 23:59 UTC, as in
 //     "2016-12-31T23:59:60Z"). ISO 8601 and RFC 3339 allow it, but
 //     time.Time cannot hold it. This is a package limit, not a spec rule:
-//     the error has no spec section.
+//     the error has no spec section. Second 60 at any other time in UTC,
+//     such as "2016-12-31T10:30:60Z", is out of range (RFC 3339 section
+//     5.7).
+//
+// NewDateTime checks the shape, the offset and the range of every field
+// before the two package limits (a leap second and a fraction finer than a
+// nanosecond). So a value with a field out of range, such as
+// "2024-02-30T23:59:60Z", always gets the range error.
 //
 // Section 3.15 asks for ISO 8601 but names no profile of it. Checking the
 // RFC 3339 profile is a package policy, taken from the official OCPP 1.6
@@ -137,6 +151,10 @@ func NewDateTime(value string) (DateTime, error) {
 		return DateTime{}, err
 	}
 
+	// time.Parse checks the range of every field first, so that a value
+	// with a field out of range, such as "2024-02-30T23:59:60Z", gets the
+	// range error, not a package limit. time.Parse rejects second 60, so
+	// the check reads a leap second as second 59.
 	timestamp, parseErr := time.Parse(time.RFC3339Nano, parts.normalized)
 	if parseErr != nil {
 		return DateTime{}, invalidValue(
@@ -148,7 +166,56 @@ func NewDateTime(value string) (DateTime, error) {
 		)
 	}
 
+	err = checkPackageLimits(value, parts, timestamp.UTC())
+	if err != nil {
+		return DateTime{}, err
+	}
+
 	return newDateTimeUTC(value, timestamp.UTC())
+}
+
+// checkPackageLimits checks the two values that RFC 3339 allows but that
+// [time.Time] cannot hold: a leap second and a fraction finer than a
+// nanosecond. It runs after the range check, so it sees only values whose
+// fields are in range. utc is the value in UTC, with a leap second read as
+// second 59.
+func checkPackageLimits(input string, parts dateTimeParts, utc time.Time) error {
+	if parts.leapSecond {
+		// RFC 3339 section 5.7 allows second 60 only for a leap second,
+		// which happens at 23:59:60 UTC.
+		if utc.Hour() != leapSecondHour || utc.Minute() != leapSecondMinute {
+			return invalidValue(
+				"",
+				dateTimeType,
+				input,
+				dateTimeProfile+": second 60 is a leap second, which "+
+					"happens only at 23:59:60 UTC",
+				dateTimeSection,
+			)
+		}
+
+		return invalidValue(
+			"",
+			dateTimeType,
+			input,
+			"package limit: time.Time cannot hold a leap second "+
+				"(second 60)",
+			"",
+		)
+	}
+
+	if parts.fractionTooFine {
+		return invalidValue(
+			"",
+			dateTimeType,
+			input,
+			"package limit: time.Time holds nanoseconds, so a "+
+				"fraction digit after the 9th must be 0",
+			"",
+		)
+	}
+
+	return nil
 }
 
 // newDateTimeUTC checks the year of a UTC value and returns the [DateTime].
@@ -176,9 +243,14 @@ func newDateTimeUTC(input string, utc time.Time) (DateTime, error) {
 
 // dateTimeParts is the result of splitDateTime.
 type dateTimeParts struct {
-	// normalized is the input with the insignificant fraction digits after
-	// the 9th removed, ready for time.Parse.
+	// normalized is the input ready for time.Parse: the fraction is cut to
+	// 9 digits, and a leap second is written as second 59.
 	normalized string
+	// leapSecond reports whether the input has second 60.
+	leapSecond bool
+	// fractionTooFine reports whether the fraction has a non-zero digit
+	// after the 9th.
+	fractionTooFine bool
 }
 
 // splitDateTime checks the exact RFC 3339 shape of input, which [time.Parse]
@@ -203,23 +275,18 @@ func splitDateTime(input string) (dateTimeParts, error) {
 		return dateTimeParts{}, err
 	}
 
-	if input[secondsEnd-len(leapSecond):secondsEnd] == leapSecond {
-		return dateTimeParts{}, invalidValue(
-			"",
-			dateTimeType,
-			input,
-			"package limit: time.Time cannot hold a leap second "+
-				"(second 60)",
-			"",
-		)
-	}
+	parts := dateTimeParts{}
 
 	// RFC 3339 section 5.6 allows a lower case "t" and "z". time.Parse
 	// needs the upper case letters, and String writes them.
 	head := input[:dateSeparatorIndex] + "T" +
 		input[dateSeparatorIndex+1:secondsEnd]
 	rest := input[secondsEnd:]
-	parts := dateTimeParts{}
+
+	if head[secondsEnd-len(leapSecond):] == leapSecond {
+		parts.leapSecond = true
+		head = head[:secondsEnd-len(leapSecond)] + lastSecond
+	}
 
 	zone := rest[strings.IndexAny(rest, "Zz+-"):]
 	fraction := strings.TrimSuffix(rest, zone)
@@ -229,17 +296,8 @@ func splitDateTime(input string) (dateTimeParts, error) {
 	}
 
 	if len(fraction) > maxFractionLength {
-		if strings.Trim(fraction[maxFractionLength:], "0") != "" {
-			return dateTimeParts{}, invalidValue(
-				"",
-				dateTimeType,
-				input,
-				"package limit: time.Time holds nanoseconds, so a "+
-					"fraction digit after the 9th must be 0",
-				"",
-			)
-		}
-
+		parts.fractionTooFine =
+			strings.Trim(fraction[maxFractionLength:], "0") != ""
 		fraction = fraction[:maxFractionLength]
 	}
 

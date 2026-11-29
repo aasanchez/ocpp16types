@@ -346,10 +346,8 @@ func TestNewDateTime_LeapSecond(t *testing.T) {
 		"2016-12-31T23:59:60Z",
 		"2015-06-30T23:59:60.5Z",
 		"2017-01-01T00:59:60+01:00",
-		"2016-12-31T10:30:60Z",
 		"2024-01-15T23:59:60Z",
 		"2016-12-30T23:59:60Z",
-		"2016-12-31T23:59:60+01:00",
 		"9999-12-31T23:59:60Z",
 	}
 
@@ -363,6 +361,45 @@ func TestNewDateTime_LeapSecond(t *testing.T) {
 
 			if section := ValidationErrors(err)[0].Section; section != "" {
 				t.Errorf("package limit has no spec section, got %q", section)
+			}
+		})
+	}
+}
+
+// TestNewDateTime_RangeBeforePackageLimit checks that a value with a field
+// out of range gets the range error of section 3.15, not a package limit,
+// even when it also has second 60 or a fraction finer than a nanosecond.
+func TestNewDateTime_RangeBeforePackageLimit(t *testing.T) {
+	t.Parallel()
+
+	inputs := []string{
+		"2024-99-99T99:99:60Z",
+		"2024-02-30T23:59:60Z",
+		"2024-13-01T23:59:60Z",
+		"2024-99-99T99:99:00.1234567891Z",
+		"2024-02-30T10:30:00.1234567891Z",
+		// Second 60 is a leap second only at 23:59 UTC (RFC 3339 5.7).
+		"2016-12-31T10:30:60Z",
+		"2016-12-31T23:59:60+01:00",
+		"2016-12-31T23:58:60Z",
+	}
+
+	for _, input := range inputs {
+		t.Run(input, func(t *testing.T) {
+			t.Parallel()
+
+			_, err := NewDateTime(input)
+
+			requireInvalidDateTime(t, err)
+
+			validationErr := ValidationErrors(err)[0]
+			if validationErr.Section != dateTimeSection {
+				t.Errorf("want section %q, got %q",
+					dateTimeSection, validationErr.Section)
+			}
+
+			if strings.HasPrefix(validationErr.Rule, "package limit") {
+				t.Errorf("want a range rule, got %q", validationErr.Rule)
 			}
 		})
 	}

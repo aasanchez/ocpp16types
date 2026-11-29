@@ -18,6 +18,14 @@ links the pull request.
 
 ## [Unreleased]
 
+### Bug Fixes
+
+- `NewDateTime` checks the range of every field before the leap-second and
+  fraction package limits, so a value such as "2024-02-30T23:59:60Z" gets
+  the range error of section 3.15, not a package limit. Second 60 is a leap
+  second only at 23:59 UTC (RFC 3339 section 5.7); at any other time it is
+  out of range. ([#69])
+
 ## [1.0.0](https://github.com/aasanchez/ocpp16types/compare/v0.1.0...v1.0.0) (2026-11-29)
 
 v1.0.0 is the first stable release. `ocpp16types` holds the types of chapter 7
@@ -399,3 +407,4 @@ First tagged release.
 [#65]: https://github.com/aasanchez/ocpp16types/pull/65
 [#66]: https://github.com/aasanchez/ocpp16types/pull/66
 [#68]: https://github.com/aasanchez/ocpp16types/pull/68
+[#69]: https://github.com/aasanchez/ocpp16types/pull/69
