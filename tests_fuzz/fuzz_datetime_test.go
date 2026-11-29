@@ -11,10 +11,11 @@ import (
 
 // dateTimeShape is the RFC 3339 date-time shape that NewDateTime accepts.
 // It is written as a regular expression so the fuzzer checks the hand
-// written shape check in NewDateTime against an independent rule.
+// written shape check in NewDateTime against an independent rule. RFC 3339
+// section 5.6 allows a lower case "t" and "z".
 var dateTimeShape = regexp.MustCompile(
-	`^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}` +
-		`(\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$`,
+	`^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}` +
+		`(\.[0-9]+)?([Zz]|[+-][0-9]{2}:[0-9]{2})$`,
 )
 
 func FuzzDateTime(f *testing.F) {
@@ -36,6 +37,7 @@ func FuzzDateTime(f *testing.F) {
 	f.Add("2016-12-31T10:30:60Z")
 	f.Add("2024-01-15T10:30:00.1234567890000Z")
 	f.Add("2024-01-15T10:30:00.1234567891Z")
+	f.Add("2024-01-15t10:30:00z")
 
 	f.Fuzz(func(t *testing.T, s string) {
 		if len(s) > maxFuzzStringLen {

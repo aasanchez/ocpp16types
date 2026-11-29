@@ -122,11 +122,22 @@ func (e *ValidationError) Error() string {
 
 // byteCount returns n as "1 byte" or "N bytes".
 func byteCount(n int) string {
+	return countOf(n, "byte")
+}
+
+// itemCount returns n as "1 item" or "N items". String on a class uses it
+// to print the length of a list.
+func itemCount(n int) string {
+	return countOf(n, "item")
+}
+
+// countOf returns n followed by noun, with an "s" unless n is 1.
+func countOf(n int, noun string) string {
 	if n == 1 {
-		return "1 byte"
+		return "1 " + noun
 	}
 
-	return strconv.Itoa(n) + " bytes"
+	return strconv.Itoa(n) + " " + noun + "s"
 }
 
 // Unwrap returns Err, so that errors.Is(err, ErrInvalidValue) and
@@ -217,7 +228,12 @@ func emptyValue(field, ocppType, rule, section string) *ValidationError {
 // empty value of the enumeration ocppType, defined in the given spec
 // section. The empty string is not a value of any enumeration.
 func emptyEnum(field, ocppType, section string) *ValidationError {
-	return emptyValue(field, ocppType, enumRule(ocppType), section)
+	return emptyValue(
+		field,
+		ocppType,
+		"the empty string is not a value of the "+ocppType+" enumeration",
+		section,
+	)
 }
 
 // enumRule returns the rule that a value of the enumeration ocppType

@@ -304,10 +304,10 @@ func (c ChargingProfile) ChargingProfileId() Integer {
 	return c.chargingProfileId
 }
 
-// TransactionId returns transactionId (section 7.8), or nil if the field is
-// absent. Spec: "Only valid if ChargingProfilePurpose is set to TxProfile,
-// the transactionId MAY be used to match the profile to a specific
-// transaction."
+// TransactionId returns a copy of transactionId (section 7.8), or nil if
+// the field is absent. Spec: "Only valid if ChargingProfilePurpose is set to
+// TxProfile, the transactionId MAY be used to match the profile to a
+// specific transaction."
 func (c ChargingProfile) TransactionId() *Integer {
 	if c.transactionId == nil {
 		return nil
@@ -337,8 +337,8 @@ func (c ChargingProfile) ChargingProfileKind() ChargingProfileKindType {
 	return c.chargingProfileKind
 }
 
-// RecurrencyKind returns recurrencyKind (section 7.8), or nil if the field
-// is absent: "Indicates the start point of a recurrence."
+// RecurrencyKind returns a copy of recurrencyKind (section 7.8), or nil if
+// the field is absent: "Indicates the start point of a recurrence."
 func (c ChargingProfile) RecurrencyKind() *RecurrencyKindType {
 	if c.recurrencyKind == nil {
 		return nil
@@ -349,9 +349,9 @@ func (c ChargingProfile) RecurrencyKind() *RecurrencyKindType {
 	return &copiedRecurrencyKind
 }
 
-// ValidFrom returns validFrom (section 7.8), or nil if the field is absent.
-// If absent, "the profile is valid as soon as it is received by the Charge
-// Point."
+// ValidFrom returns a copy of validFrom (section 7.8), or nil if the field
+// is absent. If absent, "the profile is valid as soon as it is received by
+// the Charge Point."
 func (c ChargingProfile) ValidFrom() *DateTime {
 	if c.validFrom == nil {
 		return nil
@@ -362,8 +362,9 @@ func (c ChargingProfile) ValidFrom() *DateTime {
 	return &copiedValidFrom
 }
 
-// ValidTo returns validTo (section 7.8), or nil if the field is absent. If
-// absent, "the profile is valid until it is replaced by another profile."
+// ValidTo returns a copy of validTo (section 7.8), or nil if the field is
+// absent. If absent, "the profile is valid until it is replaced by another
+// profile."
 func (c ChargingProfile) ValidTo() *DateTime {
 	if c.validTo == nil {
 		return nil

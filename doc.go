@@ -24,8 +24,9 @@
 // for each value of its section of chapter 7, an IsValid method, a String
 // method and a Parse<Type> function, for example ParseChargePointStatus.
 // The godoc of each constant quotes the spec text of its value. Parse<Type>
-// accepts only the exact, case-sensitive spelling of a value in its section
-// and returns an error that wraps ErrInvalidValue for any other input.
+// accepts only the exact, case-sensitive spelling of a value in its section.
+// The empty string returns an error that wraps ErrEmptyValue; any other text
+// that is not a value returns an error that wraps ErrInvalidValue.
 // Each constant is the full type name followed by the spec value, for
 // example ChargingProfileKindTypeAbsolute and ChargingRateUnitTypeW:
 //   - AuthorizationStatus, AvailabilityStatus, AvailabilityType
@@ -97,6 +98,8 @@
 // value. On the classes KeyValue (section 7.29) and SampledValue (section
 // 7.43), Value is the accessor of the spec field named value, like every
 // other field accessor: it returns *CiString500Type and string (String).
+// Decimal has no Value method, because the field type decimal has no exact
+// Go type: String returns the exact value and Float64 converts it.
 //
 // Case insensitive comparison: a CiString is a "Case Insensitive String"
 // (section 2.2), and section 7.28 says an IdToken "is a case insensitive
@@ -150,8 +153,9 @@
 // form of the same value: DateTime stores the same point in time in UTC
 // (fraction digits after the 9th must be zeros, so no value is rounded), and
 // Decimal stores the same number without a plus sign or redundant zeros
-// ("+08.10" becomes "8.1"). Decimal.Float64 returns an error instead of a
-// different number when the value is outside the float64 range.
+// ("+08.10" becomes "8.1"). Decimal.Float64 returns the nearest float64,
+// and an error instead of an infinity or 0 when the value is outside the
+// float64 range.
 //
 // Cost and size: the spec states no maximum length for the lists
 // chargingSchedulePeriod (7.13) and sampledValue (7.33), or for the String

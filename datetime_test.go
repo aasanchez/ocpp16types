@@ -245,6 +245,36 @@ func TestDateTime_String(t *testing.T) {
 	}
 }
 
+func TestNewDateTime_LowerCaseLetters(t *testing.T) {
+	t.Parallel()
+
+	// RFC 3339 section 5.6 allows a lower case "t" and "z". String writes
+	// them in upper case.
+	tests := map[string]string{
+		"2024-01-15t10:30:00Z":            "2024-01-15T10:30:00Z",
+		"2024-01-15T10:30:00z":            "2024-01-15T10:30:00Z",
+		"2024-01-15t10:30:00z":            "2024-01-15T10:30:00Z",
+		"2024-01-15t10:30:00.5z":          "2024-01-15T10:30:00.5Z",
+		"2024-01-15t15:30:00+05:00":       "2024-01-15T10:30:00Z",
+		"2024-01-15t10:30:00.1000000000z": "2024-01-15T10:30:00.1Z",
+	}
+
+	for input, want := range tests {
+		t.Run(input, func(t *testing.T) {
+			t.Parallel()
+
+			dateTime, err := NewDateTime(input)
+			if err != nil {
+				t.Fatalf(errUnexpectedFmt, err)
+			}
+
+			if got := dateTime.String(); got != want {
+				t.Errorf(ErrorMethodMismatch, "DateTime.String()", got, want)
+			}
+		})
+	}
+}
+
 func TestNewDateTime_StrictShape(t *testing.T) {
 	t.Parallel()
 
@@ -261,8 +291,8 @@ func TestNewDateTime_StrictShape(t *testing.T) {
 		"2024-01-15T10:30:00.123",
 		"2024-01-15T10:30:00",
 		"2024-01-15 10:30:00Z",
-		"2024-01-15t10:30:00Z",
-		"2024-01-15T10:30:00z",
+		"2024-01-15x10:30:00Z",
+		"2024-01-15T10:30:00x",
 		"2024-01-15T10:30:00+0100",
 		"2024-01-15T10:30:00+01",
 		"2024-01-15T10:30:00+1:00",

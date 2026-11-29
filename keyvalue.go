@@ -64,8 +64,8 @@ func (k KeyValue) Readonly() bool {
 }
 
 // Value returns a copy of the spec field value (section 7.29), not the whole
-// KeyValue. It returns nil if the field is absent. Spec: "If key is known but
-// not set, this field may be absent."
+// KeyValue, or nil if the field is absent. Spec: "If key is known but not
+// set, this field may be absent."
 //
 // Value is the accessor of the field named value, like Key and Readonly for
 // the other fields. It returns the field in its spec type, *CiString500Type.

@@ -33,8 +33,8 @@ type ChargingSchedulePeriodFields struct {
 	// NumberPhases is numberPhases, integer, 0..1. Spec: "Optional. The
 	// number of phases that can be used for charging. If a number of phases
 	// is needed, numberPhases=3 will be assumed unless another number is
-	// given." The spec states no range for this field. Use nil when the
-	// field is absent.
+	// given." The spec states no range for this field. Set it to nil to
+	// leave the field absent.
 	NumberPhases *Integer
 }
 
@@ -117,17 +117,18 @@ func (c ChargingSchedulePeriod) StartPeriod() Integer {
 	return c.startPeriod
 }
 
-// Limit returns the charging rate limit during this period, in the
-// chargingRateUnit of the schedule (OCPP 1.6 section 7.14). It has at most
-// one fraction digit.
+// Limit returns limit (section 7.14): "Charging rate limit during the
+// schedule period, in the applicable chargingRateUnit". It has at most one
+// fraction digit.
 func (c ChargingSchedulePeriod) Limit() Decimal {
 	return c.limit
 }
 
-// NumberPhases returns the number of phases that can be used for charging,
-// or nil if the field is absent. When it is absent and a number of phases is
-// needed, numberPhases=3 will be assumed (OCPP 1.6 sections 7.12 and 7.14).
-// This package does not fill in that default.
+// NumberPhases returns a copy of numberPhases (section 7.14), or nil if the
+// field is absent: "The number of phases that can be used for charging." If
+// a number of phases is needed, "numberPhases=3 will be assumed unless
+// another number is given" (sections 7.12 and 7.14). This package does not
+// fill in that default.
 func (c ChargingSchedulePeriod) NumberPhases() *Integer {
 	if c.numberPhases == nil {
 		return nil

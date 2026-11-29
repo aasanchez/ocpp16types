@@ -128,6 +128,8 @@ The new names use the spelling of the spec.
   optional enumeration field of `SampledValue` (7.43) or `ChargingProfile`
   (7.8) that points to `""` now wrap `ErrEmptyValue`. Before this change they
   wrapped `ErrInvalidValue`. A CiString can still be empty (7.15 to 7.19).
+  The `Rule` of that error reads "the empty string is not a value of the
+  `<Type>` enumeration".
 - **`Integer`.** Accepts the full signed 32-bit range, -2147483648 to
   2147483647. v0.1.0 accepted only 0 to 65535. Field rules, such as
   `stackLevel` >= 0 (7.8), are checked on the field.
@@ -139,6 +141,8 @@ The new names use the spelling of the spec.
   leap second (`23:59:60`) is rejected, as in v0.1.0: `time.Time` cannot
   hold it, so this is a package limit, not a spec rule. Fraction digits
   after the 9th must be `0`; v0.1.0 cut them silently.
+  The letters `t` and `z` can be lower case, as RFC 3339 section 5.6
+  allows; `String` writes them in upper case.
 - **CiString types (7.15 to 7.19, errata v4.0 items 3.58 to 3.62).** Accept an
   empty value. v0.1.0 returned `ErrEmptyValue`.
 - **`SampledValue.value` (7.43, 2.2).** Is a `String`, not a `CiString500Type`.
@@ -146,7 +150,8 @@ The new names use the spelling of the spec.
   printable ASCII (32 to 126).
 - **`ChargingSchedulePeriod` (7.14).** `numberPhases` is no longer limited to
   1 to 3. A negative `limit` is accepted. `limit` must have at most one
-  fraction digit. NaN and infinity are rejected.
+  fraction digit. `limit` is a `Decimal` built from text, so it cannot hold
+  NaN or infinity.
 - **`ChargingSchedule` (7.13, errata v4.0 item 4.17).** The `startPeriod` of
   the first period must be 0. `minChargingRate` follows the same rules as
   `limit`.
@@ -161,8 +166,9 @@ The new names use the spelling of the spec.
   field names, in spec order, for example
   `ChargingSchedulePeriod{startPeriod: 0, limit: 16}`. v0.1.0 mixed Go names
   (`Status`) and short names (`Id`, `Purpose`, `RateUnit`, `Periods`).
-  `ChargingProfile` now also prints its `chargingSchedule`. The format is for
-  debugging and may change; do not parse it.
+  `ChargingProfile` now also prints its `chargingSchedule`. A list prints its
+  length, as `[1 item]` or `[2 items]`. The format is for debugging and may
+  change; do not parse it.
 - **Class fields.** A class constructor checks a class field that no
   constructor built, such as `ChargingSchedule{}` or `&IdTagInfo{}`, and
   reports each failing rule with a path such as
@@ -216,6 +222,20 @@ The new names use the spelling of the spec.
   type (for example `NewDateTime(value string)` and
   `NewIdToken(value CiString20Type)`), `input` in `Parse<Type>` and
   `fields` in a class constructor. Receivers are one letter.
+- `AGENTS.md` lists the tools, the commands and the rules of the project for
+  people and coding agents. CONTRIBUTING.md pointed to it before it existed.
+- The godoc of every class field accessor starts "X returns x (section N)"
+  and says "a copy of" and "or nil if the field is absent" where they apply.
+  `godoc_spec_test.go` checks it.
+- doc.go, README and CONTRIBUTING say that `Decimal` has no `Value()`:
+  `String()` returns the exact value and `Float64()` converts it.
+- The `NewDecimal` godoc and `Rule` say that "5." and ".5" are decimal
+  notation, as the code always accepted (the lexical form of `xs:decimal`).
+- README: build a `DateTime` from a `time.Time` with
+  `t.UTC().Format(time.RFC3339Nano)`. Without `UTC()`, an offset with
+  seconds is cut to minutes and the point in time moves.
+- `./tests_fuzz` builds only with the `fuzz` tag, so it is no longer a
+  package of the module.
 
 ## [0.1.0] - 2026-03-29
 

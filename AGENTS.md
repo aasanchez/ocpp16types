@@ -1,0 +1,62 @@
+# AGENTS.md
+
+This file is for people and coding agents who change `ocpp16types`. It lists
+the tools you need, the commands to run and the rules of the project.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains each rule in detail.
+
+## What this package is
+
+`ocpp16types` holds the types of chapter 7 (Types) of OCPP 1.6 Edition 2, with
+errata v4.0. It holds nothing else:
+
+- Message fields and their rules (chapter 6, for example `connectorId >= 0`)
+  belong to the message package, `ocpp16messages`.
+- JSON encoding, schemas and other transport rules belong to the OCPP-J
+  (1.6J) library.
+
+## Prerequisites
+
+- Go 1.26 or later (the minimum in `go.mod`).
+- `make` and `git`.
+- For `make lint`: [golangci-lint](https://golangci-lint.run/) v2 and
+  [staticcheck](https://staticcheck.dev/).
+- For `make format`: [gci](https://github.com/daixiang0/gci),
+  [gofumpt](https://github.com/mvdan/gofumpt),
+  [golines](https://github.com/segmentio/golines) and
+  [ripgrep](https://github.com/BurntSushi/ripgrep) (`rg`).
+
+`make api-diff` and `make release-check` download their tools with `go run`.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `make test` | Unit and example tests with coverage (target: 100%) |
+| `make test-race` | All tests with the race detector |
+| `make test-fuzz` | Fuzzers in `./tests_fuzz` (build tag `fuzz`) |
+| `make test-bench` | Benchmarks in `./tests_benchmark` (build tag `bench`) |
+| `make lint` | golangci-lint, go vet and staticcheck |
+| `make format` | Format the code |
+| `make api-diff` | Exported API changes compared with `origin/master` |
+
+## Rules
+
+- **Spec first.** Every rule cites its section of OCPP 1.6 Edition 2 or its
+  errata item. When the code and the spec differ, the spec wins. The spec
+  source is the repository `aasanchez/ocpp.md` (`spec.d/`).
+- **Minimal API.** Export only what the spec needs. Weigh every new exported
+  name.
+- **Report, do not decide.** Constructors return errors (`*ValidationError`
+  that wraps `ErrEmptyValue` or `ErrInvalidValue`). The package never panics,
+  logs or exits.
+- **One pattern per kind of type.** Follow CONTRIBUTING.md, "Naming",
+  "Errors" and "Godoc: cite the spec". `godoc_spec_test.go` checks the godoc.
+- **Definition of done.** A change updates the tests, examples, godoc,
+  doc.go, README and, for an API or rule change, a line under `Unreleased` in
+  CHANGELOG.md, in the same pull request.
+- **Branches** follow [Conventional Branch](https://conventionalbranch.org/):
+  `feature/`, `bugfix/`, `hotfix/`, `release/` or `chore/`, then a short
+  description in lower case with hyphens.
+- **No AI attribution** in commits, pull requests, issues, reviews or code
+  comments.
+- **Plain language** (ISO 24495-1) in docs, godoc and error text.

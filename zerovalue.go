@@ -1,12 +1,5 @@
 package ocpp16types
 
-// enumValue is an OCPP enumeration type (chapter 7): a string type with an
-// IsValid method.
-type enumValue interface {
-	~string
-	IsValid() bool
-}
-
 // requiredEnum checks a required enumeration field of a class. It returns a
 // *ValidationError that wraps ErrEmptyValue when the field is empty, as in
 // the zero value of the class. It returns a *ValidationError that wraps
@@ -17,7 +10,7 @@ type enumValue interface {
 // The rule and section are those of the class field, for example
 // "Required" and "7.27" for status of IdTagInfo. enumSection is the section
 // of the enumeration, for example "7.2" for AuthorizationStatus.
-func requiredEnum[E enumValue](
+func requiredEnum[E enumeration](
 	field, ocppType string,
 	value E,
 	rule, section, enumSection string,

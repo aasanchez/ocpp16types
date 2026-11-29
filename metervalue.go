@@ -76,8 +76,8 @@ func (m MeterValue) SampledValue() []SampledValue {
 // The zero value MeterValue{} does not pass: it has no sampledValue, and
 // the cardinality of sampledValue is 1..* (section 7.33). For the zero
 // value, validate returns a *ValidationError for sampledValue that wraps
-// ErrEmptyValue. A constructor that takes a MeterValue calls validate to
-// reject the zero value. validate never panics.
+// ErrEmptyValue. NewMeterValue calls validate on the value it builds.
+// validate never panics.
 //
 // The timestamp of the zero value is 0001-01-01T00:00:00Z. That is a valid
 // dateTime (section 3.15), so validate does not report it.
@@ -98,12 +98,12 @@ func (m MeterValue) validate() error {
 // each field that is set, in spec order, under its spec field name.
 // Lists show only their length. For example:
 //
-//	MeterValue{timestamp: 2025-01-02T15:04:05Z, sampledValue: [1 items]}
+//	MeterValue{timestamp: 2025-01-02T15:04:05Z, sampledValue: [1 item]}
 //
 // The format may change between releases; do not parse it.
 func (m MeterValue) String() string {
 	result := "MeterValue{timestamp: " + m.timestamp.String()
-	result += fmt.Sprintf(", sampledValue: [%d items]", len(m.sampledValue))
+	result += ", sampledValue: [" + itemCount(len(m.sampledValue)) + "]"
 	result += "}"
 
 	return result

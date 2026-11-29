@@ -244,3 +244,88 @@ func TestGodoc_ConstructorsDocumentErrors(t *testing.T) {
 		}
 	}
 }
+
+// classNames returns the names of the classes of this package: every type
+// that has a <Name>Fields struct.
+func classNames(files []*ast.File) map[string]bool {
+	classes := map[string]bool{}
+
+	for _, file := range files {
+		for _, decl := range file.Decls {
+			gen, ok := decl.(*ast.GenDecl)
+			if !ok || gen.Tok != token.TYPE {
+				continue
+			}
+
+			for _, spec := range gen.Specs {
+				typeSpec, ok := spec.(*ast.TypeSpec)
+				if ok && strings.HasSuffix(typeSpec.Name.Name, "Fields") {
+					classes[strings.TrimSuffix(typeSpec.Name.Name, "Fields")] = true
+				}
+			}
+		}
+	}
+
+	return classes
+}
+
+// receiverName returns the type name of the receiver of fn.
+func receiverName(fn *ast.FuncDecl) string {
+	ident, ok := fn.Recv.List[0].Type.(*ast.Ident)
+	if !ok {
+		return ""
+	}
+
+	return ident.Name
+}
+
+// TestGodoc_AccessorsFollowOnePattern checks that the godoc of every field
+// accessor of a class starts "X returns [a copy of] x (section N)", where x
+// is the spec field name. An accessor that returns a pointer or a slice
+// says "a copy of", and one that returns a pointer says "or nil if the
+// field is absent". See CONTRIBUTING.md, "Godoc: cite the spec".
+func TestGodoc_AccessorsFollowOnePattern(t *testing.T) {
+	t.Parallel()
+
+	files := parsePackageFiles(t)
+	classes := classNames(files)
+
+	for _, file := range files {
+		for _, decl := range file.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Recv == nil || !fn.Name.IsExported() ||
+				fn.Name.Name == "String" || !classes[receiverName(fn)] {
+				continue
+			}
+
+			name := fn.Name.Name
+			field := strings.ToLower(name[:1]) + name[1:]
+			doc := strings.Join(strings.Fields(fn.Doc.Text()), " ")
+			lead := regexp.MustCompile(
+				"^" + name + ` returns (a copy of )?(the spec field )?` +
+					field + ` \(section [0-9]+\.[0-9]+\)`,
+			)
+
+			if !lead.MatchString(doc) {
+				t.Errorf("%s.%s: godoc does not start %q", receiverName(fn),
+					name, name+" returns "+field+" (section N)")
+
+				continue
+			}
+
+			result := fn.Type.Results.List[0].Type
+			_, isPointer := result.(*ast.StarExpr)
+			_, isSlice := result.(*ast.ArrayType)
+
+			if (isPointer || isSlice) && !strings.Contains(doc, "a copy of") {
+				t.Errorf("%s.%s: godoc does not say %q", receiverName(fn),
+					name, "a copy of")
+			}
+
+			if isPointer && !strings.Contains(doc, "or nil if the field") {
+				t.Errorf("%s.%s: godoc does not say %q", receiverName(fn),
+					name, "or nil if the field is absent")
+			}
+		}
+	}
+}
