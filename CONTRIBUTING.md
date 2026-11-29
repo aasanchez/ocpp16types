@@ -59,8 +59,16 @@ default in golangci-lint.)
 
 ### Errors
 
+This package enforces the spec and reports what breaks it. It never decides
+what the application does next. A constructor or `Parse<Type>` function only
+returns an error: it does not panic, log, print, exit, retry or change a
+value to make it pass. The application decides how to handle the error.
+
 Every validation failure is a `*ValidationError` (`errors.go`). Do not return
 an ad-hoc `fmt.Errorf` or `errors.New` error from a constructor.
+
+- Check every field and report every rule that fails, joined with
+  `errors.Join`. Do not stop at the first error.
 
 - Build the error with `invalidValue`, `emptyValue` or `invalidEnum`. Set
   `Type` to the OCPP type name, `Rule` to the spec wording of the rule, and
@@ -72,7 +80,6 @@ an ad-hoc `fmt.Errorf` or `errors.New` error from a constructor.
   `inField("<specFieldName>", err)`, using the spec field name. Use
   `inField("list[<i>]", err)` for a list item. This builds the full path, for
   example `chargingSchedule.chargingSchedulePeriod[0].limit`.
-- Join the errors of several fields with `errors.Join`.
 - Test the error with `requireValidationError` (`helpers_test.go`), not by
   matching the message text.
 

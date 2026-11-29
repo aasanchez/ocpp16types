@@ -1,6 +1,7 @@
 package ocpp16types
 
 import (
+	"errors"
 	"fmt"
 )
 
@@ -41,7 +42,8 @@ type ChargingSchedulePeriod struct {
 }
 
 // NewChargingSchedulePeriod creates a new ChargingSchedulePeriod from input.
-// It stops at the first field that fails and returns a *ValidationError if:
+// It checks every field and returns an error that joins one
+// *ValidationError for each rule that fails (see ValidationErrors):
 //   - StartPeriod is outside the Integer range (-2147483648 to 2147483647)
 //   - Limit is NaN or infinite
 //   - Limit has more than one fraction digit (section 7.14: "Accepts at
@@ -55,14 +57,16 @@ type ChargingSchedulePeriod struct {
 func NewChargingSchedulePeriod(
 	input ChargingSchedulePeriodInput,
 ) (ChargingSchedulePeriod, error) {
+	var errs []error
+
 	startPeriod, err := NewInteger(input.StartPeriod)
 	if err != nil {
-		return ChargingSchedulePeriod{}, inField("startPeriod", err)
+		errs = append(errs, inField("startPeriod", err))
 	}
 
 	limit, err := newChargingRate(input.Limit, "7.14")
 	if err != nil {
-		return ChargingSchedulePeriod{}, inField("limit", err)
+		errs = append(errs, inField("limit", err))
 	}
 
 	var numberPhases *Integer
@@ -70,10 +74,14 @@ func NewChargingSchedulePeriod(
 	if input.NumberPhases != nil {
 		np, err := NewInteger(*input.NumberPhases)
 		if err != nil {
-			return ChargingSchedulePeriod{}, inField("numberPhases", err)
+			errs = append(errs, inField("numberPhases", err))
+		} else {
+			numberPhases = &np
 		}
+	}
 
-		numberPhases = &np
+	if len(errs) > errCountZero {
+		return ChargingSchedulePeriod{}, errors.Join(errs...)
 	}
 
 	return ChargingSchedulePeriod{

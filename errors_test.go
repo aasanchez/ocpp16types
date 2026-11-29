@@ -274,3 +274,55 @@ func TestNewChargingProfile_ValidationErrorPaths(t *testing.T) {
 		}
 	}
 }
+
+func TestNewChargingSchedulePeriod_ReportsEveryField(t *testing.T) {
+	t.Parallel()
+
+	numberPhases := integerMax + 1
+	_, err := NewChargingSchedulePeriod(ChargingSchedulePeriodInput{
+		StartPeriod:  integerMin - 1,
+		Limit:        8.15,
+		NumberPhases: &numberPhases,
+	})
+
+	assertFields(t, err, []string{"startPeriod", "limit", "numberPhases"})
+}
+
+func TestNewAuthorizationData_ReportsEveryField(t *testing.T) {
+	t.Parallel()
+
+	expiryDate := "not a date"
+	parentIdTag := "PARENT\tTAG"
+	_, err := NewAuthorizationData(AuthorizationDataInput{
+		IdTag: "THIS-ID-TAG-IS-TOO-LONG",
+		IdTagInfo: &IdTagInfoInput{
+			Status:      "Bogus",
+			ExpiryDate:  &expiryDate,
+			ParentIdTag: &parentIdTag,
+		},
+	})
+
+	assertFields(t, err, []string{
+		"idTag",
+		"idTagInfo.status",
+		"idTagInfo.expiryDate",
+		"idTagInfo.parentIdTag",
+	})
+}
+
+// assertFields checks that err holds one *ValidationError for each field in
+// want, in order.
+func assertFields(t *testing.T, err error, want []string) {
+	t.Helper()
+
+	got := ValidationErrors(err)
+	if len(got) != len(want) {
+		t.Fatalf("ValidationErrors(%v) has %d errors, want %d", err, len(got), len(want))
+	}
+
+	for i, field := range want {
+		if got[i].Field != field {
+			t.Errorf("ValidationErrors[%d].Field = %q, want %q", i, got[i].Field, field)
+		}
+	}
+}

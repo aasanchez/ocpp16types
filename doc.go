@@ -76,7 +76,9 @@
 // rejected value (Value), the rule (Rule) and the spec section (Section),
 // and wraps ErrInvalidValue or ErrEmptyValue, so errors.Is still works. Use
 // errors.AsType or errors.As to read one error, and ValidationErrors to read
-// every error that a constructor such as NewChargingProfile joins.
+// every error that a constructor such as NewChargingProfile joins. The
+// package only reports errors: it never panics, logs, exits or changes a
+// value, so the application decides what to do.
 //
 // All types enforce validation at construction time and are designed for
 // thread-safe concurrent use with immutable fields and value receivers.
