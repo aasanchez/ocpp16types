@@ -40,3 +40,14 @@ func (c ChargingRateUnitType) IsValid() bool {
 func (c ChargingRateUnitType) String() string {
 	return string(c)
 }
+
+// ParseChargingRateUnitType returns the ChargingRateUnitType whose value is exactly input, as spelled
+// in OCPP 1.6 Edition 2, section 7.12. The match is case-sensitive and
+// input is not trimmed. For example, ParseChargingRateUnitType("W") returns
+// ChargingRateUnitTypeW, but ParseChargingRateUnitType("w") returns an error.
+//
+// ParseChargingRateUnitType returns an error that wraps ErrInvalidValue if input is not
+// one of the ChargingRateUnitType values. This includes an empty input.
+func ParseChargingRateUnitType(input string) (ChargingRateUnitType, error) {
+	return parseEnum[ChargingRateUnitType](input, "ChargingRateUnitType", "7.12")
+}

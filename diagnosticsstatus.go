@@ -34,3 +34,14 @@ func (d DiagnosticsStatus) IsValid() bool {
 func (d DiagnosticsStatus) String() string {
 	return string(d)
 }
+
+// ParseDiagnosticsStatus returns the DiagnosticsStatus whose value is exactly input, as spelled
+// in OCPP 1.6 Edition 2, section 7.24. The match is case-sensitive and
+// input is not trimmed. For example, ParseDiagnosticsStatus("Idle") returns
+// DiagnosticsStatusIdle, but ParseDiagnosticsStatus("idle") returns an error.
+//
+// ParseDiagnosticsStatus returns an error that wraps ErrInvalidValue if input is not
+// one of the DiagnosticsStatus values. This includes an empty input.
+func ParseDiagnosticsStatus(input string) (DiagnosticsStatus, error) {
+	return parseEnum[DiagnosticsStatus](input, "DiagnosticsStatus", "7.24")
+}

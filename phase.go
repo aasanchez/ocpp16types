@@ -59,3 +59,14 @@ func (p Phase) IsValid() bool {
 func (p Phase) String() string {
 	return string(p)
 }
+
+// ParsePhase returns the Phase whose value is exactly input, as spelled
+// in OCPP 1.6 Edition 2, section 7.34. The match is case-sensitive and
+// input is not trimmed. For example, ParsePhase("L1") returns
+// PhaseL1, but ParsePhase("l1") returns an error.
+//
+// ParsePhase returns an error that wraps ErrInvalidValue if input is not
+// one of the Phase values. This includes an empty input.
+func ParsePhase(input string) (Phase, error) {
+	return parseEnum[Phase](input, "Phase", "7.34")
+}

@@ -48,3 +48,14 @@ func (m MessageTrigger) IsValid() bool {
 func (m MessageTrigger) String() string {
 	return string(m)
 }
+
+// ParseMessageTrigger returns the MessageTrigger whose value is exactly input, as spelled
+// in OCPP 1.6 Edition 2, section 7.32. The match is case-sensitive and
+// input is not trimmed. For example, ParseMessageTrigger("BootNotification") returns
+// MessageTriggerBootNotification, but ParseMessageTrigger("bootnotification") returns an error.
+//
+// ParseMessageTrigger returns an error that wraps ErrInvalidValue if input is not
+// one of the MessageTrigger values. This includes an empty input.
+func ParseMessageTrigger(input string) (MessageTrigger, error) {
+	return parseEnum[MessageTrigger](input, "MessageTrigger", "7.32")
+}

@@ -30,3 +30,14 @@ func (r ResetType) IsValid() bool {
 func (r ResetType) String() string {
 	return string(r)
 }
+
+// ParseResetType returns the ResetType whose value is exactly input, as spelled
+// in OCPP 1.6 Edition 2, section 7.42. The match is case-sensitive and
+// input is not trimmed. For example, ParseResetType("Hard") returns
+// ResetTypeHard, but ParseResetType("hard") returns an error.
+//
+// ParseResetType returns an error that wraps ErrInvalidValue if input is not
+// one of the ResetType values. This includes an empty input.
+func ParseResetType(input string) (ResetType, error) {
+	return parseEnum[ResetType](input, "ResetType", "7.42")
+}

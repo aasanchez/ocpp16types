@@ -107,3 +107,14 @@ func (m Measurand) IsValid() bool {
 func (m Measurand) String() string {
 	return string(m)
 }
+
+// ParseMeasurand returns the Measurand whose value is exactly input, as spelled
+// in OCPP 1.6 Edition 2, section 7.31. The match is case-sensitive and
+// input is not trimmed. For example, ParseMeasurand("Current.Export") returns
+// MeasurandCurrentExport, but ParseMeasurand("current.export") returns an error.
+//
+// ParseMeasurand returns an error that wraps ErrInvalidValue if input is not
+// one of the Measurand values. This includes an empty input.
+func ParseMeasurand(input string) (Measurand, error) {
+	return parseEnum[Measurand](input, "Measurand", "7.31")
+}

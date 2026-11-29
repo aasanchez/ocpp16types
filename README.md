@@ -24,6 +24,7 @@ go get github.com/aasanchez/ocpp16types
 - **Printable ASCII strings (section 2.2).** The spec defines both `CiString` and `String` as "Only printable ASCII allowed". Every CiString type and every `String` field (`SampledValue.value`) rejects any character outside 32–126, including control characters and non-ASCII UTF-8.
 - **Case-insensitive comparison (sections 2.2 and 7.28).** A `CiString` is a "Case Insensitive String" and an `IdToken` "is a case insensitive string". Every CiString type and `IdToken` has an `Equal` method that ignores the case of the letters A–Z and a–z. `Value()` and `String()` keep the case as received. Use `Equal`, not `==`, to compare values: `==` is case-sensitive.
 - **Validation at construction time.** Every type is validated through a `New*` constructor. If the constructor returns without error, the value is guaranteed to be spec-compliant.
+- **Exact enumeration values.** Each enumeration has a `Parse<Type>` function that accepts only the case-sensitive spelling of a value in the spec, such as `"kWh"` for `UnitOfMeasure` (7.45). Use it for values that arrive from the other party, instead of a plain conversion such as `types.UnitOfMeasure(s)`, which accepts any string.
 - **Immutability.** All struct fields are unexported and accessed via value receivers. Constructors defensively copy pointers and slices.
 - **Thread safety.** Value receivers and immutable fields make all types safe for concurrent use without synchronization.
 - **Sentinel errors with context.** All validation failures wrap `ErrInvalidValue` or `ErrEmptyValue`, enabling `errors.Is()` checks while carrying rich diagnostic messages.
@@ -70,7 +71,7 @@ go get github.com/aasanchez/ocpp16types
 | `Measurand` | Energy.Active.Export.Register, Power.Active.Import, … (22 values) |
 | `MessageTrigger` | BootNotification, DiagnosticsStatusNotification, FirmwareStatusNotification, Heartbeat, MeterValues, StatusNotification |
 | `Phase` | L1, L2, L3, N, L1-N, L2-N, L3-N, L1-L2, L2-L3, L3-L1 |
-| `ReadingContext` | Interruption.Begin, Interruption.End, Other, Sample.Clock, Sample.Periodic, Transaction.Begin, Transaction.End |
+| `ReadingContext` | Interruption.Begin, Interruption.End, Other, Sample.Clock, Sample.Periodic, Transaction.Begin, Transaction.End, Trigger |
 | `RecurrencyKindType` | Daily, Weekly |
 | `RegistrationStatus` | Accepted, Pending, Rejected |
 | `RemoteStartStopStatus` | Accepted, Rejected (one type for RemoteStartTransaction.conf and RemoteStopTransaction.conf) |
@@ -86,6 +87,8 @@ go get github.com/aasanchez/ocpp16types
 | `ValueFormat` | Raw, SignedData |
 
 All enumerations expose an `IsValid() bool` method and a `String() string` method.
+
+Each enumeration also has a `Parse<Type>(string)` function, for example `ParseChargePointStatus`. It accepts only the exact spelling of a value in the spec section of the type. The match is case-sensitive and the input is not trimmed, so `"Accepted"` is an `AuthorizationStatus` and `"accepted"` or `" Accepted"` is not. Any other input returns an error that wraps `ErrInvalidValue` and names the type and its section.
 
 ### Composite Types
 
@@ -148,6 +151,14 @@ fmt.Println(types.NewIdToken(upper).Equal(types.NewIdToken(lower))) // true
 status := types.AuthorizationStatusAccepted
 fmt.Println(status.IsValid()) // true
 fmt.Println(status.String())  // "Accepted"
+
+// Parse a value received from the other party. Only the exact spec
+// spelling (section 7.2) is accepted.
+parsed, err := types.ParseAuthorizationStatus("Accepted")
+fmt.Println(parsed == types.AuthorizationStatusAccepted, err) // true <nil>
+
+_, err = types.ParseAuthorizationStatus("accepted")
+fmt.Println(errors.Is(err, types.ErrInvalidValue)) // true
 ```
 
 ### Building an IdTagInfo with Optional Fields
@@ -355,6 +366,7 @@ A new push to a pull request cancels the runs that are still in progress for the
 ocpp16types/
 ├── *.go                  # One file per type (source + _test.go)
 ├── doc.go                # Package-level godoc
+├── enum.go               # Shared Parse<Type> logic for enumerations
 ├── errors.go             # Sentinel errors and format strings
 ├── tests_fuzz/           # Fuzz tests (build tag: fuzz)
 ├── tests_benchmark/      # Benchmark tests

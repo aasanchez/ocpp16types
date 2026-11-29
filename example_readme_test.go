@@ -67,9 +67,19 @@ func Example_readmeEnumeration() {
 	status := types.AuthorizationStatusAccepted
 	fmt.Println(status.IsValid())
 	fmt.Println(status.String())
+
+	// Parse a value received from the other party. Only the exact spec
+	// spelling (section 7.2) is accepted.
+	parsed, err := types.ParseAuthorizationStatus("Accepted")
+	fmt.Println(parsed == types.AuthorizationStatusAccepted, err)
+
+	_, err = types.ParseAuthorizationStatus("accepted")
+	fmt.Println(errors.Is(err, types.ErrInvalidValue))
 	// Output:
 	// true
 	// Accepted
+	// true <nil>
+	// true
 }
 
 // Example_readmeIdTagInfo mirrors the README section

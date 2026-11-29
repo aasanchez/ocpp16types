@@ -59,3 +59,14 @@ func (r ReadingContext) IsValid() bool {
 func (r ReadingContext) String() string {
 	return string(r)
 }
+
+// ParseReadingContext returns the ReadingContext whose value is exactly input, as spelled
+// in OCPP 1.6 Edition 2, section 7.35. The match is case-sensitive and
+// input is not trimmed. For example, ParseReadingContext("Interruption.Begin") returns
+// ReadingContextInterruptionBegin, but ParseReadingContext("interruption.begin") returns an error.
+//
+// ParseReadingContext returns an error that wraps ErrInvalidValue if input is not
+// one of the ReadingContext values. This includes an empty input.
+func ParseReadingContext(input string) (ReadingContext, error) {
+	return parseEnum[ReadingContext](input, "ReadingContext", "7.35")
+}

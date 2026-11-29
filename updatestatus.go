@@ -39,3 +39,14 @@ func (u UpdateStatus) IsValid() bool {
 func (u UpdateStatus) String() string {
 	return string(u)
 }
+
+// ParseUpdateStatus returns the UpdateStatus whose value is exactly input, as spelled
+// in OCPP 1.6 Edition 2, section 7.47. The match is case-sensitive and
+// input is not trimmed. For example, ParseUpdateStatus("Accepted") returns
+// UpdateStatusAccepted, but ParseUpdateStatus("accepted") returns an error.
+//
+// ParseUpdateStatus returns an error that wraps ErrInvalidValue if input is not
+// one of the UpdateStatus values. This includes an empty input.
+func ParseUpdateStatus(input string) (UpdateStatus, error) {
+	return parseEnum[UpdateStatus](input, "UpdateStatus", "7.47")
+}
