@@ -206,6 +206,11 @@ type sampledValueValidation struct {
 //   - Each optional field that is set holds a value of its enumeration:
 //     Context (7.35), Format (7.49), Measurand (7.31), Phase (7.34),
 //     Location (7.30) and Unit (7.45).
+//
+// Size: Value is a String, and the spec states no maximum length for it
+// (sections 2.2 and 7.43), so NewSampledValue accepts a Value of any
+// length. Limit the size of untrusted input before you call
+// NewSampledValue, for example in the transport layer.
 func NewSampledValue(input SampledValueInput) (SampledValue, error) {
 	validated, errs := validateSampledValueInput(input)
 	if errs != nil {

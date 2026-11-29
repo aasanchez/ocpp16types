@@ -190,3 +190,75 @@ func TestNewMeterValue_Getters(t *testing.T) {
 		)
 	}
 }
+
+func TestMeterValue_SampledValueReturnsCopy(t *testing.T) {
+	t.Parallel()
+
+	meterVal, err := NewMeterValue(MeterValueInput{
+		Timestamp: testTimestamp,
+		SampledValue: []SampledValueInput{
+			{
+				Value:     testSampledValueStr,
+				Context:   nil,
+				Format:    nil,
+				Measurand: nil,
+				Phase:     nil,
+				Location:  nil,
+				Unit:      nil,
+			},
+		},
+	})
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	samples := meterVal.SampledValue()
+	samples[0] = SampledValue{}
+
+	if got := meterVal.SampledValue()[0].Value(); got != testSampledValueStr {
+		t.Errorf(
+			ErrorMethodMismatch,
+			"SampledValue()[0].Value() after a change to a copy",
+			got,
+			testSampledValueStr,
+		)
+	}
+}
+
+// TestNewMeterValue_NoSizeLimit checks that NewMeterValue adds no maximum
+// number of sampled values (section 7.33 states none) and reports one error
+// for each invalid entry.
+func TestNewMeterValue_NoSizeLimit(t *testing.T) {
+	t.Parallel()
+
+	const sampleCount = 10000
+
+	valid := make([]SampledValueInput, sampleCount)
+	invalid := make([]SampledValueInput, sampleCount)
+
+	for i := range sampleCount {
+		valid[i] = SampledValueInput{Value: testSampledValueStr}
+		invalid[i] = SampledValueInput{Value: "\x01"}
+	}
+
+	meterVal, err := NewMeterValue(MeterValueInput{
+		Timestamp:    testTimestamp,
+		SampledValue: valid,
+	})
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	if got := len(meterVal.SampledValue()); got != sampleCount {
+		t.Errorf(ErrorMethodMismatch, "len(SampledValue())", got, sampleCount)
+	}
+
+	_, err = NewMeterValue(MeterValueInput{
+		Timestamp:    testTimestamp,
+		SampledValue: invalid,
+	})
+
+	if got := len(ValidationErrors(err)); got != sampleCount {
+		t.Errorf(ErrorMethodMismatch, "len(ValidationErrors(err))", got, sampleCount)
+	}
+}

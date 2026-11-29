@@ -721,3 +721,99 @@ func TestNewChargingSchedule_NegativeDuration(t *testing.T) {
 		t.Errorf(ErrorMethodMismatch, "Duration", got, testNegativeDur)
 	}
 }
+
+func TestChargingSchedule_ChargingSchedulePeriodReturnsCopy(t *testing.T) {
+	t.Parallel()
+
+	schedule, err := NewChargingSchedule(ChargingScheduleInput{
+		Duration:         nil,
+		ChargingRateUnit: testRateUnitW,
+		ChargingSchedulePeriod: []ChargingSchedulePeriodInput{
+			{
+				StartPeriod:  testStartPeriodZero,
+				Limit:        testLimitDefault,
+				NumberPhases: nil,
+			},
+		},
+		MinChargingRate: nil,
+		StartSchedule:   nil,
+	})
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	want := schedule.ChargingSchedulePeriod()[0].Limit().String()
+
+	periods := schedule.ChargingSchedulePeriod()
+	periods[0] = ChargingSchedulePeriod{}
+
+	got := schedule.ChargingSchedulePeriod()[0].Limit().String()
+	if got != want {
+		t.Errorf(
+			ErrorMethodMismatch,
+			"ChargingSchedulePeriod()[0].Limit() after a change to a copy",
+			got,
+			want,
+		)
+	}
+}
+
+// TestNewChargingSchedule_NoSizeLimit checks that NewChargingSchedule adds
+// no maximum number of periods (section 7.13 states none) and reports one
+// error for each invalid period.
+func TestNewChargingSchedule_NoSizeLimit(t *testing.T) {
+	t.Parallel()
+
+	const (
+		periodCount  = 10000
+		invalidLimit = 8.15
+	)
+
+	valid := make([]ChargingSchedulePeriodInput, periodCount)
+	invalid := make([]ChargingSchedulePeriodInput, periodCount)
+
+	for i := range periodCount {
+		valid[i] = ChargingSchedulePeriodInput{
+			StartPeriod:  i,
+			Limit:        testLimitDefault,
+			NumberPhases: nil,
+		}
+		invalid[i] = ChargingSchedulePeriodInput{
+			StartPeriod:  i,
+			Limit:        invalidLimit,
+			NumberPhases: nil,
+		}
+	}
+
+	schedule, err := NewChargingSchedule(ChargingScheduleInput{
+		Duration:               nil,
+		ChargingRateUnit:       testRateUnitW,
+		ChargingSchedulePeriod: valid,
+		MinChargingRate:        nil,
+		StartSchedule:          nil,
+	})
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	if got := len(schedule.ChargingSchedulePeriod()); got != periodCount {
+		t.Errorf(
+			ErrorMethodMismatch,
+			"len(ChargingSchedulePeriod())",
+			got,
+			periodCount,
+		)
+	}
+
+	_, err = NewChargingSchedule(ChargingScheduleInput{
+		Duration:               nil,
+		ChargingRateUnit:       testRateUnitW,
+		ChargingSchedulePeriod: invalid,
+		MinChargingRate:        nil,
+		StartSchedule:          nil,
+	})
+
+	if got := len(ValidationErrors(err)); got != periodCount {
+		t.Errorf(ErrorMethodMismatch, "len(ValidationErrors(err))", got, periodCount)
+	}
+}

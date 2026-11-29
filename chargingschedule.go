@@ -100,6 +100,16 @@ type ChargingSchedule struct {
 // OCPP 1.6 section 7.13 defines minChargingRate as a decimal and states no
 // minimum value, so a negative minChargingRate is accepted. NaN and infinite
 // values are rejected because they are not decimal numbers.
+//
+// Size: section 7.13 states no maximum number of periods, so
+// NewChargingSchedule accepts a list of any length. It checks every period
+// and reports one *ValidationError for each rule that fails, so time,
+// memory and the number of errors grow with the length of the list. The
+// configuration key ChargingScheduleMaxPeriods (section 9.4.3) gives the
+// "Maximum number of periods that may be defined per ChargingSchedule."
+// That limit is a Charge Point setting, not a rule of the type, so
+// NewChargingSchedule does not check it. Limit the size of untrusted input
+// before you call NewChargingSchedule, for example in the transport layer.
 func NewChargingSchedule(
 	input ChargingScheduleInput,
 ) (ChargingSchedule, error) {
@@ -262,6 +272,13 @@ func (c ChargingSchedule) ChargingRateUnit() ChargingRateUnitType {
 // ChargingSchedulePeriod returns a copy of chargingSchedulePeriod
 // (section 7.13): "List of ChargingSchedulePeriod elements defining maximum
 // power or current usage over time."
+//
+// Each call allocates and copies the whole list, so one call costs time and
+// memory in proportion to the number of periods. Call it once and keep the
+// result. Do not call it for each index in a loop: that costs time in
+// proportion to the square of the number of periods. The copy keeps the
+// ChargingSchedule immutable: a change to the returned slice does not
+// change the ChargingSchedule.
 func (c ChargingSchedule) ChargingSchedulePeriod() []ChargingSchedulePeriod {
 	if c.chargingSchedulePeriod == nil {
 		return nil
