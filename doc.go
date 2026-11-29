@@ -78,7 +78,10 @@
 // errors.AsType or errors.As to read one error, and ValidationErrors to read
 // every error that a constructor such as NewChargingProfile joins. The
 // package only reports errors: it never panics, logs, exits or changes a
-// value, so the application decides what to do. Two types store one
+// value, so the application decides what to do. The error text
+// (Error) never includes the rejected value, only its length in bytes: the
+// value can be an idTag (an RFID token) or an input of any size, and the
+// application decides whether to show or log ValidationError.Value. Two types store one
 // canonical form of the same value: DateTime stores the same point in time
 // in UTC, and Decimal stores the same number without a plus sign or
 // redundant zeros ("+08.10" becomes "8.1"). Decimal.Float64 returns an error

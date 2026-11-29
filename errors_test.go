@@ -3,6 +3,7 @@ package ocpp16types
 import (
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 )
 
@@ -60,7 +61,7 @@ func TestValidationError_Error(t *testing.T) {
 				Section: "7.14",
 				Err:     ErrInvalidValue,
 			},
-			want: `limit: invalid value "8.15": Accepts at most one digit ` +
+			want: `limit: invalid value (4 bytes): Accepts at most one digit ` +
 				`fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)`,
 		},
 		{
@@ -86,7 +87,7 @@ func TestValidationError_Error(t *testing.T) {
 				Section: "",
 				Err:     ErrInvalidValue,
 			},
-			want: `invalid value "2147483648": a signed 32-bit integer (integer)`,
+			want: `invalid value (10 bytes): a signed 32-bit integer (integer)`,
 		},
 		{
 			name: "section without type",
@@ -98,14 +99,28 @@ func TestValidationError_Error(t *testing.T) {
 				Section: "7.8",
 				Err:     ErrInvalidValue,
 			},
-			want: `x: invalid value "y" (OCPP 1.6 section 7.8)`,
+			want: `x: invalid value (1 byte) (OCPP 1.6 section 7.8)`,
 		},
 		{
 			name: "no parts",
 			err: ValidationError{
 				Field: "", Type: "", Value: "", Rule: "", Section: "", Err: nil,
 			},
-			want: ` ""`,
+			want: ` (0 bytes)`,
+		},
+		{
+			name: "idTag value is left out",
+			err: ValidationError{
+				Field:   "idTag",
+				Type:    "CiString20Type",
+				Value:   "04A1B2C3D4E5F6A7B8C9D0",
+				Rule:    "a case insensitive string with a maximum length of 20 characters",
+				Section: "7.15",
+				Err:     ErrInvalidValue,
+			},
+			want: "idTag: invalid value (22 bytes): a case insensitive string " +
+				"with a maximum length of 20 characters " +
+				"(CiString20Type, OCPP 1.6 section 7.15)",
 		},
 	}
 
@@ -308,6 +323,68 @@ func TestNewAuthorizationData_ReportsEveryField(t *testing.T) {
 		"idTagInfo.expiryDate",
 		"idTagInfo.parentIdTag",
 	})
+}
+
+func TestNewAuthorizationData_ErrorTextHidesIdTag(t *testing.T) {
+	t.Parallel()
+
+	const idTag = "THIS-ID-TAG-IS-TOO-LONG"
+
+	parentIdTag := "PARENT\tTAG"
+	_, err := NewAuthorizationData(AuthorizationDataInput{
+		IdTag: idTag,
+		IdTagInfo: &IdTagInfoInput{
+			Status:      "Accepted",
+			ExpiryDate:  nil,
+			ParentIdTag: &parentIdTag,
+		},
+	})
+	if err == nil {
+		t.Fatalf(ErrorWantNonNil, "idTag")
+	}
+
+	text := err.Error()
+	for _, secret := range []string{idTag, parentIdTag, "PARENT"} {
+		if strings.Contains(text, secret) {
+			t.Errorf("Error() = %q, must not contain %q", text, secret)
+		}
+	}
+
+	got := ValidationErrors(err)
+	if len(got) != 2 {
+		t.Fatalf("ValidationErrors(err) has %d errors, want 2", len(got))
+	}
+
+	if got[0].Value != idTag {
+		t.Errorf("ValidationErrors[0].Value = %q, want %q", got[0].Value, idTag)
+	}
+
+	if got[1].Value != parentIdTag {
+		t.Errorf("ValidationErrors[1].Value = %q, want %q", got[1].Value, parentIdTag)
+	}
+}
+
+func TestValidationError_ErrorTextHasNoLongValue(t *testing.T) {
+	t.Parallel()
+
+	long := strings.Repeat("A", 1<<20)
+
+	_, err := NewCiString20Type(long)
+	if err == nil {
+		t.Fatalf(ErrorWantNonNil, "NewCiString20Type")
+	}
+
+	if len(err.Error()) > 200 {
+		t.Errorf("len(Error()) = %d, want at most 200", len(err.Error()))
+	}
+
+	if !strings.Contains(err.Error(), "(1048576 bytes)") {
+		t.Errorf("Error() = %q, want the byte count", err.Error())
+	}
+
+	if got := ValidationErrors(err)[0].Value; got != long {
+		t.Errorf("Value has %d bytes, want %d", len(got), len(long))
+	}
 }
 
 // assertFields checks that err holds one *ValidationError for each field in

@@ -179,7 +179,7 @@ func TestNewDecimalFromFloat64_ErrorMessage(t *testing.T) {
 
 	_, err := NewDecimalFromFloat64(math.NaN())
 
-	want := `invalid value "NaN": a finite number (NaN and infinity ` +
+	want := `invalid value (3 bytes): a finite number (NaN and infinity ` +
 		`are not decimal numbers) (decimal)`
 	if err == nil || err.Error() != want {
 		t.Errorf(ErrorMethodMismatch, "NewDecimalFromFloat64 error", err, want)

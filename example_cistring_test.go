@@ -37,7 +37,7 @@ func ExampleNewCiString20Type_invalid() {
 		return
 	}
 	// Output:
-	// invalid value "BBBBBBBBBBBBBBBBBBBBB": a case insensitive string with a maximum length of 20 characters (CiString20Type, OCPP 1.6 section 7.15)
+	// invalid value (21 bytes): a case insensitive string with a maximum length of 20 characters (CiString20Type, OCPP 1.6 section 7.15)
 }
 
 func ExampleNewCiString20Type_empty() {
@@ -64,7 +64,7 @@ func ExampleNewCiString20Type_nonPrintable() {
 		return
 	}
 	// Output:
-	// invalid value "RFID\tTAG": Only printable ASCII allowed (CiString20Type, OCPP 1.6 section 2.2)
+	// invalid value (8 bytes): Only printable ASCII allowed (CiString20Type, OCPP 1.6 section 2.2)
 }
 
 func ExampleCiString20Type_Equal() {

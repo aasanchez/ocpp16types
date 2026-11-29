@@ -88,6 +88,9 @@ an ad-hoc `fmt.Errorf` or `errors.New` error from a constructor.
   `inField("<specFieldName>", err)`, using the spec field name. Use
   `inField("list[<i>]", err)` for a list item. This builds the full path, for
   example `chargingSchedule.chargingSchedulePeriod[0].limit`.
+- Pass the rejected input as `value`. `Error()` never prints it, only its
+  length in bytes, because it can be an idTag or an input of any size. Do not
+  add the value to `Rule` or to any other text of the error.
 - Test the error with `requireValidationError` (`helpers_test.go`), not by
   matching the message text.
 
