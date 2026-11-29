@@ -13,13 +13,14 @@
 //   - AuthorizationStatus, AvailabilityStatus, AvailabilityType
 //   - CancelReservationStatus, ChargePointErrorCode, ChargePointStatus
 //   - ChargingProfileKindType, ChargingProfilePurposeType
-//   - ChargingProfileStatus, ChargingRateUnit
+//   - ChargingProfileStatus, ChargingRateUnitType
 //   - ClearCacheStatus, ClearChargingProfileStatus, ConfigurationStatus
 //   - DataTransferStatus, DiagnosticsStatus, FirmwareStatus
 //   - GetCompositeScheduleStatus, Location, Measurand, MessageTrigger
 //   - Phase, ReadingContext, Reason, RecurrencyKindType
-//   - RegistrationStatus, RemoteStartTransactionStatus
-//   - RemoteStopTransactionStatus, ReservationStatus, ResetStatus
+//   - RegistrationStatus, RemoteStartStopStatus (used by both
+//     RemoteStartTransaction.conf and RemoteStopTransaction.conf)
+//   - ReservationStatus, ResetStatus
 //   - ResetType, TriggerMessageStatus, UnitOfMeasure, UnlockStatus
 //   - UpdateStatus, UpdateType, ValueFormat
 //

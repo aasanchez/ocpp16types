@@ -36,7 +36,7 @@ func BenchmarkNewChargingSchedule(b *testing.B) {
 
 	input := st.ChargingScheduleInput{
 		Duration:               &duration,
-		ChargingRateUnit:       st.ChargingRateUnitWatts.String(),
+		ChargingRateUnit:       st.ChargingRateUnitTypeW.String(),
 		ChargingSchedulePeriod: periods,
 		MinChargingRate:        &minChargingRate,
 		StartSchedule:          &startSchedule,
@@ -78,7 +78,7 @@ func BenchmarkChargingScheduleDurationGetter(b *testing.B) {
 
 	schedule, err := st.NewChargingSchedule(st.ChargingScheduleInput{
 		Duration:               &duration,
-		ChargingRateUnit:       st.ChargingRateUnitWatts.String(),
+		ChargingRateUnit:       st.ChargingRateUnitTypeW.String(),
 		ChargingSchedulePeriod: periods,
 		MinChargingRate:        nil,
 		StartSchedule:          nil,
@@ -104,7 +104,7 @@ func BenchmarkChargingScheduleStartScheduleGetter(b *testing.B) {
 
 	schedule, err := st.NewChargingSchedule(st.ChargingScheduleInput{
 		Duration:               &duration,
-		ChargingRateUnit:       st.ChargingRateUnitWatts.String(),
+		ChargingRateUnit:       st.ChargingRateUnitTypeW.String(),
 		ChargingSchedulePeriod: periods,
 		MinChargingRate:        nil,
 		StartSchedule:          &startSchedule,
@@ -132,7 +132,7 @@ func BenchmarkChargingScheduleMinChargingRateGetter(
 
 	schedule, err := st.NewChargingSchedule(st.ChargingScheduleInput{
 		Duration:               &duration,
-		ChargingRateUnit:       st.ChargingRateUnitWatts.String(),
+		ChargingRateUnit:       st.ChargingRateUnitTypeW.String(),
 		ChargingSchedulePeriod: periods,
 		MinChargingRate:        &minChargingRate,
 		StartSchedule:          nil,
@@ -160,7 +160,7 @@ func BenchmarkChargingSchedulePeriodGetter(b *testing.B) {
 
 	schedule, err := st.NewChargingSchedule(st.ChargingScheduleInput{
 		Duration:               &duration,
-		ChargingRateUnit:       st.ChargingRateUnitWatts.String(),
+		ChargingRateUnit:       st.ChargingRateUnitTypeW.String(),
 		ChargingSchedulePeriod: periods,
 		MinChargingRate:        nil,
 		StartSchedule:          nil,

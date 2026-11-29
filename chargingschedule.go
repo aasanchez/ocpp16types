@@ -19,7 +19,8 @@ const (
 type ChargingScheduleInput struct {
 	// Optional: Duration of the charging schedule in seconds
 	Duration *int
-	// Required: Unit of measure for charging rate
+	// Required: Unit of measure for charging rate. Must be a
+	// ChargingRateUnitType value, "W" or "A" (section 7.12).
 	ChargingRateUnit string
 	// Required: List of charging schedule periods (at least one)
 	ChargingSchedulePeriod []ChargingSchedulePeriodInput
@@ -36,7 +37,7 @@ type ChargingScheduleInput struct {
 type ChargingSchedule struct {
 	duration               *Integer
 	startSchedule          *DateTime
-	chargingRateUnit       ChargingRateUnit
+	chargingRateUnit       ChargingRateUnitType
 	chargingSchedulePeriod []ChargingSchedulePeriod
 	minChargingRate        *float64
 }
@@ -112,8 +113,8 @@ func NewChargingSchedule(
 }
 
 // validateChargingRateUnit validates the charging rate unit field.
-func validateChargingRateUnit(unit string) (ChargingRateUnit, error) {
-	chargingRateUnit := ChargingRateUnit(unit)
+func validateChargingRateUnit(unit string) (ChargingRateUnitType, error) {
+	chargingRateUnit := ChargingRateUnitType(unit)
 	if !chargingRateUnit.IsValid() {
 		return "", fmt.Errorf("chargingRateUnit: %w", ErrInvalidValue)
 	}
@@ -172,8 +173,9 @@ func (c ChargingSchedule) StartSchedule() *DateTime {
 	return &copiedStartSchedule
 }
 
-// ChargingRateUnit returns the unit of measure for the charging rate.
-func (c ChargingSchedule) ChargingRateUnit() ChargingRateUnit {
+// ChargingRateUnit returns the unit of measure in which limits are
+// expressed, as a ChargingRateUnitType (OCPP 1.6 Edition 2, section 7.12).
+func (c ChargingSchedule) ChargingRateUnit() ChargingRateUnitType {
 	return c.chargingRateUnit
 }
 

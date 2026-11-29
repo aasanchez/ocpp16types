@@ -33,7 +33,7 @@ func buildChargingProfile(b *testing.B) st.ChargingProfile {
 
 	scheduleInput := st.ChargingScheduleInput{
 		Duration:               &duration,
-		ChargingRateUnit:       st.ChargingRateUnitWatts.String(),
+		ChargingRateUnit:       st.ChargingRateUnitTypeW.String(),
 		ChargingSchedulePeriod: periods,
 		MinChargingRate:        nil,
 		StartSchedule:          nil,

@@ -64,7 +64,7 @@ func BenchmarkNewChargingProfile_WorstCase_AllOptionals(
 
 	scheduleInput := st.ChargingScheduleInput{
 		Duration:               &duration,
-		ChargingRateUnit:       st.ChargingRateUnitWatts.String(),
+		ChargingRateUnit:       st.ChargingRateUnitTypeW.String(),
 		ChargingSchedulePeriod: periods,
 		MinChargingRate:        &minChargingRate,
 		StartSchedule:          &scheduleStart,
