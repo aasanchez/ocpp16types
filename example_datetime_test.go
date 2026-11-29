@@ -2,7 +2,6 @@ package ocpp16types_test
 
 import (
 	"fmt"
-	"time"
 
 	st "github.com/aasanchez/ocpp16types"
 )
@@ -68,23 +67,4 @@ func ExampleNewDateTime_leapSecond() {
 	fmt.Println(dateTime.String())
 	// Output:
 	// 2017-01-01T00:00:00Z
-}
-
-// ExampleNewDateTimeFromTime creates a DateTime from a time.Time, without
-// formatting and parsing it.
-func ExampleNewDateTimeFromTime() {
-	zone := time.FixedZone("UTC+5", 5*60*60)
-
-	dateTime, err := st.NewDateTimeFromTime(
-		time.Date(2024, 1, 15, 15, 30, 0, 0, zone),
-	)
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(dateTime.String())
-	// Output:
-	// 2024-01-15T10:30:00Z
 }

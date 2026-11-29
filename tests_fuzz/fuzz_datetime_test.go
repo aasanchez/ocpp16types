@@ -5,7 +5,6 @@ package testsfuzz
 import (
 	"regexp"
 	"testing"
-	"time"
 
 	st "github.com/aasanchez/ocpp16types"
 )
@@ -86,41 +85,6 @@ func FuzzDateTime(f *testing.F) {
 				"round-trip mismatch: %v != %v",
 				dt, dt2,
 			)
-		}
-	})
-}
-
-func FuzzDateTimeFromTime(f *testing.F) {
-	f.Add(int64(0), int64(0), 0)
-	f.Add(int64(1705314600), int64(123456789), 5*60*60)
-	f.Add(int64(-62167219200), int64(0), 0)
-	f.Add(int64(253402300799), int64(999999999), -60)
-	f.Add(int64(253402300800), int64(0), 0)
-
-	f.Fuzz(func(t *testing.T, sec, nsec int64, offset int) {
-		zone := time.FixedZone("fuzz", offset%(24*60*60))
-		value := time.Unix(sec, nsec).In(zone)
-
-		dt, err := st.NewDateTimeFromTime(value)
-		if err != nil {
-			if !isExpectedError(err) {
-				t.Fatalf("unexpected error: %v", err)
-			}
-
-			return
-		}
-
-		if !dt.Value().Equal(value) {
-			t.Fatalf("instant changed: %v != %v", dt.Value(), value)
-		}
-
-		dt2, err := st.NewDateTime(dt.String())
-		if err != nil {
-			t.Fatalf("round-trip failed: %v", err)
-		}
-
-		if dt != dt2 {
-			t.Fatalf("round-trip mismatch: %v != %v", dt, dt2)
 		}
 	})
 }

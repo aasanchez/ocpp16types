@@ -11,7 +11,7 @@
 //     OCPP 1.6 JSON schemas. NewDateTime checks the exact shape (every field
 //     has its full number of digits, a dot before the fraction); any time
 //     zone offset is accepted (section 3.15) and the value is stored in
-//     UTC. NewDateTimeFromTime creates one from a time.Time.
+//     UTC.
 //   - Decimal: exact base-10 numbers for the field type "decimal", used by
 //     limit (7.14) and minChargingRate (7.13). Those two fields accept at
 //     most one digit fraction (e.g. 8.1); ChargingSchedulePeriod and

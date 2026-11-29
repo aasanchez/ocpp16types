@@ -47,7 +47,7 @@ go get github.com/aasanchez/ocpp16types
 | `CiString50Type` | 7.17 | Case-insensitive string; compare with `Equal` | Printable ASCII, max 50 chars, can be empty |
 | `CiString255Type` | 7.18 | Case-insensitive string; compare with `Equal` | Printable ASCII, max 255 chars, can be empty |
 | `CiString500Type` | 7.19 | Case-insensitive string; compare with `Equal` | Printable ASCII, max 500 chars, can be empty |
-| `DateTime` | 3.14, 3.15 | RFC 3339 timestamp; create with `NewDateTime` or `NewDateTimeFromTime` | Exact shape `YYYY-MM-DDThh:mm:ss[.fraction]` then `Z` or `±hh:mm`, every field with its full digits, dot before the fraction. Any time zone offset (3.15); stored and printed in UTC. Leap second `23:59:60` is stored as the next second. Fraction digits after the 9th must be `0` |
+| `DateTime` | 3.14, 3.15 | RFC 3339 timestamp; from a `time.Time` use `NewDateTime(t.Format(time.RFC3339Nano))` | Exact shape `YYYY-MM-DDThh:mm:ss[.fraction]` then `Z` or `±hh:mm`, every field with its full digits, dot before the fraction. Any time zone offset (3.15); stored and printed in UTC. Leap second `23:59:60` (23:59 UTC on the last day of a month) is stored as the next second. Fraction digits after the 9th must be `0` |
 | `Decimal` | 7.13, 7.14 (field type) | Exact base-10 number for the field type `decimal` (`limit`, `minChargingRate`) | Decimal notation, no NaN or infinity; no precision rule of its own. `Float64` returns an error when the value is outside the float64 range |
 | `Integer` | 7.8, 7.13, 7.14 (field type) | OCPP `integer`, signed 32-bit (`int32`) | -2147483648 to 2147483647. Field rules such as `stackLevel` >= 0 (7.8) are checked on the field. |
 
