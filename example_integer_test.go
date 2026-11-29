@@ -29,5 +29,5 @@ func ExampleNewInteger_invalid() {
 		return
 	}
 	// Output:
-	// NewInteger: value: invalid value: -1 out of range (0-4294967295)
+	// NewInteger: value: invalid value: -1 out of range (0-2147483647)
 }

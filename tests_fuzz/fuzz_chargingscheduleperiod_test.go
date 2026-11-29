@@ -17,7 +17,7 @@ func FuzzChargingSchedulePeriod(f *testing.F) {
 	f.Add(0, 32.0, true, 4)
 	f.Add(-1, 0.0, false, 0)
 	f.Add(65536, 0.0, false, 0)
-	f.Add(math.MaxUint32+1, 0.0, false, 0)
+	f.Add(math.MaxInt32+1, 0.0, false, 0)
 	f.Add(0, -1.0, false, 0)
 
 	f.Fuzz(func(
