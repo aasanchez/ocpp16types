@@ -75,7 +75,7 @@ func TestNewMeterValue_InvalidSampledValue(t *testing.T) {
 		Timestamp: testTimestamp,
 		SampledValue: []SampledValueInput{
 			{
-				Value:     "",
+				Value:     "\xff\xfe",
 				Context:   nil,
 				Format:    nil,
 				Measurand: nil,

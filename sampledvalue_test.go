@@ -73,7 +73,7 @@ func TestNewSampledValue_AllFields(t *testing.T) {
 	}
 }
 
-func TestNewSampledValue_EmptyValue(t *testing.T) {
+func TestNewSampledValue_EmptyValueAllowed(t *testing.T) {
 	t.Parallel()
 
 	input := SampledValueInput{
@@ -86,9 +86,14 @@ func TestNewSampledValue_EmptyValue(t *testing.T) {
 		Unit:      nil,
 	}
 
-	_, err := NewSampledValue(input)
-	if err == nil {
-		t.Fatalf(ErrorWantNil, "empty Value")
+	// OCPP 1.6 section 7.43 sets no minimum length for value.
+	sampledVal, err := NewSampledValue(input)
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	if sampledVal.Value() != "" {
+		t.Errorf("Value() = %q, want empty string", sampledVal.Value())
 	}
 }
 

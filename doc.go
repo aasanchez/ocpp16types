@@ -27,6 +27,7 @@
 //   - IDTagInfo: authorization information with builder
 //     pattern for optional fields
 //   - SampledValue: single meter value sample with optional context metadata
+//     (section 7.43); value is a String with no length limit and may be empty
 //   - MeterValue: timestamped meter reading with sampled values
 //   - AuthorizationData: entry in the local authorization list
 //   - KeyValue: configuration key-value pair

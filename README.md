@@ -90,7 +90,7 @@ All enumerations expose an `IsValid() bool` method and a `String() string` metho
 |------|-------------|---------|
 | `IDToken` | Identifier token wrapping `CiString20Type` | Constructor |
 | `IDTagInfo` | Authorization info (status + optional expiry/parent) | Constructor + builder (`WithExpiryDate`, `WithParentIDTag`) |
-| `SampledValue` | Single meter value sample with optional context metadata | Constructor |
+| `SampledValue` | Single meter value sample with optional context metadata (7.43). `value` is a `String` with no length limit and may be empty. | Constructor |
 | `MeterValue` | Timestamped meter reading containing sampled values | Constructor |
 | `ChargingSchedulePeriod` | Single period within a charging schedule | Constructor |
 | `ChargingSchedule` | Full schedule with rate unit and periods | Constructor |
