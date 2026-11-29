@@ -34,6 +34,20 @@ func FuzzChargingProfile(f *testing.F) {
 		"", 0, 0.0,
 	)
 	f.Add(
+		2, false, 0, 0,
+		"TxDefaultProfile", "Recurring",
+		false, "",
+		false, "", false, "",
+		"A", 0, 16.0,
+	)
+	f.Add(
+		3, false, 0, 0,
+		"TxDefaultProfile", "Absolute",
+		true, "Weekly",
+		false, "", false, "",
+		"A", 0, 16.0,
+	)
+	f.Add(
 		65536, true, 86400, 65536,
 		"TxProfile", "Absolute",
 		false, "",
@@ -163,8 +177,8 @@ func FuzzChargingProfile(f *testing.F) {
 			t.Fatalf("accepted TransactionId with purpose %q", purpose)
 		}
 
-		if kind == "Recurring" && !hasRecurr {
-			t.Fatal("accepted Recurring profile without RecurrencyKind")
+		if hasRecurr && kind != "Recurring" {
+			t.Fatalf("accepted RecurrencyKind with kind %q", kind)
 		}
 
 		if hasTxId && cp.TransactionId() == nil {

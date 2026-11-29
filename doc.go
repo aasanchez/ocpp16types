@@ -42,7 +42,9 @@
 //   - ChargingSchedulePeriod: single period within a charging schedule
 //   - ChargingSchedule: schedule for charging with rate unit and periods;
 //     the first period SHALL start at 0 (section 7.13)
-//   - ChargingProfile: complete charging profile with schedule and metadata
+//   - ChargingProfile: complete charging profile with schedule and metadata;
+//     transactionId is only valid with TxProfile and recurrencyKind only
+//     with Recurring (section 7.8, errata 3.56)
 //
 // Names follow the spelling of the OCPP 1.6 spec, not the Go initialism
 // style. For example, the spec type IdToken (7.28) is IdToken here, not

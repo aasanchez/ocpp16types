@@ -30,7 +30,10 @@ type ChargingProfileInput struct {
 	ChargingProfilePurpose string
 	// Required: Indicates the kind of schedule
 	ChargingProfileKind string
-	// Optional: Required when ChargingProfileKind is Recurring
+	// Optional: Indicates the start point of a recurrence. Only valid if
+	// ChargingProfileKind is Recurring (OCPP 1.6 section 7.8, errata 3.56).
+	// The constructor returns an error for any other kind. A Recurring
+	// profile without RecurrencyKind is valid.
 	RecurrencyKind *string
 	// Optional: Point in time at which the profile starts to be valid
 	// (RFC3339 format)
@@ -67,7 +70,7 @@ type ChargingProfile struct {
 //   - ValidTo (if provided) is not a valid RFC3339 timestamp
 //   - ChargingSchedule is invalid
 //   - TransactionId is provided and ChargingProfilePurpose is not TxProfile
-//   - ChargingProfileKind is Recurring and RecurrencyKind is not provided
+//   - RecurrencyKind is provided and ChargingProfileKind is not Recurring
 func NewChargingProfile(input ChargingProfileInput) (ChargingProfile, error) {
 	var errs []error
 
@@ -159,11 +162,16 @@ func NewChargingProfile(input ChargingProfileInput) (ChargingProfile, error) {
 	}, nil
 }
 
-// validateChargingProfileRules checks the rules in OCPP 1.6 that link
-// fields of a charging profile:
-//   - transactionId is only valid when chargingProfilePurpose is TxProfile.
-//   - A Recurring profile needs recurrencyKind, which says when the
-//     schedule restarts.
+// validateChargingProfileRules checks the rules in OCPP 1.6 section 7.8
+// that link fields of a charging profile:
+//   - transactionId is "Only valid if ChargingProfilePurpose is set to
+//     TxProfile".
+//   - recurrencyKind "SHALL only be used" when chargingProfileKind is
+//     Recurring (errata 3.56). The errata text names the field
+//     recurrencyKind twice; the intended field is chargingProfileKind.
+//
+// The spec does not require recurrencyKind for a Recurring profile, so a
+// Recurring profile without recurrencyKind is valid.
 func validateChargingProfileRules(input ChargingProfileInput) []error {
 	var errs []error
 
@@ -176,12 +184,12 @@ func validateChargingProfileRules(input ChargingProfileInput) []error {
 		))
 	}
 
-	if ChargingProfileKindType(input.ChargingProfileKind) ==
-		ChargingProfileKindRecurring &&
-		input.RecurrencyKind == nil {
+	if input.RecurrencyKind != nil &&
+		ChargingProfileKindType(input.ChargingProfileKind) !=
+			ChargingProfileKindRecurring {
 		errs = append(errs, fmt.Errorf(
-			"recurrencyKind: %w: required when chargingProfileKind is %s",
-			ErrEmptyValue,
+			"recurrencyKind: %w: only allowed when chargingProfileKind is %s",
+			ErrInvalidValue,
 			ChargingProfileKindRecurring,
 		))
 	}

@@ -3,6 +3,7 @@ package ocpp16types
 import (
 	"errors"
 	"math"
+	"strings"
 	"testing"
 )
 
@@ -13,6 +14,7 @@ const (
 	testPurpose         = "TxDefaultProfile"
 	testPurposeTx       = "TxProfile"
 	testKind            = "Absolute"
+	testKindRecurring   = "Recurring"
 	testRecurrency      = "Daily"
 	testValidFromStr    = "2024-01-01T00:00:00Z"
 	testValidToStr      = "2024-12-31T23:59:59Z"
@@ -53,7 +55,7 @@ func TestNewChargingProfile_AllValid(t *testing.T) {
 		TransactionId:          &txId,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurposeTx,
-		ChargingProfileKind:    testKind,
+		ChargingProfileKind:    testKindRecurring,
 		RecurrencyKind:         &recurrKind,
 		ValidFrom:              &validFrom,
 		ValidTo:                &validTo,
@@ -239,7 +241,7 @@ func TestNewChargingProfile_InvalidRecurrencyKind(
 		TransactionId:          nil,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurpose,
-		ChargingProfileKind:    testKind,
+		ChargingProfileKind:    testKindRecurring,
 		RecurrencyKind:         &recurrKind,
 		ValidFrom:              nil,
 		ValidTo:                nil,
@@ -493,7 +495,7 @@ func TestChargingProfile_String_AllOptionals(t *testing.T) {
 		TransactionId:          &txId,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurposeTx,
-		ChargingProfileKind:    testKind,
+		ChargingProfileKind:    testKindRecurring,
 		RecurrencyKind:         &recurrKind,
 		ValidFrom:              &validFrom,
 		ValidTo:                &validTo,
@@ -505,7 +507,7 @@ func TestChargingProfile_String_AllOptionals(t *testing.T) {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	expected := "ChargingProfile{Id: 1, Purpose: TxProfile, Kind: Absolute, StackLevel: 0, TransactionId: 42, RecurrencyKind: Daily, ValidFrom: 2024-01-01T00:00:00Z, ValidTo: 2024-12-31T23:59:59Z}"
+	expected := "ChargingProfile{Id: 1, Purpose: TxProfile, Kind: Recurring, StackLevel: 0, TransactionId: 42, RecurrencyKind: Daily, ValidFrom: 2024-01-01T00:00:00Z, ValidTo: 2024-12-31T23:59:59Z}"
 	if profile.String() != expected {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -529,7 +531,7 @@ func TestChargingProfile_Getters(t *testing.T) {
 		TransactionId:          &txId,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurposeTx,
-		ChargingProfileKind:    testKind,
+		ChargingProfileKind:    testKindRecurring,
 		RecurrencyKind:         &recurrKind,
 		ValidFrom:              &validFrom,
 		ValidTo:                &validTo,
@@ -561,7 +563,7 @@ func TestChargingProfile_Getters(t *testing.T) {
 		)
 	}
 
-	kind := ChargingProfileKindType(testKind)
+	kind := ChargingProfileKindType(testKindRecurring)
 	if profile.ChargingProfileKind() != kind {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -655,21 +657,87 @@ func TestNewChargingProfile_TxProfileWithoutTransactionId(t *testing.T) {
 	}
 }
 
-func TestNewChargingProfile_RecurringNeedsRecurrencyKind(t *testing.T) {
+func TestNewChargingProfile_RecurringWithoutRecurrencyKind(t *testing.T) {
 	t.Parallel()
 
-	_, err := NewChargingProfile(ChargingProfileInput{
+	profile, err := NewChargingProfile(ChargingProfileInput{
 		ChargingProfileId:      testProfileId,
 		TransactionId:          nil,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurpose,
-		ChargingProfileKind:    "Recurring",
+		ChargingProfileKind:    testKindRecurring,
 		RecurrencyKind:         nil,
 		ValidFrom:              nil,
 		ValidTo:                nil,
 		ChargingSchedule:       validScheduleInput(),
 	})
-	if !errors.Is(err, ErrEmptyValue) {
-		t.Errorf("NewChargingProfile(Recurring, no RecurrencyKind) error = %v, want ErrEmptyValue", err)
+	if err != nil {
+		t.Fatalf("NewChargingProfile(Recurring, no RecurrencyKind) error = %v, want nil", err)
+	}
+
+	if profile.RecurrencyKind() != nil {
+		t.Errorf("RecurrencyKind() = %v, want nil", profile.RecurrencyKind())
+	}
+}
+
+func TestNewChargingProfile_RecurrencyKindWithRecurring(t *testing.T) {
+	t.Parallel()
+
+	for _, recurr := range []string{"Daily", "Weekly"} {
+		t.Run(recurr, func(t *testing.T) {
+			t.Parallel()
+
+			recurrKind := recurr
+
+			profile, err := NewChargingProfile(ChargingProfileInput{
+				ChargingProfileId:      testProfileId,
+				TransactionId:          nil,
+				StackLevel:             testStackLevel,
+				ChargingProfilePurpose: testPurpose,
+				ChargingProfileKind:    testKindRecurring,
+				RecurrencyKind:         &recurrKind,
+				ValidFrom:              nil,
+				ValidTo:                nil,
+				ChargingSchedule:       validScheduleInput(),
+			})
+			if err != nil {
+				t.Fatalf("NewChargingProfile(Recurring, %s) error = %v, want nil", recurr, err)
+			}
+
+			if got := profile.RecurrencyKind(); got == nil || got.String() != recurr {
+				t.Errorf("RecurrencyKind() = %v, want %s", got, recurr)
+			}
+		})
+	}
+}
+
+func TestNewChargingProfile_RecurrencyKindOnlyWithRecurring(t *testing.T) {
+	t.Parallel()
+
+	for _, kind := range []string{"Absolute", "Relative"} {
+		t.Run(kind, func(t *testing.T) {
+			t.Parallel()
+
+			recurrKind := testRecurrency
+
+			_, err := NewChargingProfile(ChargingProfileInput{
+				ChargingProfileId:      testProfileId,
+				TransactionId:          nil,
+				StackLevel:             testStackLevel,
+				ChargingProfilePurpose: testPurpose,
+				ChargingProfileKind:    kind,
+				RecurrencyKind:         &recurrKind,
+				ValidFrom:              nil,
+				ValidTo:                nil,
+				ChargingSchedule:       validScheduleInput(),
+			})
+			if !errors.Is(err, ErrInvalidValue) {
+				t.Errorf("NewChargingProfile(%s, RecurrencyKind) error = %v, want ErrInvalidValue", kind, err)
+			}
+
+			if err != nil && !strings.Contains(err.Error(), "recurrencyKind") {
+				t.Errorf("error = %v, want it to name recurrencyKind", err)
+			}
+		})
 	}
 }
