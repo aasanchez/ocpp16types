@@ -93,7 +93,7 @@ All enumerations expose an `IsValid() bool` method and a `String() string` metho
 | `SampledValue` | Single meter value sample with optional context metadata (7.43). `value` is a `String` with no length limit and may be empty. | Constructor |
 | `MeterValue` | Timestamped meter reading containing sampled values | Constructor |
 | `ChargingSchedulePeriod` | Single period within a charging schedule | Constructor |
-| `ChargingSchedule` | Full schedule with rate unit and periods | Constructor |
+| `ChargingSchedule` | Full schedule with rate unit and periods. The first period SHALL start at 0 (section 7.13) | Constructor |
 | `ChargingProfile` | Complete charging profile with nested schedule | Input struct + constructor |
 | `AuthorizationData` | Authorization cache/list entry | Constructor |
 | `KeyValue` | Configuration key–value pair | Constructor |

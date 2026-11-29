@@ -101,6 +101,14 @@ func FuzzChargingSchedule(f *testing.F) {
 			)
 		}
 
+		// OCPP 1.6 section 7.13: the first startPeriod SHALL be 0.
+		if periods[0].StartPeriod().Value() != 0 {
+			t.Fatalf(
+				"first StartPeriod = %d, want 0",
+				periods[0].StartPeriod().Value(),
+			)
+		}
+
 		if hasDuration && cs.Duration() == nil {
 			t.Fatal("Duration nil after set")
 		}
