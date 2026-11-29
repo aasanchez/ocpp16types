@@ -1,6 +1,8 @@
 package ocpp16types
 
 import (
+	"errors"
+	"math"
 	"testing"
 )
 
@@ -429,5 +431,34 @@ func TestNewChargingSchedule_FullDay(t *testing.T) {
 
 	if got := periods[1].StartPeriod().Value(); got != testLateStartPeriod {
 		t.Errorf("StartPeriod() = %d, want %d", got, testLateStartPeriod)
+	}
+}
+
+func TestNewChargingSchedule_NonFiniteMinChargingRate(t *testing.T) {
+	t.Parallel()
+
+	tests := map[string]float64{
+		"NaN":  math.NaN(),
+		"+Inf": math.Inf(1),
+		"-Inf": math.Inf(-1),
+	}
+
+	for name, rate := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			_, err := NewChargingSchedule(ChargingScheduleInput{
+				Duration:         nil,
+				ChargingRateUnit: testRateUnitW,
+				ChargingSchedulePeriod: []ChargingSchedulePeriodInput{
+					{StartPeriod: 0, Limit: testLimitDefault, NumberPhases: nil},
+				},
+				MinChargingRate: &rate,
+				StartSchedule:   nil,
+			})
+			if !errors.Is(err, ErrInvalidValue) {
+				t.Errorf("NewChargingSchedule(MinChargingRate=%s) error = %v, want ErrInvalidValue", name, err)
+			}
+		})
 	}
 }

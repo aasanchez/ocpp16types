@@ -9,8 +9,6 @@ import (
 var _ fmt.Stringer = (*ChargingSchedule)(nil)
 
 const (
-	// minChargingRateZero is the minimum valid charging rate value.
-	minChargingRateZero = 0
 	// periodsLenZero is the empty periods length.
 	periodsLenZero = 0
 )
@@ -46,7 +44,7 @@ type ChargingSchedule struct {
 //   - Duration (if provided) is negative or exceeds 2147483647
 //   - ChargingRateUnit is not a valid value ("W" or "A")
 //   - ChargingSchedulePeriod is empty or contains invalid periods
-//   - MinChargingRate (if provided) is negative
+//   - MinChargingRate (if provided) is negative, NaN or infinite
 //   - StartSchedule (if provided) is not a valid RFC3339 timestamp
 func NewChargingSchedule(
 	input ChargingScheduleInput,
@@ -86,7 +84,7 @@ func NewChargingSchedule(
 	var minChargingRate *float64
 
 	if input.MinChargingRate != nil {
-		if *input.MinChargingRate < minChargingRateZero {
+		if !isFiniteNonNegative(*input.MinChargingRate) {
 			errs = append(errs, fmt.Errorf("minChargingRate: %w", ErrInvalidValue))
 		} else {
 			copiedRate := *input.MinChargingRate
