@@ -21,9 +21,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # govulncheck@latest needs a recent Go, and it checks the standard
+      # library of the Go version it runs with. Use the latest stable Go
+      # instead of the go.mod minimum (1.23), which govulncheck no longer
+      # supports.
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: go.mod
+          go-version: stable
           cache: false
 
       - name: Clean caches
