@@ -12,6 +12,8 @@ const (
 	testIntUint16Max    = 65535
 	testIntDaySeconds   = 86400
 	testIntMax          = math.MaxInt32
+	testIntMin          = math.MinInt32
+	testIntUnderflow    = math.MinInt32 - 1
 	testIntOverflow     = math.MaxInt32 + 1
 	errValueMismatchInt = "value mismatch: want %d, got %d"
 )
@@ -64,11 +66,44 @@ func TestNewInteger_Max(t *testing.T) {
 func TestNewInteger_Negative(t *testing.T) {
 	t.Parallel()
 
-	_, err := NewInteger(-1)
+	for _, input := range []int{-1, testIntMin} {
+		intVal, err := NewInteger(input)
+		if err != nil {
+			t.Fatalf(errUnexpectedFmt, err)
+		}
+
+		if int(intVal.Value()) != input {
+			t.Errorf(errValueMismatchInt, input, intVal.Value())
+		}
+	}
+}
+
+func TestNewInteger_Underflow(t *testing.T) {
+	t.Parallel()
+
+	_, err := NewInteger(testIntUnderflow)
 	if err == nil {
-		t.Fatal("negative integer should return error, got nil")
+		t.Fatal("integer underflow should return error, got nil")
 	}
 
+	if !errors.Is(err, ErrInvalidValue) {
+		t.Errorf("expected ErrInvalidValue, got: %v", err)
+	}
+}
+
+func TestNewNonNegativeInteger(t *testing.T) {
+	t.Parallel()
+
+	intVal, err := newNonNegativeInteger(testIntValue)
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	if intVal.Value() != testIntValue {
+		t.Errorf(errValueMismatchInt, testIntValue, intVal.Value())
+	}
+
+	_, err = newNonNegativeInteger(-1)
 	if !errors.Is(err, ErrInvalidValue) {
 		t.Errorf("expected ErrInvalidValue, got: %v", err)
 	}
