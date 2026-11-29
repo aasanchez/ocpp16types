@@ -202,7 +202,8 @@ func (e *ValidationError) Unwrap() error {
 
 // ValidationErrors returns every [*ValidationError] in err, in order. It looks
 // through errors joined with [errors.Join] and errors wrapped with
-// fmt.Errorf. It returns nil if err holds no *ValidationError.
+// fmt.Errorf. It returns nil if err holds no *ValidationError. It skips a
+// nil *ValidationError, so every element of the result is non-nil.
 func ValidationErrors(err error) []*ValidationError {
 	var found []*ValidationError
 
@@ -223,7 +224,11 @@ func walkValidationErrors(err error, visit func(*ValidationError)) {
 	//nolint:errorlint // The type switch walks the tree one level at a time.
 	switch wrapped := err.(type) {
 	case *ValidationError:
-		visit(wrapped)
+		// A typed nil *ValidationError in an error interface is not nil,
+		// so the check above does not catch it. It holds no error.
+		if wrapped != nil {
+			visit(wrapped)
+		}
 	case interface{ Unwrap() []error }:
 		for _, inner := range wrapped.Unwrap() {
 			walkValidationErrors(inner, visit)

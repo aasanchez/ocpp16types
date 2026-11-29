@@ -166,6 +166,22 @@ func TestValidationErrors_Nil(t *testing.T) {
 	}
 }
 
+func TestValidationErrors_TypedNil(t *testing.T) {
+	t.Parallel()
+
+	var typedNil *ValidationError
+
+	for name, err := range map[string]error{
+		"typed nil":         typedNil,
+		"joined typed nil":  errors.Join(typedNil, errors.New("other")),
+		"wrapped typed nil": fmt.Errorf("wrapped: %w", typedNil),
+	} {
+		if got := ValidationErrors(err); got != nil {
+			t.Errorf("%s: ValidationErrors() = %v, want nil", name, got)
+		}
+	}
+}
+
 func TestValidationErrors_NoValidationError(t *testing.T) {
 	t.Parallel()
 
