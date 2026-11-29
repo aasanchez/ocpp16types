@@ -8,11 +8,19 @@
 //   - DateTime: RFC3339-compliant timestamps that must already be UTC
 //   - Integer: validated uint16 values (0–65535)
 //
-// Enumeration types:
-//   - AuthorizationStatus, ChargePointErrorCode, ChargePointStatus
-//   - ChargingProfilePurposeType, ChargingRateUnit
-//   - Location, Measurand, Phase, ReadingContext
-//   - RegistrationStatus, StopReason, UnitOfMeasure, ValueFormat
+// Enumeration types (each has IsValid and String methods):
+//   - AuthorizationStatus, AvailabilityStatus, AvailabilityType
+//   - CancelReservationStatus, ChargePointErrorCode, ChargePointStatus
+//   - ChargingProfileKindType, ChargingProfilePurposeType
+//   - ChargingProfileStatus, ChargingRateUnit
+//   - ClearCacheStatus, ClearChargingProfileStatus, ConfigurationStatus
+//   - DataTransferStatus, DiagnosticsStatus, FirmwareStatus
+//   - GetCompositeScheduleStatus, Location, Measurand, MessageTrigger
+//   - Phase, ReadingContext, Reason, RecurrencyKindType
+//   - RegistrationStatus, RemoteStartTransactionStatus
+//   - RemoteStopTransactionStatus, ReservationStatus, ResetStatus
+//   - ResetType, TriggerMessageStatus, UnitOfMeasure, UnlockStatus
+//   - UpdateStatus, UpdateType, ValueFormat
 //
 // Composite types:
 //   - IDToken: wrapper around CiString20Type for identifier tokens

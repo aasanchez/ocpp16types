@@ -74,7 +74,7 @@ go get github.com/aasanchez/ocpp16types
 | `ReservationStatus` | Accepted, Faulted, Occupied, Rejected, Unavailable |
 | `ResetStatus` | Accepted, Rejected |
 | `ResetType` | Hard, Soft |
-| `StopReason` | EmergencyStop, EVDisconnected, HardReset, Local, Other, PowerLoss, Reboot, Remote, SoftReset, UnlockCommand, DeAuthorized |
+| `Reason` (stop reason) | EmergencyStop, EVDisconnected, HardReset, Local, Other, PowerLoss, Reboot, Remote, SoftReset, UnlockCommand, DeAuthorized |
 | `TriggerMessageStatus` | Accepted, Rejected, NotImplemented |
 | `UnlockStatus` | Unlocked, UnlockFailed, NotSupported |
 | `UpdateStatus` | Accepted, Failed, NotSupported, VersionMismatch |
@@ -88,8 +88,8 @@ All enumerations expose an `IsValid() bool` method and a `String() string` metho
 
 | Type | Description | Pattern |
 |------|-------------|---------|
-| `IdToken` | Identifier token wrapping `CiString20Type` | Constructor |
-| `IdTagInfo` | Authorization info (status + optional expiry/parent) | Constructor + builder (`WithExpiryDate`, `WithParentIdTag`) |
+| `IDToken` | Identifier token wrapping `CiString20Type` | Constructor |
+| `IDTagInfo` | Authorization info (status + optional expiry/parent) | Constructor + builder (`WithExpiryDate`, `WithParentIDTag`) |
 | `SampledValue` | Single meter value sample with optional context metadata | Constructor |
 | `MeterValue` | Timestamped meter reading containing sampled values | Constructor |
 | `ChargingSchedulePeriod` | Single period within a charging schedule | Constructor |
@@ -101,7 +101,7 @@ All enumerations expose an `IsValid() bool` method and a `String() string` metho
 
 ## Usage
 
-This package is imported with the `types` alias across the EVCore ecosystem (e.g., in `ocpp16messages`):
+The examples below import the package with the `types` alias:
 
 ```go
 import types "github.com/aasanchez/ocpp16types"
@@ -125,23 +125,30 @@ fmt.Println(status.IsValid()) // true
 fmt.Println(status.String())  // "Accepted"
 ```
 
-### Building an IdTagInfo with Optional Fields
+### Building an IDTagInfo with Optional Fields
 
 ```go
-dt, _ := types.NewDateTime("2026-12-31T23:59:59Z")
-parent, _ := types.NewIdToken("ParentTag001")
+dt, err := types.NewDateTime("2026-12-31T23:59:59Z")
+if err != nil {
+    log.Fatal(err)
+}
 
-info, err := types.NewIdTagInfo(types.AuthorizationStatusAccepted)
+parentStr, err := types.NewCiString20Type("ParentTag001")
+if err != nil {
+    log.Fatal(err)
+}
+
+info, err := types.NewIDTagInfo(types.AuthorizationStatusAccepted)
 if err != nil {
     log.Fatal(err)
 }
 
 info = info.
     WithExpiryDate(dt).
-    WithParentIdTag(parent)
+    WithParentIDTag(types.NewIDToken(parentStr))
 
 fmt.Println(info)
-// IdTagInfo{Status: Accepted, ExpiryDate: 2026-12-31T23:59:59Z, ParentIdTag: ParentTag001}
+// IDTagInfo{Status: Accepted, ExpiryDate: 2026-12-31T23:59:59Z, ParentIDTag: ParentTag001}
 ```
 
 ### Error Handling with Sentinel Errors
@@ -158,45 +165,55 @@ if errors.Is(err, types.ErrInvalidValue) {
 }
 ```
 
-### Real-World: Authorize.req (from ocpp16messages)
+### Example: Authorize.req
 
-This is how `ocpp16messages/authorize` uses `ocpp16types` to build a validated OCPP message:
+This shows how a message package, such as `ocpp16messages`, can use `ocpp16types` to build a validated OCPP message:
 
 ```go
 import types "github.com/aasanchez/ocpp16types"
 
+// ReqInput is the raw input for an Authorize.req message.
+type ReqInput struct {
+    IDTag string
+}
+
 // ReqMessage represents an OCPP 1.6 Authorize.req message.
 type ReqMessage struct {
-    IdTag types.IdToken
+    IDTag types.IDToken
 }
 
 func Req(input ReqInput) (ReqMessage, error) {
-    str, err := types.NewCiString20Type(input.IdTag)
+    str, err := types.NewCiString20Type(input.IDTag)
     if err != nil {
         return ReqMessage{}, fmt.Errorf("idTag: %w", err)
     }
 
-    idToken := types.NewIdToken(str)
-
-    return ReqMessage{IdTag: idToken}, nil
+    return ReqMessage{IDTag: types.NewIDToken(str)}, nil
 }
 ```
 
-### Real-World: Authorize.conf (from ocpp16messages)
+### Example: Authorize.conf
 
 Building a response with validated status and optional fields:
 
 ```go
 import types "github.com/aasanchez/ocpp16types"
 
+// ConfInput is the raw input for an Authorize.conf message.
+type ConfInput struct {
+    Status      string
+    ExpiryDate  *string // optional
+    ParentIDTag *string // optional
+}
+
 // ConfMessage represents an OCPP 1.6 Authorize.conf message.
 type ConfMessage struct {
-    IdTagInfo types.IdTagInfo
+    IDTagInfo types.IDTagInfo
 }
 
 func Conf(input ConfInput) (ConfMessage, error) {
     // Validate status (required)
-    info, err := types.NewIdTagInfo(
+    info, err := types.NewIDTagInfo(
         types.AuthorizationStatus(input.Status),
     )
     if err != nil {
@@ -209,22 +226,24 @@ func Conf(input ConfInput) (ConfMessage, error) {
         if err != nil {
             return ConfMessage{}, fmt.Errorf("expiryDate: %w", err)
         }
+
         info = info.WithExpiryDate(expiryDate)
     }
 
-    if input.ParentIdTag != nil {
-        ciStr, err := types.NewCiString20Type(*input.ParentIdTag)
+    if input.ParentIDTag != nil {
+        ciStr, err := types.NewCiString20Type(*input.ParentIDTag)
         if err != nil {
             return ConfMessage{}, fmt.Errorf("parentIdTag: %w", err)
         }
-        info = info.WithParentIdTag(types.NewIdToken(ciStr))
+
+        info = info.WithParentIDTag(types.NewIDToken(ciStr))
     }
 
-    return ConfMessage{IdTagInfo: info}, nil
+    return ConfMessage{IDTagInfo: info}, nil
 }
 ```
 
-### Real-World: BootNotification.req struct (from ocpp16messages)
+### Example: BootNotification.req struct
 
 Shows how types compose into a full OCPP message with required and optional fields:
 
@@ -235,15 +254,17 @@ import types "github.com/aasanchez/ocpp16types"
 type ReqMessage struct {
     ChargePointVendor       types.CiString20Type
     ChargePointModel        types.CiString20Type
-    ChargePointSerialNumber *types.CiString25Type  // optional
-    ChargeBoxSerialNumber   *types.CiString25Type  // optional
-    FirmwareVersion         *types.CiString50Type  // optional
-    Iccid                   *types.CiString20Type  // optional
-    Imsi                    *types.CiString20Type  // optional
-    MeterType               *types.CiString25Type  // optional
-    MeterSerialNumber       *types.CiString25Type  // optional
+    ChargePointSerialNumber *types.CiString25Type // optional
+    ChargeBoxSerialNumber   *types.CiString25Type // optional
+    FirmwareVersion         *types.CiString50Type // optional
+    Iccid                   *types.CiString20Type // optional
+    Imsi                    *types.CiString20Type // optional
+    MeterType               *types.CiString25Type // optional
+    MeterSerialNumber       *types.CiString25Type // optional
 }
 ```
+
+The code in the Usage section is compiled and run by the Example tests in [`example_readme_test.go`](example_readme_test.go). If you change a code block here, change that file too.
 
 ## Testing
 
@@ -288,7 +309,6 @@ ocpp16types/
 ├── codecov.yml           # Coverage thresholds
 ├── CONTRIBUTING.md       # Contribution guidelines
 ├── CLA.md                # Contributor License Agreement
-├── MIGRATION.md          # Migration guide from embedded types
 └── LICENSE               # MIT
 ```
 
