@@ -227,7 +227,10 @@ func TestNewChargingSchedule_InvalidStartSchedule(
 	}
 }
 
-func TestNewChargingSchedule_InvalidMinChargingRate(
+// TestNewChargingSchedule_NegativeMinChargingRate checks that a negative
+// minChargingRate is accepted. OCPP 1.6 section 7.13 states no minimum value
+// for minChargingRate.
+func TestNewChargingSchedule_NegativeMinChargingRate(
 	t *testing.T,
 ) {
 	t.Parallel()
@@ -247,9 +250,18 @@ func TestNewChargingSchedule_InvalidMinChargingRate(
 		StartSchedule:   nil,
 	}
 
-	_, err := NewChargingSchedule(input)
-	if err == nil {
-		t.Fatalf(ErrorWantNil, "negative MinChargingRate")
+	schedule, err := NewChargingSchedule(input)
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	got := schedule.MinChargingRate()
+	if got == nil || *got != testNegativeRate {
+		t.Errorf(
+			"ChargingSchedule.MinChargingRate() = %v, want %v",
+			got,
+			testNegativeRate,
+		)
 	}
 }
 
