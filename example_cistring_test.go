@@ -2,20 +2,15 @@ package ocpp16types_test
 
 import (
 	"fmt"
-	"strings"
 
 	st "github.com/aasanchez/ocpp16types"
 )
 
-const (
-	ciString20MaxLen  = 20
-	ciString20OverLen = 21
-)
-
+// ExampleNewCiString20Type builds an idTag of the maximum length: the 20
+// hexadecimal characters of a 10-byte RFID card UID. idTag is an IdToken,
+// whose field type is CiString20Type (section 7.28).
 func ExampleNewCiString20Type() {
-	input := strings.Repeat("A", ciString20MaxLen)
-
-	cistr, err := st.NewCiString20Type(input)
+	cistr, err := st.NewCiString20Type("04E91A2B3C4D5E6F7A8B")
 	if err != nil {
 		fmt.Println(err)
 
@@ -24,13 +19,14 @@ func ExampleNewCiString20Type() {
 
 	fmt.Println(cistr.Value())
 	// Output:
-	// AAAAAAAAAAAAAAAAAAAA
+	// 04E91A2B3C4D5E6F7A8B
 }
 
+// ExampleNewCiString20Type_invalid shows that a value of 21 characters is
+// too long for a CiString20Type. The error text gives the length, not the
+// value, because an idTag is an RFID token.
 func ExampleNewCiString20Type_invalid() {
-	input := strings.Repeat("B", ciString20OverLen)
-
-	_, err := st.NewCiString20Type(input)
+	_, err := st.NewCiString20Type("04E91A2B3C4D5E6F7A8B9")
 	if err != nil {
 		fmt.Println(err)
 

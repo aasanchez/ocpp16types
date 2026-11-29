@@ -6,33 +6,45 @@ import (
 	st "github.com/aasanchez/ocpp16types"
 )
 
-// newPeriod builds a ChargingSchedulePeriod for the examples.
-func newPeriod(start int, limit string) (st.ChargingSchedulePeriod, error) {
-	startPeriod, err := st.NewInteger(start)
-	if err != nil {
-		return st.ChargingSchedulePeriod{}, err
-	}
-
-	decimal, err := st.NewDecimal(limit)
-	if err != nil {
-		return st.ChargingSchedulePeriod{}, err
-	}
-
-	return st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodFields{
-		StartPeriod: startPeriod,
-		Limit:       decimal,
-	})
-}
-
+// ExampleNewChargingSchedule builds a schedule of two periods: 32 A from
+// the start, then 16 A after one hour. Section 7.13 (errata v4.0 item
+// 4.17) says the first period SHALL start at 0.
 func ExampleNewChargingSchedule() {
-	first, err := newPeriod(0, "32")
+	firstLimit, err := st.NewDecimal("32")
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	second, err := newPeriod(3600, "16")
+	first, err := st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodFields{
+		StartPeriod: st.Integer{}, // 0 seconds
+		Limit:       firstLimit,
+	})
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	oneHour, err := st.NewInteger(3600)
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	secondLimit, err := st.NewDecimal("16")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	second, err := st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodFields{
+		StartPeriod: oneHour,
+		Limit:       secondLimit,
+	})
 	if err != nil {
 		fmt.Println(err)
 
@@ -65,7 +77,24 @@ func ExampleNewChargingSchedule() {
 // section 7.13 (errata v4.0 item 4.17): "The startPeriod of the first
 // ChargingSchedulePeriod SHALL always be 0."
 func ExampleNewChargingSchedule_firstStartPeriodNotZero() {
-	period, err := newPeriod(60, "32")
+	oneMinute, err := st.NewInteger(60)
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	limit, err := st.NewDecimal("32")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	period, err := st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodFields{
+		StartPeriod: oneMinute,
+		Limit:       limit,
+	})
 	if err != nil {
 		fmt.Println(err)
 
