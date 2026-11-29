@@ -15,6 +15,13 @@
 //     case-insensitive strings of printable ASCII with a maximum length.
 //     The length is a maximum, not a required length (errata 3.58 to
 //     3.62), so an empty value is valid.
+//   - [IdToken] (section 7.28): the identifier to use for authorization,
+//     such as an RFID token. Section 7.28 labels it "Type", not "Class":
+//     it holds one [CiString20Type] and has no fields. "In future releases
+//     this may become a complex type to support multiple forms of
+//     identifiers." [NewIdToken] takes the CiString20Type and returns no
+//     error; compare two IdToken values with Equal, because "IdToken is
+//     case insensitive."
 //   - [DateTime] (sections 3.14 and 3.15): RFC 3339 timestamps, the
 //     ISO 8601 profile of the official OCPP 1.6 JSON schemas. [NewDateTime]
 //     checks the exact shape (every field has its full number of digits, a
@@ -63,9 +70,8 @@
 //
 // # Classes
 //
-// The classes are the types of chapter 7 that hold fields:
-//   - [IdToken] (section 7.28): an identifier, such as an RFID token, held
-//     as a [CiString20Type].
+// The classes are the eight types that chapter 7 labels "Class". Each one
+// holds fields:
 //   - [IdTagInfo] (section 7.27): authorization information (status, and
 //     the optional expiryDate and parentIdTag).
 //   - [AuthorizationData] (section 7.1): an entry of the local
