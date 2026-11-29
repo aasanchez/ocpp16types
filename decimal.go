@@ -1,0 +1,185 @@
+package ocpp16types
+
+import (
+	"fmt"
+	"math"
+	"strconv"
+	"strings"
+)
+
+// Compile-time interface verification.
+var _ fmt.Stringer = (*Decimal)(nil)
+
+const (
+	// decimalZero is the text form of the zero value of Decimal.
+	decimalZero = "0"
+	// decimalPoint separates the integer digits from the fraction digits.
+	decimalPoint = "."
+	// decimalMinus is the sign of a negative Decimal.
+	decimalMinus = "-"
+	// decimalPlus is the optional sign of a positive Decimal.
+	decimalPlus = "+"
+	// float64BitSize is the bit size used to format float64 values.
+	float64BitSize = 64
+	// shortestPrecision asks strconv for the fewest digits that read back
+	// as the same float64.
+	shortestPrecision = -1
+)
+
+// Decimal represents a value of the OCPP 1.6 field type "decimal".
+//
+// The spec uses decimal for the fields minChargingRate of ChargingSchedule
+// (section 7.13) and limit of ChargingSchedulePeriod (section 7.14). The
+// field type itself states no range and no precision. Rules such as
+// "Accepts at most one digit fraction (e.g. 8.1)" belong to the field, so
+// ChargingSchedule and ChargingSchedulePeriod check them, not Decimal.
+//
+// Decimal stores the exact base-10 value, not a binary float64. So 8.1
+// stays 8.1, and the number of fraction digits is always exact. Decimal
+// keeps the value in a canonical form: no leading zeros in the integer
+// part, no trailing zeros in the fraction, and no minus sign on zero. Two
+// Decimal values are equal with == when they hold the same number.
+//
+// The zero value of Decimal is the number 0.
+type Decimal struct {
+	value string
+}
+
+// NewDecimal creates a Decimal from its text in decimal notation, for
+// example "8.1", "-0.5" or "32". The text has an optional sign ("+" or
+// "-"), digits, and an optional decimal point followed by digits. It must
+// hold at least one digit. Exponents ("1e3"), spaces, NaN and infinity are
+// not decimal notation.
+//
+// Returns an error that wraps ErrInvalidValue if the text is not decimal
+// notation.
+func NewDecimal(value string) (Decimal, error) {
+	decimal, ok := parseDecimal(value)
+	if !ok {
+		return Decimal{}, fmt.Errorf(
+			"NewDecimal: "+errorFieldFormat,
+			"value",
+			fmt.Errorf("%w: %q is not a decimal number", ErrInvalidValue, value),
+		)
+	}
+
+	return decimal, nil
+}
+
+// NewDecimalFromFloat64 creates a Decimal from a float64. It uses the
+// shortest decimal text that reads back as the same float64, so 8.1 becomes
+// exactly 8.1 and not 8.0999999999999996447286321199499070644378662109375.
+//
+// A float64 that is the result of a calculation at run time can hold more
+// digits than expected: the sum of the float64 values 0.1 and 0.2 becomes
+// 0.30000000000000004.
+//
+// Returns an error that wraps ErrInvalidValue if the value is NaN or
+// infinite, because these are not numbers.
+func NewDecimalFromFloat64(value float64) (Decimal, error) {
+	if math.IsNaN(value) || math.IsInf(value, 0) {
+		return Decimal{}, fmt.Errorf(
+			"NewDecimalFromFloat64: "+errorFieldFormat,
+			"value",
+			fmt.Errorf("%w: %v is not a finite number", ErrInvalidValue, value),
+		)
+	}
+
+	// The 'f' format of a finite float64 is always decimal notation.
+	decimal, _ := parseDecimal(
+		strconv.FormatFloat(value, 'f', shortestPrecision, float64BitSize),
+	)
+
+	return decimal, nil
+}
+
+// parseDecimal reads decimal notation and returns the canonical Decimal.
+// It reports false if the text is not decimal notation.
+func parseDecimal(text string) (Decimal, bool) {
+	negative := false
+
+	switch {
+	case strings.HasPrefix(text, decimalMinus):
+		negative = true
+		text = text[len(decimalMinus):]
+	case strings.HasPrefix(text, decimalPlus):
+		text = text[len(decimalPlus):]
+	}
+
+	integerPart, fractionPart, _ := strings.Cut(text, decimalPoint)
+
+	if integerPart == "" && fractionPart == "" {
+		return Decimal{}, false
+	}
+
+	if !isDigits(integerPart) || !isDigits(fractionPart) {
+		return Decimal{}, false
+	}
+
+	integerPart = strings.TrimLeft(integerPart, decimalZero)
+	fractionPart = strings.TrimRight(fractionPart, decimalZero)
+
+	if integerPart == "" {
+		integerPart = decimalZero
+	}
+
+	canonical := integerPart
+	if fractionPart != "" {
+		canonical += decimalPoint + fractionPart
+	}
+
+	if canonical == decimalZero {
+		return Decimal{}, true
+	}
+
+	if negative {
+		canonical = decimalMinus + canonical
+	}
+
+	return Decimal{value: canonical}, true
+}
+
+// isDigits reports whether text holds only the ASCII digits 0 to 9. It
+// returns true for an empty text.
+func isDigits(text string) bool {
+	for _, char := range text {
+		if char < '0' || char > '9' {
+			return false
+		}
+	}
+
+	return true
+}
+
+// FractionDigits returns the number of digits after the decimal point,
+// without trailing zeros. For example, 8.1 and 8.10 have 1 fraction digit,
+// and 32 has 0.
+func (decimal Decimal) FractionDigits() int {
+	_, fraction, found := strings.Cut(decimal.value, decimalPoint)
+	if !found {
+		return 0
+	}
+
+	return len(fraction)
+}
+
+// Float64 returns the float64 nearest to the value. A float64 cannot hold
+// every decimal value exactly, so use String when the exact value matters.
+// A value too large for float64 returns positive or negative infinity.
+func (decimal Decimal) Float64() float64 {
+	// The canonical text is always decimal notation, so the only possible
+	// error is a value out of the float64 range, which returns ±Inf.
+	value, _ := strconv.ParseFloat(decimal.String(), float64BitSize)
+
+	return value
+}
+
+// String implements the fmt.Stringer interface, returning the exact value
+// in canonical decimal notation, for example "8.1", "-0.5" or "32".
+func (decimal Decimal) String() string {
+	if decimal.value == "" {
+		return decimalZero
+	}
+
+	return decimal.value
+}

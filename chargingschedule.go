@@ -32,7 +32,7 @@ type ChargingScheduleInput struct {
 	ChargingSchedulePeriod []ChargingSchedulePeriodInput
 	// Optional: Minimum charging rate supported by the electric vehicle, in
 	// the chargingRateUnit (OCPP 1.6 section 7.13). The spec states no
-	// minimum value.
+	// minimum value. Accepts at most one digit fraction (e.g. 8.1).
 	MinChargingRate *float64
 	// Optional: Starting point of an absolute schedule (RFC3339 format)
 	StartSchedule *string
@@ -45,7 +45,7 @@ type ChargingSchedule struct {
 	startSchedule          *DateTime
 	chargingRateUnit       ChargingRateUnitType
 	chargingSchedulePeriod []ChargingSchedulePeriod
-	minChargingRate        *float64
+	minChargingRate        *Decimal
 }
 
 // NewChargingSchedule creates a new ChargingSchedule from input.
@@ -55,6 +55,8 @@ type ChargingSchedule struct {
 //   - ChargingSchedulePeriod is empty or contains invalid periods
 //   - The StartPeriod of the first ChargingSchedulePeriod is not 0
 //   - MinChargingRate (if provided) is NaN or infinite
+//   - MinChargingRate (if provided) has more than one fraction digit
+//     (section 7.13: "Accepts at most one digit fraction (e.g. 8.1)")
 //   - StartSchedule (if provided) is not a valid RFC3339 timestamp
 //
 // OCPP 1.6 section 7.13 defines minChargingRate as a decimal and states no
@@ -95,14 +97,14 @@ func NewChargingSchedule(
 	periods, periodErrs := validateSchedulePeriods(input.ChargingSchedulePeriod)
 	errs = append(errs, periodErrs...)
 
-	var minChargingRate *float64
+	var minChargingRate *Decimal
 
 	if input.MinChargingRate != nil {
-		if !isFinite(*input.MinChargingRate) {
-			errs = append(errs, fmt.Errorf("minChargingRate: %w", ErrInvalidValue))
+		rate, err := newChargingRate(*input.MinChargingRate)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("minChargingRate: %w", err))
 		} else {
-			copiedRate := *input.MinChargingRate
-			minChargingRate = &copiedRate
+			minChargingRate = &rate
 		}
 	}
 
@@ -221,8 +223,8 @@ func (c ChargingSchedule) ChargingSchedulePeriod() []ChargingSchedulePeriod {
 
 // MinChargingRate returns the minimum charging rate supported by the electric
 // vehicle, in the chargingRateUnit (OCPP 1.6 section 7.13), or nil if not
-// specified.
-func (c ChargingSchedule) MinChargingRate() *float64 {
+// specified. It has at most one fraction digit.
+func (c ChargingSchedule) MinChargingRate() *Decimal {
 	if c.minChargingRate == nil {
 		return nil
 	}
@@ -251,7 +253,7 @@ func (c ChargingSchedule) String() string {
 	}
 
 	if c.minChargingRate != nil {
-		result += fmt.Sprintf(", MinChargingRate: %g", *c.minChargingRate)
+		result += ", MinChargingRate: " + c.minChargingRate.String()
 	}
 
 	result += "}"

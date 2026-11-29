@@ -7,6 +7,10 @@
 //     CiString255Type, CiString500Type)
 //   - DateTime: RFC 3339 timestamps; any time zone offset is accepted
 //     (section 3.15) and the value is stored in UTC
+//   - Decimal: exact base-10 numbers for the field type "decimal", used by
+//     limit (7.14) and minChargingRate (7.13). Those two fields accept at
+//     most one digit fraction (e.g. 8.1); ChargingSchedulePeriod and
+//     ChargingSchedule check that rule.
 //   - Integer: validated non-negative uint32 values (0–2147483647)
 //
 // Enumeration types (each has IsValid and String methods):

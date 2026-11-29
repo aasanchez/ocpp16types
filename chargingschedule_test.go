@@ -116,6 +116,8 @@ func TestNewChargingSchedule_WithOptionals(t *testing.T) {
 
 	if schedule.MinChargingRate() == nil {
 		t.Errorf(ErrorWantNonNil, "ChargingSchedule.MinChargingRate()")
+	} else if got := schedule.MinChargingRate().String(); got != "6" {
+		t.Errorf(ErrorMethodMismatch, "ChargingSchedule.MinChargingRate()", got, "6")
 	}
 
 	if schedule.StartSchedule() == nil {
@@ -257,7 +259,7 @@ func TestNewChargingSchedule_NegativeMinChargingRate(
 	}
 
 	got := schedule.MinChargingRate()
-	if got == nil || *got != testNegativeRate {
+	if got == nil || got.Float64() != testNegativeRate {
 		t.Errorf(
 			"ChargingSchedule.MinChargingRate() = %v, want %v",
 			got,
@@ -571,5 +573,77 @@ func TestNewChargingSchedule_LaterPeriodsUnordered(t *testing.T) {
 
 	if got := len(schedule.ChargingSchedulePeriod()); got != len(input.ChargingSchedulePeriod) {
 		t.Errorf("len(ChargingSchedulePeriod()) = %d, want %d", got, len(input.ChargingSchedulePeriod))
+	}
+}
+
+func TestNewChargingSchedule_MinChargingRateFractionDigits(t *testing.T) {
+	t.Parallel()
+
+	tests := map[string]struct {
+		rate    float64
+		wantErr bool
+	}{
+		"one fraction digit":  {rate: 8.1, wantErr: false},
+		"two fraction digits": {rate: 8.15, wantErr: true},
+		"float noise":         {rate: 0.30000000000000004, wantErr: true},
+	}
+
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			rate := test.rate
+
+			schedule, err := NewChargingSchedule(ChargingScheduleInput{
+				Duration:         nil,
+				ChargingRateUnit: testRateUnitW,
+				ChargingSchedulePeriod: []ChargingSchedulePeriodInput{
+					{StartPeriod: 0, Limit: testLimitDefault, NumberPhases: nil},
+				},
+				MinChargingRate: &rate,
+				StartSchedule:   nil,
+			})
+
+			if test.wantErr {
+				if !errors.Is(err, ErrInvalidValue) {
+					t.Errorf("NewChargingSchedule(MinChargingRate=%v) error = %v, want ErrInvalidValue", rate, err)
+				}
+
+				return
+			}
+
+			if err != nil {
+				t.Fatalf(errUnexpectedFmt, err)
+			}
+
+			if got := schedule.MinChargingRate().String(); got != "8.1" {
+				t.Errorf(ErrorMethodMismatch, "ChargingSchedule.MinChargingRate()", got, "8.1")
+			}
+		})
+	}
+}
+
+func TestChargingSchedule_MinChargingRateReturnsCopy(t *testing.T) {
+	t.Parallel()
+
+	rate := testMinChargingRate
+
+	schedule, err := NewChargingSchedule(ChargingScheduleInput{
+		Duration:         nil,
+		ChargingRateUnit: testRateUnitW,
+		ChargingSchedulePeriod: []ChargingSchedulePeriodInput{
+			{StartPeriod: 0, Limit: testLimitDefault, NumberPhases: nil},
+		},
+		MinChargingRate: &rate,
+		StartSchedule:   nil,
+	})
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	*schedule.MinChargingRate() = Decimal{value: "99"}
+
+	if got := schedule.MinChargingRate().String(); got != "6" {
+		t.Errorf(ErrorMethodMismatch, "ChargingSchedule.MinChargingRate()", got, "6")
 	}
 }

@@ -2,11 +2,16 @@ package ocpp16types
 
 import (
 	"fmt"
-	"math"
 )
 
 // Compile-time interface verification.
 var _ fmt.Stringer = (*ChargingSchedulePeriod)(nil)
+
+const (
+	// maxRateFractionDigits is the largest number of fraction digits that
+	// limit (7.14) and minChargingRate (7.13) accept.
+	maxRateFractionDigits = 1
+)
 
 // ChargingSchedulePeriodInput represents the raw input data for creating a
 // ChargingSchedulePeriod. The constructor NewChargingSchedulePeriod validates
@@ -16,7 +21,8 @@ type ChargingSchedulePeriodInput struct {
 	StartPeriod int
 	// Required: Charging rate limit during the schedule period, in the
 	// applicable chargingRateUnit, for example in Amperes or Watts
-	// (OCPP 1.6 section 7.14). The spec states no minimum value.
+	// (OCPP 1.6 section 7.14). The spec states no minimum value. Accepts at
+	// most one digit fraction (e.g. 8.1).
 	Limit float64
 	// Optional. The number of phases that can be used for charging. If a
 	// number of phases is needed, numberPhases=3 will be assumed unless
@@ -30,7 +36,7 @@ type ChargingSchedulePeriodInput struct {
 // as defined in OCPP 1.6.
 type ChargingSchedulePeriod struct {
 	startPeriod  Integer
-	limit        float64
+	limit        Decimal
 	numberPhases *Integer
 }
 
@@ -38,6 +44,8 @@ type ChargingSchedulePeriod struct {
 // Returns an error if:
 //   - StartPeriod is negative or exceeds 2147483647
 //   - Limit is NaN or infinite
+//   - Limit has more than one fraction digit (section 7.14: "Accepts at
+//     most one digit fraction (e.g. 8.1)")
 //   - NumberPhases (if provided) is not a valid Integer (see NewInteger)
 //
 // OCPP 1.6 section 7.14 defines limit as a decimal and states no minimum
@@ -52,11 +60,9 @@ func NewChargingSchedulePeriod(
 		return ChargingSchedulePeriod{}, fmt.Errorf("startPeriod: %w", err)
 	}
 
-	if !isFinite(input.Limit) {
-		return ChargingSchedulePeriod{}, fmt.Errorf(
-			"limit: %w",
-			ErrInvalidValue,
-		)
+	limit, err := newChargingRate(input.Limit)
+	if err != nil {
+		return ChargingSchedulePeriod{}, fmt.Errorf("limit: %w", err)
 	}
 
 	var numberPhases *Integer
@@ -72,15 +78,31 @@ func NewChargingSchedulePeriod(
 
 	return ChargingSchedulePeriod{
 		startPeriod:  startPeriod,
-		limit:        input.Limit,
+		limit:        limit,
 		numberPhases: numberPhases,
 	}, nil
 }
 
-// isFinite reports whether value is a finite number. It returns false for NaN
-// and for positive or negative infinity, which are not OCPP decimal values.
-func isFinite(value float64) bool {
-	return !math.IsNaN(value) && !math.IsInf(value, 0)
+// newChargingRate converts a charging rate, the value of limit (7.14) or
+// minChargingRate (7.13), to a Decimal. Both fields "Accept at most one
+// digit fraction (e.g. 8.1)" and state no minimum value. It returns an
+// error that wraps ErrInvalidValue if the value is NaN, infinite or has
+// more than one fraction digit.
+func newChargingRate(value float64) (Decimal, error) {
+	rate, err := NewDecimalFromFloat64(value)
+	if err != nil {
+		return Decimal{}, err
+	}
+
+	if rate.FractionDigits() > maxRateFractionDigits {
+		return Decimal{}, fmt.Errorf(
+			"%w: %s has more than one fraction digit",
+			ErrInvalidValue,
+			rate,
+		)
+	}
+
+	return rate, nil
 }
 
 // StartPeriod returns the start period in seconds relative to schedule start.
@@ -89,8 +111,9 @@ func (c ChargingSchedulePeriod) StartPeriod() Integer {
 }
 
 // Limit returns the charging rate limit during this period, in the
-// chargingRateUnit of the schedule (OCPP 1.6 section 7.14).
-func (c ChargingSchedulePeriod) Limit() float64 {
+// chargingRateUnit of the schedule (OCPP 1.6 section 7.14). It has at most
+// one fraction digit.
+func (c ChargingSchedulePeriod) Limit() Decimal {
 	return c.limit
 }
 
@@ -113,7 +136,7 @@ func (c ChargingSchedulePeriod) NumberPhases() *Integer {
 func (c ChargingSchedulePeriod) String() string {
 	result := "ChargingSchedulePeriod{StartPeriod: " + c.startPeriod.String()
 
-	result += fmt.Sprintf(", Limit: %g", c.limit)
+	result += ", Limit: " + c.limit.String()
 
 	if c.numberPhases != nil {
 		result += ", NumberPhases: " + c.numberPhases.String()

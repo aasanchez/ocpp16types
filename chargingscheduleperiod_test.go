@@ -157,7 +157,7 @@ func TestNewChargingSchedulePeriod_NegativeLimit(
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	if csp.Limit() != testNegativeLimit {
+	if csp.Limit().Float64() != testNegativeLimit {
 		t.Errorf(
 			ErrorMethodMismatch,
 			"ChargingSchedulePeriod.Limit()",
@@ -242,7 +242,7 @@ func TestChargingSchedulePeriod_Getters(t *testing.T) {
 		)
 	}
 
-	if csp.Limit() != testLimitSecondary {
+	if csp.Limit().Float64() != testLimitSecondary {
 		t.Errorf(
 			ErrorMethodMismatch,
 			"ChargingSchedulePeriod.Limit()",
@@ -274,5 +274,74 @@ func TestNewChargingSchedulePeriod_NonFiniteLimit(t *testing.T) {
 				t.Errorf("NewChargingSchedulePeriod(Limit=%s) error = %v, want ErrInvalidValue", name, err)
 			}
 		})
+	}
+}
+
+func TestNewChargingSchedulePeriod_LimitFractionDigits(t *testing.T) {
+	t.Parallel()
+
+	accepted := map[string]struct {
+		limit float64
+		want  string
+	}{
+		"no fraction":        {limit: 32, want: "32"},
+		"one fraction digit": {limit: 8.1, want: "8.1"},
+		"zero":               {limit: 0, want: "0"},
+		"large in watts":     {limit: 22000.5, want: "22000.5"},
+	}
+
+	for name, test := range accepted {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			csp, err := NewChargingSchedulePeriod(ChargingSchedulePeriodInput{
+				StartPeriod:  testStartPeriodZero,
+				Limit:        test.limit,
+				NumberPhases: nil,
+			})
+			if err != nil {
+				t.Fatalf(errUnexpectedFmt, err)
+			}
+
+			if got := csp.Limit().String(); got != test.want {
+				t.Errorf(ErrorMethodMismatch, "ChargingSchedulePeriod.Limit()", got, test.want)
+			}
+		})
+	}
+
+	rejected := map[string]float64{
+		"two fraction digits":  8.15,
+		"many fraction digits": 0.30000000000000004,
+		"small fraction":       0.05,
+	}
+
+	for name, limit := range rejected {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			_, err := NewChargingSchedulePeriod(ChargingSchedulePeriodInput{
+				StartPeriod:  testStartPeriodZero,
+				Limit:        limit,
+				NumberPhases: nil,
+			})
+			if !errors.Is(err, ErrInvalidValue) {
+				t.Errorf("NewChargingSchedulePeriod(Limit=%v) error = %v, want ErrInvalidValue", limit, err)
+			}
+		})
+	}
+}
+
+func TestNewChargingSchedulePeriod_LimitTwoFractionDigitsMessage(t *testing.T) {
+	t.Parallel()
+
+	_, err := NewChargingSchedulePeriod(ChargingSchedulePeriodInput{
+		StartPeriod:  testStartPeriodZero,
+		Limit:        8.15,
+		NumberPhases: nil,
+	})
+
+	want := "limit: invalid value: 8.15 has more than one fraction digit"
+	if err == nil || err.Error() != want {
+		t.Errorf(ErrorMethodMismatch, "NewChargingSchedulePeriod error", err, want)
 	}
 }
