@@ -13,52 +13,58 @@ const (
 	// decimalBase is the base-10 radix for string formatting.
 	decimalBase = 10
 	// integerMin is the minimum allowed value for Integer.
-	integerMin = 0
+	integerMin = math.MinInt32
 	// integerMax is the maximum allowed value for Integer.
 	integerMax = math.MaxInt32
 )
 
-// Integer represents an OCPP 1.6 non-negative integer value.
+// Integer represents the OCPP 1.6 field type integer.
 //
-// OCPP 1.6 fields of type integer, such as transactionId,
-// chargingProfileId, duration and startPeriod, are read by most
-// implementations as 32-bit signed integers. None of the fields that use
-// Integer allow negative values. Integer stores the value as uint32, so it
-// can never be negative, and accepts 0 to 2147483647 so that every value
-// is also valid for peers that use a signed 32-bit integer.
+// Chapter 7 of the OCPP 1.6 specification uses integer as the type of
+// fields such as chargingProfileId and stackLevel (7.8), duration (7.13),
+// startPeriod and numberPhases (7.14). Chapter 7 does not state a range for
+// integer. The official OCPP 1.6 SOAP schema (WSDL) defines these fields as
+// xs:int, a signed 32-bit integer. Integer follows that size: it stores the
+// value as int32 and accepts -2147483648 to 2147483647.
 //
-// When subtracting two values, convert them to int64 first, because
-// uint32 subtraction wraps around instead of going below zero.
+// Integer itself allows negative values. A field with a stricter rule in
+// the specification checks that rule where the field is built. For example,
+// NewChargingProfile rejects a negative stackLevel, because 7.8 defines
+// stackLevel as "integer >= 0".
 type Integer struct {
-	value uint32
+	value int32
 }
 
-// NewInteger creates a new Integer from an int, validating range.
-// Returns an error if the value is negative or greater than 2147483647.
+// NewInteger creates a new Integer from an int.
+//
+// It returns an error that wraps ErrInvalidValue if the value is outside the
+// signed 32-bit range (-2147483648 to 2147483647). This prevents a value of
+// type int from wrapping around silently when it is stored as int32.
 func NewInteger(value int) (Integer, error) {
 	if value < integerMin || value > integerMax {
 		return Integer{}, fmt.Errorf(
 			"NewInteger: "+errorFieldFormat,
 			"value",
 			fmt.Errorf(
-				"%w: %d out of range (0-%d)",
+				"%w: %d out of range (%d to %d)",
 				ErrInvalidValue,
 				value,
+				integerMin,
 				integerMax,
 			),
 		)
 	}
 
-	return Integer{value: uint32(value)}, nil
+	return Integer{value: int32(value)}, nil
 }
 
-// Value returns the underlying uint32 value of the Integer.
-func (integer Integer) Value() uint32 {
+// Value returns the underlying int32 value of the Integer.
+func (integer Integer) Value() int32 {
 	return integer.value
 }
 
 // String implements the fmt.Stringer interface, returning the decimal string
 // representation of the integer value.
 func (integer Integer) String() string {
-	return strconv.FormatUint(uint64(integer.value), decimalBase)
+	return strconv.FormatInt(int64(integer.value), decimalBase)
 }

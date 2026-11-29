@@ -6,6 +6,7 @@ package ocpp16types_test
 import (
 	"errors"
 	"fmt"
+	"math"
 
 	types "github.com/aasanchez/ocpp16types"
 )
@@ -107,7 +108,7 @@ func Example_readmeErrors() {
 		fmt.Println("empty input")
 	}
 
-	_, err = types.NewInteger(-1)
+	_, err = types.NewInteger(math.MaxInt32 + 1)
 	if errors.Is(err, types.ErrInvalidValue) {
 		fmt.Println("out-of-range value")
 	}

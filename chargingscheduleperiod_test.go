@@ -8,10 +8,12 @@ import (
 
 const (
 	testPhases             = 3
-	testInvalidStartPeriod = -1
+	testInvalidStartPeriod = math.MaxInt32 + 1
+	testNegativeStart      = -1
 	testPhasesZero         = 0
 	testPhasesAboveThree   = 4
 	testNegativePhases     = -1
+	testPhasesOverflow     = math.MaxInt32 + 1
 	testStartPeriod        = 60
 	testStartPeriodZero    = 0
 	testNegativeLimit      = -1.0
@@ -67,11 +69,11 @@ func TestNewChargingSchedulePeriod_InvalidStartPeriod(t *testing.T) {
 }
 
 // OCPP 1.6 section 7.14 states no range for numberPhases, so values outside
-// 1 to 3 are accepted.
+// 1 to 3, including negative values, are accepted.
 func TestNewChargingSchedulePeriod_PhasesOutsideOneToThree(t *testing.T) {
 	t.Parallel()
 
-	for _, phases := range []int{testPhasesZero, testPhasesAboveThree} {
+	for _, phases := range []int{testPhasesZero, testPhasesAboveThree, testNegativePhases} {
 		input := ChargingSchedulePeriodInput{
 			StartPeriod:  testStartPeriodZero,
 			Limit:        testLimitDefault,
@@ -93,19 +95,20 @@ func TestNewChargingSchedulePeriod_PhasesOutsideOneToThree(t *testing.T) {
 	}
 }
 
-// numberPhases is an integer field, so it is still checked by NewInteger.
+// numberPhases is an integer field, so NewInteger still rejects a value
+// outside the signed 32-bit range.
 func TestNewChargingSchedulePeriod_PhasesInvalidInteger(t *testing.T) {
 	t.Parallel()
 
 	input := ChargingSchedulePeriodInput{
 		StartPeriod:  testStartPeriodZero,
 		Limit:        testLimitDefault,
-		NumberPhases: new(testNegativePhases),
+		NumberPhases: new(testPhasesOverflow),
 	}
 
 	csp, err := NewChargingSchedulePeriod(input)
 	if err == nil {
-		t.Fatalf(ErrorWantNil, "negative NumberPhases")
+		t.Fatalf(ErrorWantNil, "out-of-range NumberPhases")
 	}
 
 	if !errors.Is(err, ErrInvalidValue) {
@@ -343,5 +346,27 @@ func TestNewChargingSchedulePeriod_LimitTwoFractionDigitsMessage(t *testing.T) {
 	want := "limit: invalid value: 8.15 has more than one fraction digit"
 	if err == nil || err.Error() != want {
 		t.Errorf(ErrorMethodMismatch, "NewChargingSchedulePeriod error", err, want)
+	}
+}
+
+// TestNewChargingSchedulePeriod_NegativeStartPeriod checks that a single
+// period accepts a negative startPeriod. 7.14 types startPeriod as integer
+// and states no range for it.
+func TestNewChargingSchedulePeriod_NegativeStartPeriod(t *testing.T) {
+	t.Parallel()
+
+	input := ChargingSchedulePeriodInput{
+		StartPeriod:  testNegativeStart,
+		Limit:        testLimitDefault,
+		NumberPhases: nil,
+	}
+
+	csp, err := NewChargingSchedulePeriod(input)
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	if got := csp.StartPeriod().Value(); got != testNegativeStart {
+		t.Errorf(ErrorMethodMismatch, "StartPeriod", got, testNegativeStart)
 	}
 }

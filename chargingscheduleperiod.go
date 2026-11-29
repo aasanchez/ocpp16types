@@ -42,7 +42,7 @@ type ChargingSchedulePeriod struct {
 
 // NewChargingSchedulePeriod creates a new ChargingSchedulePeriod from input.
 // Returns an error if:
-//   - StartPeriod is negative or exceeds 2147483647
+//   - StartPeriod is outside the Integer range (-2147483648 to 2147483647)
 //   - Limit is NaN or infinite
 //   - Limit has more than one fraction digit (section 7.14: "Accepts at
 //     most one digit fraction (e.g. 8.1)")

@@ -42,7 +42,7 @@ go get github.com/aasanchez/ocpp16types
 | `CiString500Type` | Case-insensitive string | Printable ASCII, max 500 chars, can be empty |
 | `DateTime` | RFC 3339 timestamp | Any time zone offset (3.15); stored and printed in UTC |
 | `Decimal` | Exact base-10 number for the field type `decimal` (`limit`, `minChargingRate`) | Decimal notation, no NaN or infinity; no precision rule of its own |
-| `Integer` | Non-negative 32-bit integer (`uint32`) | 0–2147483647 |
+| `Integer` | OCPP `integer`, signed 32-bit (`int32`) | -2147483648 to 2147483647. Field rules such as `stackLevel` >= 0 (7.8) are checked on the field. |
 
 ### Enumeration Types
 
@@ -189,7 +189,7 @@ if errors.Is(err, types.ErrEmptyValue) {
     // handle empty input
 }
 
-_, err = types.NewInteger(-1)
+_, err = types.NewInteger(math.MaxInt32 + 1)
 if errors.Is(err, types.ErrInvalidValue) {
     // handle out-of-range value
 }
