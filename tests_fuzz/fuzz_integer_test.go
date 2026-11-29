@@ -40,7 +40,7 @@ func FuzzInteger(f *testing.F) {
 			t.Fatalf(
 				"Value() = %d, want %d",
 				integer.Value(),
-				uint16(i),
+				i,
 			)
 		}
 	})

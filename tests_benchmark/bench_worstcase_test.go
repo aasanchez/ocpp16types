@@ -75,7 +75,7 @@ func BenchmarkNewChargingProfile_WorstCase_AllOptionals(
 		TransactionID:          &transactionID,
 		StackLevel:             stackLevelZero,
 		ChargingProfilePurpose: st.TxProfile.String(),
-		ChargingProfileKind: st.ChargingProfileKindRecurring.String(),
+		ChargingProfileKind:    st.ChargingProfileKindRecurring.String(),
 		RecurrencyKind:         &recurrencyKind,
 		ValidFrom:              &validFrom,
 		ValidTo:                &validTo,
@@ -102,7 +102,7 @@ func BenchmarkNewMeterValue_WorstCase_50Sampled(
 	unit := st.UnitWh.String()
 
 	var samples []st.SampledValueInput
-	for i := 0; i < worstCaseSampledCount; i++ {
+	for range worstCaseSampledCount {
 		samples = append(samples, st.SampledValueInput{
 			Value:     sampleValue,
 			Context:   &context,

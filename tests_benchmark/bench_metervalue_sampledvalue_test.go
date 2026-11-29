@@ -77,7 +77,7 @@ func BenchmarkNewMeterValue_ManySampled(b *testing.B) {
 	b.ReportAllocs()
 
 	var samples []st.SampledValueInput
-	for i := 0; i < sampledCount10; i++ {
+	for range sampledCount10 {
 		samples = append(
 			samples,
 			st.SampledValueInput{Value: sampleValue},

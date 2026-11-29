@@ -9,12 +9,10 @@ import (
 )
 
 var (
-	sinkInteger      *st.Integer
-	sinkDateTime     *st.DateTime
-	sinkFloat64      *float64
-	sinkCiString500  *st.CiString500Type
-	sinkRecurrency   *st.RecurrencyKindType
-	sinkScheduleList []st.ChargingSchedulePeriod
+	sinkInteger     *st.Integer
+	sinkDateTime    *st.DateTime
+	sinkCiString500 *st.CiString500Type
+	sinkRecurrency  *st.RecurrencyKindType
 )
 
 func buildChargingProfile(b *testing.B) st.ChargingProfile {
@@ -46,7 +44,7 @@ func buildChargingProfile(b *testing.B) st.ChargingProfile {
 		TransactionID:          &transactionID,
 		StackLevel:             stackLevelZero,
 		ChargingProfilePurpose: st.TxProfile.String(),
-		ChargingProfileKind: st.ChargingProfileKindRecurring.String(),
+		ChargingProfileKind:    st.ChargingProfileKindRecurring.String(),
 		RecurrencyKind:         &recurrencyKind,
 		ValidFrom:              &validFrom,
 		ValidTo:                &validTo,

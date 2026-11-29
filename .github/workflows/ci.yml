@@ -34,6 +34,9 @@ jobs:
         uses: golangci/golangci-lint-action@v9
         with:
           version: latest
+          # The config file has no leading dot, so name it explicitly.
+          # Include the fuzz and bench build tags so those files are linted.
+          args: --config golangci.yml --build-tags=fuzz,bench
 
       - name: Run unit tests with coverage
         run: |
