@@ -5,17 +5,27 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = AvailabilityType("")
 
-// AvailabilityType represents the requested availability change for a Charge
-// Point or connector as defined in OCPP 1.6.
+// AvailabilityType is the OCPP 1.6 enumeration AvailabilityType: "Requested
+// availability change in ChangeAvailability.req."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.4 AvailabilityType.
 type AvailabilityType string
 
-// AvailabilityType enumeration values as defined in OCPP 1.6.
+// AvailabilityType values, as defined in OCPP 1.6 Edition 2, section 7.4.
 const (
+	// AvailabilityTypeInoperative is "Inoperative": "Charge point is not
+	// available for charging."
 	AvailabilityTypeInoperative AvailabilityType = "Inoperative"
-	AvailabilityTypeOperative   AvailabilityType = "Operative"
+	// AvailabilityTypeOperative is "Operative": "Charge point is
+	// available for charging."
+	AvailabilityTypeOperative AvailabilityType = "Operative"
 )
 
-// IsValid checks if the AvailabilityType value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the AvailabilityType values in
+// OCPP 1.6 Edition 2, section 7.4.
 func (a AvailabilityType) IsValid() bool {
 	switch a {
 	case AvailabilityTypeInoperative,
@@ -26,7 +36,7 @@ func (a AvailabilityType) IsValid() bool {
 	}
 }
 
-// String returns the string representation of AvailabilityType.
+// String returns the value as written in the spec.
 func (a AvailabilityType) String() string {
 	return string(a)
 }

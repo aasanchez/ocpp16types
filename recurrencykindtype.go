@@ -5,23 +5,32 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = RecurrencyKindType("")
 
-// RecurrencyKindType is the "Type of recurrence of a charging profile, as
-// used in ChargingProfile" (OCPP 1.6 section 7.37).
+// RecurrencyKindType is the OCPP 1.6 enumeration RecurrencyKindType: "Type of
+// recurrence of a charging profile, as used in ChargingProfile."
 //
 // A ChargingProfile accepts recurrencyKind only when chargingProfileKind is
-// Recurring (section 7.8, errata 3.56).
+// Recurring (section 7.8, errata v4.0 item 3.56). NewChargingProfile checks
+// that rule.
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.37 RecurrencyKindType.
 type RecurrencyKindType string
 
-// RecurrencyKindType enumeration values as defined in OCPP 1.6.
+// RecurrencyKindType values, as defined in OCPP 1.6 Edition 2, section 7.37.
 const (
-	// RecurrencyKindDaily indicates the schedule repeats every 24 hours.
+	// RecurrencyKindDaily is "Daily": "The schedule restarts every 24
+	// hours, at the same time as in the startSchedule."
 	RecurrencyKindDaily RecurrencyKindType = "Daily"
-	// RecurrencyKindWeekly indicates the schedule repeats every 7 days
-	// starting from startSchedule.
+	// RecurrencyKindWeekly is "Weekly": "The schedule restarts every 7
+	// days, at the same time and day-of-the-week as in the
+	// startSchedule."
 	RecurrencyKindWeekly RecurrencyKindType = "Weekly"
 )
 
-// IsValid checks if the RecurrencyKindType value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the RecurrencyKindType values
+// in OCPP 1.6 Edition 2, section 7.37.
 func (r RecurrencyKindType) IsValid() bool {
 	switch r {
 	case RecurrencyKindDaily,
@@ -32,7 +41,7 @@ func (r RecurrencyKindType) IsValid() bool {
 	}
 }
 
-// String returns the string representation of RecurrencyKindType.
+// String returns the value as written in the spec.
 func (r RecurrencyKindType) String() string {
 	return string(r)
 }

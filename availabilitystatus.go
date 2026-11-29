@@ -5,18 +5,31 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = AvailabilityStatus("")
 
-// AvailabilityStatus represents the result of a ChangeAvailability request
-// as defined in OCPP 1.6.
+// AvailabilityStatus is the OCPP 1.6 enumeration AvailabilityStatus: "Status
+// returned in response to ChangeAvailability.req."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.3 AvailabilityStatus.
 type AvailabilityStatus string
 
-// AvailabilityStatus enumeration values as defined in OCPP 1.6.
+// AvailabilityStatus values, as defined in OCPP 1.6 Edition 2, section 7.3.
 const (
-	AvailabilityStatusAccepted  AvailabilityStatus = "Accepted"
-	AvailabilityStatusRejected  AvailabilityStatus = "Rejected"
+	// AvailabilityStatusAccepted is "Accepted": "Request has been
+	// accepted and will be executed."
+	AvailabilityStatusAccepted AvailabilityStatus = "Accepted"
+	// AvailabilityStatusRejected is "Rejected": "Request has not been
+	// accepted and will not be executed."
+	AvailabilityStatusRejected AvailabilityStatus = "Rejected"
+	// AvailabilityStatusScheduled is "Scheduled": "Request has been
+	// accepted and will be executed when transaction(s) in progress have
+	// finished."
 	AvailabilityStatusScheduled AvailabilityStatus = "Scheduled"
 )
 
-// IsValid checks if the AvailabilityStatus value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the AvailabilityStatus values
+// in OCPP 1.6 Edition 2, section 7.3.
 func (a AvailabilityStatus) IsValid() bool {
 	switch a {
 	case AvailabilityStatusAccepted,
@@ -28,7 +41,7 @@ func (a AvailabilityStatus) IsValid() bool {
 	}
 }
 
-// String returns the string representation of AvailabilityStatus.
+// String returns the value as written in the spec.
 func (a AvailabilityStatus) String() string {
 	return string(a)
 }

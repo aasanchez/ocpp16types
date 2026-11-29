@@ -7,10 +7,16 @@ import (
 )
 
 var (
-	// ErrEmptyValue is a sentinel error for empty field validation.
+	// ErrEmptyValue is the sentinel error for a required value that is
+	// empty, for example an empty dateTime (section 3.15). Use errors.Is to
+	// check for it.
 	ErrEmptyValue = errors.New("value cannot be empty")
 
-	// ErrInvalidValue is a sentinel error for invalid field validation.
+	// ErrInvalidValue is the sentinel error for a value that breaks a rule
+	// of the OCPP 1.6 spec, for example a CiString that is too long
+	// (sections 7.15 to 7.19) or a value that is not in an enumeration. The
+	// godoc of each constructor lists the rules it checks and the spec
+	// section of each rule. Use errors.Is to check for it.
 	ErrInvalidValue = errors.New("invalid value")
 )
 

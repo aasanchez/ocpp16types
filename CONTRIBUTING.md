@@ -83,6 +83,25 @@ an ad-hoc `fmt.Errorf` or `errors.New` error from a constructor.
 - Test the error with `requireValidationError` (`helpers_test.go`), not by
   matching the message text.
 
+### Godoc: cite the spec
+
+Every exported type, constructor, enumeration value and `*Input` field cites
+the OCPP 1.6 Edition 2 section it implements and uses the spec's own words.
+Quote the spec text in double quotes, so a reader can tell spec text from our
+text.
+
+- Type: one sentence that quotes the spec description, the list of fields
+  with their type and cardinality (for classes), and a last line
+  `// Spec: OCPP 1.6 Edition 2, section 7.N Name.` Add the errata item when
+  an errata sheet changes the text, for example
+  `section 7.15 CiString20Type, as corrected by errata v4.0 item 3.58`.
+- Enumeration value: `// NameValue is "Value": "<spec description>"`.
+- Constructor: list each rule it checks, with the section of that rule and
+  the sentinel error that the failure wraps.
+- A rule that the spec states for a message (chapter 6) or for a series of
+  messages, not for the type, is named in the godoc as not checked here.
+- Errata v4.0 text replaces the Edition 2 text. Say so where you use it.
+
 ### Concurrency / immutability
 
 If your change touches pointers or slices:

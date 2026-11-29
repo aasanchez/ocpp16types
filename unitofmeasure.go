@@ -5,49 +5,57 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = UnitOfMeasure("")
 
-// UnitOfMeasure represents the unit of a measurement as defined in OCPP 1.6.
+// UnitOfMeasure is the OCPP 1.6 enumeration UnitOfMeasure: "Allowable values
+// of the optional "unit" field of a Value element, as used in SampledValue.
+// Default value of "unit" is always "Wh"."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.45 UnitOfMeasure.
 type UnitOfMeasure string
 
 // Alias for shorter constant names within this package.
 type uom = UnitOfMeasure
 
-// UnitOfMeasure enumeration values as defined in OCPP 1.6.
+// UnitOfMeasure values, as defined in OCPP 1.6 Edition 2, section 7.45.
 const (
-	// UnitOfMeasureWh is watt-hours (energy).
+	// UnitOfMeasureWh is "Wh": "Watt-hours (energy). Default."
 	UnitOfMeasureWh uom = "Wh"
-	// UnitOfMeasureKWh is kilowatt-hours (energy).
+	// UnitOfMeasureKWh is "kWh": "kiloWatt-hours (energy)."
 	UnitOfMeasureKWh uom = "kWh"
-	// UnitOfMeasureVarh is var-hours (reactive energy).
+	// UnitOfMeasureVarh is "varh": "Var-hours (reactive energy)."
 	UnitOfMeasureVarh uom = "varh"
-	// UnitOfMeasureKvarh is kilovar-hours (reactive energy).
+	// UnitOfMeasureKvarh is "kvarh": "kilovar-hours (reactive energy)."
 	UnitOfMeasureKvarh uom = "kvarh"
-	// UnitOfMeasureW is watts (power).
+	// UnitOfMeasureW is "W": "Watts (power)."
 	UnitOfMeasureW uom = "W"
-	// UnitOfMeasureKW is kilowatts (power).
+	// UnitOfMeasureKW is "kW": "kilowatts (power)."
 	UnitOfMeasureKW uom = "kW"
-	// UnitOfMeasureVA is volt-amperes (apparent power).
+	// UnitOfMeasureVA is "VA": "VoltAmpere (apparent power)."
 	UnitOfMeasureVA uom = "VA"
-	// UnitOfMeasureKVA is kilovolt-amperes (apparent power).
+	// UnitOfMeasureKVA is "kVA": "kiloVolt Ampere (apparent power)."
 	UnitOfMeasureKVA uom = "kVA"
-	// UnitOfMeasureVar is vars (reactive power).
+	// UnitOfMeasureVar is "var": "Vars (reactive power)."
 	UnitOfMeasureVar uom = "var"
-	// UnitOfMeasureKvar is kilovars (reactive power).
+	// UnitOfMeasureKvar is "kvar": "kilovars (reactive power)."
 	UnitOfMeasureKvar uom = "kvar"
-	// UnitOfMeasureA is amperes (current).
+	// UnitOfMeasureA is "A": "Amperes (current)."
 	UnitOfMeasureA uom = "A"
-	// UnitOfMeasureV is volts (voltage).
+	// UnitOfMeasureV is "V": "Voltage (r.m.s. AC)."
 	UnitOfMeasureV uom = "V"
-	// UnitOfMeasureCelsius is degrees Celsius (temperature).
+	// UnitOfMeasureCelsius is "Celsius": "Degrees (temperature)."
 	UnitOfMeasureCelsius uom = "Celsius"
-	// UnitOfMeasureFahrenheit is degrees Fahrenheit (temperature).
+	// UnitOfMeasureFahrenheit is "Fahrenheit": "Degrees (temperature)."
 	UnitOfMeasureFahrenheit uom = "Fahrenheit"
-	// UnitOfMeasureK is Kelvin (temperature).
+	// UnitOfMeasureK is "K": "Degrees Kelvin (temperature)."
 	UnitOfMeasureK uom = "K"
-	// UnitOfMeasurePercent is a percentage value.
+	// UnitOfMeasurePercent is "Percent": "Percentage."
 	UnitOfMeasurePercent uom = "Percent"
 )
 
-// IsValid checks if the UnitOfMeasure value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the UnitOfMeasure values in
+// OCPP 1.6 Edition 2, section 7.45.
 func (u UnitOfMeasure) IsValid() bool {
 	switch u {
 	case UnitOfMeasureWh,
@@ -72,7 +80,7 @@ func (u UnitOfMeasure) IsValid() bool {
 	}
 }
 
-// String returns the string representation of UnitOfMeasure.
+// String returns the value as written in the spec.
 func (u UnitOfMeasure) String() string {
 	return string(u)
 }

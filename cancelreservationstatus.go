@@ -5,16 +5,29 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = CancelReservationStatus("")
 
-// CancelReservationStatus represents the result of a CancelReservation request.
+// CancelReservationStatus is the OCPP 1.6 enumeration
+// CancelReservationStatus: "Status in CancelReservation.conf."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.5 CancelReservationStatus.
 type CancelReservationStatus string
 
-// CancelReservationStatus enumeration values as defined in OCPP 1.6.
+// CancelReservationStatus values, as defined in OCPP 1.6 Edition 2, section
+// 7.5.
 const (
+	// CancelReservationStatusAccepted is "Accepted": "Reservation for
+	// the identifier has been cancelled."
 	CancelReservationStatusAccepted CancelReservationStatus = "Accepted"
+	// CancelReservationStatusRejected is "Rejected": "Reservation could
+	// not be cancelled, because there is no reservation active for the
+	// identifier."
 	CancelReservationStatusRejected CancelReservationStatus = "Rejected"
 )
 
-// IsValid checks if the CancelReservationStatus value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the CancelReservationStatus
+// values in OCPP 1.6 Edition 2, section 7.5.
 func (c CancelReservationStatus) IsValid() bool {
 	switch c {
 	case CancelReservationStatusAccepted,
@@ -25,7 +38,7 @@ func (c CancelReservationStatus) IsValid() bool {
 	}
 }
 
-// String returns the string representation of CancelReservationStatus.
+// String returns the value as written in the spec.
 func (c CancelReservationStatus) String() string {
 	return string(c)
 }

@@ -5,23 +5,30 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = ValueFormat("")
 
-// ValueFormat represents the format of a sampled value as defined in OCPP 1.6.
+// ValueFormat is the OCPP 1.6 enumeration ValueFormat: "Format that specifies
+// how the value element in SampledValue is to be interpreted."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.49 ValueFormat.
 type ValueFormat string
 
 // Alias for shorter constant names within this package.
 type vf = ValueFormat
 
-// ValueFormat enumeration values as defined in OCPP 1.6.
+// ValueFormat values, as defined in OCPP 1.6 Edition 2, section 7.49.
 const (
-	// ValueFormatRaw indicates the data is a raw value (default).
+	// ValueFormatRaw is "Raw": "Data is to be interpreted as
+	// integer/decimal numeric data."
 	ValueFormatRaw vf = "Raw"
-	// ValueFormatSignedData indicates the data contains a digitally signed
-	// binary block. This format is EXPERIMENTAL and may be deprecated in
-	// future versions.
+	// ValueFormatSignedData is "SignedData": "Data is represented as a
+	// signed binary data block, encoded as hex data."
 	ValueFormatSignedData vf = "SignedData"
 )
 
-// IsValid checks if the ValueFormat value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the ValueFormat values in OCPP
+// 1.6 Edition 2, section 7.49.
 func (v ValueFormat) IsValid() bool {
 	switch v {
 	case ValueFormatRaw, ValueFormatSignedData:
@@ -31,7 +38,7 @@ func (v ValueFormat) IsValid() bool {
 	}
 }
 
-// String returns the string representation of ValueFormat.
+// String returns the value as written in the spec.
 func (v ValueFormat) String() string {
 	return string(v)
 }

@@ -18,37 +18,63 @@ const (
 	chargingProfileSection = "7.8"
 )
 
-// ChargingProfileInput represents the raw input data for creating a
-// ChargingProfile. The constructor NewChargingProfile validates all fields
-// automatically.
+// ChargingProfileInput holds the raw fields of a ChargingProfile
+// (section 7.8). NewChargingProfile validates them.
 type ChargingProfileInput struct {
-	// Required: Unique identifier of this profile
+	// ChargingProfileId is chargingProfileId, integer, 1..1. Spec:
+	// "Required. Unique identifier for this profile."
 	ChargingProfileId int
-	// Optional: Only valid if ChargingProfilePurpose is TxProfile. The
-	// constructor returns an error for any other purpose.
+	// TransactionId is transactionId, integer, 0..1. Spec: "Optional. Only
+	// valid if ChargingProfilePurpose is set to TxProfile". The constructor
+	// returns an error for any other purpose.
 	TransactionId *int
-	// Required: Value determining level in hierarchy stack of profiles
+	// StackLevel is stackLevel, integer >= 0, 1..1. Spec: "Required. Value
+	// determining level in hierarchy stack of profiles. Higher values have
+	// precedence over lower values. Lowest level is 0."
 	StackLevel int
-	// Required: Defines the purpose of the schedule
+	// ChargingProfilePurpose is chargingProfilePurpose,
+	// ChargingProfilePurposeType, 1..1 (section 7.10). Spec: "Required.
+	// Defines the purpose of the schedule transferred by this message."
 	ChargingProfilePurpose string
-	// Required: Indicates the kind of schedule
+	// ChargingProfileKind is chargingProfileKind, ChargingProfileKindType,
+	// 1..1 (section 7.9). Spec: "Required. Indicates the kind of schedule."
 	ChargingProfileKind string
-	// Optional: Indicates the start point of a recurrence. Only valid if
-	// ChargingProfileKind is Recurring (OCPP 1.6 section 7.8, errata 3.56).
-	// The constructor returns an error for any other kind. A Recurring
-	// profile without RecurrencyKind is valid.
+	// RecurrencyKind is recurrencyKind, RecurrencyKindType, 0..1
+	// (section 7.37). Spec: "Optional. Indicates the start point of a
+	// recurrence. SHALL only be used when [chargingProfileKind] is set to:
+	// Recurring." (errata v4.0 item 3.56). The constructor returns an error
+	// for any other kind. A Recurring profile without RecurrencyKind is
+	// valid.
 	RecurrencyKind *string
-	// Optional: Point in time at which the profile starts to be valid
-	// (RFC3339 format)
+	// ValidFrom is validFrom, dateTime, 0..1, as an RFC 3339 string
+	// (section 3.15). Spec: "Optional. Point in time at which the profile
+	// starts to be valid. If absent, the profile is valid as soon as it is
+	// received by the Charge Point."
 	ValidFrom *string
-	// Optional: Point in time at which the profile stops to be valid
-	// (RFC3339 format)
+	// ValidTo is validTo, dateTime, 0..1, as an RFC 3339 string
+	// (section 3.15). Spec: "Optional. Point in time at which the profile
+	// stops to be valid. If absent, the profile is valid until it is
+	// replaced by another profile."
 	ValidTo *string
-	// Required: Contains limits for the available power or current over time
+	// ChargingSchedule is chargingSchedule, ChargingSchedule, 1..1
+	// (section 7.13). Spec: "Required. Contains limits for the available
+	// power or current over time."
 	ChargingSchedule ChargingScheduleInput
 }
 
-// ChargingProfile represents a charging profile as defined in OCPP 1.6.
+// ChargingProfile is the OCPP 1.6 class ChargingProfile: "A ChargingProfile
+// consists of a ChargingSchedule, describing the amount of power or current
+// that can be delivered per time interval."
+//
+// Fields: chargingProfileId (integer, 1..1), transactionId (integer, 0..1),
+// stackLevel (integer >= 0, 1..1), chargingProfilePurpose
+// (ChargingProfilePurposeType, 1..1), chargingProfileKind
+// (ChargingProfileKindType, 1..1), recurrencyKind (RecurrencyKindType,
+// 0..1), validFrom (dateTime, 0..1), validTo (dateTime, 0..1) and
+// chargingSchedule (ChargingSchedule, 1..1).
+//
+// Spec: OCPP 1.6 Edition 2, section 7.8 ChargingProfile, with errata v4.0
+// item 3.56.
 type ChargingProfile struct {
 	chargingProfileId      Integer
 	transactionId          *Integer
@@ -62,22 +88,31 @@ type ChargingProfile struct {
 }
 
 // NewChargingProfile creates a new ChargingProfile from input.
+//
+// The Field of an error in the schedule starts with "chargingSchedule.", for
+// example "chargingSchedule.chargingSchedulePeriod[0].limit".
+//
 // It checks every field and returns an error that joins one
-// *ValidationError for each rule that fails (see ValidationErrors). The
-// Field of an error in the schedule starts with "chargingSchedule.", for
-// example "chargingSchedule.chargingSchedulePeriod[0].limit". It fails if:
-//   - ChargingProfileId is outside the Integer range (-2147483648 to
-//     2147483647)
-//   - TransactionId (if provided) is outside the Integer range
-//   - StackLevel is negative (7.8: "integer >= 0") or exceeds 2147483647
-//   - ChargingProfilePurpose is not a valid value
-//   - ChargingProfileKind is not a valid value
-//   - RecurrencyKind (if provided) is not a valid value
-//   - ValidFrom (if provided) is not a valid RFC3339 timestamp
-//   - ValidTo (if provided) is not a valid RFC3339 timestamp
-//   - ChargingSchedule is invalid
-//   - TransactionId is provided and ChargingProfilePurpose is not TxProfile
-//   - RecurrencyKind is provided and ChargingProfileKind is not Recurring
+// *ValidationError for each rule that fails (see ValidationErrors). Each
+// one wraps ErrInvalidValue unless stated otherwise. The rules:
+//   - ChargingProfileId and TransactionId (when set) are integers: they
+//     must fit the Integer range (-2147483648 to 2147483647).
+//   - StackLevel is "integer >= 0": a negative value fails.
+//   - ChargingProfilePurpose is a ChargingProfilePurposeType value
+//     (section 7.10).
+//   - ChargingProfileKind is a ChargingProfileKindType value (section 7.9).
+//   - RecurrencyKind, when set, is a RecurrencyKindType value
+//     (section 7.37).
+//   - ValidFrom and ValidTo, when set, are valid dateTime values
+//     (section 3.15).
+//   - ChargingSchedule is a valid ChargingSchedule (section 7.13); see
+//     NewChargingSchedule.
+//   - TransactionId is set only when ChargingProfilePurpose is TxProfile:
+//     "Only valid if ChargingProfilePurpose is set to TxProfile".
+//   - RecurrencyKind is set only when ChargingProfileKind is Recurring:
+//     "SHALL only be used when the field: recurrencyKind is set to:
+//     Recurring" (errata v4.0 item 3.56; the intended field is
+//     chargingProfileKind).
 func NewChargingProfile(input ChargingProfileInput) (ChargingProfile, error) {
 	var errs []error
 
@@ -296,22 +331,27 @@ func (c ChargingProfile) TransactionId() *Integer {
 	return &copiedTransactionId
 }
 
-// StackLevel returns the stack level of this profile.
+// StackLevel returns stackLevel (section 7.8): "Value determining level in
+// hierarchy stack of profiles. Higher values have precedence over lower
+// values. Lowest level is 0."
 func (c ChargingProfile) StackLevel() Integer {
 	return c.stackLevel
 }
 
-// ChargingProfilePurpose returns the purpose of this profile.
+// ChargingProfilePurpose returns chargingProfilePurpose (section 7.8):
+// "Defines the purpose of the schedule transferred by this message."
 func (c ChargingProfile) ChargingProfilePurpose() ChargingProfilePurposeType {
 	return c.chargingProfilePurpose
 }
 
-// ChargingProfileKind returns the kind of this profile.
+// ChargingProfileKind returns chargingProfileKind (section 7.8): "Indicates
+// the kind of schedule."
 func (c ChargingProfile) ChargingProfileKind() ChargingProfileKindType {
 	return c.chargingProfileKind
 }
 
-// RecurrencyKind returns the recurrency kind, or nil if not specified.
+// RecurrencyKind returns recurrencyKind (section 7.8), or nil if the field
+// is absent: "Indicates the start point of a recurrence."
 func (c ChargingProfile) RecurrencyKind() *RecurrencyKindType {
 	if c.recurrencyKind == nil {
 		return nil
@@ -322,7 +362,9 @@ func (c ChargingProfile) RecurrencyKind() *RecurrencyKindType {
 	return &copiedRecurrencyKind
 }
 
-// ValidFrom returns the valid from timestamp, or nil if not specified.
+// ValidFrom returns validFrom (section 7.8), or nil if the field is absent.
+// If absent, "the profile is valid as soon as it is received by the Charge
+// Point."
 func (c ChargingProfile) ValidFrom() *DateTime {
 	if c.validFrom == nil {
 		return nil
@@ -333,7 +375,8 @@ func (c ChargingProfile) ValidFrom() *DateTime {
 	return &copiedValidFrom
 }
 
-// ValidTo returns the valid to timestamp, or nil if not specified.
+// ValidTo returns validTo (section 7.8), or nil if the field is absent. If
+// absent, "the profile is valid until it is replaced by another profile."
 func (c ChargingProfile) ValidTo() *DateTime {
 	if c.validTo == nil {
 		return nil
@@ -344,7 +387,8 @@ func (c ChargingProfile) ValidTo() *DateTime {
 	return &copiedValidTo
 }
 
-// ChargingSchedule returns the charging schedule for this profile.
+// ChargingSchedule returns chargingSchedule (section 7.8): "Contains limits
+// for the available power or current over time."
 func (c ChargingProfile) ChargingSchedule() ChargingSchedule {
 	return c.chargingSchedule
 }

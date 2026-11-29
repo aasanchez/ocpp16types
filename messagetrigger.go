@@ -5,31 +5,44 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = MessageTrigger("")
 
-// MessageTrigger represents the type of message to trigger from a Charge Point.
+// MessageTrigger is the OCPP 1.6 enumeration MessageTrigger: "Type of request
+// to be triggered in a TriggerMessage.req."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.32 MessageTrigger.
 type MessageTrigger string
 
 // Alias for shorter constant names within this package.
 type mt = MessageTrigger
 
-// MessageTrigger enumeration values as defined in OCPP 1.6.
+// MessageTrigger values, as defined in OCPP 1.6 Edition 2, section 7.32.
 const (
-	// MessageTriggerBootNotification triggers a BootNotification message.
+	// MessageTriggerBootNotification is "BootNotification": "To trigger
+	// a BootNotification request"
 	MessageTriggerBootNotification mt = "BootNotification"
-	// MessageTriggerDiagnosticsStatusNotification triggers a
-	// DiagnosticsStatusNotification.
+	// MessageTriggerDiagnosticsStatusNotification is
+	// "DiagnosticsStatusNotification": "To trigger a
+	// DiagnosticsStatusNotification request"
 	MessageTriggerDiagnosticsStatusNotification mt = ("DiagnosticsStatusNotification")
-	// MessageTriggerFirmwareStatusNotification triggers a
-	// FirmwareStatusNotification.
+	// MessageTriggerFirmwareStatusNotification is
+	// "FirmwareStatusNotification": "To trigger a
+	// FirmwareStatusNotification request"
 	MessageTriggerFirmwareStatusNotification mt = "FirmwareStatusNotification"
-	// MessageTriggerHeartbeat triggers a Heartbeat message.
+	// MessageTriggerHeartbeat is "Heartbeat": "To trigger a Heartbeat
+	// request"
 	MessageTriggerHeartbeat mt = "Heartbeat"
-	// MessageTriggerMeterValues triggers a MeterValues message.
+	// MessageTriggerMeterValues is "MeterValues": "To trigger a
+	// MeterValues request"
 	MessageTriggerMeterValues mt = "MeterValues"
-	// MessageTriggerStatusNotification triggers a StatusNotification message.
+	// MessageTriggerStatusNotification is "StatusNotification": "To
+	// trigger a StatusNotification request"
 	MessageTriggerStatusNotification mt = "StatusNotification"
 )
 
-// IsValid checks if the MessageTrigger value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the MessageTrigger values in
+// OCPP 1.6 Edition 2, section 7.32.
 func (m MessageTrigger) IsValid() bool {
 	switch m {
 	case MessageTriggerBootNotification,
@@ -44,7 +57,7 @@ func (m MessageTrigger) IsValid() bool {
 	}
 }
 
-// String returns the string representation of MessageTrigger.
+// String returns the value as written in the spec.
 func (m MessageTrigger) String() string {
 	return string(m)
 }

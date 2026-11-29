@@ -5,19 +5,29 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = UpdateType("")
 
-// UpdateType represents the type of update to apply to the local
-// authorization list.
+// UpdateType is the OCPP 1.6 enumeration UpdateType: "Type of update for a
+// SendLocalList.req."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.48 UpdateType.
 type UpdateType string
 
-// UpdateType enumeration values as defined in OCPP 1.6.
+// UpdateType values, as defined in OCPP 1.6 Edition 2, section 7.48.
 const (
-	// UpdateTypeFull replaces the whole local authorization list.
+	// UpdateTypeFull is "Full": "Indicates that the current Local
+	// Authorization List must be replaced by the values in this
+	// message."
 	UpdateTypeFull UpdateType = "Full"
-	// UpdateTypeDifferential applies changes to the local authorization list.
+	// UpdateTypeDifferential is "Differential": "Indicates that the
+	// current Local Authorization List must be updated with the values
+	// in this message."
 	UpdateTypeDifferential UpdateType = "Differential"
 )
 
-// IsValid checks if the UpdateType value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the UpdateType values in OCPP
+// 1.6 Edition 2, section 7.48.
 func (u UpdateType) IsValid() bool {
 	switch u {
 	case UpdateTypeFull, UpdateTypeDifferential:
@@ -27,7 +37,7 @@ func (u UpdateType) IsValid() bool {
 	}
 }
 
-// String returns the string representation of UpdateType.
+// String returns the value as written in the spec.
 func (u UpdateType) String() string {
 	return string(u)
 }

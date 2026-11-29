@@ -5,24 +5,33 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = ChargingProfileKindType("")
 
-// ChargingProfileKindType represents the kind of charging profile
-// as defined in OCPP 1.6.
+// ChargingProfileKindType is the OCPP 1.6 enumeration
+// ChargingProfileKindType: "Kind of charging profile, as used in:
+// ChargingProfile."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.9 ChargingProfileKindType.
 type ChargingProfileKindType string
 
-// ChargingProfileKindType enumeration values as defined in OCPP 1.6.
+// ChargingProfileKindType values, as defined in OCPP 1.6 Edition 2, section
+// 7.9.
 const (
-	// ChargingProfileKindAbsolute indicates an absolute schedule with fixed
-	// time slots.
+	// ChargingProfileKindAbsolute is "Absolute": "Schedule periods are
+	// relative to a fixed point in time defined in the schedule."
 	ChargingProfileKindAbsolute ChargingProfileKindType = "Absolute"
-	// ChargingProfileKindRecurring indicates a recurring schedule that
-	// repeats based on recurrencyKind.
+	// ChargingProfileKindRecurring is "Recurring": "The schedule
+	// restarts periodically at the first schedule period."
 	ChargingProfileKindRecurring ChargingProfileKindType = "Recurring"
-	// ChargingProfileKindRelative indicates a schedule relative to the start
-	// of the transaction.
+	// ChargingProfileKindRelative is "Relative": "Schedule periods are
+	// relative to a situation-specific start point (such as the start of
+	// a Transaction) that is determined by the charge point."
 	ChargingProfileKindRelative ChargingProfileKindType = "Relative"
 )
 
-// IsValid checks if the ChargingProfileKindType value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the ChargingProfileKindType
+// values in OCPP 1.6 Edition 2, section 7.9.
 func (c ChargingProfileKindType) IsValid() bool {
 	switch c {
 	case ChargingProfileKindAbsolute,
@@ -34,7 +43,7 @@ func (c ChargingProfileKindType) IsValid() bool {
 	}
 }
 
-// String returns the string representation of ChargingProfileKindType.
+// String returns the value as written in the spec.
 func (c ChargingProfileKindType) String() string {
 	return string(c)
 }

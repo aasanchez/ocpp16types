@@ -5,17 +5,29 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = GetCompositeScheduleStatus("")
 
-// GetCompositeScheduleStatus represents the result of a GetCompositeSchedule
-// request as defined in OCPP 1.6.
+// GetCompositeScheduleStatus is the OCPP 1.6 enumeration
+// GetCompositeScheduleStatus: "Status returned in response to
+// GetCompositeSchedule.req."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.26 GetCompositeScheduleStatus.
 type GetCompositeScheduleStatus string
 
-// GetCompositeScheduleStatus enumeration values as defined in OCPP 1.6.
+// GetCompositeScheduleStatus values, as defined in OCPP 1.6 Edition 2,
+// section 7.26.
 const (
+	// GetCompositeScheduleStatusAccepted is "Accepted": "Request has
+	// been accepted and will be executed."
 	GetCompositeScheduleStatusAccepted GetCompositeScheduleStatus = "Accepted"
+	// GetCompositeScheduleStatusRejected is "Rejected": "Request has not
+	// been accepted and will not be executed."
 	GetCompositeScheduleStatusRejected GetCompositeScheduleStatus = "Rejected"
 )
 
-// IsValid checks if the GetCompositeScheduleStatus value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the GetCompositeScheduleStatus
+// values in OCPP 1.6 Edition 2, section 7.26.
 func (g GetCompositeScheduleStatus) IsValid() bool {
 	switch g {
 	case GetCompositeScheduleStatusAccepted,
@@ -26,7 +38,7 @@ func (g GetCompositeScheduleStatus) IsValid() bool {
 	}
 }
 
-// String returns the string representation of GetCompositeScheduleStatus.
+// String returns the value as written in the spec.
 func (g GetCompositeScheduleStatus) String() string {
 	return string(g)
 }

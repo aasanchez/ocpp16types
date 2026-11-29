@@ -5,17 +5,32 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = RegistrationStatus("")
 
-// RegistrationStatus represents the result of a BootNotification request.
+// RegistrationStatus is the OCPP 1.6 enumeration RegistrationStatus: "Result
+// of registration in response to BootNotification.req."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.38 RegistrationStatus.
 type RegistrationStatus string
 
-// RegistrationStatus enumeration values as defined in OCPP 1.6.
+// RegistrationStatus values, as defined in OCPP 1.6 Edition 2, section 7.38.
 const (
+	// RegistrationStatusAccepted is "Accepted": "Charge point is
+	// accepted by Central System."
 	RegistrationStatusAccepted RegistrationStatus = "Accepted"
-	RegistrationStatusPending  RegistrationStatus = "Pending"
+	// RegistrationStatusPending is "Pending": "Central System is not yet
+	// ready to accept the Charge Point. Central System may send messages
+	// to retrieve information or prepare the Charge Point."
+	RegistrationStatusPending RegistrationStatus = "Pending"
+	// RegistrationStatusRejected is "Rejected": "Charge point is not
+	// accepted by Central System. This may happen when the Charge Point
+	// id is not known by Central System."
 	RegistrationStatusRejected RegistrationStatus = "Rejected"
 )
 
-// IsValid checks if the RegistrationStatus value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the RegistrationStatus values
+// in OCPP 1.6 Edition 2, section 7.38.
 func (r RegistrationStatus) IsValid() bool {
 	switch r {
 	case RegistrationStatusAccepted,
@@ -27,7 +42,7 @@ func (r RegistrationStatus) IsValid() bool {
 	}
 }
 
-// String returns the string representation of RegistrationStatus.
+// String returns the value as written in the spec.
 func (r RegistrationStatus) String() string {
 	return string(r)
 }

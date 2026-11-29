@@ -5,26 +5,44 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = ChargingProfilePurposeType("")
 
-// ChargingProfilePurposeType represents the purpose of a charging profile
-// as defined in OCPP 1.6.
+// ChargingProfilePurposeType is the OCPP 1.6 enumeration
+// ChargingProfilePurposeType: "Purpose of the charging profile, as used in:
+// ChargingProfile."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.10 ChargingProfilePurposeType.
 type ChargingProfilePurposeType string
 
 // Alias for shorter constant names within this package.
 type cppt = ChargingProfilePurposeType
 
-// ChargingProfilePurposeType enumeration values as defined in OCPP 1.6.
+// ChargingProfilePurposeType values, as defined in OCPP 1.6 Edition 2,
+// section 7.10.
 const (
-	// ChargingProfilePurposeChargePointMaxProfile limits the overall power of
-	// the Charge Point.
+	// ChargingProfilePurposeChargePointMaxProfile is
+	// "ChargePointMaxProfile": "Configuration for the maximum power or
+	// current available for an entire Charge Point."
 	ChargingProfilePurposeChargePointMaxProfile cppt = "ChargePointMaxProfile"
-	// ChargingProfilePurposeTxDefaultProfile is the default profile for
-	// transactions.
+	// ChargingProfilePurposeTxDefaultProfile is "TxDefaultProfile":
+	// "Default profile that can be configured in the Charge Point. When
+	// a new transaction is started, this profile SHALL be used, unless
+	// it was a transaction that was started by a
+	// RemoteStartTransaction.req with a ChargeProfile that is accepted
+	// by the Charge Point."
 	ChargingProfilePurposeTxDefaultProfile cppt = "TxDefaultProfile"
-	// ChargingProfilePurposeTxProfile is for a specific transaction.
+	// ChargingProfilePurposeTxProfile is "TxProfile": "Profile with
+	// constraints to be imposed by the Charge Point on the current
+	// transaction, or on a new transaction when this is started via a
+	// RemoteStartTransaction.req with a ChargeProfile. A profile with
+	// this purpose SHALL cease to be valid when the transaction
+	// terminates."
 	ChargingProfilePurposeTxProfile cppt = "TxProfile"
 )
 
-// IsValid checks if the ChargingProfilePurposeType value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the ChargingProfilePurposeType
+// values in OCPP 1.6 Edition 2, section 7.10.
 func (c ChargingProfilePurposeType) IsValid() bool {
 	switch c {
 	case ChargingProfilePurposeChargePointMaxProfile,
@@ -36,7 +54,7 @@ func (c ChargingProfilePurposeType) IsValid() bool {
 	}
 }
 
-// String returns the string representation of ChargingProfilePurposeType.
+// String returns the value as written in the spec.
 func (c ChargingProfilePurposeType) String() string {
 	return string(c)
 }
