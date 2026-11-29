@@ -96,7 +96,7 @@ text.
   an errata sheet changes the text, for example
   `section 7.15 CiString20Type, as corrected by errata v4.0 item 3.58`.
 - Enumeration value: `// NameValue is "Value": "<spec description>"`.
-- Constructor: list each rule it checks, with the section of that rule and
+- Constructor (`New*` and `Parse*`): list each rule it checks, with the section of that rule and
   the sentinel error that the failure wraps.
 - A rule that the spec states for a message (chapter 6) or for a series of
   messages, not for the type, is named in the godoc as not checked here.
