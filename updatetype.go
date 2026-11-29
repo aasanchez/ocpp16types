@@ -16,21 +16,21 @@ type UpdateType string
 
 // [UpdateType] values, as defined in OCPP 1.6 Edition 2, section 7.48.
 const (
-	// UpdateTypeFull is "Full": "Indicates that the current Local
-	// Authorization List must be replaced by the values in this
-	// message."
-	UpdateTypeFull UpdateType = "Full"
 	// UpdateTypeDifferential is "Differential": "Indicates that the
 	// current Local Authorization List must be updated with the values
 	// in this message."
 	UpdateTypeDifferential UpdateType = "Differential"
+	// UpdateTypeFull is "Full": "Indicates that the current Local
+	// Authorization List must be replaced by the values in this
+	// message."
+	UpdateTypeFull UpdateType = "Full"
 )
 
 // IsValid reports whether the value is one of the [UpdateType] values in OCPP
 // 1.6 Edition 2, section 7.48.
 func (u UpdateType) IsValid() bool {
 	switch u {
-	case UpdateTypeFull, UpdateTypeDifferential:
+	case UpdateTypeDifferential, UpdateTypeFull:
 		return true
 	default:
 		return false
