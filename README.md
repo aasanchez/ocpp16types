@@ -27,6 +27,7 @@ go get github.com/aasanchez/ocpp16types
 - **Exact enumeration values.** Each enumeration has a `Parse<Type>` function that accepts only the case-sensitive spelling of a value in the spec, such as `"kWh"` for `UnitOfMeasure` (7.45). Use it for values that arrive from the other party, instead of a plain conversion such as `types.UnitOfMeasure(s)`, which accepts any string.
 - **Immutability.** All struct fields are unexported and accessed via value receivers. Constructors defensively copy pointers and slices.
 - **Thread safety.** Value receivers and immutable fields make all types safe for concurrent use without synchronization.
+- **Report, do not decide.** The package enforces the spec and reports every rule a value breaks as a returned error. It never panics, logs, exits, retries or changes a value. Your application decides what to do with the error.
 - **Errors that cite the spec.** Every validation failure is a `*ValidationError` that names the field, the OCPP type, the rejected value, the rule and the spec section. It wraps `ErrInvalidValue` or `ErrEmptyValue`, so `errors.Is()` still works.
 - **Spec spelling for names.** Go names use the spelling of the OCPP 1.6 spec, even where Go style would write `ID`. For example: `IdToken` (7.28), `IdTagInfo` (7.27), `IdTag()`, `ParentIdTag()`, `TransactionId()` and `ChargingProfileId()`. A name you read in the spec is the name you type in Go. See [CONTRIBUTING.md](CONTRIBUTING.md#naming).
 - **`fmt.Stringer` everywhere.** Every public type implements `fmt.Stringer` via compile-time interface assertions.
