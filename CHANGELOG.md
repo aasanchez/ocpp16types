@@ -41,6 +41,9 @@ links the pull request.
   full `transactionId` sentence of section 7.8. The CiString length rule
   ends with its errata note, for example "[errata v4.0 item 3.58]", so the
   error text of a too-long CiString shows it too. ([#72])
+- `ValidationErrors` skips a nil `*ValidationError` held in an `error`
+  (a typed nil), so every element of the result is non-nil. Before, the
+  result held a nil element, and reading its fields panicked. ([#73])
 
 ## [1.0.0](https://github.com/aasanchez/ocpp16types/compare/v0.1.0...v1.0.0) (2026-11-29)
 
@@ -427,3 +430,4 @@ First tagged release.
 [#70]: https://github.com/aasanchez/ocpp16types/pull/70
 [#71]: https://github.com/aasanchez/ocpp16types/pull/71
 [#72]: https://github.com/aasanchez/ocpp16types/pull/72
+[#73]: https://github.com/aasanchez/ocpp16types/pull/73
