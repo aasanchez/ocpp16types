@@ -46,13 +46,15 @@ func (c ChargingProfileStatus) String() string {
 	return string(c)
 }
 
-// ParseChargingProfileStatus returns the ChargingProfileStatus whose value is exactly input, as spelled
-// in OCPP 1.6 Edition 2, section 7.11. The match is case-sensitive and
-// input is not trimmed. For example, ParseChargingProfileStatus("Accepted") returns
-// ChargingProfileStatusAccepted, but ParseChargingProfileStatus("accepted") returns an error.
+// ParseChargingProfileStatus returns the ChargingProfileStatus whose value is
+// exactly input, as spelled in OCPP 1.6 Edition 2, section 7.11. The match is
+// case-sensitive and input is not trimmed. For example,
+// ParseChargingProfileStatus("Accepted") returns ChargingProfileStatusAccepted,
+// but ParseChargingProfileStatus("accepted") returns an error.
 //
-// ParseChargingProfileStatus returns a *ValidationError that wraps ErrInvalidValue if
-// input is not one of the ChargingProfileStatus values. This includes an empty input.
+// ParseChargingProfileStatus returns a *ValidationError that wraps
+// ErrInvalidValue if input is not one of the ChargingProfileStatus values. This
+// includes an empty input.
 func ParseChargingProfileStatus(input string) (ChargingProfileStatus, error) {
 	return parseEnum[ChargingProfileStatus](input, "ChargingProfileStatus", "7.11")
 }

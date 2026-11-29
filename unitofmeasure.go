@@ -85,8 +85,8 @@ func (u UnitOfMeasure) String() string {
 	return string(u)
 }
 
-// ParseUnitOfMeasure returns the UnitOfMeasure whose value is exactly input, as spelled
-// in OCPP 1.6 Edition 2, section 7.45. The match is case-sensitive and
+// ParseUnitOfMeasure returns the UnitOfMeasure whose value is exactly input, as
+// spelled in OCPP 1.6 Edition 2, section 7.45. The match is case-sensitive and
 // input is not trimmed. For example, ParseUnitOfMeasure("Wh") returns
 // UnitOfMeasureWh, but ParseUnitOfMeasure("wh") returns an error.
 //

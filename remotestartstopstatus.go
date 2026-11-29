@@ -46,13 +46,15 @@ func (r RemoteStartStopStatus) String() string {
 	return string(r)
 }
 
-// ParseRemoteStartStopStatus returns the RemoteStartStopStatus whose value is exactly input, as spelled
-// in OCPP 1.6 Edition 2, section 7.39. The match is case-sensitive and
-// input is not trimmed. For example, ParseRemoteStartStopStatus("Accepted") returns
-// RemoteStartStopStatusAccepted, but ParseRemoteStartStopStatus("accepted") returns an error.
+// ParseRemoteStartStopStatus returns the RemoteStartStopStatus whose value is
+// exactly input, as spelled in OCPP 1.6 Edition 2, section 7.39. The match is
+// case-sensitive and input is not trimmed. For example,
+// ParseRemoteStartStopStatus("Accepted") returns RemoteStartStopStatusAccepted,
+// but ParseRemoteStartStopStatus("accepted") returns an error.
 //
-// ParseRemoteStartStopStatus returns a *ValidationError that wraps ErrInvalidValue if
-// input is not one of the RemoteStartStopStatus values. This includes an empty input.
+// ParseRemoteStartStopStatus returns a *ValidationError that wraps
+// ErrInvalidValue if input is not one of the RemoteStartStopStatus values. This
+// includes an empty input.
 func ParseRemoteStartStopStatus(input string) (RemoteStartStopStatus, error) {
 	return parseEnum[RemoteStartStopStatus](input, "RemoteStartStopStatus", "7.39")
 }

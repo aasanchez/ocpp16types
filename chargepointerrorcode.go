@@ -101,13 +101,16 @@ func (c ChargePointErrorCode) String() string {
 	return string(c)
 }
 
-// ParseChargePointErrorCode returns the ChargePointErrorCode whose value is exactly input, as spelled
-// in OCPP 1.6 Edition 2, section 7.6. The match is case-sensitive and
-// input is not trimmed. For example, ParseChargePointErrorCode("ConnectorLockFailure") returns
-// ChargePointErrorCodeConnectorLockFailure, but ParseChargePointErrorCode("connectorlockfailure") returns an error.
+// ParseChargePointErrorCode returns the ChargePointErrorCode whose value is
+// exactly input, as spelled in OCPP 1.6 Edition 2, section 7.6. The match is
+// case-sensitive and input is not trimmed. For example,
+// ParseChargePointErrorCode("ConnectorLockFailure") returns
+// ChargePointErrorCodeConnectorLockFailure, but
+// ParseChargePointErrorCode("connectorlockfailure") returns an error.
 //
-// ParseChargePointErrorCode returns a *ValidationError that wraps ErrInvalidValue if
-// input is not one of the ChargePointErrorCode values. This includes an empty input.
+// ParseChargePointErrorCode returns a *ValidationError that wraps
+// ErrInvalidValue if input is not one of the ChargePointErrorCode values. This
+// includes an empty input.
 func ParseChargePointErrorCode(input string) (ChargePointErrorCode, error) {
 	return parseEnum[ChargePointErrorCode](input, "ChargePointErrorCode", "7.6")
 }

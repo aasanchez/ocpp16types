@@ -46,13 +46,15 @@ func (a AvailabilityStatus) String() string {
 	return string(a)
 }
 
-// ParseAvailabilityStatus returns the AvailabilityStatus whose value is exactly input, as spelled
-// in OCPP 1.6 Edition 2, section 7.3. The match is case-sensitive and
-// input is not trimmed. For example, ParseAvailabilityStatus("Accepted") returns
-// AvailabilityStatusAccepted, but ParseAvailabilityStatus("accepted") returns an error.
+// ParseAvailabilityStatus returns the AvailabilityStatus whose value is exactly
+// input, as spelled in OCPP 1.6 Edition 2, section 7.3. The match is
+// case-sensitive and input is not trimmed. For example,
+// ParseAvailabilityStatus("Accepted") returns AvailabilityStatusAccepted, but
+// ParseAvailabilityStatus("accepted") returns an error.
 //
-// ParseAvailabilityStatus returns a *ValidationError that wraps ErrInvalidValue if
-// input is not one of the AvailabilityStatus values. This includes an empty input.
+// ParseAvailabilityStatus returns a *ValidationError that wraps ErrInvalidValue
+// if input is not one of the AvailabilityStatus values. This includes an empty
+// input.
 func ParseAvailabilityStatus(input string) (AvailabilityStatus, error) {
 	return parseEnum[AvailabilityStatus](input, "AvailabilityStatus", "7.3")
 }

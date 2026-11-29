@@ -4,15 +4,14 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
-	"time"
 )
 
 // Compile-time interface verification.
 var _ fmt.Stringer = (*MeterValue)(nil)
 
 const (
-	// meterValueErrCountZero is the empty error count.
-	meterValueErrCountZero = 0
+	// sampledValuesLenZero is the empty sampledValue list length.
+	sampledValuesLenZero = 0
 )
 
 // MeterValueInput holds the raw fields of a MeterValue (section 7.33).
@@ -76,12 +75,6 @@ func (m MeterValue) String() string {
 	return result
 }
 
-// meterValueValidation holds validated fields during construction.
-type meterValueValidation struct {
-	timestamp    DateTime
-	sampledValue []SampledValue
-}
-
 // NewMeterValue creates a new MeterValue from the given input.
 //
 // It checks every field and returns an error that joins one
@@ -101,63 +94,46 @@ type meterValueValidation struct {
 // size of untrusted input before you call NewMeterValue, for example in the
 // transport layer.
 func NewMeterValue(input MeterValueInput) (MeterValue, error) {
-	validated, errs := validateMeterValueInput(input)
-	if errs != nil {
+	var errs []error
+
+	timestamp, err := NewDateTime(input.Timestamp)
+	if err != nil {
+		errs = append(errs, inField("timestamp", err))
+	}
+
+	sampledValues, sampledValueErrs := validateMeterValueSampledValues(
+		input.SampledValue,
+	)
+	errs = append(errs, sampledValueErrs...)
+
+	if len(errs) > errCountZero {
 		return MeterValue{}, errors.Join(errs...)
 	}
 
-	return MeterValue(validated), nil
+	return MeterValue{
+		timestamp:    timestamp,
+		sampledValue: sampledValues,
+	}, nil
 }
 
-func validateMeterValueInput(
-	input MeterValueInput,
-) (meterValueValidation, []error) {
-	var errs []error
-
-	var validated meterValueValidation
-
-	validated.timestamp, errs = validateMeterValueTimestamp(
-		input.Timestamp,
-		errs,
-	)
-	validated.sampledValue, errs = validateMeterValueSampledValues(
-		input.SampledValue,
-		errs,
-	)
-
-	return validated, errs
-}
-
-func validateMeterValueTimestamp(
-	timestamp string,
-	errs []error,
-) (DateTime, []error) {
-	dateTime, err := NewDateTime(timestamp)
-	if err != nil {
-		return DateTime{value: time.Time{}}, append(
-			errs,
-			inField("timestamp", err),
-		)
-	}
-
-	return dateTime, errs
-}
-
+// validateMeterValueSampledValues validates sampledValue (section 7.33):
+// the list has at least one entry, and each entry is a valid SampledValue
+// (section 7.43).
 func validateMeterValueSampledValues(
 	sampledValues []SampledValueInput,
-	errs []error,
 ) ([]SampledValue, []error) {
-	if len(sampledValues) == meterValueErrCountZero {
-		return nil, append(
-			errs,
+	if len(sampledValues) == sampledValuesLenZero {
+		return nil, []error{
 			emptyValue(
 				"sampledValue",
 				"SampledValue",
 				"Required. One or more measured values (cardinality 1..*)",
 				"7.33",
 			),
-		)
+		}
 	}
+
+	var errs []error
 
 	var validValues []SampledValue
 
@@ -168,9 +144,11 @@ func validateMeterValueSampledValues(
 				errs,
 				inField("sampledValue["+strconv.Itoa(i)+"]", err),
 			)
-		} else {
-			validValues = append(validValues, sampledValue)
+
+			continue
 		}
+
+		validValues = append(validValues, sampledValue)
 	}
 
 	return validValues, errs

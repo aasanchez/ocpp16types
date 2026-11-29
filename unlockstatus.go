@@ -47,8 +47,8 @@ func (u UnlockStatus) String() string {
 	return string(u)
 }
 
-// ParseUnlockStatus returns the UnlockStatus whose value is exactly input, as spelled
-// in OCPP 1.6 Edition 2, section 7.46. The match is case-sensitive and
+// ParseUnlockStatus returns the UnlockStatus whose value is exactly input, as
+// spelled in OCPP 1.6 Edition 2, section 7.46. The match is case-sensitive and
 // input is not trimmed. For example, ParseUnlockStatus("Unlocked") returns
 // UnlockStatusUnlocked, but ParseUnlockStatus("unlocked") returns an error.
 //

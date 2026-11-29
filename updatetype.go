@@ -42,8 +42,8 @@ func (u UpdateType) String() string {
 	return string(u)
 }
 
-// ParseUpdateType returns the UpdateType whose value is exactly input, as spelled
-// in OCPP 1.6 Edition 2, section 7.48. The match is case-sensitive and
+// ParseUpdateType returns the UpdateType whose value is exactly input, as
+// spelled in OCPP 1.6 Edition 2, section 7.48. The match is case-sensitive and
 // input is not trimmed. For example, ParseUpdateType("Full") returns
 // UpdateTypeFull, but ParseUpdateType("full") returns an error.
 //

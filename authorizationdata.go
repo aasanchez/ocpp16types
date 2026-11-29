@@ -50,7 +50,7 @@ type AuthorizationData struct {
 	idTagInfo *IdTagInfo
 }
 
-// IdTag returns idTag (OCPP 1.6, 7.1): "The identifier to which this
+// IdTag returns idTag (section 7.1): "The identifier to which this
 // authorization applies."
 func (a AuthorizationData) IdTag() IdToken {
 	return a.idTag
