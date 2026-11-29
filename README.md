@@ -338,7 +338,7 @@ req := AuthorizeReq{IdTag: types.NewIdToken(idTagText)}
 
 ### Example: Authorize.conf
 
-The message field `idTagInfo` is an `IdTagInfo` class (section 7.27). Build it with `NewIdTagInfo`, then pass it to the message. A message constructor that receives an `IdTagInfo` from other code can reject the zero value, which has no status:
+The message field `idTagInfo` is an `IdTagInfo` class (section 7.27). Build it with `NewIdTagInfo`, then pass it to the message. A message constructor that receives an `IdTagInfo` from other code can reject the zero value, which has no status. Return a `*types.ValidationError`, as the constructors of this package do, so that `errors.As` and `types.ValidationErrors` work on the error:
 
 ```go
 import types "github.com/aasanchez/ocpp16types"
@@ -351,7 +351,13 @@ type AuthorizeConf struct {
 func NewAuthorizeConf(idTagInfo types.IdTagInfo) (AuthorizeConf, error) {
     // The zero IdTagInfo has no status, which section 7.27 requires.
     if !idTagInfo.Status().IsValid() {
-        return AuthorizeConf{}, fmt.Errorf("idTagInfo.status: %w", types.ErrEmptyValue)
+        return AuthorizeConf{}, &types.ValidationError{
+            Field:   "idTagInfo.status",
+            Type:    "AuthorizationStatus",
+            Rule:    "Required. This contains whether the idTag has been accepted or not by the Central System.",
+            Section: "7.27",
+            Err:     types.ErrEmptyValue,
+        }
     }
 
     return AuthorizeConf{IdTagInfo: idTagInfo}, nil

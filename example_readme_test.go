@@ -236,7 +236,13 @@ func Example_authorizeConf() {
 	newAuthorizeConf := func(idTagInfo types.IdTagInfo) (AuthorizeConf, error) {
 		// The zero IdTagInfo has no status, which section 7.27 requires.
 		if !idTagInfo.Status().IsValid() {
-			return AuthorizeConf{}, fmt.Errorf("idTagInfo.status: %w", types.ErrEmptyValue)
+			return AuthorizeConf{}, &types.ValidationError{
+				Field:   "idTagInfo.status",
+				Type:    "AuthorizationStatus",
+				Rule:    "Required. This contains whether the idTag has been accepted or not by the Central System.",
+				Section: "7.27",
+				Err:     types.ErrEmptyValue,
+			}
 		}
 
 		return AuthorizeConf{IdTagInfo: idTagInfo}, nil
@@ -276,7 +282,7 @@ func Example_authorizeConf() {
 	fmt.Println(err)
 	// Output:
 	// IdTagInfo{expiryDate: 2026-12-31T23:59:59Z, parentIdTag: ParentTag001, status: Accepted} <nil>
-	// idTagInfo.status: value cannot be empty
+	// idTagInfo.status: value cannot be empty: this contains whether the idTag has been accepted or not by the Central System (AuthorizationStatus, OCPP 1.6 section 7.27)
 }
 
 // Example_bootNotificationReq shows how the CiString types compose into a
