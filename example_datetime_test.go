@@ -55,6 +55,15 @@ func ExampleNewDateTime_strict() {
 	// true
 }
 
+// ExampleNewDateTime_lowerCase shows that the letters t and z can be lower
+// case, as RFC 3339 section 5.6 allows. String writes them in upper case.
+func ExampleNewDateTime_lowerCase() {
+	dateTime, err := st.NewDateTime("2024-01-15t10:30:00z")
+	fmt.Println(dateTime, err)
+	// Output:
+	// 2024-01-15T10:30:00Z <nil>
+}
+
 // ExampleNewDateTime_leapSecond shows that a leap second is rejected:
 // time.Time cannot hold second 60, so this is a package limit.
 func ExampleNewDateTime_leapSecond() {

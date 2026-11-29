@@ -119,7 +119,7 @@ func TestNewSampledValue_EmptyEnum(t *testing.T) {
 		Field:   "unit",
 		Type:    "UnitOfMeasure",
 		Value:   "",
-		Rule:    "not a value of the UnitOfMeasure enumeration",
+		Rule:    "the empty string is not a value of the UnitOfMeasure enumeration",
 		Section: "7.45",
 		Err:     ErrEmptyValue,
 	})

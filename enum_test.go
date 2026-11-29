@@ -551,10 +551,11 @@ func TestParseEnum_RejectsEmptyInput(t *testing.T) {
 		}
 
 		requireValidationError(t, err, ValidationError{
-			Field:   "",
-			Type:    tc.typeName,
-			Value:   "",
-			Rule:    "not a value of the " + tc.typeName + " enumeration",
+			Field: "",
+			Type:  tc.typeName,
+			Value: "",
+			Rule: "the empty string is not a value of the " + tc.typeName +
+				" enumeration",
 			Section: tc.section,
 			Err:     ErrEmptyValue,
 		})

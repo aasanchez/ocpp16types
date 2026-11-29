@@ -30,6 +30,9 @@ const (
 	// is a digit. secondsEnd is its length.
 	dateTimeLayout = "dddd-dd-ddTdd:dd:dd"
 	secondsEnd     = len(dateTimeLayout)
+	// dateSeparatorIndex is the index of the letter T between the date and
+	// the time.
+	dateSeparatorIndex = 10
 	// minDateTimeLength is the shortest RFC 3339 date-time, with "Z".
 	minDateTimeLength = secondsEnd + 1
 	// maxFractionLength is the number of fraction digits that time.Time
@@ -77,10 +80,12 @@ type DateTime struct {
 //
 //	YYYY-MM-DDThh:mm:ss[.fraction](Z|+hh:mm|-hh:mm)
 //
-// Every field has its full number of digits ("T1:30:00" is rejected), the
-// letters T and Z are upper case, and the fraction uses a dot and has at
-// least one digit. Examples: "2024-01-15T10:30:00Z",
-// "2024-01-15T10:30:00.123Z" and "2024-01-15T15:30:00+05:00".
+// Every field has its full number of digits ("T1:30:00" is rejected), and
+// the fraction uses a dot and has at least one digit. The letters T and Z
+// can also be lower case, as RFC 3339 section 5.6 allows; String always
+// writes them in upper case. Examples: "2024-01-15T10:30:00Z",
+// "2024-01-15T10:30:00.123Z", "2024-01-15T15:30:00+05:00" and
+// "2024-01-15t10:30:00z".
 //
 // NewDateTime stores one canonical form of the same point in time:
 //   - The value is converted to UTC.
@@ -194,12 +199,19 @@ func splitDateTime(input string) (dateTimeParts, error) {
 		)
 	}
 
-	head := input[:secondsEnd]
+	// RFC 3339 section 5.6 allows a lower case "t" and "z". time.Parse
+	// needs the upper case letters, and String writes them.
+	head := input[:dateSeparatorIndex] + "T" +
+		input[dateSeparatorIndex+1:secondsEnd]
 	rest := input[secondsEnd:]
 	parts := dateTimeParts{}
 
-	zone := rest[strings.IndexAny(rest, "Z+-"):]
+	zone := rest[strings.IndexAny(rest, "Zz+-"):]
 	fraction := strings.TrimSuffix(rest, zone)
+
+	if zone == "z" {
+		zone = "Z"
+	}
 
 	if len(fraction) > maxFractionLength {
 		if strings.Trim(fraction[maxFractionLength:], "0") != "" {
@@ -231,6 +243,10 @@ func hasDateTimeShape(input string) bool {
 
 	for index := range secondsEnd {
 		want, got := dateTimeLayout[index], input[index]
+		if index == dateSeparatorIndex && got == 't' {
+			continue
+		}
+
 		if want == 'd' && !isDigit(got) || want != 'd' && got != want {
 			return false
 		}
@@ -251,7 +267,7 @@ func hasDateTimeShape(input string) bool {
 		rest = rest[digits:]
 	}
 
-	if rest == "Z" {
+	if rest == "Z" || rest == "z" {
 		return true
 	}
 
@@ -270,7 +286,7 @@ func isDigit(b byte) bool {
 // must already have the RFC 3339 shape. time.Parse accepts offset hours up
 // to 24 and offset minutes up to 99, but RFC 3339 allows 00-23 and 00-59.
 func validateOffset(input string) error {
-	if strings.HasSuffix(input, "Z") {
+	if strings.HasSuffix(input, "Z") || strings.HasSuffix(input, "z") {
 		return nil
 	}
 

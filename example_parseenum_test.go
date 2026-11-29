@@ -56,5 +56,5 @@ func ExampleParseChargePointStatus() {
 	// Output:
 	// true
 	// true
-	// value cannot be empty: not a value of the ChargePointStatus enumeration (ChargePointStatus, OCPP 1.6 section 7.7)
+	// value cannot be empty: the empty string is not a value of the ChargePointStatus enumeration (ChargePointStatus, OCPP 1.6 section 7.7)
 }

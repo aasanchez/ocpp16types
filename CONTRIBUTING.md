@@ -4,7 +4,7 @@ Thanks for your interest in improving `ocpp16types`.
 
 ## Quick start
 
-- Install prerequisites (see `AGENTS.md`).
+- Install the prerequisites listed in `AGENTS.md`.
 - Run formatting and quality checks before opening a PR:
   - `make format`
   - `make lint`
@@ -72,6 +72,8 @@ the code.
   example `IdToken.Value()` returns `CiString20Type` (7.28). On a class,
   `Value()` exists only for a spec field named `value` (`KeyValue`,
   `SampledValue`) and returns that field, like every other accessor.
+  `Decimal` has no `Value()`: the field type decimal has no exact Go type, so
+  `String()` returns the exact value and `Float64()` converts it.
 - Enumeration constants are the full type name followed by the spec value:
   `ChargingProfileKindTypeAbsolute` (7.9), `ChargingRateUnitTypeW` (7.12),
   `DataTransferStatusUnknownMessageId` for `UnknownMessageId` (7.23). Keep a
@@ -88,7 +90,7 @@ the code.
 - `String()` on a class lists each field that is set, in the order of the
   spec table, under its spec field name, and prints a list only by its
   length: `ChargingSchedulePeriod{startPeriod: 0, limit: 16}`,
-  `MeterValue{timestamp: ..., sampledValue: [1 items]}`. The format is for
+  `MeterValue{timestamp: ..., sampledValue: [1 item]}`. The format is for
   debugging; the godoc says it may change.
 - Do not change `Id` to `ID`, even though Go style
   ([Initialisms](https://go.dev/wiki/CodeReviewComments#initialisms)) asks for
@@ -165,6 +167,10 @@ text.
   the input, come last. A constructor without a rule of its own returns no
   error and says that it "cannot fail". `godoc_spec_test.go` checks the
   sentence and the list.
+- Field accessor of a class: start with `X returns x (section N)`, where `x`
+  is the spec field name, then quote the spec text. An accessor that returns
+  a pointer or a slice says `a copy of`; one that returns a pointer also says
+  `or nil if the field is absent`. `godoc_spec_test.go` checks the start.
 - Class type: say whether `==` is correct for it (see doc.go, "Comparing
   values"). A class with a pointer or slice field is not comparable with
   `==` in a useful way.

@@ -229,7 +229,8 @@ func (c ChargingSchedule) validate() error {
 	return errors.Join(errs...)
 }
 
-// Duration returns duration (section 7.13), or nil if the field is absent:
+// Duration returns a copy of duration (section 7.13), or nil if the field
+// is absent:
 // "Duration of the charging schedule in seconds."
 func (c ChargingSchedule) Duration() *Integer {
 	if c.duration == nil {
@@ -241,8 +242,8 @@ func (c ChargingSchedule) Duration() *Integer {
 	return &copiedDuration
 }
 
-// StartSchedule returns startSchedule (section 7.13), or nil if the field
-// is absent: "Starting point of an absolute schedule. If absent the
+// StartSchedule returns a copy of startSchedule (section 7.13), or nil if
+// the field is absent: "Starting point of an absolute schedule. If absent the
 // schedule will be relative to start of charging."
 func (c ChargingSchedule) StartSchedule() *DateTime {
 	if c.startSchedule == nil {
@@ -254,8 +255,8 @@ func (c ChargingSchedule) StartSchedule() *DateTime {
 	return &copiedStartSchedule
 }
 
-// ChargingRateUnit returns the unit of measure in which limits are
-// expressed, as a ChargingRateUnitType (OCPP 1.6 Edition 2, section 7.12).
+// ChargingRateUnit returns chargingRateUnit (section 7.13): "The unit of
+// measure Limit is expressed in." Section 7.12 defines its values.
 func (c ChargingSchedule) ChargingRateUnit() ChargingRateUnitType {
 	return c.chargingRateUnit
 }
@@ -284,9 +285,9 @@ func (c ChargingSchedule) ChargingSchedulePeriod() []ChargingSchedulePeriod {
 	return copiedPeriods
 }
 
-// MinChargingRate returns the minimum charging rate supported by the electric
-// vehicle, in the chargingRateUnit (OCPP 1.6 section 7.13), or nil if not
-// specified. It has at most one fraction digit.
+// MinChargingRate returns a copy of minChargingRate (section 7.13), or nil
+// if the field is absent: "Minimum charging rate supported by the electric
+// vehicle." It has at most one fraction digit.
 func (c ChargingSchedule) MinChargingRate() *Decimal {
 	if c.minChargingRate == nil {
 		return nil
@@ -301,7 +302,7 @@ func (c ChargingSchedule) MinChargingRate() *Decimal {
 // each field that is set, in spec order, under its spec field name.
 // Lists show only their length. For example:
 //
-//	ChargingSchedule{chargingRateUnit: W, chargingSchedulePeriod: [1 items]}
+//	ChargingSchedule{chargingRateUnit: W, chargingSchedulePeriod: [1 item]}
 //
 // The format may change between releases; do not parse it.
 func (c ChargingSchedule) String() string {
@@ -319,10 +320,8 @@ func (c ChargingSchedule) String() string {
 	}
 
 	result += separator + "chargingRateUnit: " + c.chargingRateUnit.String()
-	result += fmt.Sprintf(
-		", chargingSchedulePeriod: [%d items]",
-		len(c.chargingSchedulePeriod),
-	)
+	result += ", chargingSchedulePeriod: [" +
+		itemCount(len(c.chargingSchedulePeriod)) + "]"
 
 	if c.minChargingRate != nil {
 		result += ", minChargingRate: " + c.minChargingRate.String()

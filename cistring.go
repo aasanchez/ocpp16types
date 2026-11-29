@@ -35,12 +35,13 @@ type ciString struct {
 	value string
 }
 
-// newCiString creates a new ciString with the given maximum length constraint.
-// ciStringType is the spec name of the type, for example "CiString20Type",
-// and section is the section that defines it. It returns a
-// *ValidationError for each rule the input breaks: longer than maxLen,
-// non-printable ASCII characters, or both (joined with errors.Join). An empty input is valid: errata 3.58 to 3.62 define
-// each CiString length as "a maximum length, not a required length".
+// newCiString creates a new ciString with the given maximum length
+// constraint. ciStringType is the spec name of the type, for example
+// "CiString20Type", and section is the section that defines it. It returns
+// a *ValidationError for each rule the input breaks: longer than maxLen,
+// non-printable ASCII characters, or both (joined with errors.Join). An
+// empty input is valid: errata 3.58 to 3.62 define each CiString length as
+// "a maximum length, not a required length".
 func newCiString(
 	input string,
 	maxLen int,

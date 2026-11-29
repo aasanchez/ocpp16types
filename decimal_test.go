@@ -106,8 +106,8 @@ func TestNewDecimal_Empty(t *testing.T) {
 		Field: "",
 		Type:  "decimal",
 		Value: "",
-		Rule: "decimal notation: an optional sign, digits, and an optional " +
-			"decimal point followed by digits",
+		Rule: "decimal notation: an optional sign, then digits with an " +
+			"optional decimal point and at least one digit",
 		Section: "",
 		Err:     ErrEmptyValue,
 	})
@@ -122,8 +122,8 @@ func TestNewDecimal_ErrorMessage(t *testing.T) {
 		Field: "",
 		Type:  "decimal",
 		Value: "1e3",
-		Rule: "decimal notation: an optional sign, digits, and an optional " +
-			"decimal point followed by digits",
+		Rule: "decimal notation: an optional sign, then digits with an " +
+			"optional decimal point and at least one digit",
 		Section: "",
 		Err:     ErrInvalidValue,
 	})

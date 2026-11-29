@@ -24,8 +24,8 @@ const (
 	decimalType = "decimal"
 	// decimalRule is the rule that the text given to NewDecimal must
 	// follow.
-	decimalRule = "decimal notation: an optional sign, digits, and an " +
-		"optional decimal point followed by digits"
+	decimalRule = "decimal notation: an optional sign, then digits with " +
+		"an optional decimal point and at least one digit"
 )
 
 // Decimal represents a value of the OCPP 1.6 field type "decimal".
@@ -52,9 +52,10 @@ type Decimal struct {
 
 // NewDecimal creates a Decimal from its text in decimal notation, for
 // example "8.1", "-0.5" or "32". The text has an optional sign ("+" or
-// "-"), digits, and an optional decimal point followed by digits. It must
-// hold at least one digit. Exponents ("1e3"), spaces, NaN and infinity are
-// not decimal notation.
+// "-"), then digits with an optional decimal point. It must hold at least
+// one digit, before or after the point, so "5." and ".5" are valid, as in
+// the lexical form of XML Schema xs:decimal. Exponents ("1e3"), spaces, NaN
+// and infinity are not decimal notation.
 //
 // Build a Decimal from the text of the value as it was sent, so that no
 // digit is lost. For a float64 that your application computed, format it

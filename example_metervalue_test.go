@@ -73,6 +73,6 @@ func ExampleNewMeterValue() {
 	_, err = st.NewMeterValue(st.MeterValueFields{Timestamp: timestamp})
 	fmt.Println(err)
 	// Output:
-	// MeterValue{timestamp: 2025-01-02T15:00:00Z, sampledValue: [1 items]}
+	// MeterValue{timestamp: 2025-01-02T15:00:00Z, sampledValue: [1 item]}
 	// sampledValue: value cannot be empty: Required. One or more measured values (cardinality 1..*) (SampledValue, OCPP 1.6 section 7.33)
 }

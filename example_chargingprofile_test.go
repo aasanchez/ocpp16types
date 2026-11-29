@@ -50,8 +50,8 @@ func ExampleNewChargingProfile() {
 		fmt.Println(profile)
 	}
 	// Output:
-	// ChargingProfile{chargingProfileId: 1, stackLevel: 0, chargingProfilePurpose: TxDefaultProfile, chargingProfileKind: Relative, chargingSchedule: ChargingSchedule{chargingRateUnit: W, chargingSchedulePeriod: [1 items]}}
-	// ChargingProfile{chargingProfileId: 2, stackLevel: 0, chargingProfilePurpose: TxDefaultProfile, chargingProfileKind: Relative, chargingSchedule: ChargingSchedule{chargingRateUnit: W, chargingSchedulePeriod: [1 items]}}
+	// ChargingProfile{chargingProfileId: 1, stackLevel: 0, chargingProfilePurpose: TxDefaultProfile, chargingProfileKind: Relative, chargingSchedule: ChargingSchedule{chargingRateUnit: W, chargingSchedulePeriod: [1 item]}}
+	// ChargingProfile{chargingProfileId: 2, stackLevel: 0, chargingProfilePurpose: TxDefaultProfile, chargingProfileKind: Relative, chargingSchedule: ChargingSchedule{chargingRateUnit: W, chargingSchedulePeriod: [1 item]}}
 }
 
 // ExampleNewChargingProfile_recurrencyKindOnlyWithRecurring shows the rule
