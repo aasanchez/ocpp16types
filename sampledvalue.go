@@ -214,10 +214,23 @@ func (s SampledValue) String() string {
 //     [Location] (7.30) and Unit (7.45). A field that points to an empty
 //     string wraps [ErrEmptyValue].
 //
-// Not checked: section 7.43 says value is "a 'Raw' (decimal) number or
-// 'SignedData'", but its field type is String, and the spec states no
-// syntax for either form. So NewSampledValue does not check Value against
-// Format: any printable ASCII text is accepted.
+// Not checked, because the spec describes these links but states no rule
+// (no SHALL or MUST, and no grammar or table of allowed values):
+//   - Value against Format. Section 7.43 says value is "a 'Raw' (decimal)
+//     number or 'SignedData'", and section 7.49 says Raw is "Data is to be
+//     interpreted as integer/decimal numeric data." and SignedData is
+//     "Data is represented as a signed binary data block, encoded as hex
+//     data." The field type of value is String, so any printable ASCII
+//     text is accepted, also when it is not a number or not hex.
+//   - Phase against Measurand. Sections 7.34 and 7.43 say "not all values
+//     of phase are applicable to all Measurands", but give no table.
+//   - Unit against Measurand. Section 7.43 gives the default unit, "Wh if
+//     the (default) measurand is an 'Energy' type", and section 7.31 says
+//     the unit of Frequency is Hertz, which UnitOfMeasure (7.45) does not
+//     list. The spec states no rule that links a unit to a measurand.
+//
+// Interpreting a value, for example parsing a Raw number or checking a
+// signature, is the work of the application.
 //
 // Size: Value is a String, and the spec states no maximum length for it
 // (sections 2.2 and 7.43), so NewSampledValue accepts a Value of any
