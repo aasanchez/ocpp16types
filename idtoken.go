@@ -18,17 +18,24 @@ type IdToken struct {
 	value CiString20Type
 }
 
-// NewIdToken creates a new IdToken from a CiString20Type value. Section 7.28
-// defines the field type of IdToken as CiString20Type. NewCiString20Type
-// already checks the rules of that type (at most 20 printable ASCII
-// characters), so this constructor cannot fail.
+// NewIdToken creates a new IdToken from a CiString20Type value.
+//
+// It takes a CiString20Type, not a string, because section 7.28 defines the
+// field type of IdToken as CiString20Type. Build the value with
+// NewCiString20Type, which checks the rules of that type (at most 20
+// printable ASCII characters). No other rule applies, so this constructor
+// cannot fail.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.28 IdToken.
 func NewIdToken(ciString20Type CiString20Type) IdToken {
 	return IdToken{value: ciString20Type}
 }
 
-// Value returns the underlying CiString20Type value of the IdToken.
-func (idtoken IdToken) Value() CiString20Type {
-	return idtoken.value
+// Value returns the underlying string value of the IdToken, with the case as
+// received. Compare two IdTokens with Equal, not with == on Value: section
+// 7.28 says an IdToken "is a case insensitive string".
+func (idtoken IdToken) Value() string {
+	return idtoken.value.Value()
 }
 
 // String returns the string representation of the IdToken.

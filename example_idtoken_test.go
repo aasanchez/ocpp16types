@@ -20,6 +20,21 @@ func ExampleNewIdToken() {
 	// RFID-TAG-123
 }
 
+func ExampleIdToken_Value() {
+	cistr, err := st.NewCiString20Type("rfid-Tag-123")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	// Value returns the Go string, with the case as received.
+	value := st.NewIdToken(cistr).Value()
+	fmt.Println(value, len(value))
+	// Output:
+	// rfid-Tag-123 12
+}
+
 func ExampleIdToken_Equal() {
 	// Section 7.28: an IdToken "is a case insensitive string". A Central
 	// System that looks up an idTag must match it in any case.
