@@ -2,14 +2,17 @@ package ocpp16types
 
 import (
 	"errors"
+	"math"
 	"testing"
 )
 
 const (
 	testIntValue        = 100
 	testIntZero         = 0
-	testIntMax          = 65535
-	testIntOverflow     = 65536
+	testIntUint16Max    = 65535
+	testIntDaySeconds   = 86400
+	testIntMax          = math.MaxInt32
+	testIntOverflow     = math.MaxInt32 + 1
 	errValueMismatchInt = "value mismatch: want %d, got %d"
 )
 
@@ -23,7 +26,7 @@ func TestNewInteger(t *testing.T) {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	if intVal.Value() != uint16(input) {
+	if intVal.Value() != int32(input) {
 		t.Errorf(errValueMismatchInt, input, intVal.Value())
 	}
 }
@@ -38,7 +41,7 @@ func TestNewInteger_Zero(t *testing.T) {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	if intVal.Value() != uint16(input) {
+	if intVal.Value() != int32(input) {
 		t.Errorf(errValueMismatchInt, input, intVal.Value())
 	}
 }
@@ -53,7 +56,7 @@ func TestNewInteger_Max(t *testing.T) {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	if intVal.Value() != uint16(input) {
+	if intVal.Value() != int32(input) {
 		t.Errorf(errValueMismatchInt, input, intVal.Value())
 	}
 }
@@ -95,6 +98,37 @@ func TestInteger_String(t *testing.T) {
 	}
 
 	expected := "100"
+	output := intVal.String()
+
+	if output != expected {
+		t.Errorf("value mismatch: want %q, got %q", expected, output)
+	}
+}
+
+func TestNewInteger_AboveUint16(t *testing.T) {
+	t.Parallel()
+
+	for _, input := range []int{testIntUint16Max + 1, testIntDaySeconds} {
+		intVal, err := NewInteger(input)
+		if err != nil {
+			t.Fatalf(errUnexpectedFmt, err)
+		}
+
+		if int(intVal.Value()) != input {
+			t.Errorf(errValueMismatchInt, input, intVal.Value())
+		}
+	}
+}
+
+func TestInteger_String_Max(t *testing.T) {
+	t.Parallel()
+
+	intVal, err := NewInteger(testIntMax)
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	expected := "2147483647"
 	output := intVal.String()
 
 	if output != expected {
