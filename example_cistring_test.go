@@ -37,7 +37,7 @@ func ExampleNewCiString20Type_invalid() {
 		return
 	}
 	// Output:
-	// invalid value (21 bytes): a case insensitive string with a maximum length of 20 characters (CiString20Type, OCPP 1.6 section 7.15)
+	// invalid value (21 bytes): a case insensitive string with a maximum length of 20 characters. [errata v4.0 item 3.58] (CiString20Type, OCPP 1.6 section 7.15)
 }
 
 func ExampleNewCiString20Type_empty() {

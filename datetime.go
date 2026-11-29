@@ -14,7 +14,7 @@ const (
 	// dateTimeType is the spec name of the field type dateTime.
 	dateTimeType = "dateTime"
 	// dateTimeRule and dateTimeSection are the rule on dateTime values.
-	dateTimeRule    = "Implementations MUST use ISO 8601 date time notation"
+	dateTimeRule    = "Implementations MUST use ISO 8601 date time notation."
 	dateTimeSection = "3.15"
 	// dateTimeProfile starts the rule of every check of the RFC 3339
 	// profile. Section 3.15 asks for ISO 8601; the package checks the RFC

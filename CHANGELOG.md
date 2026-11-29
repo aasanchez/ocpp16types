@@ -35,6 +35,12 @@ links the pull request.
   empty. RFC 3339 allows values such as "0000-01-01T00:00:00+01:00"; only
   the UTC form that `DateTime` stores cannot be written with a four-digit
   year. The `Rule` no longer holds the year that was found. ([#71])
+- `ValidationError.Rule` holds the exact spec text in three more rules: the
+  final period of "Only printable ASCII allowed." (2.2) and of
+  "Implementations MUST use ISO 8601 date time notation." (3.15), and the
+  full `transactionId` sentence of section 7.8. The CiString length rule
+  ends with its errata note, for example "[errata v4.0 item 3.58]", so the
+  error text of a too-long CiString shows it too. ([#72])
 
 ## [1.0.0](https://github.com/aasanchez/ocpp16types/compare/v0.1.0...v1.0.0) (2026-11-29)
 
@@ -420,3 +426,4 @@ First tagged release.
 [#69]: https://github.com/aasanchez/ocpp16types/pull/69
 [#70]: https://github.com/aasanchez/ocpp16types/pull/70
 [#71]: https://github.com/aasanchez/ocpp16types/pull/71
+[#72]: https://github.com/aasanchez/ocpp16types/pull/72
