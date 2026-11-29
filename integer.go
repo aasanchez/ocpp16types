@@ -37,7 +37,7 @@ const (
 // Integer itself allows negative values. A field with a stricter rule in
 // the specification checks that rule where the field is built. For example,
 // NewChargingProfile rejects a negative stackLevel, because 7.8 defines
-// stackLevel as "integer >= 0".
+// stackLevel as "integer >=0".
 //
 // Spec: OCPP 1.6 Edition 2, chapter 7, field type integer (for example
 // sections 7.8, 7.13 and 7.14). Chapter 7 has no section of its own for
