@@ -49,9 +49,9 @@ type IdTagInfoFields struct {
 //
 // Spec: OCPP 1.6 Edition 2, section 7.27 IdTagInfo.
 type IdTagInfo struct {
-	status      AuthorizationStatus
 	expiryDate  *DateTime // Optional
 	parentIdTag *IdToken  // Optional
+	status      AuthorizationStatus
 }
 
 // NewIdTagInfo creates a new [IdTagInfo] from validated fields.
@@ -75,9 +75,9 @@ func NewIdTagInfo(fields IdTagInfoFields) (IdTagInfo, error) {
 // newIdTagInfo copies checked fields into an [IdTagInfo].
 func newIdTagInfo(fields IdTagInfoFields) IdTagInfo {
 	return IdTagInfo{
-		status:      fields.Status,
 		expiryDate:  copyPointer(fields.ExpiryDate),
 		parentIdTag: copyPointer(fields.ParentIdTag),
+		status:      fields.Status,
 	}
 }
 
@@ -98,12 +98,6 @@ func (i IdTagInfo) validate() error {
 		"7.27",
 		"7.2",
 	)
-}
-
-// Status returns status (section 7.27). Spec: "Required. This contains
-// whether the idTag has been accepted or not by the Central System."
-func (i IdTagInfo) Status() AuthorizationStatus {
-	return i.status
 }
 
 // ExpiryDate returns a copy of expiryDate (section 7.27), or nil if the
@@ -130,6 +124,12 @@ func (i IdTagInfo) ParentIdTag() *IdToken {
 	copiedParentIdTag := *i.parentIdTag
 
 	return &copiedParentIdTag
+}
+
+// Status returns status (section 7.27). Spec: "Required. This contains
+// whether the idTag has been accepted or not by the Central System."
+func (i IdTagInfo) Status() AuthorizationStatus {
+	return i.status
 }
 
 // String returns a text form of the [IdTagInfo] for debugging. It lists
