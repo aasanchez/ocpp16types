@@ -98,13 +98,13 @@ Each enumeration also has a `Parse<Type>(string)` function, for example `ParseCh
 |------|---------|-------------|---------|
 | `IdToken` | 7.28 | Identifier token wrapping `CiString20Type`; compare with `Equal` (case-insensitive, 7.28) | Constructor |
 | `IdTagInfo` | 7.27 | Authorization info (status + optional expiry/parent) | Constructor + builder (`WithExpiryDate`, `WithParentIdTag`) |
-| `SampledValue` | 7.43 | Single meter value sample with optional context metadata (7.43). `value` is a `String`: printable ASCII only (2.2), no length limit, and may be empty. | Constructor |
-| `MeterValue` | 7.33 | Timestamped meter reading containing sampled values | Constructor |
-| `ChargingSchedulePeriod` | 7.14 | Single period within a charging schedule; `limit` accepts at most one digit fraction (7.14) | Constructor |
-| `ChargingSchedule` | 7.13 | Full schedule with rate unit and periods. The first period SHALL start at 0, and `minChargingRate` accepts at most one digit fraction (section 7.13) | Constructor |
+| `SampledValue` | 7.43 | Single meter value sample with optional context metadata (7.43). `value` is a `String`: printable ASCII only (2.2), no length limit, and may be empty. | Input struct + constructor |
+| `MeterValue` | 7.33 | Timestamped meter reading containing sampled values | Input struct + constructor |
+| `ChargingSchedulePeriod` | 7.14 | Single period within a charging schedule; `limit` accepts at most one digit fraction (7.14) | Input struct + constructor |
+| `ChargingSchedule` | 7.13 | Full schedule with rate unit and periods. The first period SHALL start at 0, and `minChargingRate` accepts at most one digit fraction (section 7.13) | Input struct + constructor |
 | `ChargingProfile` | 7.8 | Complete charging profile with nested schedule. Checks the linked-field rules of section 7.8: `transactionId` only with `TxProfile`, `recurrencyKind` only with `Recurring` (errata 3.56) | Input struct + constructor |
-| `AuthorizationData` | 7.1 | Authorization cache/list entry | Constructor |
-| `KeyValue` | 7.29 | Configuration key–value pair | Constructor |
+| `AuthorizationData` | 7.1 | Authorization cache/list entry | Input struct + constructor |
+| `KeyValue` | 7.29 | Configuration key–value pair | Input struct + constructor |
 
 The package holds only the types of chapter 7 of the OCPP 1.6 specification. A message field that chapter 6 defines as a plain `integer`, such as `listVersion` in `GetLocalListVersion.conf` and `SendLocalList.req`, is not a chapter 7 type. The message package, such as `ocpp16messages`, defines its own type and rules for that field.
 
@@ -191,7 +191,7 @@ fmt.Println(info)
 
 ### Charging Rates with One Fraction Digit
 
-The fields `limit` (7.14) and `minChargingRate` (7.13) have the field type `decimal` and "Accept at most one digit fraction (e.g. 8.1)". They are stored as an exact `Decimal`, so 8.1 is exactly 8.1 and not a binary approximation:
+The fields `limit` (7.14) and `minChargingRate` (7.13) have the field type `decimal` and "Accepts at most one digit fraction (e.g. 8.1)". They are stored as an exact `Decimal`, so 8.1 is exactly 8.1 and not a binary approximation:
 
 ```go
 period, err := types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodInput{
@@ -356,14 +356,15 @@ The code in the Usage section is compiled and run by the Example tests in [`exam
 
 ## Testing
 
-The project includes four test suites orchestrated via `make`:
+The project includes five test suites orchestrated via `make`:
 
 ```bash
 make test           # Unit tests with coverage report
 make test-example   # Testable examples (godoc)
 make test-fuzz      # Fuzz testing (./tests_fuzz)
 make test-race      # Race detector
-make test-all       # All of the above + lint
+make test-bench     # Benchmarks (./tests_benchmark), saved to reports/bench.txt
+make test-all       # Lint, unit, example, fuzz and race tests (not benchmarks)
 ```
 
 Fuzz tests live in `tests_fuzz/` and benchmark tests in `tests_benchmark/`. Both directories use build tags to keep them out of default test runs.
@@ -404,6 +405,7 @@ ocpp16types/
 ├── Makefile              # Build, test, lint, format targets
 ├── golangci.yml          # Linter configuration
 ├── codecov.yml           # Coverage thresholds
+├── CHANGELOG.md          # Changes in each release
 ├── CONTRIBUTING.md       # Contribution guidelines
 ├── CLA.md                # Contributor License Agreement
 └── LICENSE               # MIT
@@ -422,6 +424,11 @@ This starts a server at `http://localhost:8080/github.com/aasanchez/ocpp16types`
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on pull requests, OCPP compliance changes, and opt-in test suites.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for the changes in each release, including
+the breaking changes since v0.1.0 and how to upgrade.
 
 ## License
 
