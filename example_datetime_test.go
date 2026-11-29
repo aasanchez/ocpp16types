@@ -3,9 +3,30 @@ package ocpp16types_test
 import (
 	"errors"
 	"fmt"
+	"time"
 
 	st "github.com/aasanchez/ocpp16types"
 )
+
+// ExampleNewDateTime_fromTime builds a DateTime from a time.Time, such as
+// time.Now(). Format the time in UTC first, with time.RFC3339Nano.
+func ExampleNewDateTime_fromTime() {
+	paris := time.FixedZone("CET", 60*60)
+	t := time.Date(2024, time.January, 15, 11, 30, 0, 500_000_000, paris)
+
+	dateTime, err := st.NewDateTime(t.UTC().Format(time.RFC3339Nano))
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	fmt.Println(dateTime)
+	fmt.Println(dateTime.Value().Equal(t))
+	// Output:
+	// 2024-01-15T10:30:00.5Z
+	// true
+}
 
 func ExampleNewDateTime() {
 	dateTime, err := st.NewDateTime("2024-01-15T10:30:00Z")

@@ -21,7 +21,8 @@
 //     dot before the fraction). Any time zone offset is accepted (section
 //     3.15), and the value is stored in UTC. Section 3.15 names no profile
 //     of ISO 8601, so the RFC 3339 profile is a package policy, and its
-//     errors say so.
+//     errors say so. To build one from a [time.Time], call
+//     NewDateTime(t.UTC().Format(time.RFC3339Nano)).
 //   - [Decimal]: exact base-10 numbers for the field type "decimal", used
 //     by limit (section 7.14) and minChargingRate (section 7.13). Those
 //     two fields accept at most one fraction digit (for example 8.1);
