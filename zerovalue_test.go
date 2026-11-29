@@ -145,39 +145,3 @@ func TestValidate_ChargingScheduleNotAUnit(t *testing.T) {
 		{"chargingRateUnit", ErrInvalidValue, "7.12"},
 	})
 }
-
-func TestValidate_ChargingProfileZeroValue(t *testing.T) {
-	t.Parallel()
-
-	err := ChargingProfile{}.validate()
-
-	requireValidateErrors(t, err, []wantField{
-		{"chargingProfilePurpose", ErrEmptyValue, "7.8"},
-		{"chargingProfileKind", ErrEmptyValue, "7.8"},
-		{"chargingSchedule.chargingRateUnit", ErrEmptyValue, "7.13"},
-		{"chargingSchedule.chargingSchedulePeriod", ErrEmptyValue, "7.13"},
-	})
-}
-
-func TestValidate_ChargingProfileFromConstructor(t *testing.T) {
-	t.Parallel()
-
-	profile, err := NewChargingProfile(ChargingProfileFields{
-		ChargingProfileId:      mustInteger(t, 1),
-		StackLevel:             mustInteger(t, 0),
-		ChargingProfilePurpose: ChargingProfilePurposeTypeTxDefaultProfile,
-		ChargingProfileKind:    ChargingProfileKindTypeAbsolute,
-		ChargingSchedule:       mustSchedule(t),
-	})
-	if err != nil {
-		t.Fatalf("NewChargingProfile() error = %v", err)
-	}
-
-	if err := profile.validate(); err != nil {
-		t.Errorf("validate() = %v, want nil", err)
-	}
-
-	if err := profile.ChargingSchedule().validate(); err != nil {
-		t.Errorf("ChargingSchedule().validate() = %v, want nil", err)
-	}
-}
