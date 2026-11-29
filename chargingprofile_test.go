@@ -162,16 +162,14 @@ func TestNewChargingProfile_EveryRule(t *testing.T) {
 		ChargingProfileId:      mustInteger(t, 1),
 		TransactionId:          &transactionId,
 		StackLevel:             mustInteger(t, -1),
-		ChargingProfilePurpose: "Bogus",
-		ChargingProfileKind:    "Bogus",
+		ChargingProfilePurpose: ChargingProfilePurposeTypeTxDefaultProfile,
+		ChargingProfileKind:    ChargingProfileKindTypeAbsolute,
 		RecurrencyKind:         &recurrency,
 		ChargingSchedule:       ChargingSchedule{},
 	})
 
 	assertFields(t, err, []string{
 		"stackLevel",
-		"chargingProfilePurpose",
-		"chargingProfileKind",
 		"recurrencyKind",
 		"chargingSchedule.chargingRateUnit",
 		"chargingSchedule.chargingSchedulePeriod",
@@ -179,10 +177,90 @@ func TestNewChargingProfile_EveryRule(t *testing.T) {
 		"recurrencyKind",
 	})
 
-	for _, index := range []int{4, 5} {
+	for _, index := range []int{2, 3} {
 		if !errors.Is(ValidationErrors(err)[index], ErrEmptyValue) {
 			t.Errorf("chargingSchedule error = %v, want ErrEmptyValue", ValidationErrors(err)[index])
 		}
+	}
+}
+
+// TestNewChargingProfile_LinkedRulesNeedAValue checks that a rule that links
+// two fields does not run when the field it depends on is empty or unknown,
+// and that an empty RecurrencyKind gets one error only.
+func TestNewChargingProfile_LinkedRulesNeedAValue(t *testing.T) {
+	t.Parallel()
+
+	transactionId := mustInteger(t, 42)
+	recurrency := RecurrencyKindTypeDaily
+	emptyRecurrency := RecurrencyKindType("")
+
+	tests := []struct {
+		name   string
+		fields func(*ChargingProfileFields)
+		want   []string
+	}{
+		{
+			name: "empty recurrencyKind on an Absolute profile",
+			fields: func(fields *ChargingProfileFields) {
+				fields.ChargingProfileKind = ChargingProfileKindTypeAbsolute
+				fields.RecurrencyKind = &emptyRecurrency
+			},
+			want: []string{"recurrencyKind"},
+		},
+		{
+			name: "empty purpose with transactionId",
+			fields: func(fields *ChargingProfileFields) {
+				fields.ChargingProfilePurpose = ""
+				fields.TransactionId = &transactionId
+			},
+			want: []string{"chargingProfilePurpose"},
+		},
+		{
+			name: "unknown purpose with transactionId",
+			fields: func(fields *ChargingProfileFields) {
+				fields.ChargingProfilePurpose = "Bogus"
+				fields.TransactionId = &transactionId
+			},
+			want: []string{"chargingProfilePurpose"},
+		},
+		{
+			name: "empty kind with recurrencyKind",
+			fields: func(fields *ChargingProfileFields) {
+				fields.ChargingProfileKind = ""
+				fields.RecurrencyKind = &recurrency
+			},
+			want: []string{"chargingProfileKind"},
+		},
+		{
+			name: "unknown kind with recurrencyKind",
+			fields: func(fields *ChargingProfileFields) {
+				fields.ChargingProfileKind = "Bogus"
+				fields.RecurrencyKind = &recurrency
+			},
+			want: []string{"chargingProfileKind"},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
+			fields := validProfileFields(t)
+			test.fields(&fields)
+
+			_, err := NewChargingProfile(fields)
+
+			assertFields(t, err, test.want)
+		})
+	}
+
+	fields := validProfileFields(t)
+	fields.ChargingProfileKind = ChargingProfileKindTypeAbsolute
+	fields.RecurrencyKind = &emptyRecurrency
+
+	_, err := NewChargingProfile(fields)
+	if !errors.Is(err, ErrEmptyValue) || errors.Is(err, ErrInvalidValue) {
+		t.Errorf("empty recurrencyKind: error = %v, want ErrEmptyValue only", err)
 	}
 }
 
