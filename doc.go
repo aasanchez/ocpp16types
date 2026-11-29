@@ -83,12 +83,13 @@
 // Any other character, including control characters and non-ASCII UTF-8,
 // returns an error that wraps ErrInvalidValue.
 //
-// Value methods: on a type that holds one value, Value returns that value as
-// a plain Go value: a string for each CiString type and for IdToken, an int32
-// for Integer and a time.Time for DateTime. On the classes KeyValue (section
-// 7.29) and SampledValue (section 7.43), Value is the accessor of the spec
-// field named value, like every other field accessor, and returns the field
-// type.
+// Value methods: Value returns the value in its spec type. A primitive spec
+// type returns a Go value: a string for each CiString type, an int32 for
+// Integer and a time.Time for DateTime. IdToken returns CiString20Type, its
+// field type in section 7.28, so the type guarantee and Equal stay with the
+// value. On the classes KeyValue (section 7.29) and SampledValue (section
+// 7.43), Value is the accessor of the spec field named value, like every
+// other field accessor: it returns *CiString500Type and string (String).
 //
 // Case insensitive comparison: a CiString is a "Case Insensitive String"
 // (section 2.2), and section 7.28 says an IdToken "is a case insensitive

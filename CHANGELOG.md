@@ -24,8 +24,8 @@ more closely, and many of them break code written for v0.1.0.
    `UpdateStatusAccepted` for `Accepted`.
 4. Update the code that reads `Integer.Value()`,
    `ChargingSchedulePeriod.Limit()`, `ChargingSchedule.MinChargingRate()`,
-   `ChargingSchedule.ChargingRateUnit()`, `SampledValue.Value()` and
-   `IdToken.Value()`. Their return types changed (see "Changed signatures").
+   `ChargingSchedule.ChargingRateUnit()` and `SampledValue.Value()`. Their
+   return types changed (see "Changed signatures").
 5. Check errors with `errors.Is` and `errors.As` (or `ValidationErrors`), not
    with the error text. The text has a new format.
 6. Build each class from validated values: build every field with its own
@@ -86,10 +86,6 @@ The new names use the spelling of the spec.
 - `ChargingSchedule.ChargingRateUnit()` returns `ChargingRateUnitType`, not
   `ChargingRateUnit`.
 - `SampledValue.Value()` returns `string`, not `CiString500Type`.
-- `IdToken.Value()` returns `string`, not `CiString20Type` (7.28). `Value()`
-  on a type that holds one value now always returns a plain Go value.
-  `NewIdToken` still takes a `CiString20Type`, the field type that section
-  7.28 defines.
 - Every class constructor takes a struct of validated values:
   `NewAuthorizationData(AuthorizationDataFields)` (7.1),
   `NewChargingProfile(ChargingProfileFields)` (7.8),
@@ -191,6 +187,11 @@ The new names use the spelling of the spec.
 - doc.go, README and a new example (`ExampleIdTagInfo_ExpiryDate`) show how
   to read an optional field: check the accessor result for nil.
 - `CHANGELOG.md` (this file).
+- The rule for `Value()`: it returns the value in its spec type. For example,
+  `IdToken.Value()` returns `CiString20Type`, the field type of section 7.28,
+  and `NewIdToken` takes a `CiString20Type` for the same reason. On
+  `KeyValue` (7.29) and `SampledValue` (7.43), `Value()` is the accessor of
+  the spec field `value`.
 
 ## [0.1.0] - 2026-03-29
 

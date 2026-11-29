@@ -80,8 +80,8 @@ type SampledValue struct {
 // spec sets no minimum length.
 //
 // Value is the accessor of the spec field named value, like Context and Unit
-// for the other fields. The field type is String (section 2.2), so it
-// returns a Go string.
+// for the other fields. It returns the value in its spec type, String
+// (section 2.2), which is a Go string.
 func (s SampledValue) Value() string {
 	return s.value
 }

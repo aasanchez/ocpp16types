@@ -31,11 +31,12 @@ func NewIdToken(ciString20Type CiString20Type) IdToken {
 	return IdToken{value: ciString20Type}
 }
 
-// Value returns the underlying string value of the IdToken, with the case as
-// received. Compare two IdTokens with Equal, not with == on Value: section
-// 7.28 says an IdToken "is a case insensitive string".
-func (idtoken IdToken) Value() string {
-	return idtoken.value.Value()
+// Value returns the value of the IdToken in its spec type, CiString20Type
+// (section 7.28), with the case as received. Call Value on the result to get
+// the Go string. Compare two IdTokens with Equal, not ==: section 7.28 says
+// an IdToken "is a case insensitive string".
+func (idtoken IdToken) Value() CiString20Type {
+	return idtoken.value
 }
 
 // String returns the string representation of the IdToken.
