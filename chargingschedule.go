@@ -56,7 +56,7 @@ func NewChargingSchedule(
 	var duration *Integer
 
 	if input.Duration != nil {
-		d, err := newNonNegativeInteger(*input.Duration)
+		d, err := NewInteger(*input.Duration)
 		if err != nil {
 			errs = append(errs, fmt.Errorf("duration: %w", err))
 		} else {

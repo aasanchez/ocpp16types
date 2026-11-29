@@ -43,7 +43,7 @@ type ChargingSchedulePeriod struct {
 func NewChargingSchedulePeriod(
 	input ChargingSchedulePeriodInput,
 ) (ChargingSchedulePeriod, error) {
-	startPeriod, err := newNonNegativeInteger(input.StartPeriod)
+	startPeriod, err := NewInteger(input.StartPeriod)
 	if err != nil {
 		return ChargingSchedulePeriod{}, fmt.Errorf("startPeriod: %w", err)
 	}
