@@ -3,6 +3,7 @@ package ocpp16types
 import (
 	"errors"
 	"fmt"
+	"strings"
 )
 
 // Compile-time interface verification.
@@ -75,6 +76,14 @@ func (cis ciString) val() string {
 	return cis.value
 }
 
+// equal reports whether cis and other hold the same value, ignoring case.
+// Section 2.2 defines CiString as "Case Insensitive String". The constructors
+// accept only printable ASCII, so strings.EqualFold folds only the letters
+// A-Z and a-z here.
+func (cis ciString) equal(other ciString) bool {
+	return strings.EqualFold(cis.value, other.value)
+}
+
 // CiString20Type is "a case insensitive string with a maximum length of 20
 // characters" (OCPP 1.6 section 7.15, as corrected by errata 3.58). The
 // length is a maximum, not a required length, so an empty value is valid.
@@ -101,6 +110,15 @@ func (c CiString20Type) Value() string {
 // String implements the fmt.Stringer interface, returning the string value.
 func (c CiString20Type) String() string {
 	return c.value.val()
+}
+
+// Equal reports whether c and other are the same CiString20Type, ignoring
+// case. A CiString is a "Case Insensitive String" (section 2.2) and section
+// 7.15 defines CiString20Type as "a case insensitive string", so "abc"
+// and "ABC" are equal. Value and String keep the case as received. The ==
+// operator compares case-sensitively; use Equal to compare as the spec does.
+func (c CiString20Type) Equal(other CiString20Type) bool {
+	return c.value.equal(other.value)
 }
 
 // CiString25Type is "a case insensitive string with a maximum length of 25
@@ -131,6 +149,15 @@ func (c CiString25Type) String() string {
 	return c.value.val()
 }
 
+// Equal reports whether c and other are the same CiString25Type, ignoring
+// case. A CiString is a "Case Insensitive String" (section 2.2) and section
+// 7.16 defines CiString25Type as "a case insensitive string", so "abc"
+// and "ABC" are equal. Value and String keep the case as received. The ==
+// operator compares case-sensitively; use Equal to compare as the spec does.
+func (c CiString25Type) Equal(other CiString25Type) bool {
+	return c.value.equal(other.value)
+}
+
 // CiString50Type is "a case insensitive string with a maximum length of 50
 // characters" (OCPP 1.6 section 7.17, as corrected by errata 3.60). The
 // length is a maximum, not a required length, so an empty value is valid.
@@ -157,6 +184,15 @@ func (c CiString50Type) Value() string {
 // String implements the fmt.Stringer interface, returning the string value.
 func (c CiString50Type) String() string {
 	return c.value.val()
+}
+
+// Equal reports whether c and other are the same CiString50Type, ignoring
+// case. A CiString is a "Case Insensitive String" (section 2.2) and section
+// 7.17 defines CiString50Type as "a case insensitive string", so "abc"
+// and "ABC" are equal. Value and String keep the case as received. The ==
+// operator compares case-sensitively; use Equal to compare as the spec does.
+func (c CiString50Type) Equal(other CiString50Type) bool {
+	return c.value.equal(other.value)
 }
 
 // CiString255Type is "a case insensitive string with a maximum length of 255
@@ -187,6 +223,15 @@ func (c CiString255Type) String() string {
 	return c.value.val()
 }
 
+// Equal reports whether c and other are the same CiString255Type, ignoring
+// case. A CiString is a "Case Insensitive String" (section 2.2) and section
+// 7.18 defines CiString255Type as "a case insensitive string", so "abc"
+// and "ABC" are equal. Value and String keep the case as received. The ==
+// operator compares case-sensitively; use Equal to compare as the spec does.
+func (c CiString255Type) Equal(other CiString255Type) bool {
+	return c.value.equal(other.value)
+}
+
 // CiString500Type is "a case insensitive string with a maximum length of 500
 // characters" (OCPP 1.6 section 7.19, as corrected by errata 3.62). The
 // length is a maximum, not a required length, so an empty value is valid.
@@ -213,4 +258,13 @@ func (c CiString500Type) Value() string {
 // String implements the fmt.Stringer interface, returning the string value.
 func (c CiString500Type) String() string {
 	return c.value.val()
+}
+
+// Equal reports whether c and other are the same CiString500Type, ignoring
+// case. A CiString is a "Case Insensitive String" (section 2.2) and section
+// 7.19 defines CiString500Type as "a case insensitive string", so "abc"
+// and "ABC" are equal. Value and String keep the case as received. The ==
+// operator compares case-sensitively; use Equal to compare as the spec does.
+func (c CiString500Type) Equal(other CiString500Type) bool {
+	return c.value.equal(other.value)
 }

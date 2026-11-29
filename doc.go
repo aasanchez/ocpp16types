@@ -6,6 +6,7 @@
 //     maximum length (CiString20Type, CiString25Type, CiString50Type,
 //     CiString255Type, CiString500Type). The length is a maximum, not a
 //     required length (errata 3.58 to 3.62), so an empty value is valid.
+//     Each type has an Equal method that compares values ignoring case.
 //   - DateTime: RFC 3339 timestamps; any time zone offset is accepted
 //     (section 3.15) and the value is stored in UTC
 //   - Decimal: exact base-10 numbers for the field type "decimal", used by
@@ -31,7 +32,8 @@
 //   - UpdateStatus, UpdateType, ValueFormat
 //
 // Composite types:
-//   - IdToken: wrapper around CiString20Type for identifier tokens
+//   - IdToken: wrapper around CiString20Type for identifier tokens; Equal
+//     compares two IdTokens ignoring case (section 7.28)
 //   - IdTagInfo: authorization information with builder
 //     pattern for optional fields
 //   - SampledValue: single meter value sample with optional context metadata
@@ -57,6 +59,13 @@
 // as SampledValue.value (section 7.43), accepts only the characters 32-126.
 // Any other character, including control characters and non-ASCII UTF-8,
 // returns an error that wraps ErrInvalidValue.
+//
+// Case insensitive comparison: a CiString is a "Case Insensitive String"
+// (section 2.2), and section 7.28 says an IdToken "is a case insensitive
+// string". Value and String return the value with the case as received.
+// Compare with Equal, not ==: Equal ignores the case of the letters A-Z and
+// a-z, while == compares case-sensitively. For example, the idTags
+// "RFID-ABC123" and "rfid-abc123" are Equal.
 //
 // All types enforce validation at construction time and are designed for
 // thread-safe concurrent use with immutable fields and value receivers.

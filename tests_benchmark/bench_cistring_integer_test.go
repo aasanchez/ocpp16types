@@ -121,6 +121,18 @@ func BenchmarkCiString20TypeValue(b *testing.B) {
 	}
 }
 
+func BenchmarkCiString20TypeEqual(b *testing.B) {
+	b.ReportAllocs()
+
+	upper, _ := st.NewCiString20Type("RFID-ABC123")
+	lower, _ := st.NewCiString20Type("rfid-abc123")
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		_ = upper.Equal(lower)
+	}
+}
+
 func BenchmarkNewInteger(b *testing.B) {
 	b.ReportAllocs()
 

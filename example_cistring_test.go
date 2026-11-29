@@ -66,3 +66,29 @@ func ExampleNewCiString20Type_nonPrintable() {
 	// Output:
 	// invalid value: CiString: value contains non-printable ASCII characters
 }
+
+func ExampleCiString20Type_Equal() {
+	// Section 2.2 defines CiString as "Case Insensitive String", so Equal
+	// ignores the case of the letters. Value keeps the case as received.
+	upper, err := st.NewCiString20Type("RFID-ABC123")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	lower, err := st.NewCiString20Type("rfid-abc123")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	fmt.Println(upper.Equal(lower))
+	fmt.Println(upper == lower)
+	fmt.Println(upper.Value(), lower.Value())
+	// Output:
+	// true
+	// false
+	// RFID-ABC123 rfid-abc123
+}
