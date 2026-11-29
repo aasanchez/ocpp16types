@@ -26,6 +26,11 @@ type ChargingSchedulePeriodFields struct {
 	// during the schedule period, in the applicable chargingRateUnit, for
 	// example in Amperes or Watts. Accepts at most one digit fraction (e.g.
 	// 8.1)." The spec states no minimum value.
+	//
+	// Build it from the wire text with NewDecimal, which keeps every digit
+	// that was sent. NewDecimalFromFloat64 rounds to the nearest float64
+	// first: the text 8.10000000000000001 becomes 8.1 and passes the rule.
+	// Use it only for values that start as a float64.
 	Limit Decimal
 	// NumberPhases is numberPhases, integer, 0..1. Spec: "Optional. The
 	// number of phases that can be used for charging. If a number of phases

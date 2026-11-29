@@ -80,6 +80,46 @@ func TestNewChargingSchedulePeriod_OneFractionDigit(t *testing.T) {
 	}
 }
 
+// TestNewChargingSchedulePeriod_TextKeepsDigits checks that the one-digit
+// rule of section 7.14 sees every digit of the wire text when the Decimal
+// comes from NewDecimal, and that a float64 loses those digits.
+func TestNewChargingSchedulePeriod_TextKeepsDigits(t *testing.T) {
+	t.Parallel()
+
+	const text = "8.10000000000000001"
+
+	_, err := NewChargingSchedulePeriod(ChargingSchedulePeriodFields{
+		StartPeriod: mustInteger(t, 0),
+		Limit:       mustDecimal(t, text),
+	})
+
+	requireValidationError(t, err, ValidationError{
+		Field:   "limit",
+		Type:    decimalType,
+		Value:   text,
+		Rule:    "Accepts at most one digit fraction (e.g. 8.1)",
+		Section: "7.14",
+		Err:     ErrInvalidValue,
+	})
+
+	rounded, err := NewDecimalFromFloat64(8.10000000000000001)
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	if rounded.String() != "8.1" {
+		t.Fatalf("NewDecimalFromFloat64 = %s, want 8.1", rounded)
+	}
+
+	_, err = NewChargingSchedulePeriod(ChargingSchedulePeriodFields{
+		StartPeriod: mustInteger(t, 0),
+		Limit:       rounded,
+	})
+	if err != nil {
+		t.Errorf("rounded limit: error = %v, want nil", err)
+	}
+}
+
 func TestNewChargingSchedulePeriod_TwoFractionDigits(t *testing.T) {
 	t.Parallel()
 
