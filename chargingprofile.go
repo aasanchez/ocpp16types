@@ -317,6 +317,58 @@ func validateChargingProfileKind(kind string) (ChargingProfileKindType, error) {
 	return kindType, nil
 }
 
+// validate reports whether the ChargingProfile meets the rules of
+// section 7.8. It returns nil for every value from NewChargingProfile.
+//
+// The zero value ChargingProfile{} does not pass. validate returns an
+// error that joins one *ValidationError for each rule that fails:
+//   - chargingProfilePurpose is "Required" (section 7.8). An empty purpose
+//     wraps ErrEmptyValue.
+//   - chargingProfileKind is "Required" (section 7.8). An empty kind wraps
+//     ErrEmptyValue.
+//   - chargingSchedule is "Required" (section 7.8) and must pass the
+//     checks of ChargingSchedule (section 7.13). The Field of these errors
+//     starts with "chargingSchedule.", for example
+//     "chargingSchedule.chargingRateUnit".
+//
+// The zero value has chargingProfileId 0 and stackLevel 0. Both are valid
+// (section 7.8), so validate does not report them. validate never panics.
+func (c ChargingProfile) validate() error {
+	var errs []error
+
+	err := requiredEnum(
+		"chargingProfilePurpose",
+		"ChargingProfilePurposeType",
+		c.chargingProfilePurpose,
+		"Required. Defines the purpose of the schedule transferred by "+
+			"this message.",
+		chargingProfileSection,
+		"7.10",
+	)
+	if err != nil {
+		errs = append(errs, err)
+	}
+
+	err = requiredEnum(
+		"chargingProfileKind",
+		"ChargingProfileKindType",
+		c.chargingProfileKind,
+		"Required. Indicates the kind of schedule.",
+		chargingProfileSection,
+		"7.9",
+	)
+	if err != nil {
+		errs = append(errs, err)
+	}
+
+	err = c.chargingSchedule.validate()
+	if err != nil {
+		errs = append(errs, inField("chargingSchedule", err))
+	}
+
+	return errors.Join(errs...)
+}
+
 // ChargingProfileId returns chargingProfileId (section 7.8): "Unique
 // identifier for this profile."
 func (c ChargingProfile) ChargingProfileId() Integer {

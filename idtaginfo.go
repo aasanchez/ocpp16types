@@ -7,6 +7,11 @@ import (
 // Compile-time interface verification.
 var _ fmt.Stringer = (*IdTagInfo)(nil)
 
+// idTagInfoStatusRule is the Rule of the *ValidationError for an IdTagInfo
+// without status (section 7.27).
+const idTagInfoStatusRule = "Required. This contains whether the idTag " +
+	"has been accepted or not by the Central System."
+
 // IdTagInfo is the OCPP 1.6 IdTagInfo class (section 7.27): "Contains status
 // information about an identifier. It is returned in Authorize, Start
 // Transaction and Stop Transaction responses. If expiryDate is not given, the
@@ -46,6 +51,25 @@ func NewIdTagInfo(status AuthorizationStatus) (IdTagInfo, error) {
 		expiryDate:  nil,
 		parentIdTag: nil,
 	}, nil
+}
+
+// validate reports whether the IdTagInfo meets the rules of section 7.27.
+// It returns nil for every value from NewIdTagInfo.
+//
+// The zero value IdTagInfo{} does not pass: it has no status, and the spec
+// marks status as "Required" (section 7.27). For the zero value, validate
+// returns a *ValidationError for status that wraps ErrEmptyValue. A
+// constructor that takes an IdTagInfo calls validate to reject the zero
+// value. validate never panics.
+func (i IdTagInfo) validate() error {
+	return requiredEnum(
+		"status",
+		"AuthorizationStatus",
+		i.status,
+		idTagInfoStatusRule,
+		"7.27",
+		"7.2",
+	)
 }
 
 // Status returns status (section 7.27). Spec: "Required. This contains

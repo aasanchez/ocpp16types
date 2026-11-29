@@ -12,6 +12,10 @@ var _ fmt.Stringer = (*MeterValue)(nil)
 const (
 	// sampledValuesLenZero is the empty sampledValue list length.
 	sampledValuesLenZero = 0
+	// sampledValueRequiredRule is the Rule of the *ValidationError for a
+	// MeterValue without sampledValue (section 7.33).
+	sampledValueRequiredRule = "Required. One or more measured values " +
+		"(cardinality 1..*)"
 )
 
 // MeterValueInput holds the raw fields of a MeterValue (section 7.33).
@@ -61,6 +65,30 @@ func (m MeterValue) SampledValue() []SampledValue {
 	copy(copiedValues, m.sampledValue)
 
 	return copiedValues
+}
+
+// validate reports whether the MeterValue meets the rules of section 7.33.
+// It returns nil for every value from NewMeterValue.
+//
+// The zero value MeterValue{} does not pass: it has no sampledValue, and
+// the cardinality of sampledValue is 1..* (section 7.33). For the zero
+// value, validate returns a *ValidationError for sampledValue that wraps
+// ErrEmptyValue. A constructor that takes a MeterValue calls validate to
+// reject the zero value. validate never panics.
+//
+// The timestamp of the zero value is 0001-01-01T00:00:00Z. That is a valid
+// dateTime (section 3.15), so validate does not report it.
+func (m MeterValue) validate() error {
+	if len(m.sampledValue) == sampledValuesLenZero {
+		return emptyValue(
+			"sampledValue",
+			"SampledValue",
+			sampledValueRequiredRule,
+			"7.33",
+		)
+	}
+
+	return nil
 }
 
 // String implements the fmt.Stringer interface, returning a human-readable
@@ -127,7 +155,7 @@ func validateMeterValueSampledValues(
 			emptyValue(
 				"sampledValue",
 				"SampledValue",
-				"Required. One or more measured values (cardinality 1..*)",
+				sampledValueRequiredRule,
 				"7.33",
 			),
 		}

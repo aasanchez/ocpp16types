@@ -30,6 +30,15 @@ When changing validation or type definitions, include:
   `Parse<Type>(input string)` function that calls `parseEnum` with the type
   name and its spec section. Add the values to the table in `enum_test.go`
   and the function to `tests_fuzz/fuzz_parseenum_test.go`.
+- If the zero value of a new class breaks the spec, for example because a
+  required (1..1 or 1..*) field is empty, give the class an unexported
+  `validate() error` method. It returns nil for every value from the
+  constructor and one `*ValidationError` for each missing required field of
+  the zero value. A constructor that takes the class as a field calls it to
+  reject the zero value. Use `requiredEnum` for a required enumeration
+  field. Document the zero value in README.md and doc.go. Do not add a
+  public method for it: the public API is the minimum the spec needs. No
+  method may panic on a zero value.
 - Validate every `CiString` and `String` field with `isPrintableASCII`.
   Section 2.2 allows only printable ASCII (32-126) in both.
 
