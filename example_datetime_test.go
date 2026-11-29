@@ -56,15 +56,16 @@ func ExampleNewDateTime_offset() {
 	// 2024-01-15T10:30:00Z
 }
 
+// ExampleNewDateTime_invalid shows the error for a value that is not a
+// date-time. The error names the rule and section 3.15, and gives the
+// length of the input, not the input.
 func ExampleNewDateTime_invalid() {
 	_, err := st.NewDateTime("not-a-date")
-	if err != nil {
-		fmt.Println("Error: cannot parse date")
-
-		return
-	}
+	fmt.Println(err)
+	fmt.Println(errors.Is(err, st.ErrInvalidValue))
 	// Output:
-	// Error: cannot parse date
+	// invalid value (10 bytes): RFC 3339 date-time, the ISO 8601 profile of the OCPP 1.6 JSON schemas: the shape must be YYYY-MM-DDThh:mm:ss[.fraction] then Z or +hh:mm or -hh:mm (dateTime, OCPP 1.6 section 3.15)
+	// true
 }
 
 // ExampleNewDateTime_strict shows that NewDateTime checks the exact

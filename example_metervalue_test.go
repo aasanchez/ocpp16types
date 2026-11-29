@@ -51,6 +51,12 @@ func ExampleNewMeterValue() {
 		return
 	}
 
+	// With no optional field set, the spec defaults apply (section 7.43):
+	// context Sample.Periodic, format Raw, measurand
+	// Energy.Active.Import.Register, location Outlet, and unit Wh, because
+	// the default measurand is an Energy type. So "1250" reads as an
+	// energy register of 1250 Wh. SampledValue keeps the fields absent; it
+	// does not fill in the defaults.
 	energy, err := st.NewSampledValue(st.SampledValueFields{Value: "1250"})
 	if err != nil {
 		fmt.Println(err)
