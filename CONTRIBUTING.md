@@ -216,8 +216,10 @@ This repo has opt-in suites that run weekly in CI and on demand locally:
 
 CI lists the exported API changes of every pull request in the job summary of
 `test (stable)`, and warns when a change is incompatible. The check does not
-fail the job: before v1.0.0, breaking changes are allowed when they are
-intended. Run it locally before you open a pull request:
+fail the job, so a reviewer must read the warning. From v1.0.0, the API is
+stable: an incompatible change needs a new major version, with the module
+path `github.com/aasanchez/ocpp16types/v2`. Run it locally before you open a
+pull request:
 
 - `make api-diff` compares your working tree with `origin/master`
   (set `API_BASE` to compare with another git ref).
@@ -233,6 +235,8 @@ Name every incompatible change in the pull request description.
 - Ensure Markdown changes pass `markdownlint`.
 - Prefer atomic tests (one behavior per test function).
 - Add a line to the `Unreleased` section of `CHANGELOG.md` for every change
-  to the public API or to a validation rule. Name the type or function, say
-  what changed and cite the spec section. Say when the change breaks code
-  written for an earlier version.
+  to the public API or to a validation rule, under the heading that fits:
+  `⚠ BREAKING CHANGES`, `Features`, `Bug Fixes`, `Documentation` or
+  `Build System and CI` (the Conventional Changelog groups). Name the type or
+  function, say what changed, cite the spec section and link the pull
+  request. Say when the change breaks code written for an earlier version.
