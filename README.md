@@ -39,7 +39,7 @@ go get github.com/aasanchez/ocpp16types
 | `CiString255Type` | Case-insensitive string | Printable ASCII, max 255 chars |
 | `CiString500Type` | Case-insensitive string | Printable ASCII, max 500 chars |
 | `DateTime` | RFC 3339 timestamp | Must be UTC |
-| `Integer` | Non-negative 32-bit integer (`uint32`) | 0–4294967295 |
+| `Integer` | Non-negative 32-bit integer (`uint32`) | 0–2147483647 |
 
 ### Enumeration Types
 

@@ -56,9 +56,9 @@ type ChargingProfile struct {
 
 // NewChargingProfile creates a new ChargingProfile from input.
 // Returns an error if:
-//   - ChargingProfileID is negative or exceeds 4294967295
-//   - TransactionID (if provided) is negative or exceeds 4294967295
-//   - StackLevel is negative or exceeds 4294967295
+//   - ChargingProfileID is negative or exceeds 2147483647
+//   - TransactionID (if provided) is negative or exceeds 2147483647
+//   - StackLevel is negative or exceeds 2147483647
 //   - ChargingProfilePurpose is not a valid value
 //   - ChargingProfileKind is not a valid value
 //   - RecurrencyKind (if provided) is not a valid value

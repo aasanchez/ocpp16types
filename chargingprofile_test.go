@@ -17,7 +17,7 @@ const (
 	testTxID            = 42
 	testTxIDValid       = 100
 	testLargeTxID       = 1000000000
-	testStackOverflow   = math.MaxUint32 + 1
+	testStackOverflow   = math.MaxInt32 + 1
 	testBogus           = "Bogus"
 	testTransactionID   = "TransactionID"
 )
