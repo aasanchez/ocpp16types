@@ -9,19 +9,44 @@ import (
 var _ fmt.Stringer = (*DateTime)(nil)
 
 const (
-	utcOffsetSeconds = 0
-	dateTimeField    = "value"
+	dateTimeField = "value"
+	// minDateTimeYear and maxDateTimeYear are the years that an RFC 3339
+	// timestamp can hold: the full-date has a four-digit year.
+	minDateTimeYear = 0
+	maxDateTimeYear = 9999
 )
 
-// DateTime represents an OCPP 1.6–compliant RFC3339 timestamp in UTC.
-// Inputs must already be expressed in UTC; non-UTC offsets are rejected.
+// DateTime is an OCPP 1.6 dateTime value: a point in time written in
+// ISO 8601 date time notation.
+//
+// OCPP 1.6 section 3.15 (Time notations, normative) says: "Implementations
+// MUST use ISO 8601 date time notation. Message receivers must be able to
+// handle fractional seconds and time zone offsets (another implementation
+// might use them)."
+//
+// OCPP 1.6 section 3.14 (Time zones, informative) says: "OCPP does not
+// prescribe the use of a specific time zone for time values. However, it
+// is strongly recommended to use UTC for all time values".
+//
+// DateTime therefore accepts any time zone offset and stores the value in
+// UTC. The point in time does not change; only the original offset is not
+// kept. String always returns the UTC form.
 type DateTime struct {
 	value time.Time
 }
 
-// NewDateTime creates a new DateTime from an RFC3339 formatted string.
-// The input must be UTC (offset 0). Returns an error if parsing fails or
-// the input is not UTC.
+// NewDateTime creates a DateTime from an RFC 3339 string, the ISO 8601
+// profile that OCPP 1.6 implementations use (section 3.15).
+//
+// The input can have fractional seconds and any time zone offset, for
+// example "2024-01-15T10:30:00Z", "2024-01-15T10:30:00.123Z" or
+// "2024-01-15T15:30:00+05:00". NewDateTime converts the value to UTC.
+//
+// NewDateTime returns an error that wraps:
+//   - ErrEmptyValue if the input is empty.
+//   - ErrInvalidValue if the input is not RFC 3339, or if the value in UTC
+//     falls outside the years 0000 to 9999 (an RFC 3339 year has four
+//     digits, so String could not write it).
 func NewDateTime(input string) (DateTime, error) {
 	if input == "" {
 		return DateTime{}, fmt.Errorf(
@@ -40,29 +65,33 @@ func NewDateTime(input string) (DateTime, error) {
 		)
 	}
 
-	_, offset := timestamp.Zone()
-	if offset != utcOffsetSeconds {
+	utc := timestamp.UTC()
+
+	if year := utc.Year(); year < minDateTimeYear || year > maxDateTimeYear {
 		return DateTime{}, fmt.Errorf(
 			"NewDateTime: "+errorFieldFormat,
 			dateTimeField,
 			fmt.Errorf(
-				"%w: expected UTC offset, got %s",
+				"%w: year %d in UTC is outside %04d to %04d",
 				ErrInvalidValue,
-				timestamp.Format("Z07:00"),
+				year,
+				minDateTimeYear,
+				maxDateTimeYear,
 			),
 		)
 	}
 
-	return DateTime{value: timestamp.UTC()}, nil
+	return DateTime{value: utc}, nil
 }
 
-// Value returns the underlying time.Time value of the DateTime.
+// Value returns the point in time as a time.Time in UTC.
 func (dt DateTime) Value() time.Time {
 	return dt.value
 }
 
-// String implements the fmt.Stringer interface, returning the RFC3339Nano
-// formatted string representation of the DateTime in UTC.
+// String implements fmt.Stringer. It returns the value in UTC in RFC 3339
+// notation, with fractional seconds only when they are significant
+// (section 3.15: senders MAY omit insignificant fractions of seconds).
 func (dt DateTime) String() string {
 	return dt.value.Format(time.RFC3339Nano)
 }

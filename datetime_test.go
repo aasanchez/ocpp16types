@@ -3,6 +3,7 @@ package ocpp16types
 import (
 	"errors"
 	"testing"
+	"time"
 )
 
 // testTimestamp is a valid RFC3339 UTC timestamp used across test files.
@@ -49,16 +50,113 @@ func TestNewDateTime_InvalidFormat(t *testing.T) {
 	}
 }
 
-func TestNewDateTime_NonUTC(t *testing.T) {
+func TestNewDateTime_Offsets(t *testing.T) {
 	t.Parallel()
 
-	_, err := NewDateTime("2024-01-15T10:30:00+05:00")
-	if err == nil {
-		t.Fatal("non-UTC datetime should return error, got nil")
+	tests := []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{"UTC Z", "2024-01-15T10:30:00Z", "2024-01-15T10:30:00Z"},
+		{"zero offset", "2024-01-15T10:30:00+00:00", "2024-01-15T10:30:00Z"},
+		{"positive offset", "2024-01-15T15:30:00+05:00", "2024-01-15T10:30:00Z"},
+		{"negative offset", "2024-01-15T05:30:00-05:00", "2024-01-15T10:30:00Z"},
+		{"half-hour offset", "2024-01-15T16:00:00+05:30", "2024-01-15T10:30:00Z"},
+		{"offset crosses date", "2024-01-14T23:30:00-11:00", "2024-01-15T10:30:00Z"},
+		{
+			"fractional seconds with offset",
+			"2024-01-15T12:30:00.123+02:00",
+			"2024-01-15T10:30:00.123Z",
+		},
 	}
 
-	if !errors.Is(err, ErrInvalidValue) {
-		t.Errorf("expected ErrInvalidValue, got: %v", err)
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
+			dateTime, err := NewDateTime(test.input)
+			if err != nil {
+				t.Fatalf(errUnexpectedFmt, err)
+			}
+
+			if got := dateTime.String(); got != test.want {
+				t.Errorf("value mismatch: want %q, got %q", test.want, got)
+			}
+
+			if dateTime.Value().Location() != time.UTC {
+				t.Errorf(
+					"location mismatch: want UTC, got %v",
+					dateTime.Value().Location(),
+				)
+			}
+		})
+	}
+}
+
+func TestNewDateTime_SameInstant(t *testing.T) {
+	t.Parallel()
+
+	utc, err := NewDateTime("2024-01-15T10:30:00Z")
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	offset, err := NewDateTime("2024-01-15T11:30:00+01:00")
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	if utc != offset {
+		t.Errorf("want equal values, got %v and %v", utc, offset)
+	}
+}
+
+func TestNewDateTime_YearOutOfRange(t *testing.T) {
+	t.Parallel()
+
+	inputs := []string{
+		"0000-01-01T00:30:00+01:00",
+		"9999-12-31T23:30:00-01:00",
+	}
+
+	for _, input := range inputs {
+		t.Run(input, func(t *testing.T) {
+			t.Parallel()
+
+			_, err := NewDateTime(input)
+			if err == nil {
+				t.Fatal("out-of-range year should return error, got nil")
+			}
+
+			if !errors.Is(err, ErrInvalidValue) {
+				t.Errorf("expected ErrInvalidValue, got: %v", err)
+			}
+		})
+	}
+}
+
+func TestNewDateTime_YearLimits(t *testing.T) {
+	t.Parallel()
+
+	inputs := []string{
+		"0000-01-01T00:00:00Z",
+		"9999-12-31T23:59:59Z",
+	}
+
+	for _, input := range inputs {
+		t.Run(input, func(t *testing.T) {
+			t.Parallel()
+
+			dateTime, err := NewDateTime(input)
+			if err != nil {
+				t.Fatalf(errUnexpectedFmt, err)
+			}
+
+			if dateTime.String() != input {
+				t.Errorf("value mismatch: want %q, got %q", input, dateTime.String())
+			}
+		})
 	}
 }
 
