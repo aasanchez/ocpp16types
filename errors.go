@@ -38,6 +38,9 @@ const specName = "OCPP 1.6 section "
 // A constructor that checks many fields, such as NewChargingProfile, can
 // return one error that joins several *ValidationError values.
 // errors.AsType returns the first one. ValidationErrors returns all of them.
+//
+// ValidationError is not an OCPP 1.6 type: the spec defines no error type.
+// Its Section field holds the section of the rule that failed.
 type ValidationError struct {
 	// Field is the path to the field, in the spec spelling, from the type
 	// that the constructor builds. For example,

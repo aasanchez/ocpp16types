@@ -104,7 +104,7 @@ func NewChargingSchedulePeriod(
 }
 
 // newChargingRate converts a charging rate, the value of limit (7.14) or
-// minChargingRate (7.13), to a Decimal. Both fields "Accept at most one
+// minChargingRate (7.13), to a Decimal. Both fields "Accepts at most one
 // digit fraction (e.g. 8.1)" and state no minimum value. section is the
 // section of the field. It returns a *ValidationError that wraps
 // ErrInvalidValue if the value is NaN, infinite or has more than one

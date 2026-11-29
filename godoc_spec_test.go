@@ -16,6 +16,12 @@ var specLine = regexp.MustCompile(
 	`Spec: OCPP 1\.6 Edition 2, (chapter 7|sections? [0-9]+\.[0-9]+)`,
 )
 
+// nonSpecTypes are exported types that the spec does not define, so their
+// godoc has no "Spec:" line. Each entry says why.
+var nonSpecTypes = map[string]string{
+	"ValidationError": "package error type; the spec defines no error type",
+}
+
 // sectionRef finds a section or errata reference in a comment.
 var sectionRef = regexp.MustCompile(`(?i)section|errata`)
 
@@ -85,6 +91,10 @@ func TestGodoc_ExportedTypesCiteSpecSection(t *testing.T) {
 						t.Errorf("%s: godoc cites no spec section", name)
 					}
 
+					continue
+				}
+
+				if _, ok := nonSpecTypes[name]; ok {
 					continue
 				}
 

@@ -97,7 +97,7 @@ type ChargingProfile struct {
 // one wraps ErrInvalidValue unless stated otherwise. The rules:
 //   - ChargingProfileId and TransactionId (when set) are integers: they
 //     must fit the Integer range (-2147483648 to 2147483647).
-//   - StackLevel is "integer >= 0": a negative value fails.
+//   - StackLevel is "integer >=0": a negative value fails.
 //   - ChargingProfilePurpose is a ChargingProfilePurposeType value
 //     (section 7.10).
 //   - ChargingProfileKind is a ChargingProfileKindType value (section 7.9).
