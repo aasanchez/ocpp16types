@@ -3,11 +3,16 @@ package ocpp16types
 import (
 	"errors"
 	"fmt"
-	"unicode/utf8"
 )
 
 // Compile-time interface verification.
 var _ fmt.Stringer = (*SampledValue)(nil)
+
+// errSampledValueNotPrintableASCII is returned when SampledValue.value holds
+// a character outside the printable ASCII range (32-126).
+var errSampledValueNotPrintableASCII = errors.New(
+	"String: value contains non-printable ASCII characters",
+)
 
 // SampledValueInput represents the raw input data for creating a SampledValue.
 type SampledValueInput struct {
@@ -18,7 +23,9 @@ type SampledValueInput struct {
 	//
 	// Section 7.43 sets no minimum or maximum length, so an empty string is
 	// a valid value. "Required" means the field must be present; Go always
-	// sets it. The value must be valid UTF-8.
+	// sets it. Section 2.2 defines String as "Case Sensitive String. Only
+	// printable ASCII allowed.", so every character must be in the range
+	// 32-126.
 	Value string
 	// Optional: The reading context.
 	Context *string
@@ -34,7 +41,12 @@ type SampledValueInput struct {
 	Unit *string
 }
 
-// SampledValue represents a single sampled value as defined in OCPP 1.6.
+// SampledValue represents a single sampled value as defined in OCPP 1.6
+// section 7.43: "Single sampled value in MeterValues. Each value can be
+// accompanied by optional fields."
+//
+// The value field has the field type String. Section 2.2 defines String as
+// "Case Sensitive String. Only printable ASCII allowed."
 type SampledValue struct {
 	value     string
 	context   *ReadingContext
@@ -164,6 +176,11 @@ type sampledValueValidation struct {
 
 // NewSampledValue creates a new SampledValue from the given input.
 // It validates all fields and accumulates errors, returning them together.
+//
+// Value must contain only printable ASCII characters (32-126), because its
+// field type is String (sections 2.2 and 7.43). A value with any other
+// character, such as "°" or a control character, returns an error that
+// wraps ErrInvalidValue.
 func NewSampledValue(input SampledValueInput) (SampledValue, error) {
 	validated, errs := validateSampledValueInput(input)
 	if errs != nil {
@@ -204,13 +221,17 @@ func validateSampledValueValue(
 	value string,
 	errs []error,
 ) (string, []error) {
-	if !utf8.ValidString(value) {
+	if !isPrintableASCII(value) {
 		return "", append(
 			errs,
 			fmt.Errorf(
 				errorFieldFormat,
 				"Value",
-				fmt.Errorf("%w: not valid UTF-8", ErrInvalidValue),
+				fmt.Errorf(
+					"%w: %w",
+					ErrInvalidValue,
+					errSampledValueNotPrintableASCII,
+				),
 			),
 		)
 	}

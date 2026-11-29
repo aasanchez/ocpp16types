@@ -1,0 +1,24 @@
+package ocpp16types
+
+// Printable ASCII range boundaries.
+//
+// OCPP 1.6 Edition 2, section 2.2 (Definitions), says of both CiString and
+// String: "Only printable ASCII allowed." Printable ASCII is the range from
+// the space character (32) to the tilde character (126).
+const (
+	asciiPrintableMin = 32  // Space character
+	asciiPrintableMax = 126 // Tilde character
+)
+
+// isPrintableASCII reports whether every byte of value is printable ASCII
+// (32-126), as section 2.2 requires for CiString and String fields. An empty
+// value is printable ASCII.
+func isPrintableASCII(value string) bool {
+	for i := range len(value) {
+		if value[i] < asciiPrintableMin || value[i] > asciiPrintableMax {
+			return false
+		}
+	}
+
+	return true
+}

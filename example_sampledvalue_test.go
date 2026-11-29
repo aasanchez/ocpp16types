@@ -1,6 +1,7 @@
 package ocpp16types_test
 
 import (
+	"errors"
 	"fmt"
 
 	st "github.com/aasanchez/ocpp16types"
@@ -68,15 +69,15 @@ func ExampleNewSampledValue_emptyValue() {
 	// ""
 }
 
-func ExampleNewSampledValue_invalid() {
+func ExampleNewSampledValue_notPrintableASCII() {
+	// The value field has the OCPP type String. Section 2.2 allows only
+	// printable ASCII (32-126) in a String, so "°" is rejected.
 	_, err := st.NewSampledValue(st.SampledValueInput{
-		Value: "\xff",
+		Value: "21.5 °C",
 	})
-	if err != nil {
+	if errors.Is(err, st.ErrInvalidValue) {
 		fmt.Println(err)
-
-		return
 	}
 	// Output:
-	// NewSampledValue: Value: invalid value: not valid UTF-8
+	// NewSampledValue: Value: invalid value: String: value contains non-printable ASCII characters
 }

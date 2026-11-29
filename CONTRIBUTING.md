@@ -26,6 +26,8 @@ When changing validation or type definitions, include:
 - Add public API tests in `tests/` subdirectory using `package ocpp16types_test`.
 - Add examples only when they improve discoverability.
 - Follow the constructor + validation pattern (`New*`).
+- Validate every `CiString` and `String` field with `isPrintableASCII`.
+  Section 2.2 allows only printable ASCII (32-126) in both.
 
 ### Naming
 

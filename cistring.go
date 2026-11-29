@@ -23,12 +23,6 @@ const (
 	CiString500Max = 500
 )
 
-// ASCII printable character range boundaries.
-const (
-	asciiPrintableMin = 32  // Space character
-	asciiPrintableMax = 126 // Tilde character
-)
-
 var (
 	// errExceedsMaxLength is returned when a CiString value exceeds its
 	// maximum length constraint.
@@ -68,14 +62,12 @@ func newCiString(input string, maxLen int) (ciString, error) {
 		)
 	}
 
-	for _, r := range input {
-		if r < asciiPrintableMin || r > asciiPrintableMax {
-			return ciString{}, fmt.Errorf(
-				"%w: %w",
-				ErrInvalidValue,
-				errInvalidASCII,
-			)
-		}
+	if !isPrintableASCII(input) {
+		return ciString{}, fmt.Errorf(
+			"%w: %w",
+			ErrInvalidValue,
+			errInvalidASCII,
+		)
 	}
 
 	return cis, nil

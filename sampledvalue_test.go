@@ -330,26 +330,60 @@ func TestNewSampledValue_LongValue(t *testing.T) {
 	}
 }
 
-func TestNewSampledValue_UnicodeValue(t *testing.T) {
+func TestNewSampledValue_PrintableASCIIBoundaries(t *testing.T) {
 	t.Parallel()
 
-	const value = "12,5 °C"
+	// Section 2.2: String allows only printable ASCII (32-126). The space
+	// and the tilde are the first and last printable characters.
+	for _, value := range []string{" ", "~", " 12.5~"} {
+		sampledValue, err := NewSampledValue(SampledValueInput{Value: value})
+		if err != nil {
+			t.Fatalf("NewSampledValue(%q) error = %v, want nil", value, err)
+		}
 
-	sampledValue, err := NewSampledValue(SampledValueInput{Value: value})
-	if err != nil {
-		t.Fatalf("NewSampledValue(%q) error = %v, want nil", value, err)
-	}
-
-	if sampledValue.Value() != value {
-		t.Errorf("Value() = %q, want %q", sampledValue.Value(), value)
+		if sampledValue.Value() != value {
+			t.Errorf("Value() = %q, want %q", sampledValue.Value(), value)
+		}
 	}
 }
 
-func TestNewSampledValue_InvalidUTF8(t *testing.T) {
+func TestNewSampledValue_NotPrintableASCII(t *testing.T) {
 	t.Parallel()
 
-	_, err := NewSampledValue(SampledValueInput{Value: "\xff\xfe"})
-	if !errors.Is(err, ErrInvalidValue) {
-		t.Errorf("NewSampledValue(invalid UTF-8) error = %v, want ErrInvalidValue", err)
+	tests := []struct {
+		name  string
+		value string
+	}{
+		{name: "NUL control character", value: "\x00"},
+		{name: "unit separator (31)", value: "12\x1f5"},
+		{name: "tab", value: "12\t5"},
+		{name: "newline", value: "12.5\n"},
+		{name: "DEL (127)", value: "12\x7f"},
+		{name: "degree sign", value: "12,5 °C"},
+		{name: "euro sign", value: "€"},
+		{name: "invalid UTF-8", value: "\xff\xfe"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			sampledValue, err := NewSampledValue(SampledValueInput{Value: tc.value})
+			if !errors.Is(err, ErrInvalidValue) {
+				t.Fatalf("NewSampledValue(%q) error = %v, want ErrInvalidValue", tc.value, err)
+			}
+
+			if !errors.Is(err, errSampledValueNotPrintableASCII) {
+				t.Errorf("NewSampledValue(%q) error = %v, want errSampledValueNotPrintableASCII", tc.value, err)
+			}
+
+			if !strings.Contains(err.Error(), "Value: ") {
+				t.Errorf(ErrorWantContains, err, "Value: ")
+			}
+
+			if sampledValue != (SampledValue{}) {
+				t.Errorf("NewSampledValue(%q) = %v, want zero value", tc.value, sampledValue)
+			}
+		})
 	}
 }
