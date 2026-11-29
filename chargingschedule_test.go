@@ -8,7 +8,8 @@ import (
 )
 
 const (
-	testInvalidDuration = -1
+	testInvalidDuration = math.MaxInt32 + 1
+	testNegativeDur     = -1
 	testRateUnitW       = "W"
 	testLimitDefault    = 32.0
 	testLimitSecondary  = 16.0
@@ -509,7 +510,40 @@ func TestNewChargingSchedule_FirstStartPeriodNotZero(t *testing.T) {
 	}
 }
 
+// TestNewChargingSchedule_FirstStartPeriodNegative checks that a negative
+// first startPeriod fails the first-period rule. Integer accepts the value,
+// so the error comes from the SHALL rule in 7.13.
 func TestNewChargingSchedule_FirstStartPeriodNegative(t *testing.T) {
+	t.Parallel()
+
+	input := ChargingScheduleInput{
+		Duration:         nil,
+		ChargingRateUnit: testRateUnitW,
+		ChargingSchedulePeriod: []ChargingSchedulePeriodInput{
+			{
+				StartPeriod:  testNegativeDur,
+				Limit:        testLimitDefault,
+				NumberPhases: nil,
+			},
+		},
+		MinChargingRate: nil,
+		StartSchedule:   nil,
+	}
+
+	_, err := NewChargingSchedule(input)
+	if !errors.Is(err, ErrInvalidValue) {
+		t.Fatalf("error = %v, want ErrInvalidValue", err)
+	}
+
+	if !strings.Contains(err.Error(), "SHALL start at 0") {
+		t.Errorf(ErrorWantContains, err, "SHALL start at 0")
+	}
+}
+
+// TestNewChargingSchedule_FirstStartPeriodOutOfRange checks that a first
+// startPeriod outside the Integer range is reported once, as an Integer
+// error, and not also as a first-period error.
+func TestNewChargingSchedule_FirstStartPeriodOutOfRange(t *testing.T) {
 	t.Parallel()
 
 	input := ChargingScheduleInput{
@@ -645,5 +679,35 @@ func TestChargingSchedule_MinChargingRateReturnsCopy(t *testing.T) {
 
 	if got := schedule.MinChargingRate().String(); got != "6" {
 		t.Errorf(ErrorMethodMismatch, "ChargingSchedule.MinChargingRate()", got, "6")
+	}
+}
+
+// TestNewChargingSchedule_NegativeDuration checks that duration accepts a
+// negative value. 7.13 types duration as integer and states no range for it.
+func TestNewChargingSchedule_NegativeDuration(t *testing.T) {
+	t.Parallel()
+
+	duration := testNegativeDur
+	input := ChargingScheduleInput{
+		Duration:         &duration,
+		ChargingRateUnit: testRateUnitW,
+		ChargingSchedulePeriod: []ChargingSchedulePeriodInput{
+			{
+				StartPeriod:  testStartPeriodZero,
+				Limit:        testLimitDefault,
+				NumberPhases: nil,
+			},
+		},
+		MinChargingRate: nil,
+		StartSchedule:   nil,
+	}
+
+	schedule, err := NewChargingSchedule(input)
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	if got := schedule.Duration().Value(); got != testNegativeDur {
+		t.Errorf(ErrorMethodMismatch, "Duration", got, testNegativeDur)
 	}
 }

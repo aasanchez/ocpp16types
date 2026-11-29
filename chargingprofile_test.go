@@ -19,7 +19,7 @@ const (
 	testTxId            = 42
 	testTxIdValid       = 100
 	testLargeTxId       = 1000000000
-	testStackOverflow   = math.MaxInt32 + 1
+	testIntegerOverflow = math.MaxInt32 + 1
 	testBogus           = "Bogus"
 	testTransactionId   = "TransactionId"
 )
@@ -66,7 +66,7 @@ func TestNewChargingProfile_AllValid(t *testing.T) {
 	}
 
 	if profile.ChargingProfileId().Value() !=
-		uint32(testProfileId) {
+		int32(testProfileId) {
 		t.Errorf(
 			ErrorMethodMismatch,
 			"ChargingProfileId",
@@ -148,7 +148,7 @@ func TestNewChargingProfile_InvalidProfileId(t *testing.T) {
 	t.Parallel()
 
 	input := ChargingProfileInput{
-		ChargingProfileId:      testInvalidNegative,
+		ChargingProfileId:      testIntegerOverflow,
 		TransactionId:          nil,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurpose,
@@ -354,7 +354,7 @@ func TestNewChargingProfile_ValidTransactionId(
 	}
 
 	if profile.TransactionId().Value() !=
-		uint32(txId) {
+		int32(txId) {
 		t.Errorf(
 			ErrorMethodMismatch,
 			testTransactionId,
@@ -369,7 +369,7 @@ func TestNewChargingProfile_InvalidTransactionId(
 ) {
 	t.Parallel()
 
-	txId := testInvalidNegative
+	txId := testIntegerOverflow
 	input := ChargingProfileInput{
 		ChargingProfileId:      testProfileId,
 		TransactionId:          &txId,
@@ -396,7 +396,7 @@ func TestNewChargingProfile_StackLevelOverflow(
 	input := ChargingProfileInput{
 		ChargingProfileId:      testProfileId,
 		TransactionId:          nil,
-		StackLevel:             testStackOverflow,
+		StackLevel:             testIntegerOverflow,
 		ChargingProfilePurpose: testPurpose,
 		ChargingProfileKind:    testKind,
 		RecurrencyKind:         nil,
@@ -430,7 +430,7 @@ func TestNewChargingProfile_InvalidSchedulePeriod(
 			ChargingRateUnit: testRateUnitW,
 			ChargingSchedulePeriod: []ChargingSchedulePeriodInput{
 				{
-					StartPeriod:  testInvalidNegative,
+					StartPeriod:  testIntegerOverflow,
 					Limit:        testLimitDefault,
 					NumberPhases: nil,
 				},
@@ -542,7 +542,7 @@ func TestChargingProfile_Getters(t *testing.T) {
 	}
 
 	if profile.StackLevel().Value() !=
-		uint32(testStackLevel) {
+		int32(testStackLevel) {
 		t.Errorf(
 			ErrorMethodMismatch,
 			"StackLevel",
@@ -671,5 +671,38 @@ func TestNewChargingProfile_RecurringNeedsRecurrencyKind(t *testing.T) {
 	})
 	if !errors.Is(err, ErrEmptyValue) {
 		t.Errorf("NewChargingProfile(Recurring, no RecurrencyKind) error = %v, want ErrEmptyValue", err)
+	}
+}
+
+// TestNewChargingProfile_NegativeIds checks that chargingProfileId and
+// transactionId accept negative values. 7.8 types both as integer and
+// states no range for them, unlike stackLevel ("integer >= 0").
+func TestNewChargingProfile_NegativeIds(t *testing.T) {
+	t.Parallel()
+
+	txId := testInvalidNegative
+	input := ChargingProfileInput{
+		ChargingProfileId:      testInvalidNegative,
+		TransactionId:          &txId,
+		StackLevel:             testStackLevel,
+		ChargingProfilePurpose: testPurposeTx,
+		ChargingProfileKind:    testKind,
+		RecurrencyKind:         nil,
+		ValidFrom:              nil,
+		ValidTo:                nil,
+		ChargingSchedule:       validScheduleInput(),
+	}
+
+	profile, err := NewChargingProfile(input)
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	if got := profile.ChargingProfileId().Value(); got != testInvalidNegative {
+		t.Errorf(ErrorMethodMismatch, "ChargingProfileId", got, testInvalidNegative)
+	}
+
+	if got := profile.TransactionId().Value(); got != testInvalidNegative {
+		t.Errorf(ErrorMethodMismatch, testTransactionId, got, testInvalidNegative)
 	}
 }

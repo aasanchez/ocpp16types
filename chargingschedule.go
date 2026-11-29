@@ -50,7 +50,8 @@ type ChargingSchedule struct {
 
 // NewChargingSchedule creates a new ChargingSchedule from input.
 // Returns an error if:
-//   - Duration (if provided) is negative or exceeds 2147483647
+//   - Duration (if provided) is outside the Integer range (-2147483648 to
+//     2147483647)
 //   - ChargingRateUnit is not a valid value ("W" or "A")
 //   - ChargingSchedulePeriod is empty or contains invalid periods
 //   - The StartPeriod of the first ChargingSchedulePeriod is not 0

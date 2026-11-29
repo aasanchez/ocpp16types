@@ -2,11 +2,15 @@ package ocpp16types_test
 
 import (
 	"fmt"
+	"math"
 
 	st "github.com/aasanchez/ocpp16types"
 )
 
-const exampleIntegerValue = 42
+const (
+	exampleIntegerValue    = 42
+	exampleIntegerNegative = -42
+)
 
 func ExampleNewInteger() {
 	num, err := st.NewInteger(exampleIntegerValue)
@@ -21,13 +25,32 @@ func ExampleNewInteger() {
 	// 42
 }
 
+// ExampleNewInteger_negative shows that Integer accepts negative values.
+// Chapter 7 states no range for integer, so a field such as duration (7.13)
+// can hold a negative value. Fields with a stated rule, such as
+// stackLevel >= 0 (7.8), check it themselves.
+func ExampleNewInteger_negative() {
+	num, err := st.NewInteger(exampleIntegerNegative)
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	fmt.Println(num.Value())
+	// Output:
+	// -42
+}
+
+// ExampleNewInteger_invalid shows the error for a value that does not fit in
+// a signed 32-bit integer.
 func ExampleNewInteger_invalid() {
-	_, err := st.NewInteger(-1)
+	_, err := st.NewInteger(math.MaxInt32 + 1)
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 	// Output:
-	// NewInteger: value: invalid value: -1 out of range (0-2147483647)
+	// NewInteger: value: invalid value: 2147483648 out of range (-2147483648 to 2147483647)
 }
