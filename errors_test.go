@@ -114,12 +114,12 @@ func TestValidationError_Error(t *testing.T) {
 				Field:   "idTag",
 				Type:    "CiString20Type",
 				Value:   "04A1B2C3D4E5F6A7B8C9D0",
-				Rule:    "A case insensitive string with a maximum length of 20 characters.",
+				Rule:    "A case insensitive string with a maximum length of 20 characters. [errata v4.0 item 3.58]",
 				Section: "7.15",
 				Err:     ErrInvalidValue,
 			},
 			want: "idTag: invalid value (22 bytes): a case insensitive string " +
-				"with a maximum length of 20 characters " +
+				"with a maximum length of 20 characters. [errata v4.0 item 3.58] " +
 				"(CiString20Type, OCPP 1.6 section 7.15)",
 		},
 	}

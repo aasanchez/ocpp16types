@@ -31,6 +31,6 @@ func isPrintableASCII(value string) bool {
 // printableASCIIRule and printableASCIISection are the Rule and Section of
 // the [*ValidationError] for a value that is not printable ASCII.
 const (
-	printableASCIIRule    = "Only printable ASCII allowed"
+	printableASCIIRule    = "Only printable ASCII allowed."
 	printableASCIISection = "2.2"
 )

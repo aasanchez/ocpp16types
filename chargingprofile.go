@@ -189,7 +189,9 @@ func checkChargingProfile(fields ChargingProfileFields) []error {
 			"transactionId",
 			integerType,
 			fields.TransactionId.String(),
-			"Only valid if ChargingProfilePurpose is set to TxProfile",
+			"Optional. Only valid if ChargingProfilePurpose is set to "+
+				"TxProfile, the transactionId MAY be used to match the "+
+				"profile to a specific transaction.",
 			chargingProfileSection,
 		))
 	}

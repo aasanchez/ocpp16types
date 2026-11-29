@@ -127,7 +127,7 @@ func TestNewChargingProfile_TransactionIdOnlyWithTxProfile(t *testing.T) {
 		Field:   "transactionId",
 		Type:    integerType,
 		Value:   "42",
-		Rule:    "Only valid if ChargingProfilePurpose is set to TxProfile",
+		Rule:    "Optional. Only valid if ChargingProfilePurpose is set to TxProfile, the transactionId MAY be used to match the profile to a specific transaction.",
 		Section: "7.8",
 		Err:     ErrInvalidValue,
 	})

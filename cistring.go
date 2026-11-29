@@ -43,6 +43,16 @@ type ciString struct {
 // non-printable ASCII characters, or both (joined with [errors.Join]). An
 // empty input is valid: errata 3.58 to 3.62 define each CiString length as
 // "a maximum length, not a required length".
+// ciStringErrata maps the section of each CiString type to the errata v4.0
+// item that defines its length rule.
+var ciStringErrata = map[string]string{
+	"7.15": "3.58",
+	"7.16": "3.59",
+	"7.17": "3.60",
+	"7.18": "3.61",
+	"7.19": "3.62",
+}
+
 func newCiString(
 	input string,
 	maxLen int,
@@ -60,7 +70,8 @@ func newCiString(
 			ciStringType,
 			input,
 			"A case insensitive string with a maximum length of "+
-				strconv.Itoa(maxLen)+" characters.",
+				strconv.Itoa(maxLen)+" characters. [errata v4.0 item "+
+				ciStringErrata[section]+"]",
 			section,
 		))
 	}
