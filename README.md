@@ -309,19 +309,27 @@ make test-all       # All of the above + lint
 
 Fuzz tests live in `tests_fuzz/` and benchmark tests in `tests_benchmark/`. Both directories use build tags to keep them out of default test runs.
 
-Coverage is uploaded to [Codecov](https://codecov.io/gh/aasanchez/ocpp16types) on every CI push.
+Coverage is uploaded to [Codecov](https://codecov.io/gh/aasanchez/ocpp16types) on every CI run.
 
 ## CI Pipeline
 
-GitHub Actions runs on every push and pull request to `master`:
+GitHub Actions runs these workflows:
+
+| Workflow | When it runs |
+|---|---|
+| CI | Every pull request to `master` and every push to `master` |
+| Dependency Review | Every pull request |
+| Weekly Security (`govulncheck`, `go mod verify`) | Every pull request, every push to `master`, Sundays 06:00 UTC |
+| Weekly (fuzz and benchmarks) | Sundays 05:00 UTC |
+
+CI tests with two Go versions: `oldstable` (the `go.mod` minimum) and `stable`. Each job runs:
 
 1. `go vet`
-2. `staticcheck`
-3. `golangci-lint` (revive, staticcheck, gofmt, goimports)
-4. Unit tests with coverage
-5. Example tests
-6. Race detector
-7. Codecov upload
+2. `staticcheck` and `golangci-lint` (revive, staticcheck, gofmt, goimports), on `stable` only
+3. Unit tests and example tests, with coverage and the race detector, in one `go test` run
+4. Codecov upload, on `stable` only
+
+A new push to a pull request cancels the runs that are still in progress for the older commit. Runs on `master` are never cancelled.
 
 ## Project Structure
 

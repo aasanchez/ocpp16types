@@ -8,6 +8,13 @@ on:
     branches:
       - master
 
+# One run per pull request or branch. A new push to a pull request cancels
+# the run that is still in progress for the older commit. Runs on master are
+# never cancelled, so every merged commit gets a full result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -25,12 +32,15 @@ jobs:
       - name: Run go vet
         run: go vet ./...
 
+      # Linters check the source, not the Go version, so run them once.
       - name: Run staticcheck
+        if: matrix.go-version == 'stable'
         uses: dominikh/staticcheck-action@v1
         with:
           version: latest
 
       - name: Run golangci-lint
+        if: matrix.go-version == 'stable'
         uses: golangci/golangci-lint-action@v9
         with:
           version: latest
@@ -38,19 +48,15 @@ jobs:
           # Include the fuzz and bench build tags so those files are linted.
           args: --config golangci.yml --build-tags=fuzz,bench
 
-      - name: Run unit tests with coverage
+      # One test run covers unit tests, example tests (go test runs every
+      # Example with an Output comment) and the race detector.
+      - name: Run unit and example tests with coverage and race detector
         run: |
           mkdir -p reports
-          go test -mod=readonly \
+          go test -mod=readonly -race \
             -coverpkg=$(go list ./... | grep -v -e /tests -e tests_ | tr '\n' ',' | sed 's/,$//') \
             -coverprofile=reports/coverage.out \
             -v ./...
-
-      - name: Run example tests
-        run: go test -mod=readonly -v -run '^Example' ./...
-
-      - name: Run race detector
-        run: go test -race ./...
 
       - name: Upload coverage to Codecov
         if: matrix.go-version == 'stable'
