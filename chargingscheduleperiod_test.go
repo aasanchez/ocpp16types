@@ -13,10 +13,6 @@ const (
 	testNegativeLimit      = -1.0
 )
 
-func intPtr(i int) *int {
-	return &i
-}
-
 func TestNewChargingSchedulePeriod_Valid(t *testing.T) {
 	t.Parallel()
 
@@ -38,7 +34,7 @@ func TestNewChargingSchedulePeriod_WithPhases(t *testing.T) {
 	input := ChargingSchedulePeriodInput{
 		StartPeriod:  testStartPeriodZero,
 		Limit:        testLimitDefault,
-		NumberPhases: intPtr(testPhases),
+		NumberPhases: new(testPhases),
 	}
 
 	csp, err := NewChargingSchedulePeriod(input)
@@ -72,7 +68,7 @@ func TestNewChargingSchedulePeriod_InvalidPhases(t *testing.T) {
 	input := ChargingSchedulePeriodInput{
 		StartPeriod:  testStartPeriodZero,
 		Limit:        testLimitDefault,
-		NumberPhases: intPtr(testInvalidPhases),
+		NumberPhases: new(testInvalidPhases),
 	}
 
 	_, err := NewChargingSchedulePeriod(input)
@@ -153,7 +149,7 @@ func TestChargingSchedulePeriod_String_WithPhases(
 	input := ChargingSchedulePeriodInput{
 		StartPeriod:  testStartPeriodZero,
 		Limit:        testLimitDefault,
-		NumberPhases: intPtr(testPhases),
+		NumberPhases: new(testPhases),
 	}
 
 	csp, err := NewChargingSchedulePeriod(input)

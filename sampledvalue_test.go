@@ -9,10 +9,6 @@ const (
 	errUnexpectedFmt    = "unexpected error: %v"
 )
 
-func strPtr(s string) *string {
-	return &s
-}
-
 func TestNewSampledValue_MinimalValid(t *testing.T) {
 	t.Parallel()
 
@@ -37,12 +33,12 @@ func TestNewSampledValue_AllFields(t *testing.T) {
 
 	input := SampledValueInput{
 		Value:     testSampledValueStr,
-		Context:   strPtr("Sample.Periodic"),
-		Format:    strPtr("Raw"),
-		Measurand: strPtr("Voltage"),
-		Phase:     strPtr("L1"),
-		Location:  strPtr("Outlet"),
-		Unit:      strPtr("V"),
+		Context:   new("Sample.Periodic"),
+		Format:    new("Raw"),
+		Measurand: new("Voltage"),
+		Phase:     new("L1"),
+		Location:  new("Outlet"),
+		Unit:      new("V"),
 	}
 
 	sampledVal, err := NewSampledValue(input)
@@ -99,7 +95,7 @@ func TestNewSampledValue_InvalidContext(t *testing.T) {
 
 	input := SampledValueInput{
 		Value:     testSampledValueStr,
-		Context:   strPtr(testBogus),
+		Context:   new(testBogus),
 		Format:    nil,
 		Measurand: nil,
 		Phase:     nil,
@@ -119,7 +115,7 @@ func TestNewSampledValue_InvalidFormat(t *testing.T) {
 	input := SampledValueInput{
 		Value:     testSampledValueStr,
 		Context:   nil,
-		Format:    strPtr(testBogus),
+		Format:    new(testBogus),
 		Measurand: nil,
 		Phase:     nil,
 		Location:  nil,
@@ -139,7 +135,7 @@ func TestNewSampledValue_InvalidMeasurand(t *testing.T) {
 		Value:     testSampledValueStr,
 		Context:   nil,
 		Format:    nil,
-		Measurand: strPtr(testBogus),
+		Measurand: new(testBogus),
 		Phase:     nil,
 		Location:  nil,
 		Unit:      nil,
@@ -159,7 +155,7 @@ func TestNewSampledValue_InvalidPhase(t *testing.T) {
 		Context:   nil,
 		Format:    nil,
 		Measurand: nil,
-		Phase:     strPtr(testBogus),
+		Phase:     new(testBogus),
 		Location:  nil,
 		Unit:      nil,
 	}
@@ -179,7 +175,7 @@ func TestNewSampledValue_InvalidLocation(t *testing.T) {
 		Format:    nil,
 		Measurand: nil,
 		Phase:     nil,
-		Location:  strPtr(testBogus),
+		Location:  new(testBogus),
 		Unit:      nil,
 	}
 
@@ -199,7 +195,7 @@ func TestNewSampledValue_InvalidUnit(t *testing.T) {
 		Measurand: nil,
 		Phase:     nil,
 		Location:  nil,
-		Unit:      strPtr(testBogus),
+		Unit:      new(testBogus),
 	}
 
 	_, err := NewSampledValue(input)
@@ -242,12 +238,12 @@ func TestSampledValue_String_AllFields(t *testing.T) {
 
 	input := SampledValueInput{
 		Value:     testSampledValueStr,
-		Context:   strPtr("Sample.Periodic"),
-		Format:    strPtr("Raw"),
-		Measurand: strPtr("Voltage"),
-		Phase:     strPtr("L1"),
-		Location:  strPtr("Outlet"),
-		Unit:      strPtr("V"),
+		Context:   new("Sample.Periodic"),
+		Format:    new("Raw"),
+		Measurand: new("Voltage"),
+		Phase:     new("L1"),
+		Location:  new("Outlet"),
+		Unit:      new("V"),
 	}
 
 	sampledVal, err := NewSampledValue(input)
