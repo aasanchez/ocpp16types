@@ -71,6 +71,13 @@
 // a-z, while == compares case-sensitively. For example, the idTags
 // "RFID-ABC123" and "rfid-abc123" are Equal.
 //
+// Errors: every constructor returns its validation failures as
+// *ValidationError. It names the field (Field), the OCPP type (Type), the
+// rejected value (Value), the rule (Rule) and the spec section (Section),
+// and wraps ErrInvalidValue or ErrEmptyValue, so errors.Is still works. Use
+// errors.AsType or errors.As to read one error, and ValidationErrors to read
+// every error that a constructor such as NewChargingProfile joins.
+//
 // All types enforce validation at construction time and are designed for
 // thread-safe concurrent use with immutable fields and value receivers.
 // Zero external dependencies — uses only Go standard library.

@@ -36,8 +36,8 @@ func (g GetCompositeScheduleStatus) String() string {
 // input is not trimmed. For example, ParseGetCompositeScheduleStatus("Accepted") returns
 // GetCompositeScheduleStatusAccepted, but ParseGetCompositeScheduleStatus("accepted") returns an error.
 //
-// ParseGetCompositeScheduleStatus returns an error that wraps ErrInvalidValue if input is not
-// one of the GetCompositeScheduleStatus values. This includes an empty input.
+// ParseGetCompositeScheduleStatus returns a *ValidationError that wraps ErrInvalidValue if
+// input is not one of the GetCompositeScheduleStatus values. This includes an empty input.
 func ParseGetCompositeScheduleStatus(input string) (GetCompositeScheduleStatus, error) {
 	return parseEnum[GetCompositeScheduleStatus](input, "GetCompositeScheduleStatus", "7.26")
 }

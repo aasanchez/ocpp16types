@@ -42,8 +42,8 @@ func (a AuthorizationStatus) String() string {
 // input is not trimmed. For example, ParseAuthorizationStatus("Accepted") returns
 // AuthorizationStatusAccepted, but ParseAuthorizationStatus("accepted") returns an error.
 //
-// ParseAuthorizationStatus returns an error that wraps ErrInvalidValue if input is not
-// one of the AuthorizationStatus values. This includes an empty input.
+// ParseAuthorizationStatus returns a *ValidationError that wraps ErrInvalidValue if
+// input is not one of the AuthorizationStatus values. This includes an empty input.
 func ParseAuthorizationStatus(input string) (AuthorizationStatus, error) {
 	return parseEnum[AuthorizationStatus](input, "AuthorizationStatus", "7.2")
 }

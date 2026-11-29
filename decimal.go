@@ -24,6 +24,8 @@ const (
 	// shortestPrecision asks strconv for the fewest digits that read back
 	// as the same float64.
 	shortestPrecision = -1
+	// decimalType is the spec name of the field type decimal.
+	decimalType = "decimal"
 )
 
 // Decimal represents a value of the OCPP 1.6 field type "decimal".
@@ -51,15 +53,18 @@ type Decimal struct {
 // hold at least one digit. Exponents ("1e3"), spaces, NaN and infinity are
 // not decimal notation.
 //
-// Returns an error that wraps ErrInvalidValue if the text is not decimal
-// notation.
+// Returns a *ValidationError that wraps ErrInvalidValue if the text is not
+// decimal notation.
 func NewDecimal(value string) (Decimal, error) {
 	decimal, ok := parseDecimal(value)
 	if !ok {
-		return Decimal{}, fmt.Errorf(
-			"NewDecimal: "+errorFieldFormat,
-			"value",
-			fmt.Errorf("%w: %q is not a decimal number", ErrInvalidValue, value),
+		return Decimal{}, invalidValue(
+			"",
+			decimalType,
+			value,
+			"decimal notation: an optional sign, digits, and an optional "+
+				"decimal point followed by digits",
+			"",
 		)
 	}
 
@@ -74,14 +79,16 @@ func NewDecimal(value string) (Decimal, error) {
 // digits than expected: the sum of the float64 values 0.1 and 0.2 becomes
 // 0.30000000000000004.
 //
-// Returns an error that wraps ErrInvalidValue if the value is NaN or
-// infinite, because these are not numbers.
+// Returns a *ValidationError that wraps ErrInvalidValue if the value is NaN
+// or infinite, because these are not numbers.
 func NewDecimalFromFloat64(value float64) (Decimal, error) {
 	if math.IsNaN(value) || math.IsInf(value, 0) {
-		return Decimal{}, fmt.Errorf(
-			"NewDecimalFromFloat64: "+errorFieldFormat,
-			"value",
-			fmt.Errorf("%w: %v is not a finite number", ErrInvalidValue, value),
+		return Decimal{}, invalidValue(
+			"",
+			decimalType,
+			strconv.FormatFloat(value, 'f', shortestPrecision, float64BitSize),
+			"a finite number (NaN and infinity are not decimal numbers)",
+			"",
 		)
 	}
 

@@ -25,12 +25,15 @@ type IdTagInfo struct {
 
 // NewIdTagInfo creates a new IdTagInfo with the given status.
 // ExpiryDate and ParentIdTag are optional and can be set separately.
+// Returns a *ValidationError that wraps ErrInvalidValue if status is not an
+// AuthorizationStatus value (section 7.2).
 func NewIdTagInfo(status AuthorizationStatus) (IdTagInfo, error) {
 	if !status.IsValid() {
-		return IdTagInfo{}, fmt.Errorf(
-			"NewIdTagInfo: "+errorFieldFormat,
+		return IdTagInfo{}, invalidEnum(
+			"status",
 			"AuthorizationStatus",
-			ErrInvalidValue,
+			string(status),
+			"7.2",
 		)
 	}
 

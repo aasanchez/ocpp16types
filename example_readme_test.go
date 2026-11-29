@@ -137,7 +137,7 @@ func Example_readmeChargingRate() {
 	fmt.Println(err)
 	// Output:
 	// 8.1
-	// limit: invalid value: 8.15 has more than one fraction digit
+	// limit: invalid value "8.15": Accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
 }
 
 // Example_readmeErrors mirrors the README section

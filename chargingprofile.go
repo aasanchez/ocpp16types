@@ -3,6 +3,7 @@ package ocpp16types
 import (
 	"errors"
 	"fmt"
+	"strconv"
 )
 
 // Compile-time interface verification.
@@ -13,6 +14,8 @@ const (
 	errCountZero = 0
 	// stackLevelMin is the minimum valid stack level.
 	stackLevelMin = 0
+	// chargingProfileSection is the section that defines ChargingProfile.
+	chargingProfileSection = "7.8"
 )
 
 // ChargingProfileInput represents the raw input data for creating a
@@ -59,7 +62,10 @@ type ChargingProfile struct {
 }
 
 // NewChargingProfile creates a new ChargingProfile from input.
-// Returns an error if:
+// It checks every field and returns an error that joins one
+// *ValidationError for each rule that fails (see ValidationErrors). The
+// Field of an error in the schedule starts with "chargingSchedule.", for
+// example "chargingSchedule.chargingSchedulePeriod[0].limit". It fails if:
 //   - ChargingProfileId is outside the Integer range (-2147483648 to
 //     2147483647)
 //   - TransactionId (if provided) is outside the Integer range
@@ -85,7 +91,7 @@ func NewChargingProfile(input ChargingProfileInput) (ChargingProfile, error) {
 	if input.TransactionId != nil {
 		txId, err := NewInteger(*input.TransactionId)
 		if err != nil {
-			errs = append(errs, fmt.Errorf("transactionId: %w", err))
+			errs = append(errs, inField("transactionId", err))
 		} else {
 			transactionId = &txId
 		}
@@ -111,7 +117,12 @@ func NewChargingProfile(input ChargingProfileInput) (ChargingProfile, error) {
 	if input.RecurrencyKind != nil {
 		rk := RecurrencyKindType(*input.RecurrencyKind)
 		if !rk.IsValid() {
-			errs = append(errs, fmt.Errorf("recurrencyKind: %w", ErrInvalidValue))
+			errs = append(errs, invalidEnum(
+				"recurrencyKind",
+				"RecurrencyKindType",
+				*input.RecurrencyKind,
+				"7.37",
+			))
 		} else {
 			recurrencyKind = &rk
 		}
@@ -122,7 +133,7 @@ func NewChargingProfile(input ChargingProfileInput) (ChargingProfile, error) {
 	if input.ValidFrom != nil {
 		vf, err := NewDateTime(*input.ValidFrom)
 		if err != nil {
-			errs = append(errs, fmt.Errorf("validFrom: %w", err))
+			errs = append(errs, inField("validFrom", err))
 		} else {
 			validFrom = &vf
 		}
@@ -133,7 +144,7 @@ func NewChargingProfile(input ChargingProfileInput) (ChargingProfile, error) {
 	if input.ValidTo != nil {
 		vt, err := NewDateTime(*input.ValidTo)
 		if err != nil {
-			errs = append(errs, fmt.Errorf("validTo: %w", err))
+			errs = append(errs, inField("validTo", err))
 		} else {
 			validTo = &vt
 		}
@@ -141,7 +152,7 @@ func NewChargingProfile(input ChargingProfileInput) (ChargingProfile, error) {
 
 	chargingSchedule, err := NewChargingSchedule(input.ChargingSchedule)
 	if err != nil {
-		errs = append(errs, fmt.Errorf("chargingSchedule: %w", err))
+		errs = append(errs, inField("chargingSchedule", err))
 	}
 
 	errs = append(errs, validateChargingProfileRules(input)...)
@@ -178,20 +189,25 @@ func validateChargingProfileRules(input ChargingProfileInput) []error {
 
 	if input.TransactionId != nil &&
 		ChargingProfilePurposeType(input.ChargingProfilePurpose) != ChargingProfilePurposeTxProfile {
-		errs = append(errs, fmt.Errorf(
-			"transactionId: %w: only allowed when chargingProfilePurpose is %s",
-			ErrInvalidValue,
-			ChargingProfilePurposeTxProfile,
+		errs = append(errs, invalidValue(
+			"transactionId",
+			integerType,
+			strconv.Itoa(*input.TransactionId),
+			"Only valid if ChargingProfilePurpose is set to TxProfile",
+			chargingProfileSection,
 		))
 	}
 
 	if input.RecurrencyKind != nil &&
 		ChargingProfileKindType(input.ChargingProfileKind) !=
 			ChargingProfileKindRecurring {
-		errs = append(errs, fmt.Errorf(
-			"recurrencyKind: %w: only allowed when chargingProfileKind is %s",
-			ErrInvalidValue,
-			ChargingProfileKindRecurring,
+		errs = append(errs, invalidValue(
+			"recurrencyKind",
+			"RecurrencyKindType",
+			*input.RecurrencyKind,
+			"SHALL only be used when chargingProfileKind is Recurring "+
+				"(errata 3.56)",
+			chargingProfileSection,
 		))
 	}
 
@@ -202,7 +218,7 @@ func validateChargingProfileRules(input ChargingProfileInput) []error {
 func validateChargingProfileId(id int) (Integer, error) {
 	profileId, err := NewInteger(id)
 	if err != nil {
-		return Integer{}, fmt.Errorf("chargingProfileId: %w", err)
+		return Integer{}, inField("chargingProfileId", err)
 	}
 
 	return profileId, nil
@@ -211,12 +227,18 @@ func validateChargingProfileId(id int) (Integer, error) {
 // validateStackLevel validates the stack level.
 func validateStackLevel(level int) (Integer, error) {
 	if level < stackLevelMin {
-		return Integer{}, fmt.Errorf("stackLevel: %w", ErrInvalidValue)
+		return Integer{}, invalidValue(
+			"stackLevel",
+			integerType,
+			strconv.Itoa(level),
+			"integer >= 0",
+			chargingProfileSection,
+		)
 	}
 
 	stackLevel, err := NewInteger(level)
 	if err != nil {
-		return Integer{}, fmt.Errorf("stackLevel: %w", err)
+		return Integer{}, inField("stackLevel", err)
 	}
 
 	return stackLevel, nil
@@ -228,7 +250,12 @@ func validateChargingProfilePurpose(
 ) (ChargingProfilePurposeType, error) {
 	purposeType := ChargingProfilePurposeType(purpose)
 	if !purposeType.IsValid() {
-		return "", fmt.Errorf("chargingProfilePurpose: %w", ErrInvalidValue)
+		return "", invalidEnum(
+			"chargingProfilePurpose",
+			"ChargingProfilePurposeType",
+			purpose,
+			"7.10",
+		)
 	}
 
 	return purposeType, nil
@@ -238,7 +265,12 @@ func validateChargingProfilePurpose(
 func validateChargingProfileKind(kind string) (ChargingProfileKindType, error) {
 	kindType := ChargingProfileKindType(kind)
 	if !kindType.IsValid() {
-		return "", fmt.Errorf("chargingProfileKind: %w", ErrInvalidValue)
+		return "", invalidEnum(
+			"chargingProfileKind",
+			"ChargingProfileKindType",
+			kind,
+			"7.9",
+		)
 	}
 
 	return kindType, nil

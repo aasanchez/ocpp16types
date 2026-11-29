@@ -539,12 +539,13 @@ func TestParseEnum_ErrorNamesTypeAndSection(t *testing.T) {
 			continue
 		}
 
-		want := "Parse" + tc.typeName + ": invalid value: " +
-			"\"NotAnOcppValue\" is not a valid " + tc.typeName +
-			" (OCPP 1.6 Edition 2, section " + tc.section + ")"
-		if err.Error() != want {
-			t.Errorf("Parse%s error = %q, want %q",
-				tc.typeName, err.Error(), want)
-		}
+		requireValidationError(t, err, ValidationError{
+			Field:   "",
+			Type:    tc.typeName,
+			Value:   "NotAnOcppValue",
+			Rule:    "not a value of the " + tc.typeName + " enumeration",
+			Section: tc.section,
+			Err:     ErrInvalidValue,
+		})
 	}
 }

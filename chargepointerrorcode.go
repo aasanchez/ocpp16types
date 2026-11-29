@@ -64,8 +64,8 @@ func (c ChargePointErrorCode) String() string {
 // input is not trimmed. For example, ParseChargePointErrorCode("ConnectorLockFailure") returns
 // ChargePointErrorCodeConnectorLockFailure, but ParseChargePointErrorCode("connectorlockfailure") returns an error.
 //
-// ParseChargePointErrorCode returns an error that wraps ErrInvalidValue if input is not
-// one of the ChargePointErrorCode values. This includes an empty input.
+// ParseChargePointErrorCode returns a *ValidationError that wraps ErrInvalidValue if
+// input is not one of the ChargePointErrorCode values. This includes an empty input.
 func ParseChargePointErrorCode(input string) (ChargePointErrorCode, error) {
 	return parseEnum[ChargePointErrorCode](input, "ChargePointErrorCode", "7.6")
 }

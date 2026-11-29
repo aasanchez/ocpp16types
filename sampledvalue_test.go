@@ -373,12 +373,21 @@ func TestNewSampledValue_NotPrintableASCII(t *testing.T) {
 				t.Fatalf("NewSampledValue(%q) error = %v, want ErrInvalidValue", tc.value, err)
 			}
 
-			if !errors.Is(err, errSampledValueNotPrintableASCII) {
-				t.Errorf("NewSampledValue(%q) error = %v, want errSampledValueNotPrintableASCII", tc.value, err)
+			var validationErr *ValidationError
+			if !errors.As(err, &validationErr) {
+				t.Fatalf("NewSampledValue(%q) error = %v, want *ValidationError", tc.value, err)
 			}
 
-			if !strings.Contains(err.Error(), "Value: ") {
-				t.Errorf(ErrorWantContains, err, "Value: ")
+			want := ValidationError{
+				Field:   "value",
+				Type:    "String",
+				Value:   tc.value,
+				Rule:    "Only printable ASCII allowed",
+				Section: "2.2",
+				Err:     ErrInvalidValue,
+			}
+			if *validationErr != want {
+				t.Errorf("NewSampledValue(%q) error = %#v, want %#v", tc.value, *validationErr, want)
 			}
 
 			if sampledValue != (SampledValue{}) {

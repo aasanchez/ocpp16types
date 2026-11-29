@@ -35,8 +35,8 @@ func (c ClearCacheStatus) String() string {
 // input is not trimmed. For example, ParseClearCacheStatus("Accepted") returns
 // ClearCacheStatusAccepted, but ParseClearCacheStatus("accepted") returns an error.
 //
-// ParseClearCacheStatus returns an error that wraps ErrInvalidValue if input is not
-// one of the ClearCacheStatus values. This includes an empty input.
+// ParseClearCacheStatus returns a *ValidationError that wraps ErrInvalidValue if
+// input is not one of the ClearCacheStatus values. This includes an empty input.
 func ParseClearCacheStatus(input string) (ClearCacheStatus, error) {
 	return parseEnum[ClearCacheStatus](input, "ClearCacheStatus", "7.20")
 }

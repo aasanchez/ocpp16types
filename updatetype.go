@@ -37,8 +37,8 @@ func (u UpdateType) String() string {
 // input is not trimmed. For example, ParseUpdateType("Full") returns
 // UpdateTypeFull, but ParseUpdateType("full") returns an error.
 //
-// ParseUpdateType returns an error that wraps ErrInvalidValue if input is not
-// one of the UpdateType values. This includes an empty input.
+// ParseUpdateType returns a *ValidationError that wraps ErrInvalidValue if
+// input is not one of the UpdateType values. This includes an empty input.
 func ParseUpdateType(input string) (UpdateType, error) {
 	return parseEnum[UpdateType](input, "UpdateType", "7.48")
 }

@@ -41,8 +41,8 @@ func (r ReservationStatus) String() string {
 // input is not trimmed. For example, ParseReservationStatus("Accepted") returns
 // ReservationStatusAccepted, but ParseReservationStatus("accepted") returns an error.
 //
-// ParseReservationStatus returns an error that wraps ErrInvalidValue if input is not
-// one of the ReservationStatus values. This includes an empty input.
+// ParseReservationStatus returns a *ValidationError that wraps ErrInvalidValue if
+// input is not one of the ReservationStatus values. This includes an empty input.
 func ParseReservationStatus(input string) (ReservationStatus, error) {
 	return parseEnum[ReservationStatus](input, "ReservationStatus", "7.40")
 }

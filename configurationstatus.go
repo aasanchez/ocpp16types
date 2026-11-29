@@ -40,8 +40,8 @@ func (c ConfigurationStatus) String() string {
 // input is not trimmed. For example, ParseConfigurationStatus("Accepted") returns
 // ConfigurationStatusAccepted, but ParseConfigurationStatus("accepted") returns an error.
 //
-// ParseConfigurationStatus returns an error that wraps ErrInvalidValue if input is not
-// one of the ConfigurationStatus values. This includes an empty input.
+// ParseConfigurationStatus returns a *ValidationError that wraps ErrInvalidValue if
+// input is not one of the ConfigurationStatus values. This includes an empty input.
 func ParseConfigurationStatus(input string) (ConfigurationStatus, error) {
 	return parseEnum[ConfigurationStatus](input, "ConfigurationStatus", "7.22")
 }

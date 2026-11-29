@@ -65,7 +65,7 @@ func (a AuthorizationData) String() string {
 }
 
 // NewAuthorizationData creates a new AuthorizationData from the given input.
-// It validates all fields and returns an error if:
+// It validates all fields and returns a *ValidationError if:
 //   - IdTag exceeds 20 characters or contains invalid chars (an empty
 //     IdTag is a valid CiString20Type)
 //   - IdTagInfo.Status is invalid (when IdTagInfo is provided)
@@ -74,11 +74,7 @@ func NewAuthorizationData(
 ) (AuthorizationData, error) {
 	ciString, err := NewCiString20Type(input.IdTag)
 	if err != nil {
-		return AuthorizationData{}, fmt.Errorf(
-			"NewAuthorizationData: "+errorFieldFormat,
-			"IdTag",
-			err,
-		)
+		return AuthorizationData{}, inField("idTag", err)
 	}
 
 	idToken := NewIdToken(ciString)
@@ -92,11 +88,7 @@ func NewAuthorizationData(
 
 	idTagInfo, err := buildIdTagInfo(*input.IdTagInfo)
 	if err != nil {
-		return AuthorizationData{}, fmt.Errorf(
-			"NewAuthorizationData: "+errorFieldFormat,
-			"IdTagInfo",
-			err,
-		)
+		return AuthorizationData{}, inField("idTagInfo", err)
 	}
 
 	return AuthorizationData{
@@ -110,17 +102,13 @@ func buildIdTagInfo(input IdTagInfoInput) (IdTagInfo, error) {
 
 	idTagInfo, err := NewIdTagInfo(status)
 	if err != nil {
-		return IdTagInfo{}, fmt.Errorf("buildIdTagInfo: %w", err)
+		return IdTagInfo{}, err
 	}
 
 	if input.ExpiryDate != nil {
 		expiryDate, err := NewDateTime(*input.ExpiryDate)
 		if err != nil {
-			return IdTagInfo{}, fmt.Errorf(
-				errorFieldFormat,
-				"ExpiryDate",
-				err,
-			)
+			return IdTagInfo{}, inField("expiryDate", err)
 		}
 
 		idTagInfo = idTagInfo.WithExpiryDate(expiryDate)
@@ -129,11 +117,7 @@ func buildIdTagInfo(input IdTagInfoInput) (IdTagInfo, error) {
 	if input.ParentIdTag != nil {
 		ciString, err := NewCiString20Type(*input.ParentIdTag)
 		if err != nil {
-			return IdTagInfo{}, fmt.Errorf(
-				errorFieldFormat,
-				"ParentIdTag",
-				err,
-			)
+			return IdTagInfo{}, inField("parentIdTag", err)
 		}
 
 		parentIdToken := NewIdToken(ciString)

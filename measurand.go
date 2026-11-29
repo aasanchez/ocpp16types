@@ -113,8 +113,8 @@ func (m Measurand) String() string {
 // input is not trimmed. For example, ParseMeasurand("Current.Export") returns
 // MeasurandCurrentExport, but ParseMeasurand("current.export") returns an error.
 //
-// ParseMeasurand returns an error that wraps ErrInvalidValue if input is not
-// one of the Measurand values. This includes an empty input.
+// ParseMeasurand returns a *ValidationError that wraps ErrInvalidValue if
+// input is not one of the Measurand values. This includes an empty input.
 func ParseMeasurand(input string) (Measurand, error) {
 	return parseEnum[Measurand](input, "Measurand", "7.31")
 }

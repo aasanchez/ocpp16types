@@ -27,5 +27,5 @@ func ExampleNewIdTagInfo_invalid() {
 		return
 	}
 	// Output:
-	// NewIdTagInfo: AuthorizationStatus: invalid value
+	// status: invalid value "Bogus": not a value of the AuthorizationStatus enumeration (AuthorizationStatus, OCPP 1.6 section 7.2)
 }

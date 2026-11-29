@@ -52,5 +52,5 @@ func ExampleNewInteger_invalid() {
 		return
 	}
 	// Output:
-	// NewInteger: value: invalid value: 2147483648 out of range (-2147483648 to 2147483647)
+	// invalid value "2147483648": a signed 32-bit integer, -2147483648 to 2147483647 (xs:int in the OCPP 1.6 SOAP schema) (integer)
 }

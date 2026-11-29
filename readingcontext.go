@@ -65,8 +65,8 @@ func (r ReadingContext) String() string {
 // input is not trimmed. For example, ParseReadingContext("Interruption.Begin") returns
 // ReadingContextInterruptionBegin, but ParseReadingContext("interruption.begin") returns an error.
 //
-// ParseReadingContext returns an error that wraps ErrInvalidValue if input is not
-// one of the ReadingContext values. This includes an empty input.
+// ParseReadingContext returns a *ValidationError that wraps ErrInvalidValue if
+// input is not one of the ReadingContext values. This includes an empty input.
 func ParseReadingContext(input string) (ReadingContext, error) {
 	return parseEnum[ReadingContext](input, "ReadingContext", "7.35")
 }

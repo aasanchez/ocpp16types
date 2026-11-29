@@ -501,9 +501,14 @@ func TestNewChargingSchedule_FirstStartPeriodNotZero(t *testing.T) {
 		t.Fatalf("error = %v, want ErrInvalidValue", err)
 	}
 
-	if !strings.Contains(err.Error(), "chargingSchedulePeriod[0]: startPeriod") {
-		t.Errorf(ErrorWantContains, err, "chargingSchedulePeriod[0]: startPeriod")
-	}
+	requireValidationError(t, err, ValidationError{
+		Field:   "chargingSchedulePeriod[0].startPeriod",
+		Type:    "integer",
+		Value:   "900",
+		Rule:    firstStartPeriodRule,
+		Section: "7.13",
+		Err:     ErrInvalidValue,
+	})
 
 	if schedule.ChargingSchedulePeriod() != nil {
 		t.Errorf("ChargingSchedulePeriod() = %v, want nil", schedule.ChargingSchedulePeriod())
@@ -535,9 +540,14 @@ func TestNewChargingSchedule_FirstStartPeriodNegative(t *testing.T) {
 		t.Fatalf("error = %v, want ErrInvalidValue", err)
 	}
 
-	if !strings.Contains(err.Error(), "SHALL start at 0") {
-		t.Errorf(ErrorWantContains, err, "SHALL start at 0")
-	}
+	requireValidationError(t, err, ValidationError{
+		Field:   "chargingSchedulePeriod[0].startPeriod",
+		Type:    "integer",
+		Value:   "-1",
+		Rule:    firstStartPeriodRule,
+		Section: "7.13",
+		Err:     ErrInvalidValue,
+	})
 }
 
 // TestNewChargingSchedule_FirstStartPeriodOutOfRange checks that a first
@@ -565,7 +575,7 @@ func TestNewChargingSchedule_FirstStartPeriodOutOfRange(t *testing.T) {
 		t.Fatalf("error = %v, want ErrInvalidValue", err)
 	}
 
-	if strings.Contains(err.Error(), "SHALL start at 0") {
+	if strings.Contains(err.Error(), firstStartPeriodRule) {
 		t.Errorf("error %q reports the first-period rule twice", err)
 	}
 }

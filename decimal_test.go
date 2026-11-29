@@ -97,10 +97,15 @@ func TestNewDecimal_ErrorMessage(t *testing.T) {
 
 	_, err := NewDecimal("1e3")
 
-	want := `NewDecimal: value: invalid value: "1e3" is not a decimal number`
-	if err == nil || err.Error() != want {
-		t.Errorf(ErrorMethodMismatch, "NewDecimal error", err, want)
-	}
+	requireValidationError(t, err, ValidationError{
+		Field: "",
+		Type:  "decimal",
+		Value: "1e3",
+		Rule: "decimal notation: an optional sign, digits, and an optional " +
+			"decimal point followed by digits",
+		Section: "",
+		Err:     ErrInvalidValue,
+	})
 }
 
 func TestNewDecimalFromFloat64_Valid(t *testing.T) {
@@ -174,7 +179,8 @@ func TestNewDecimalFromFloat64_ErrorMessage(t *testing.T) {
 
 	_, err := NewDecimalFromFloat64(math.NaN())
 
-	want := "NewDecimalFromFloat64: value: invalid value: NaN is not a finite number"
+	want := `invalid value "NaN": a finite number (NaN and infinity ` +
+		`are not decimal numbers) (decimal)`
 	if err == nil || err.Error() != want {
 		t.Errorf(ErrorMethodMismatch, "NewDecimalFromFloat64 error", err, want)
 	}

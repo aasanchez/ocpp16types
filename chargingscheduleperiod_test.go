@@ -343,8 +343,18 @@ func TestNewChargingSchedulePeriod_LimitTwoFractionDigitsMessage(t *testing.T) {
 		NumberPhases: nil,
 	})
 
-	want := "limit: invalid value: 8.15 has more than one fraction digit"
-	if err == nil || err.Error() != want {
+	requireValidationError(t, err, ValidationError{
+		Field:   "limit",
+		Type:    "decimal",
+		Value:   "8.15",
+		Rule:    "Accepts at most one digit fraction (e.g. 8.1)",
+		Section: "7.14",
+		Err:     ErrInvalidValue,
+	})
+
+	want := `limit: invalid value "8.15": Accepts at most one digit ` +
+		`fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)`
+	if err.Error() != want {
 		t.Errorf(ErrorMethodMismatch, "NewChargingSchedulePeriod error", err, want)
 	}
 }

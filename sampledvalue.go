@@ -8,12 +8,6 @@ import (
 // Compile-time interface verification.
 var _ fmt.Stringer = (*SampledValue)(nil)
 
-// errSampledValueNotPrintableASCII is returned when SampledValue.value holds
-// a character outside the printable ASCII range (32-126).
-var errSampledValueNotPrintableASCII = errors.New(
-	"String: value contains non-printable ASCII characters",
-)
-
 // SampledValueInput represents the raw input data for creating a SampledValue.
 type SampledValueInput struct {
 	// Required: The measurement value (OCPP 1.6 section 7.43, field type
@@ -175,19 +169,18 @@ type sampledValueValidation struct {
 }
 
 // NewSampledValue creates a new SampledValue from the given input.
-// It validates all fields and accumulates errors, returning them together.
+// It validates all fields and accumulates errors, returning them together
+// with errors.Join. Each error is a *ValidationError; use ValidationErrors to
+// read all of them.
 //
 // Value must contain only printable ASCII characters (32-126), because its
 // field type is String (sections 2.2 and 7.43). A value with any other
-// character, such as "°" or a control character, returns an error that
-// wraps ErrInvalidValue.
+// character, such as "°" or a control character, returns a *ValidationError
+// that wraps ErrInvalidValue.
 func NewSampledValue(input SampledValueInput) (SampledValue, error) {
 	validated, errs := validateSampledValueInput(input)
 	if errs != nil {
-		return SampledValue{}, fmt.Errorf(
-			"NewSampledValue: %w",
-			errors.Join(errs...),
-		)
+		return SampledValue{}, errors.Join(errs...)
 	}
 
 	return SampledValue(validated), nil
@@ -224,14 +217,12 @@ func validateSampledValueValue(
 	if !isPrintableASCII(value) {
 		return "", append(
 			errs,
-			fmt.Errorf(
-				errorFieldFormat,
-				"Value",
-				fmt.Errorf(
-					"%w: %w",
-					ErrInvalidValue,
-					errSampledValueNotPrintableASCII,
-				),
+			invalidValue(
+				"value",
+				"String",
+				value,
+				printableASCIIRule,
+				printableASCIISection,
 			),
 		)
 	}
@@ -251,7 +242,7 @@ func validateSampledValueContext(
 	if !readingCtx.IsValid() {
 		return nil, append(
 			errs,
-			fmt.Errorf(errorFieldFormat, "Context", ErrInvalidValue),
+			invalidEnum("context", "ReadingContext", *context, "7.35"),
 		)
 	}
 
@@ -270,7 +261,7 @@ func validateSampledValueFormat(
 	if !valueFormat.IsValid() {
 		return nil, append(
 			errs,
-			fmt.Errorf(errorFieldFormat, "Format", ErrInvalidValue),
+			invalidEnum("format", "ValueFormat", *format, "7.49"),
 		)
 	}
 
@@ -289,7 +280,7 @@ func validateSampledValueMeasurand(
 	if !measurandVal.IsValid() {
 		return nil, append(
 			errs,
-			fmt.Errorf(errorFieldFormat, "Measurand", ErrInvalidValue),
+			invalidEnum("measurand", "Measurand", *measurand, "7.31"),
 		)
 	}
 
@@ -308,7 +299,7 @@ func validateSampledValuePhase(
 	if !phaseVal.IsValid() {
 		return nil, append(
 			errs,
-			fmt.Errorf(errorFieldFormat, "Phase", ErrInvalidValue),
+			invalidEnum("phase", "Phase", *phase, "7.34"),
 		)
 	}
 
@@ -327,7 +318,7 @@ func validateSampledValueLocation(
 	if !locationVal.IsValid() {
 		return nil, append(
 			errs,
-			fmt.Errorf(errorFieldFormat, "Location", ErrInvalidValue),
+			invalidEnum("location", "Location", *location, "7.30"),
 		)
 	}
 
@@ -346,7 +337,7 @@ func validateSampledValueUnit(
 	if !unitOfMeasure.IsValid() {
 		return nil, append(
 			errs,
-			fmt.Errorf(errorFieldFormat, "Unit", ErrInvalidValue),
+			invalidEnum("unit", "UnitOfMeasure", *unit, "7.45"),
 		)
 	}
 

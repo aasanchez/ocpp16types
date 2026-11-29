@@ -27,7 +27,7 @@ go get github.com/aasanchez/ocpp16types
 - **Exact enumeration values.** Each enumeration has a `Parse<Type>` function that accepts only the case-sensitive spelling of a value in the spec, such as `"kWh"` for `UnitOfMeasure` (7.45). Use it for values that arrive from the other party, instead of a plain conversion such as `types.UnitOfMeasure(s)`, which accepts any string.
 - **Immutability.** All struct fields are unexported and accessed via value receivers. Constructors defensively copy pointers and slices.
 - **Thread safety.** Value receivers and immutable fields make all types safe for concurrent use without synchronization.
-- **Sentinel errors with context.** All validation failures wrap `ErrInvalidValue` or `ErrEmptyValue`, enabling `errors.Is()` checks while carrying rich diagnostic messages.
+- **Errors that cite the spec.** Every validation failure is a `*ValidationError` that names the field, the OCPP type, the rejected value, the rule and the spec section. It wraps `ErrInvalidValue` or `ErrEmptyValue`, so `errors.Is()` still works.
 - **Spec spelling for names.** Go names use the spelling of the OCPP 1.6 spec, even where Go style would write `ID`. For example: `IdToken` (7.28), `IdTagInfo` (7.27), `IdTag()`, `ParentIdTag()`, `TransactionId()` and `ChargingProfileId()`. A name you read in the spec is the name you type in Go. See [CONTRIBUTING.md](CONTRIBUTING.md#naming).
 - **`fmt.Stringer` everywhere.** Every public type implements `fmt.Stringer` via compile-time interface assertions.
 
@@ -88,7 +88,7 @@ go get github.com/aasanchez/ocpp16types
 
 All enumerations expose an `IsValid() bool` method and a `String() string` method.
 
-Each enumeration also has a `Parse<Type>(string)` function, for example `ParseChargePointStatus`. It accepts only the exact spelling of a value in the spec section of the type. The match is case-sensitive and the input is not trimmed, so `"Accepted"` is an `AuthorizationStatus` and `"accepted"` or `" Accepted"` is not. Any other input returns an error that wraps `ErrInvalidValue` and names the type and its section.
+Each enumeration also has a `Parse<Type>(string)` function, for example `ParseChargePointStatus`. It accepts only the exact spelling of a value in the spec section of the type. The match is case-sensitive and the input is not trimmed, so `"Accepted"` is an `AuthorizationStatus` and `"accepted"` or `" Accepted"` is not. Any other input returns a `*ValidationError` that wraps `ErrInvalidValue` and names the type and its section.
 
 ### Composite Types
 
@@ -206,20 +206,46 @@ _, err = types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodInput{
     StartPeriod: 0,
     Limit:       8.15,
 })
-fmt.Println(err) // limit: invalid value: 8.15 has more than one fraction digit
+fmt.Println(err)
+// limit: invalid value "8.15": Accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
 ```
 
-### Error Handling with Sentinel Errors
+### Error Handling
+
+Every constructor returns its validation failures as `*ValidationError`. Each one tells you which rule of the spec the value breaks:
+
+| Field | Meaning | Example |
+|-------|---------|---------|
+| `Field` | Path to the field, in spec spelling. Empty for a single value, such as `NewInteger`. | `chargingSchedule.chargingSchedulePeriod[0].limit` |
+| `Type` | OCPP type of the field | `decimal` |
+| `Value` | Rejected value as text | `8.15` |
+| `Rule` | Rule that the value breaks, in the spec wording where the spec states it | `Accepts at most one digit fraction (e.g. 8.1)` |
+| `Section` | Section of OCPP 1.6 Edition 2 that states the rule. Empty when the rule comes from another source, such as RFC 3339. | `7.14` |
+| `Err` | `ErrInvalidValue` or `ErrEmptyValue` | `ErrInvalidValue` |
 
 ```go
-_, err := types.NewDateTime("")
-if errors.Is(err, types.ErrEmptyValue) {
-    // handle empty input
+_, err := types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodInput{
+    StartPeriod: 0,
+    Limit:       8.15,
+})
+
+// Read the details of the first error.
+if validationErr, ok := errors.AsType[*types.ValidationError](err); ok {
+    fmt.Println(validationErr.Field, validationErr.Section) // limit 7.14
 }
 
-_, err = types.NewInteger(math.MaxInt32 + 1)
+// The sentinel errors still work.
 if errors.Is(err, types.ErrInvalidValue) {
-    // handle out-of-range value
+    // handle invalid value
+}
+```
+
+A constructor that checks many fields, such as `NewChargingProfile`, joins one error for each rule that fails. `types.ValidationErrors(err)` returns all of them, in order.
+
+```go
+_, err = types.NewDateTime("")
+if errors.Is(err, types.ErrEmptyValue) {
+    // handle empty input
 }
 ```
 
@@ -367,7 +393,7 @@ ocpp16types/
 ├── *.go                  # One file per type (source + _test.go)
 ├── doc.go                # Package-level godoc
 ├── enum.go               # Shared Parse<Type> logic for enumerations
-├── errors.go             # Sentinel errors and format strings
+├── errors.go             # ValidationError and sentinel errors
 ├── tests_fuzz/           # Fuzz tests (build tag: fuzz)
 ├── tests_benchmark/      # Benchmark tests
 ├── .github/workflows/    # CI configuration

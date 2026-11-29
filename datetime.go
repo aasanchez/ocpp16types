@@ -11,7 +11,11 @@ import (
 var _ fmt.Stringer = (*DateTime)(nil)
 
 const (
-	dateTimeField = "value"
+	// dateTimeType is the spec name of the field type dateTime.
+	dateTimeType = "dateTime"
+	// dateTimeRule and dateTimeSection are the rule on dateTime values.
+	dateTimeRule    = "Implementations MUST use ISO 8601 date time notation"
+	dateTimeSection = "3.15"
 	// minDateTimeYear and maxDateTimeYear are the years that an RFC 3339
 	// timestamp can hold: the full-date has a four-digit year.
 	minDateTimeYear = 0
@@ -50,7 +54,7 @@ type DateTime struct {
 // example "2024-01-15T10:30:00Z", "2024-01-15T10:30:00.123Z" or
 // "2024-01-15T15:30:00+05:00". NewDateTime converts the value to UTC.
 //
-// NewDateTime returns an error that wraps:
+// NewDateTime returns a *ValidationError that wraps:
 //   - ErrEmptyValue if the input is empty.
 //   - ErrInvalidValue if the input is not RFC 3339 (this includes an offset
 //     hour above 23 or an offset minute above 59), or if the value in UTC
@@ -58,44 +62,45 @@ type DateTime struct {
 //     digits, so String could not write it).
 func NewDateTime(input string) (DateTime, error) {
 	if input == "" {
-		return DateTime{}, fmt.Errorf(
-			"NewDateTime: "+errorFieldFormat,
-			dateTimeField,
-			ErrEmptyValue,
+		return DateTime{}, emptyValue(
+			"",
+			dateTimeType,
+			dateTimeRule,
+			dateTimeSection,
 		)
 	}
 
 	timestamp, err := time.Parse(time.RFC3339, input)
 	if err != nil {
-		return DateTime{}, fmt.Errorf(
-			"NewDateTime: "+errorFieldFormat,
-			dateTimeField,
-			fmt.Errorf("%w: %w", ErrInvalidValue, err),
+		return DateTime{}, invalidValue(
+			"",
+			dateTimeType,
+			input,
+			dateTimeRule+" (RFC 3339)",
+			dateTimeSection,
 		)
 	}
 
 	err = validateOffset(input)
 	if err != nil {
-		return DateTime{}, fmt.Errorf(
-			"NewDateTime: "+errorFieldFormat,
-			dateTimeField,
-			err,
-		)
+		return DateTime{}, err
 	}
 
 	utc := timestamp.UTC()
 
 	if year := utc.Year(); year < minDateTimeYear || year > maxDateTimeYear {
-		return DateTime{}, fmt.Errorf(
-			"NewDateTime: "+errorFieldFormat,
-			dateTimeField,
-			fmt.Errorf(
-				"%w: year %d in UTC is outside %04d to %04d",
-				ErrInvalidValue,
-				year,
+		return DateTime{}, invalidValue(
+			"",
+			dateTimeType,
+			input,
+			fmt.Sprintf(
+				"RFC 3339 has a four-digit year: the year in UTC must be "+
+					"%04d to %04d (got %d)",
 				minDateTimeYear,
 				maxDateTimeYear,
+				year,
 			),
+			"",
 		)
 	}
 
@@ -117,10 +122,13 @@ func validateOffset(input string) error {
 
 	if hourErr != nil || minuteErr != nil ||
 		hour > maxOffsetHour || minute > maxOffsetMinute {
-		return fmt.Errorf(
-			"%w: time zone offset %s is outside -23:59 to +23:59",
-			ErrInvalidValue,
-			offset,
+		return invalidValue(
+			"",
+			dateTimeType,
+			input,
+			"RFC 3339 time zone offset "+offset+
+				" is outside -23:59 to +23:59",
+			"",
 		)
 	}
 

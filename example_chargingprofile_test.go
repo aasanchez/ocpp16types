@@ -95,5 +95,5 @@ func ExampleNewChargingProfile_recurrencyKindOnlyWithRecurring() {
 	fmt.Println(err)
 	// Output:
 	// true
-	// recurrencyKind: invalid value: only allowed when chargingProfileKind is Recurring
+	// recurrencyKind: invalid value "Daily": SHALL only be used when chargingProfileKind is Recurring (errata 3.56) (RecurrencyKindType, OCPP 1.6 section 7.8)
 }

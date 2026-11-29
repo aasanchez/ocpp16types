@@ -65,8 +65,8 @@ func (p Phase) String() string {
 // input is not trimmed. For example, ParsePhase("L1") returns
 // PhaseL1, but ParsePhase("l1") returns an error.
 //
-// ParsePhase returns an error that wraps ErrInvalidValue if input is not
-// one of the Phase values. This includes an empty input.
+// ParsePhase returns a *ValidationError that wraps ErrInvalidValue if
+// input is not one of the Phase values. This includes an empty input.
 func ParsePhase(input string) (Phase, error) {
 	return parseEnum[Phase](input, "Phase", "7.34")
 }
