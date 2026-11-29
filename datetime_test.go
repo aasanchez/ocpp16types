@@ -311,35 +311,10 @@ func TestNewDateTime_FieldOutOfRange(t *testing.T) {
 func TestNewDateTime_LeapSecond(t *testing.T) {
 	t.Parallel()
 
-	tests := []struct {
-		input string
-		want  string
-	}{
-		{"2016-12-31T23:59:60Z", "2017-01-01T00:00:00Z"},
-		{"2015-06-30T23:59:60.5Z", "2015-07-01T00:00:00.5Z"},
-		{"2017-01-01T00:59:60+01:00", "2017-01-01T00:00:00Z"},
-	}
-
-	for _, test := range tests {
-		t.Run(test.input, func(t *testing.T) {
-			t.Parallel()
-
-			dateTime, err := NewDateTime(test.input)
-			if err != nil {
-				t.Fatalf(errUnexpectedFmt, err)
-			}
-
-			if got := dateTime.String(); got != test.want {
-				t.Errorf("value mismatch: want %q, got %q", test.want, got)
-			}
-		})
-	}
-}
-
-func TestNewDateTime_LeapSecondNotAtEndOfDay(t *testing.T) {
-	t.Parallel()
-
 	inputs := []string{
+		"2016-12-31T23:59:60Z",
+		"2015-06-30T23:59:60.5Z",
+		"2017-01-01T00:59:60+01:00",
 		"2016-12-31T10:30:60Z",
 		"2024-01-15T23:59:60Z",
 		"2016-12-30T23:59:60Z",
@@ -354,6 +329,10 @@ func TestNewDateTime_LeapSecondNotAtEndOfDay(t *testing.T) {
 			_, err := NewDateTime(input)
 
 			requireInvalidDateTime(t, err)
+
+			if section := ValidationErrors(err)[0].Section; section != "" {
+				t.Errorf("package limit has no spec section, got %q", section)
+			}
 		})
 	}
 }

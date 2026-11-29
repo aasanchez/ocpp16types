@@ -95,9 +95,8 @@
 // value can be an idTag (an RFID token) or an input of any size, and the
 // application decides whether to show or log ValidationError.Value. Two types store one
 // canonical form of the same value: DateTime stores the same point in time
-// in UTC (a leap second, 23:59:60, becomes the next second, because
-// time.Time has no leap seconds, and fraction digits after the 9th must be
-// zeros, so no value is rounded), and Decimal stores the same number without a plus sign or
+// in UTC (fraction digits after the 9th must be zeros, so no value is
+// rounded), and Decimal stores the same number without a plus sign or
 // redundant zeros ("+08.10" becomes "8.1"). Decimal.Float64 returns an error
 // instead of a different number when the value is outside the float64
 // range.
