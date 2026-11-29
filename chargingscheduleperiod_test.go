@@ -352,7 +352,7 @@ func TestNewChargingSchedulePeriod_LimitTwoFractionDigitsMessage(t *testing.T) {
 		Err:     ErrInvalidValue,
 	})
 
-	want := `limit: invalid value "8.15": Accepts at most one digit ` +
+	want := `limit: invalid value (4 bytes): Accepts at most one digit ` +
 		`fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)`
 	if err.Error() != want {
 		t.Errorf(ErrorMethodMismatch, "NewChargingSchedulePeriod error", err, want)

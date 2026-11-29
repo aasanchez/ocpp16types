@@ -72,5 +72,5 @@ func ExampleNewChargingSchedule_firstStartPeriodNotZero() {
 	fmt.Println(err)
 	// Output:
 	// true
-	// chargingSchedulePeriod[0].startPeriod: invalid value "600": The startPeriod of the first ChargingSchedulePeriod SHALL always be 0 (errata v4.0 4.17) (integer, OCPP 1.6 section 7.13)
+	// chargingSchedulePeriod[0].startPeriod: invalid value (3 bytes): The startPeriod of the first ChargingSchedulePeriod SHALL always be 0 (errata v4.0 4.17) (integer, OCPP 1.6 section 7.13)
 }

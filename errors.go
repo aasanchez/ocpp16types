@@ -52,8 +52,13 @@ type ValidationError struct {
 	// "CiString20Type", "integer", "decimal", "dateTime" or
 	// "ChargingRateUnitType".
 	Type string
-	// Value is the rejected value as text. It is empty when the value is
-	// missing.
+	// Value is the rejected value as text, exactly as received and with no
+	// length limit. It is empty when the value is missing.
+	//
+	// Error does not include Value. The value can be an idTag (an RFID
+	// token, section 7.28) or a very long input, and many apps log
+	// err.Error(). Read Value only where your app has decided that it is
+	// safe to show or log it.
 	Value string
 	// Rule is the rule that the value breaks. Where the spec states the
 	// rule, Rule uses the spec wording.
@@ -67,8 +72,13 @@ type ValidationError struct {
 }
 
 // Error returns the error in the form
-// "field: invalid value "got": rule (Type, OCPP 1.6 section N)". It leaves
-// out the parts that are empty.
+// "field: invalid value (N bytes): rule (Type, OCPP 1.6 section N)". It
+// leaves out the parts that are empty.
+//
+// Error never includes the rejected value, only its length in bytes. The
+// value can be an idTag (an RFID token, section 7.28) or an input of any
+// size, and it must not reach the logs of the app by default. The app
+// decides whether to show the value: it can read the Value field.
 func (e *ValidationError) Error() string {
 	var text strings.Builder
 
@@ -82,8 +92,9 @@ func (e *ValidationError) Error() string {
 	}
 
 	if !errors.Is(e.Err, ErrEmptyValue) {
-		text.WriteString(" ")
-		text.WriteString(strconv.Quote(e.Value))
+		text.WriteString(" (")
+		text.WriteString(byteCount(len(e.Value)))
+		text.WriteString(")")
 	}
 
 	if e.Rule != "" {
@@ -101,6 +112,15 @@ func (e *ValidationError) Error() string {
 	}
 
 	return text.String()
+}
+
+// byteCount returns n as "1 byte" or "N bytes".
+func byteCount(n int) string {
+	if n == 1 {
+		return "1 byte"
+	}
+
+	return strconv.Itoa(n) + " bytes"
 }
 
 // Unwrap returns Err, so that errors.Is(err, ErrInvalidValue) and

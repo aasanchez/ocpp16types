@@ -19,7 +19,7 @@ func ExampleParseAuthorizationStatus() {
 	// Output:
 	// true <nil>
 	// true
-	// invalid value "accepted": not a value of the AuthorizationStatus enumeration (AuthorizationStatus, OCPP 1.6 section 7.2)
+	// invalid value (8 bytes): not a value of the AuthorizationStatus enumeration (AuthorizationStatus, OCPP 1.6 section 7.2)
 }
 
 // ExampleParseMeasurand parses a Measurand that a Charge Point sends in a

@@ -28,7 +28,7 @@ go get github.com/aasanchez/ocpp16types
 - **Immutability.** All struct fields are unexported and accessed via value receivers. Constructors defensively copy pointers and slices.
 - **Thread safety.** Value receivers and immutable fields make all types safe for concurrent use without synchronization.
 - **Report, do not decide.** The package enforces the spec and reports every rule a value breaks as a returned error. It never panics, logs, exits, retries or changes a value. Your application decides what to do with the error. `DateTime` (UTC) and `Decimal` (no plus sign or redundant zeros) store one canonical form of the same value. `Decimal.Float64` returns an error when the value does not fit a float64.
-- **Errors that cite the spec.** Every validation failure is a `*ValidationError` that names the field, the OCPP type, the rejected value, the rule and the spec section. It wraps `ErrInvalidValue` or `ErrEmptyValue`, so `errors.Is()` still works.
+- **Errors that cite the spec.** Every validation failure is a `*ValidationError` that names the field, the OCPP type, the rejected value, the rule and the spec section. The error text leaves out the rejected value, so idTags do not reach your logs by default. It wraps `ErrInvalidValue` or `ErrEmptyValue`, so `errors.Is()` still works.
 - **Spec spelling for names.** Go names use the spelling of the OCPP 1.6 spec, even where Go style would write `ID`. For example: `IdToken` (7.28), `IdTagInfo` (7.27), `IdTag()`, `ParentIdTag()`, `TransactionId()` and `ChargingProfileId()`. A name you read in the spec is the name you type in Go. See [CONTRIBUTING.md](CONTRIBUTING.md#naming).
 - **Godoc in the spec's words.** Every type, constructor and enumeration value cites its OCPP 1.6 Edition 2 section and quotes the spec text, for example `Spec: OCPP 1.6 Edition 2, section 7.13 ChargingSchedule.` Each constructor lists the spec rules it checks and the section of each rule. Run `go doc` on any type to read the spec next to the code.
 - **`fmt.Stringer` everywhere.** Every public type implements `fmt.Stringer` via compile-time interface assertions.
@@ -209,7 +209,7 @@ _, err = types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodInput{
     Limit:       8.15,
 })
 fmt.Println(err)
-// limit: invalid value "8.15": Accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
+// limit: invalid value (4 bytes): Accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
 ```
 
 ### Error Handling
@@ -220,7 +220,7 @@ Every constructor returns its validation failures as `*ValidationError`. Each on
 |-------|---------|---------|
 | `Field` | Path to the field, in spec spelling. Empty for a single value, such as `NewInteger`. | `chargingSchedule.chargingSchedulePeriod[0].limit` |
 | `Type` | OCPP type of the field | `decimal` |
-| `Value` | Rejected value as text | `8.15` |
+| `Value` | Rejected value as text, exactly as received. Not part of the error text (see below). | `8.15` |
 | `Rule` | Rule that the value breaks, in the spec wording where the spec states it | `Accepts at most one digit fraction (e.g. 8.1)` |
 | `Section` | Section of OCPP 1.6 Edition 2 that states the rule. Empty when the rule comes from another source, such as RFC 3339. | `7.14` |
 | `Err` | `ErrInvalidValue` or `ErrEmptyValue` | `ErrInvalidValue` |
@@ -241,6 +241,8 @@ if errors.Is(err, types.ErrInvalidValue) {
     // handle invalid value
 }
 ```
+
+The error text (`err.Error()`) never includes the rejected value. It gives the length of the value in bytes, the rule and the section, for example `idTag: invalid value (23 bytes): a case insensitive string with a maximum length of 20 characters (CiString20Type, OCPP 1.6 section 7.15)`. The value can be an idTag, which is an RFID token, or an input of any size, so the package keeps it out of your logs by default. Read `validationErr.Value` only where your application decides it is safe to show or log it.
 
 A constructor that checks many fields, such as `NewChargingProfile`, joins one error for each rule that fails. `types.ValidationErrors(err)` returns all of them, in order.
 
