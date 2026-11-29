@@ -2,6 +2,8 @@ package ocpp16types
 
 import (
 	"fmt"
+	"strconv"
+	"strings"
 	"time"
 )
 
@@ -14,6 +16,12 @@ const (
 	// timestamp can hold: the full-date has a four-digit year.
 	minDateTimeYear = 0
 	maxDateTimeYear = 9999
+	// offsetLength is the length of an RFC 3339 numeric offset, "+hh:mm".
+	offsetLength = 6
+	// maxOffsetHour and maxOffsetMinute are the largest offset parts that
+	// RFC 3339 allows (time-numoffset uses time-hour and time-minute).
+	maxOffsetHour   = 23
+	maxOffsetMinute = 59
 )
 
 // DateTime is an OCPP 1.6 dateTime value: a point in time written in
@@ -44,7 +52,8 @@ type DateTime struct {
 //
 // NewDateTime returns an error that wraps:
 //   - ErrEmptyValue if the input is empty.
-//   - ErrInvalidValue if the input is not RFC 3339, or if the value in UTC
+//   - ErrInvalidValue if the input is not RFC 3339 (this includes an offset
+//     hour above 23 or an offset minute above 59), or if the value in UTC
 //     falls outside the years 0000 to 9999 (an RFC 3339 year has four
 //     digits, so String could not write it).
 func NewDateTime(input string) (DateTime, error) {
@@ -65,6 +74,15 @@ func NewDateTime(input string) (DateTime, error) {
 		)
 	}
 
+	err = validateOffset(input)
+	if err != nil {
+		return DateTime{}, fmt.Errorf(
+			"NewDateTime: "+errorFieldFormat,
+			dateTimeField,
+			err,
+		)
+	}
+
 	utc := timestamp.UTC()
 
 	if year := utc.Year(); year < minDateTimeYear || year > maxDateTimeYear {
@@ -82,6 +100,31 @@ func NewDateTime(input string) (DateTime, error) {
 	}
 
 	return DateTime{value: utc}, nil
+}
+
+// validateOffset checks the hour and minute of a numeric offset. The input
+// must already parse as RFC 3339. time.Parse accepts offset hours up to 24
+// and offset minutes up to 99, but RFC 3339 allows 00-23 and 00-59.
+func validateOffset(input string) error {
+	if strings.HasSuffix(input, "Z") || strings.HasSuffix(input, "z") {
+		return nil
+	}
+
+	offset := input[len(input)-offsetLength:]
+
+	hour, hourErr := strconv.Atoi(offset[1:3])
+	minute, minuteErr := strconv.Atoi(offset[4:6])
+
+	if hourErr != nil || minuteErr != nil ||
+		hour > maxOffsetHour || minute > maxOffsetMinute {
+		return fmt.Errorf(
+			"%w: time zone offset %s is outside -23:59 to +23:59",
+			ErrInvalidValue,
+			offset,
+		)
+	}
+
+	return nil
 }
 
 // Value returns the point in time as a time.Time in UTC.
