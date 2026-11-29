@@ -368,6 +368,13 @@ make test-race      # Race detector
 make test-all       # All of the above + lint
 ```
 
+Two more targets list changes to the exported API. They report and never fail on a breaking change:
+
+```bash
+make api-diff        # Compare with a git ref (API_BASE, default origin/master), using apidiff
+make release-check   # Compare with the latest release and suggest the next version, using gorelease
+```
+
 Fuzz tests live in `tests_fuzz/` and benchmark tests in `tests_benchmark/`. Both directories use build tags to keep them out of default test runs.
 
 Coverage is uploaded to [Codecov](https://codecov.io/gh/aasanchez/ocpp16types) on every CI run.
@@ -385,10 +392,11 @@ GitHub Actions runs these workflows:
 
 CI tests with two Go versions: `oldstable` (the `go.mod` minimum) and `stable`. Each job runs:
 
-1. `go vet`
+1. `go vet`, with the `fuzz` and `bench` build tags, so the fuzz and benchmark packages compile on every run
 2. `staticcheck` and `golangci-lint` (revive, staticcheck, gofmt, goimports), on `stable` only
 3. Unit tests and example tests, with coverage and the race detector, in one `go test` run
-4. Codecov upload, on `stable` only
+4. API change report, on `stable` only: on a pull request, `make api-diff` against the base branch, then `make release-check` against the latest release. The lists go to the job summary. An incompatible change adds a warning but does not fail the job, because breaking changes are allowed before v1.0.0.
+5. Codecov upload, on `stable` only
 
 A new push to a pull request cancels the runs that are still in progress for the older commit. Runs on `master` are never cancelled.
 

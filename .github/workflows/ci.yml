@@ -29,8 +29,10 @@ jobs:
         with:
           go-version: ${{ matrix.go-version }}
 
+      # The fuzz and bench build tags add ./tests_fuzz and ./tests_benchmark,
+      # so every push compiles them. They run only in the Weekly workflow.
       - name: Run go vet
-        run: go vet ./...
+        run: go vet -tags=fuzz,bench ./...
 
       # Linters check the source, not the Go version, so run them once.
       - name: Run staticcheck
@@ -57,6 +59,37 @@ jobs:
             -coverpkg=$(go list ./... | grep -v -e /tests -e tests_ | tr '\n' ',' | sed 's/,$//') \
             -coverprofile=reports/coverage.out \
             -v ./...
+
+      # List the exported API changes. Before v1.0.0, breaking changes are
+      # allowed, so this step reports them and never fails the job. A pull
+      # request is compared with its base branch (make api-diff); master is
+      # compared with the latest release (make release-check).
+      - name: Report API changes
+        if: matrix.go-version == 'stable'
+        continue-on-error: true
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ -n "$BASE_REF" ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_REF"
+            make --no-print-directory api-diff API_BASE=FETCH_HEAD | tee reports/api-diff.txt
+            {
+              echo "## API changes compared with $BASE_REF"
+              echo '```'
+              if [ -s reports/api-diff.txt ]; then cat reports/api-diff.txt; else echo "No changes to the exported API."; fi
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            if grep -q '^Incompatible changes:' reports/api-diff.txt; then
+              echo "::warning title=Incompatible API changes::This pull request changes the exported API in an incompatible way. See the job summary."
+            fi
+          fi
+          make --no-print-directory release-check | tee reports/release-check.txt
+          {
+            echo "## Changes since the latest release"
+            echo '```'
+            cat reports/release-check.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload coverage to Codecov
         if: matrix.go-version == 'stable'

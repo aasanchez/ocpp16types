@@ -138,6 +138,21 @@ This repo has opt-in suites that run weekly in CI and on demand locally:
 - Race: `make test-race` (build tag `race`)
 - Benchmarks: `make test-bench` (`./tests_benchmark`, build tag `bench`)
 
+## API changes
+
+CI lists the exported API changes of every pull request in the job summary of
+`test (stable)`, and warns when a change is incompatible. The check does not
+fail the job: before v1.0.0, breaking changes are allowed when they are
+intended. Run it locally before you open a pull request:
+
+- `make api-diff` compares your working tree with `origin/master`
+  (set `API_BASE` to compare with another git ref).
+- `make release-check` compares a clean tree with the latest release tag and
+  suggests the next version. Run it before you tag a release and copy the
+  incompatible changes into the release notes.
+
+Name every incompatible change in the pull request description.
+
 ## Pull requests
 
 - Keep PRs focused and small where possible.
