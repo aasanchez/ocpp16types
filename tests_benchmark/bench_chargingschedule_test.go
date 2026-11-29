@@ -9,17 +9,17 @@ import (
 )
 
 const (
-	scheduleDuration    = 60
-	scheduleMinRate     = 0.0
-	periodStartZero     = 0
-	periodStartTen      = 10
-	periodStartTwenty   = 20
-	periodStartThirty   = 30
-	periodLimitSixteen  = 16.0
-	periodLimitEight    = 8.0
-	periodLimitSix      = 6.0
-	periodLimitFour     = 4.0
-	numberPhasesThree   = 3
+	scheduleDuration   = 60
+	scheduleMinRate    = 0.0
+	periodStartZero    = 0
+	periodStartTen     = 10
+	periodStartTwenty  = 20
+	periodStartThirty  = 30
+	periodLimitSixteen = 16.0
+	periodLimitEight   = 8.0
+	periodLimitSix     = 6.0
+	periodLimitFour    = 4.0
+	numberPhasesThree  = 3
 )
 
 func BenchmarkNewChargingSchedule(b *testing.B) {

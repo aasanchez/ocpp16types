@@ -83,10 +83,8 @@ func FuzzKeyValue(f *testing.F) {
 					got.Value(), value,
 				)
 			}
-		} else {
-			if kv.Value() != nil {
-				t.Fatal("Value non-nil")
-			}
+		} else if kv.Value() != nil {
+			t.Fatal("Value non-nil")
 		}
 	})
 }
