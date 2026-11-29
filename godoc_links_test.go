@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/build"
 	"go/doc/comment"
+	"regexp"
 	"testing"
 )
 
@@ -67,13 +68,18 @@ func addSpecNames(symbols map[string]bool, specs []ast.Spec) {
 	}
 }
 
+// packageName matches a text that can name a package in a doc link.
+var packageName = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_/.]*$`)
+
 // docLinks returns the doc links in the text of a doc comment. The parser
 // treats every [Name] as a link, so that a link to a name that does not
 // exist is found instead of being shown as plain text.
 func docLinks(text string) []*comment.DocLink {
 	parser := comment.Parser{
+		// Only a name made of letters, digits and "/" can be a package,
+		// so text such as the spec's "[...]" stays plain text.
 		LookupPackage: func(name string) (string, bool) {
-			return name, true
+			return name, packageName.MatchString(name)
 		},
 		LookupSym: func(string, string) bool {
 			return true
