@@ -136,6 +136,59 @@ func TestNewDateTime_YearOutOfRange(t *testing.T) {
 	}
 }
 
+func TestNewDateTime_OffsetOutOfRange(t *testing.T) {
+	t.Parallel()
+
+	inputs := []string{
+		"2024-01-15T10:30:00+24:00",
+		"2024-01-15T10:30:00-24:00",
+		"2024-01-15T10:30:00+01:60",
+		"2024-01-15T10:30:00-01:60",
+	}
+
+	for _, input := range inputs {
+		t.Run(input, func(t *testing.T) {
+			t.Parallel()
+
+			_, err := NewDateTime(input)
+			if err == nil {
+				t.Fatal("out-of-range offset should return error, got nil")
+			}
+
+			if !errors.Is(err, ErrInvalidValue) {
+				t.Errorf("expected ErrInvalidValue, got: %v", err)
+			}
+		})
+	}
+}
+
+func TestNewDateTime_OffsetLimits(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		input string
+		want  string
+	}{
+		{"2024-01-15T23:59:00+23:59", "2024-01-15T00:00:00Z"},
+		{"2024-01-14T00:01:00-23:59", "2024-01-15T00:00:00Z"},
+	}
+
+	for _, test := range tests {
+		t.Run(test.input, func(t *testing.T) {
+			t.Parallel()
+
+			dateTime, err := NewDateTime(test.input)
+			if err != nil {
+				t.Fatalf(errUnexpectedFmt, err)
+			}
+
+			if got := dateTime.String(); got != test.want {
+				t.Errorf("value mismatch: want %q, got %q", test.want, got)
+			}
+		})
+	}
+}
+
 func TestNewDateTime_YearLimits(t *testing.T) {
 	t.Parallel()
 
