@@ -30,10 +30,10 @@ func ExampleIdToken_Value() {
 
 	// Value returns the spec type, CiString20Type (7.28). Its Value
 	// returns the Go string, with the case as received.
-	value := st.NewIdToken(cistr).Value().Value()
-	fmt.Println(value, len(value))
+	value := st.NewIdToken(cistr).Value()
+	fmt.Printf("%T %s\n", value, value.Value())
 	// Output:
-	// rfid-Tag-123 12
+	// ocpp16types.CiString20Type rfid-Tag-123
 }
 
 func ExampleIdToken_Equal() {
