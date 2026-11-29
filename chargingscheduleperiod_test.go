@@ -160,7 +160,7 @@ func TestNewChargingSchedulePeriod_NegativeLimit(
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	if csp.Limit().Float64() != testNegativeLimit {
+	if float64Of(t, csp.Limit()) != testNegativeLimit {
 		t.Errorf(
 			ErrorMethodMismatch,
 			"ChargingSchedulePeriod.Limit()",
@@ -245,7 +245,7 @@ func TestChargingSchedulePeriod_Getters(t *testing.T) {
 		)
 	}
 
-	if csp.Limit().Float64() != testLimitSecondary {
+	if float64Of(t, csp.Limit()) != testLimitSecondary {
 		t.Errorf(
 			ErrorMethodMismatch,
 			"ChargingSchedulePeriod.Limit()",

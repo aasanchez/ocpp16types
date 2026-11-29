@@ -48,3 +48,16 @@ func requireValidationError(t *testing.T, err error, want ValidationError) {
 		t.Errorf("ValidationError = %#v, want %#v", *found[0], want)
 	}
 }
+
+// float64Of returns decimal.Float64() and fails the test if Float64
+// reports an error.
+func float64Of(t *testing.T, decimal Decimal) float64 {
+	t.Helper()
+
+	value, err := decimal.Float64()
+	if err != nil {
+		t.Fatalf("Decimal.Float64() error = %v, want nil", err)
+	}
+
+	return value
+}

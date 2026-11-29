@@ -27,7 +27,7 @@ go get github.com/aasanchez/ocpp16types
 - **Exact enumeration values.** Each enumeration has a `Parse<Type>` function that accepts only the case-sensitive spelling of a value in the spec, such as `"kWh"` for `UnitOfMeasure` (7.45). Use it for values that arrive from the other party, instead of a plain conversion such as `types.UnitOfMeasure(s)`, which accepts any string.
 - **Immutability.** All struct fields are unexported and accessed via value receivers. Constructors defensively copy pointers and slices.
 - **Thread safety.** Value receivers and immutable fields make all types safe for concurrent use without synchronization.
-- **Report, do not decide.** The package enforces the spec and reports every rule a value breaks as a returned error. It never panics, logs, exits, retries or changes a value. Your application decides what to do with the error.
+- **Report, do not decide.** The package enforces the spec and reports every rule a value breaks as a returned error. It never panics, logs, exits, retries or changes a value. Your application decides what to do with the error. `DateTime` (UTC) and `Decimal` (no plus sign or redundant zeros) store one canonical form of the same value. `Decimal.Float64` returns an error when the value does not fit a float64.
 - **Errors that cite the spec.** Every validation failure is a `*ValidationError` that names the field, the OCPP type, the rejected value, the rule and the spec section. It wraps `ErrInvalidValue` or `ErrEmptyValue`, so `errors.Is()` still works.
 - **Spec spelling for names.** Go names use the spelling of the OCPP 1.6 spec, even where Go style would write `ID`. For example: `IdToken` (7.28), `IdTagInfo` (7.27), `IdTag()`, `ParentIdTag()`, `TransactionId()` and `ChargingProfileId()`. A name you read in the spec is the name you type in Go. See [CONTRIBUTING.md](CONTRIBUTING.md#naming).
 - **Godoc in the spec's words.** Every type, constructor and enumeration value cites its OCPP 1.6 Edition 2 section and quotes the spec text, for example `Spec: OCPP 1.6 Edition 2, section 7.13 ChargingSchedule.` Each constructor lists the spec rules it checks and the section of each rule. Run `go doc` on any type to read the spec next to the code.
@@ -45,7 +45,7 @@ go get github.com/aasanchez/ocpp16types
 | `CiString255Type` | 7.18 | Case-insensitive string; compare with `Equal` | Printable ASCII, max 255 chars, can be empty |
 | `CiString500Type` | 7.19 | Case-insensitive string; compare with `Equal` | Printable ASCII, max 500 chars, can be empty |
 | `DateTime` | 3.14, 3.15 | RFC 3339 timestamp | Any time zone offset (3.15); stored and printed in UTC |
-| `Decimal` | 7.13, 7.14 (field type) | Exact base-10 number for the field type `decimal` (`limit`, `minChargingRate`) | Decimal notation, no NaN or infinity; no precision rule of its own |
+| `Decimal` | 7.13, 7.14 (field type) | Exact base-10 number for the field type `decimal` (`limit`, `minChargingRate`) | Decimal notation, no NaN or infinity; no precision rule of its own. `Float64` returns an error when the value is outside the float64 range |
 | `Integer` | 7.8, 7.13, 7.14 (field type) | OCPP `integer`, signed 32-bit (`int32`) | -2147483648 to 2147483647. Field rules such as `stackLevel` >= 0 (7.8) are checked on the field. |
 
 ### Enumeration Types

@@ -1,6 +1,7 @@
 package ocpp16types
 
 import (
+	"errors"
 	"strings"
 	"testing"
 )
@@ -397,5 +398,23 @@ func TestCiString500Type_String(t *testing.T) {
 
 	if ciStr.String() != input {
 		t.Errorf(errMsgValueMismatch, input, ciStr.String())
+	}
+}
+
+func TestNewCiString20_TooLongAndNonASCII(t *testing.T) {
+	t.Parallel()
+
+	_, err := NewCiString20Type(strings.Repeat("\x01", ciString20Over))
+	if !errors.Is(err, ErrInvalidValue) {
+		t.Fatalf("error = %v, want %v", err, ErrInvalidValue)
+	}
+
+	found := ValidationErrors(err)
+	if len(found) != 2 {
+		t.Fatalf("ValidationErrors() returned %d errors, want 2 (length and printable ASCII): %v", len(found), err)
+	}
+
+	if found[0].Section != "7.15" || found[1].Section != printableASCIISection {
+		t.Errorf("sections = %q, %q, want %q, %q", found[0].Section, found[1].Section, "7.15", printableASCIISection)
 	}
 }

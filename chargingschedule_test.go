@@ -260,7 +260,7 @@ func TestNewChargingSchedule_NegativeMinChargingRate(
 	}
 
 	got := schedule.MinChargingRate()
-	if got == nil || got.Float64() != testNegativeRate {
+	if got == nil || float64Of(t, *got) != testNegativeRate {
 		t.Errorf(
 			"ChargingSchedule.MinChargingRate() = %v, want %v",
 			got,

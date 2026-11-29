@@ -64,11 +64,19 @@ what the application does next. A constructor or `Parse<Type>` function only
 returns an error: it does not panic, log, print, exit, retry or change a
 value to make it pass. The application decides how to handle the error.
 
+A canonical form of the same value is not a change: `DateTime` stores the
+same point in time in UTC, and `Decimal` stores the same number without a
+plus sign or redundant zeros. A conversion that cannot keep the value, such
+as `Decimal.Float64` for a value outside the float64 range, returns an
+error.
+
 Every validation failure is a `*ValidationError` (`errors.go`). Do not return
 an ad-hoc `fmt.Errorf` or `errors.New` error from a constructor.
 
 - Check every field and report every rule that fails, joined with
-  `errors.Join`. Do not stop at the first error.
+  `errors.Join`. Do not stop at the first error. This also applies to the
+  rules of one field: a CiString that is too long and not printable ASCII
+  reports both rules.
 
 - Build the error with `invalidValue`, `emptyValue` or `invalidEnum`. Set
   `Type` to the OCPP type name, `Rule` to the spec wording of the rule, and

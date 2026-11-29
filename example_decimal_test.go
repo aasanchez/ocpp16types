@@ -1,7 +1,9 @@
 package ocpp16types_test
 
 import (
+	"errors"
 	"fmt"
+	"strings"
 
 	st "github.com/aasanchez/ocpp16types"
 )
@@ -54,4 +56,29 @@ func ExampleNewDecimalFromFloat64() {
 	// Output:
 	// 8.1 1
 	// 0.30000000000000004 17
+}
+
+func ExampleDecimal_Float64() {
+	limit, err := st.NewDecimal("16.5")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	value, err := limit.Float64()
+	fmt.Println(value, err)
+
+	huge, err := st.NewDecimal("1" + strings.Repeat("0", 400))
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	_, err = huge.Float64()
+	fmt.Println(errors.Is(err, st.ErrInvalidValue))
+	// Output:
+	// 16.5 <nil>
+	// true
 }
