@@ -14,7 +14,7 @@ import (
 
 const (
 	integerRange     = 1 << 20
-	outOfRangeBase   = math.MaxUint32 + 1
+	outOfRangeBase   = math.MaxInt32 + 1
 	outOfRangeModulo = 10
 	integerSample    = 12345
 	ciStringSample   = "RFID-ABC123"
@@ -164,7 +164,7 @@ func BenchmarkIntegerValue(b *testing.B) {
 func BenchmarkNewInteger_ParseStrings(b *testing.B) {
 	b.ReportAllocs()
 
-	inputs := []string{"0", "123", "65535", "86400", "4294967295", "4294967296", "-1"}
+	inputs := []string{"0", "123", "65535", "86400", "2147483647", "2147483648", "-1"}
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {

@@ -11,8 +11,8 @@ const (
 	testIntZero         = 0
 	testIntUint16Max    = 65535
 	testIntDaySeconds   = 86400
-	testIntMax          = math.MaxUint32
-	testIntOverflow     = math.MaxUint32 + 1
+	testIntMax          = math.MaxInt32
+	testIntOverflow     = math.MaxInt32 + 1
 	errValueMismatchInt = "value mismatch: want %d, got %d"
 )
 
@@ -128,7 +128,7 @@ func TestInteger_String_Max(t *testing.T) {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	expected := "4294967295"
+	expected := "2147483647"
 	output := intVal.String()
 
 	if output != expected {
