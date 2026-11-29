@@ -43,8 +43,10 @@ When changing validation or type definitions, include:
   that type. Add the values to the table in `enum_test.go`
   and the function to `tests_fuzz/fuzz_parseenum_test.go`.
 - If the zero value of a new class breaks the spec, for example because a
-  required (1..1 or 1..*) field is empty, give the class an unexported
-  `validate() error` method. It returns nil for every value from the
+  required (1..1 or 1..*) field is empty, and another class of chapter 7
+  takes it as a field, give the class an unexported `validate() error`
+  method. A class that no other class takes as a field, such as
+  `ChargingProfile`, needs none: its constructor checks its fields. It returns nil for every value from the
   constructor and one `*ValidationError` for each missing required field of
   the zero value. A constructor that takes the class as a field calls it to
   reject the zero value. Use `requiredEnum` for a required enumeration
