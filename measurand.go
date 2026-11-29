@@ -6,18 +6,29 @@ import "fmt"
 var _ fmt.Stringer = Measurand("")
 
 // Measurand is the OCPP 1.6 enumeration Measurand: "Allowable values of the
-// optional "measurand" field of a Value element, as used in MeterValues.req
-// and StopTransaction.req messages. Default value of "measurand" is always
-// "Energy.Active.Import.Register""
+// optional 'measurand' field of a Value element, as used in MeterValues.req
+// and StopTransaction.req messages. Default value of 'measurand' is always
+// 'Energy.Active.Import.Register'"
 //
 // The spec also says: "Import is energy flow from the Grid to the Charge
 // Point, EV or other load. Export is energy flow from the EV to the Charge
 // Point and/or from the Charge Point to the Grid."
 //
-// The spec also says: "All "Register" values relating to a single charging
+// The spec also says: "All 'Register' values relating to a single charging
 // transaction, or a non-transactional consumer (e.g. charge point internal
 // power supply, overall supply) MUST be monotonically increasing in time."
 // That rule applies to a series of messages, so this type does not check it.
+//
+// The spec also explains how to read a '.Register' value: "The actual
+// quantity of energy corresponding to a reported '.Register' value is
+// computed as the register value in question minus the register value
+// recorded/reported at the start of the transaction or other relevant
+// starting reference point in time. For improved auditability, '.Register'
+// values SHOULD reported exactly as they are directly read from a
+// non-volatile register in the electrical metering hardware, and SHOULD NOT
+// be re-based to zero at the start of transactions." So the energy of a
+// transaction is the difference of two register values, not the last
+// value.
 //
 // IsValid reports whether a value is one of the values below. Any other value
 // is not allowed by the spec.
@@ -38,59 +49,59 @@ const (
 	MeasurandCurrentOffered Measurand = "Current.Offered"
 	// MeasurandEnergyActiveExportRegister is
 	// "Energy.Active.Export.Register": "Numerical value read from the
-	// "active electrical energy" (Wh or kWh) register of the (most
+	// 'active electrical energy' (Wh or kWh) register of the (most
 	// authoritative) electrical meter measuring energy exported (to the
 	// grid)."
 	MeasurandEnergyActiveExportRegister Measurand = "Energy.Active.Export.Register"
 	// MeasurandEnergyActiveImportRegister is
 	// "Energy.Active.Import.Register": "Numerical value read from the
-	// "active electrical energy" (Wh or kWh) register of the (most
+	// 'active electrical energy' (Wh or kWh) register of the (most
 	// authoritative) electrical meter measuring energy imported (from
 	// the grid supply)."
 	MeasurandEnergyActiveImportRegister Measurand = "Energy.Active.Import.Register"
 	// MeasurandEnergyReactiveExportRegister is
 	// "Energy.Reactive.Export.Register": "Numerical value read from the
-	// "reactive electrical energy" (VARh or kVARh) register of the (most
+	// 'reactive electrical energy' (VARh or kVARh) register of the (most
 	// authoritative) electrical meter measuring energy exported (to the
 	// grid)."
 	MeasurandEnergyReactiveExportRegister Measurand = "Energy.Reactive.Export.Register"
 	// MeasurandEnergyReactiveImportRegister is
 	// "Energy.Reactive.Import.Register": "Numerical value read from the
-	// "reactive electrical energy" (VARh or kVARh) register of the (most
+	// 'reactive electrical energy' (VARh or kVARh) register of the (most
 	// authoritative) electrical meter measuring energy imported (from
 	// the grid supply)."
 	MeasurandEnergyReactiveImportRegister Measurand = "Energy.Reactive.Import.Register"
 	// MeasurandEnergyActiveExportInterval is
-	// "Energy.Active.Export.Interval": "Absolute amount of "active
-	// electrical energy" (Wh or kWh) exported (to the grid) during an
-	// associated time "interval", specified by a Metervalues
+	// "Energy.Active.Export.Interval": "Absolute amount of 'active
+	// electrical energy' (Wh or kWh) exported (to the grid) during an
+	// associated time 'interval', specified by a Metervalues
 	// ReadingContext, and applicable interval duration configuration
-	// values (in seconds) for "ClockAlignedDataInterval" and
-	// "MeterValueSampleInterval"."
+	// values (in seconds) for 'ClockAlignedDataInterval' and
+	// 'MeterValueSampleInterval'."
 	MeasurandEnergyActiveExportInterval Measurand = "Energy.Active.Export.Interval"
 	// MeasurandEnergyActiveImportInterval is
-	// "Energy.Active.Import.Interval": "Absolute amount of "active
-	// electrical energy" (Wh or kWh) imported (from the grid supply)
-	// during an associated time "interval", specified by a Metervalues
+	// "Energy.Active.Import.Interval": "Absolute amount of 'active
+	// electrical energy' (Wh or kWh) imported (from the grid supply)
+	// during an associated time 'interval', specified by a Metervalues
 	// ReadingContext, and applicable interval duration configuration
-	// values (in seconds) for "ClockAlignedDataInterval" and
-	// "MeterValueSampleInterval"."
+	// values (in seconds) for 'ClockAlignedDataInterval' and
+	// 'MeterValueSampleInterval'."
 	MeasurandEnergyActiveImportInterval Measurand = "Energy.Active.Import.Interval"
 	// MeasurandEnergyReactiveExportInterval is
-	// "Energy.Reactive.Export.Interval": "Absolute amount of "reactive
-	// electrical energy" (VARh or kVARh) exported (to the grid) during
-	// an associated time "interval", specified by a Metervalues
+	// "Energy.Reactive.Export.Interval": "Absolute amount of 'reactive
+	// electrical energy' (VARh or kVARh) exported (to the grid) during
+	// an associated time 'interval', specified by a Metervalues
 	// ReadingContext, and applicable interval duration configuration
-	// values (in seconds) for "ClockAlignedDataInterval" and
-	// "MeterValueSampleInterval"."
+	// values (in seconds) for 'ClockAlignedDataInterval' and
+	// 'MeterValueSampleInterval'."
 	MeasurandEnergyReactiveExportInterval Measurand = "Energy.Reactive.Export.Interval"
 	// MeasurandEnergyReactiveImportInterval is
-	// "Energy.Reactive.Import.Interval": "Absolute amount of "reactive
-	// electrical energy" (VARh or kVARh) imported (from the grid supply)
-	// during an associated time "interval", specified by a Metervalues
+	// "Energy.Reactive.Import.Interval": "Absolute amount of 'reactive
+	// electrical energy' (VARh or kVARh) imported (from the grid supply)
+	// during an associated time 'interval', specified by a Metervalues
 	// ReadingContext, and applicable interval duration configuration
-	// values (in seconds) for "ClockAlignedDataInterval" and
-	// "MeterValueSampleInterval"."
+	// values (in seconds) for 'ClockAlignedDataInterval' and
+	// 'MeterValueSampleInterval'."
 	MeasurandEnergyReactiveImportInterval Measurand = "Energy.Reactive.Import.Interval"
 	// MeasurandFrequency is "Frequency": "Instantaneous reading of
 	// powerline frequency. NOTE: OCPP 1.6 does not have a UnitOfMeasure

@@ -6,8 +6,13 @@ import "fmt"
 var _ fmt.Stringer = UnitOfMeasure("")
 
 // UnitOfMeasure is the OCPP 1.6 enumeration UnitOfMeasure: "Allowable values
-// of the optional "unit" field of a Value element, as used in SampledValue.
-// Default value of "unit" is always "Wh"."
+// of the optional 'unit' field of a Value element, as used in SampledValue.
+// Default value of 'unit' is always 'Wh'."
+//
+// Section 7.43 qualifies the default: "Default = 'Wh' if the (default)
+// measurand is an 'Energy' type." And section 7.31 says the unit of the
+// measurand Frequency is Hertz, which this enumeration does not list. The
+// spec text above is quoted as written in section 7.45.
 //
 // IsValid reports whether a value is one of the values below. Any other value
 // is not allowed by the spec.

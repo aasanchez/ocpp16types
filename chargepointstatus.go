@@ -21,7 +21,8 @@ var _ fmt.Stringer = ChargePointStatus("")
 // IsValid reports whether a value is one of the values below. Any other value
 // is not allowed by the spec.
 //
-// Spec: OCPP 1.6 Edition 2, section 7.7 ChargePointStatus.
+// Spec: OCPP 1.6 Edition 2, section 7.7 ChargePointStatus, with errata
+// v4.0 item 3.55.
 type ChargePointStatus string
 
 // [ChargePointStatus] values, as defined in OCPP 1.6 Edition 2, section 7.7.

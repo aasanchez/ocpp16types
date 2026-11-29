@@ -106,8 +106,8 @@ func (c ciString) equal(other ciString) bool {
 	return strings.EqualFold(c.value, other.value)
 }
 
-// CiString20Type is "a case insensitive string with a maximum length of 20
-// characters" (OCPP 1.6 section 7.15, as corrected by errata v4.0 item
+// CiString20Type is "A case insensitive string with a maximum length of 20
+// characters." (OCPP 1.6 section 7.15, as corrected by errata v4.0 item
 // 3.58). The length is a maximum, not a required length, so an empty
 // value is valid. Section 2.2 defines CiString as "Case Insensitive String.
 // Only printable ASCII allowed", so every character must be in the range 32
@@ -153,8 +153,8 @@ func (c CiString20Type) Equal(other CiString20Type) bool {
 	return c.value.equal(other.value)
 }
 
-// CiString25Type is "a case insensitive string with a maximum length of 25
-// characters" (OCPP 1.6 section 7.16, as corrected by errata v4.0 item
+// CiString25Type is "A case insensitive string with a maximum length of 25
+// characters." (OCPP 1.6 section 7.16, as corrected by errata v4.0 item
 // 3.59). The length is a maximum, not a required length, so an empty
 // value is valid. Section 2.2 defines CiString as "Case Insensitive String.
 // Only printable ASCII allowed", so every character must be in the range 32
@@ -200,8 +200,8 @@ func (c CiString25Type) Equal(other CiString25Type) bool {
 	return c.value.equal(other.value)
 }
 
-// CiString50Type is "a case insensitive string with a maximum length of 50
-// characters" (OCPP 1.6 section 7.17, as corrected by errata v4.0 item
+// CiString50Type is "A case insensitive string with a maximum length of 50
+// characters." (OCPP 1.6 section 7.17, as corrected by errata v4.0 item
 // 3.60). The length is a maximum, not a required length, so an empty
 // value is valid. Section 2.2 defines CiString as "Case Insensitive String.
 // Only printable ASCII allowed", so every character must be in the range 32
@@ -247,8 +247,8 @@ func (c CiString50Type) Equal(other CiString50Type) bool {
 	return c.value.equal(other.value)
 }
 
-// CiString255Type is "a case insensitive string with a maximum length of 255
-// characters" (OCPP 1.6 section 7.18, as corrected by errata v4.0 item
+// CiString255Type is "A case insensitive string with a maximum length of 255
+// characters." (OCPP 1.6 section 7.18, as corrected by errata v4.0 item
 // 3.61). The length is a maximum, not a required length, so an empty
 // value is valid. Section 2.2 defines CiString as "Case Insensitive String.
 // Only printable ASCII allowed", so every character must be in the range 32
@@ -294,8 +294,8 @@ func (c CiString255Type) Equal(other CiString255Type) bool {
 	return c.value.equal(other.value)
 }
 
-// CiString500Type is "a case insensitive string with a maximum length of 500
-// characters" (OCPP 1.6 section 7.19, as corrected by errata v4.0 item
+// CiString500Type is "A case insensitive string with a maximum length of 500
+// characters." (OCPP 1.6 section 7.19, as corrected by errata v4.0 item
 // 3.62). The length is a maximum, not a required length, so an empty
 // value is valid. Section 2.2 defines CiString as "Case Insensitive String.
 // Only printable ASCII allowed", so every character must be in the range 32
