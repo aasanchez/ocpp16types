@@ -19,10 +19,10 @@ const (
 	// integerType is the spec name of the field type integer.
 	integerType = "integer"
 	// integerRule is the Rule of the *ValidationError for a value outside
-	// the Integer range. Chapter 7 states no range, so the rule names its
-	// source, the OCPP 1.6 SOAP schema.
-	integerRule = "a signed 32-bit integer, -2147483648 to 2147483647 " +
-		"(xs:int in the OCPP 1.6 SOAP schema)"
+	// the Integer range. Chapter 7 states no range, so this is a package
+	// limit, and the rule names its source, the OCPP 1.6 SOAP schema.
+	integerRule = "package limit: a signed 32-bit integer, -2147483648 to " +
+		"2147483647 (xs:int in the OCPP 1.6 SOAP schema)"
 )
 
 // Integer represents the OCPP 1.6 field type integer.

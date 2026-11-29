@@ -2,7 +2,6 @@ package ocpp16types_test
 
 import (
 	"fmt"
-	"math"
 
 	st "github.com/aasanchez/ocpp16types"
 )
@@ -40,17 +39,4 @@ func ExampleNewInteger_negative() {
 	fmt.Println(num.Value())
 	// Output:
 	// -42
-}
-
-// ExampleNewInteger_invalid shows the error for a value that does not fit in
-// a signed 32-bit integer.
-func ExampleNewInteger_invalid() {
-	_, err := st.NewInteger(math.MaxInt32 + 1)
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-	// Output:
-	// invalid value (10 bytes): a signed 32-bit integer, -2147483648 to 2147483647 (xs:int in the OCPP 1.6 SOAP schema) (integer)
 }

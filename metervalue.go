@@ -14,7 +14,7 @@ const (
 	// sampledValueRequiredRule is the Rule of the *ValidationError for a
 	// MeterValue without sampledValue (section 7.33).
 	sampledValueRequiredRule = "Required. One or more measured values " +
-		"(cardinality 1..*)"
+		"[cardinality 1..*]"
 )
 
 // MeterValueFields holds the validated fields of a [MeterValue]

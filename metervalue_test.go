@@ -39,7 +39,7 @@ func TestNewMeterValue_NoSampledValue(t *testing.T) {
 		Field:   "sampledValue",
 		Type:    "SampledValue",
 		Value:   "",
-		Rule:    "Required. One or more measured values (cardinality 1..*)",
+		Rule:    "Required. One or more measured values [cardinality 1..*]",
 		Section: "7.33",
 		Err:     ErrEmptyValue,
 	})

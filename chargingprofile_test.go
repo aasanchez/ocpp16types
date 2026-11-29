@@ -108,7 +108,7 @@ func TestNewChargingProfile_NegativeStackLevel(t *testing.T) {
 		Field:   "stackLevel",
 		Type:    integerType,
 		Value:   "-1",
-		Rule:    "integer >= 0",
+		Rule:    "integer >=0",
 		Section: "7.8",
 		Err:     ErrInvalidValue,
 	})
@@ -146,7 +146,7 @@ func TestNewChargingProfile_RecurrencyKindOnlyWithRecurring(t *testing.T) {
 		Field:   "recurrencyKind",
 		Type:    "RecurrencyKindType",
 		Value:   "Weekly",
-		Rule:    "SHALL only be used when chargingProfileKind is Recurring (errata 3.56)",
+		Rule:    "SHALL only be used when the field: recurrencyKind is set to: Recurring. [errata v4.0 item 3.56; the field meant is chargingProfileKind]",
 		Section: "7.8",
 		Err:     ErrInvalidValue,
 	})

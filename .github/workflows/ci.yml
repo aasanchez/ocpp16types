@@ -37,6 +37,11 @@ jobs:
       - name: Run go vet
         run: go vet -tags=fuzz,bench ./...
 
+      # int has 32 bits on 386, so this step catches test code that does
+      # not compile there, such as an int constant above math.MaxInt32.
+      - name: Run go vet for 32-bit (GOARCH=386)
+        run: GOARCH=386 go vet -tags=fuzz,bench ./...
+
       # Linters check the source, not the Go version, so run them once.
       # golangci.yml enables staticcheck, so it has no step of its own. The
       # linter version is pinned, so a new release cannot break CI on a push

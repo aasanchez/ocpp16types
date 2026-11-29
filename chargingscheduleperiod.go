@@ -98,14 +98,21 @@ func newChargingSchedulePeriod(
 // minChargingRate (7.13). Both fields "Accepts at most one digit fraction
 // (e.g. 8.1)" and state no minimum value. section is the section of the
 // field. It returns a [*ValidationError] that wraps [ErrInvalidValue] if the
-// value has more than one fraction digit.
+// value has more than one fraction digit. The Rule copies the spec text of
+// the field: section 7.14 ends the sentence with a period, section 7.13
+// does not.
 func checkChargingRate(rate Decimal, section string) error {
 	if rate.FractionDigits() > maxRateFractionDigits {
+		rule := "Accepts at most one digit fraction (e.g. 8.1)"
+		if section == "7.14" {
+			rule += "."
+		}
+
 		return invalidValue(
 			"",
 			decimalType,
 			rate.String(),
-			"Accepts at most one digit fraction (e.g. 8.1)",
+			rule,
 			section,
 		)
 	}
