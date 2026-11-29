@@ -418,3 +418,39 @@ func TestNewCiString20_TooLongAndNonASCII(t *testing.T) {
 		t.Errorf("sections = %q, %q, want %q, %q", found[0].Section, found[1].Section, "7.15", printableASCIISection)
 	}
 }
+
+// TestNewCiString20_LengthInCharacters checks that the length rule counts
+// characters, not bytes. Each "é" is one character and two bytes, so 20 of
+// them are 40 bytes but within the maximum of 20 characters. Only the
+// printable ASCII rule (section 2.2) fails.
+func TestNewCiString20_LengthInCharacters(t *testing.T) {
+	t.Parallel()
+
+	_, err := NewCiString20Type(strings.Repeat("é", ciString20MaxLen))
+
+	found := ValidationErrors(err)
+	if len(found) != 1 {
+		t.Fatalf("ValidationErrors() returned %d errors, want 1 (printable ASCII): %v", len(found), err)
+	}
+
+	if found[0].Section != printableASCIISection {
+		t.Errorf("section = %q, want %q", found[0].Section, printableASCIISection)
+	}
+}
+
+// TestNewCiString20_TooManyCharacters checks that 21 two-byte characters
+// break the length rule (section 7.15) as well as the printable ASCII rule.
+func TestNewCiString20_TooManyCharacters(t *testing.T) {
+	t.Parallel()
+
+	_, err := NewCiString20Type(strings.Repeat("é", ciString20Over))
+
+	found := ValidationErrors(err)
+	if len(found) != 2 {
+		t.Fatalf("ValidationErrors() returned %d errors, want 2 (length and printable ASCII): %v", len(found), err)
+	}
+
+	if found[0].Section != "7.15" {
+		t.Errorf("section = %q, want %q", found[0].Section, "7.15")
+	}
+}

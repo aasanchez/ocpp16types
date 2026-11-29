@@ -173,6 +173,11 @@ The new names use the spelling of the spec.
   constructor built, such as `ChargingSchedule{}` or `&IdTagInfo{}`, and
   reports each failing rule with a path such as
   `chargingSchedule.chargingRateUnit`.
+- **CiString length.** The length rule of the CiString types (7.15 to 7.19)
+  counts characters, as the spec says, not bytes. Only non-ASCII input,
+  which the printable ASCII rule (2.2) already rejects, is affected: for
+  example, 20 times "é" now returns only the printable ASCII error, not also
+  a length error.
 
 ### Added
 
