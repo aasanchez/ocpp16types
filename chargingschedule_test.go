@@ -379,12 +379,12 @@ func TestChargingSchedule_Getters(t *testing.T) {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	if schedule.ChargingRateUnit() != ChargingRateUnit(testRateUnitW) {
+	if schedule.ChargingRateUnit() != ChargingRateUnitType(testRateUnitW) {
 		t.Errorf(
 			ErrorMethodMismatch,
 			"ChargingSchedule.ChargingRateUnit()",
 			schedule.ChargingRateUnit(),
-			ChargingRateUnit(testRateUnitW),
+			ChargingRateUnitType(testRateUnitW),
 		)
 	}
 

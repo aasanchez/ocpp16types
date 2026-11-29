@@ -13,7 +13,7 @@ func ExampleNewChargingSchedule() {
 
 	schedule, err := st.NewChargingSchedule(st.ChargingScheduleInput{
 		Duration:         &duration,
-		ChargingRateUnit: "A",
+		ChargingRateUnit: st.ChargingRateUnitTypeA.String(),
 		ChargingSchedulePeriod: []st.ChargingSchedulePeriodInput{
 			{StartPeriod: 0, Limit: 32.0},
 			{StartPeriod: 1800, Limit: 16.0},
@@ -38,7 +38,7 @@ func ExampleNewChargingSchedule() {
 
 func ExampleNewChargingSchedule_minimal() {
 	schedule, err := st.NewChargingSchedule(st.ChargingScheduleInput{
-		ChargingRateUnit: "W",
+		ChargingRateUnit: st.ChargingRateUnitTypeW.String(),
 		ChargingSchedulePeriod: []st.ChargingSchedulePeriodInput{
 			{StartPeriod: 0, Limit: 7400.0},
 		},

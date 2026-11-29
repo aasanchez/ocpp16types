@@ -55,7 +55,7 @@ go get github.com/aasanchez/ocpp16types
 | `ChargingProfileKindType` | Absolute, Recurring, Relative |
 | `ChargingProfilePurposeType` | ChargePointMaxProfile, TxDefaultProfile, TxProfile |
 | `ChargingProfileStatus` | Accepted, Rejected, NotSupported |
-| `ChargingRateUnit` | W, A |
+| `ChargingRateUnitType` | W, A |
 | `ClearCacheStatus` | Accepted, Rejected |
 | `ClearChargingProfileStatus` | Accepted, Unknown |
 | `ConfigurationStatus` | Accepted, Rejected, RebootRequired, NotSupported |
@@ -70,8 +70,7 @@ go get github.com/aasanchez/ocpp16types
 | `ReadingContext` | Interruption.Begin, Interruption.End, Other, Sample.Clock, Sample.Periodic, Transaction.Begin, Transaction.End |
 | `RecurrencyKindType` | Daily, Weekly |
 | `RegistrationStatus` | Accepted, Pending, Rejected |
-| `RemoteStartTransactionStatus` | Accepted, Rejected |
-| `RemoteStopTransactionStatus` | Accepted, Rejected |
+| `RemoteStartStopStatus` | Accepted, Rejected (one type for RemoteStartTransaction.conf and RemoteStopTransaction.conf) |
 | `ReservationStatus` | Accepted, Faulted, Occupied, Rejected, Unavailable |
 | `ResetStatus` | Accepted, Rejected |
 | `ResetType` | Hard, Soft |
