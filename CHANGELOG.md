@@ -25,6 +25,11 @@ links the pull request.
   the range error of section 3.15, not a package limit. Second 60 is a leap
   second only at 23:59 UTC (RFC 3339 section 5.7); at any other time it is
   out of range. ([#69])
+- `NewChargingProfile` returns one error only, which wraps `ErrEmptyValue`,
+  for a `RecurrencyKind` that points to an empty string. The rules that link
+  `transactionId` to `chargingProfilePurpose` and `recurrencyKind` to
+  `chargingProfileKind` (section 7.8, errata v4.0 item 3.56) run only when
+  the purpose or kind holds a value of its enumeration. ([#70])
 
 ## [1.0.0](https://github.com/aasanchez/ocpp16types/compare/v0.1.0...v1.0.0) (2026-11-29)
 
@@ -408,3 +413,4 @@ First tagged release.
 [#66]: https://github.com/aasanchez/ocpp16types/pull/66
 [#68]: https://github.com/aasanchez/ocpp16types/pull/68
 [#69]: https://github.com/aasanchez/ocpp16types/pull/69
+[#70]: https://github.com/aasanchez/ocpp16types/pull/70

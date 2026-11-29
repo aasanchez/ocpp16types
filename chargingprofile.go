@@ -124,6 +124,11 @@ type ChargingProfile struct {
 //     recurrencyKind is set to: Recurring." The errata text names
 //     recurrencyKind; the intended field is chargingProfileKind.
 //
+// The two rules that link fields run only when ChargingProfilePurpose or
+// ChargingProfileKind holds a value of its enumeration, because an empty
+// or unknown value already has its own error. An empty RecurrencyKind gets
+// one error only, which wraps ErrEmptyValue.
+//
 // Not checked, because section 7.8 states no rule for them:
 //   - startSchedule (section 7.13) against ChargingProfileKind. The
 //     descriptions of Absolute and Recurring suggest a start point, but
@@ -174,7 +179,11 @@ func checkChargingProfile(fields ChargingProfileFields) []error {
 		errs = append(errs, inField("chargingSchedule", err))
 	}
 
+	// A rule that links two fields runs only when the field it depends on
+	// holds a value of its enumeration. An empty or unknown value already
+	// has its own error above, and the link cannot be judged without it.
 	if fields.TransactionId != nil &&
+		fields.ChargingProfilePurpose.IsValid() &&
 		fields.ChargingProfilePurpose != ChargingProfilePurposeTypeTxProfile {
 		errs = append(errs, invalidValue(
 			"transactionId",
@@ -185,7 +194,10 @@ func checkChargingProfile(fields ChargingProfileFields) []error {
 		))
 	}
 
-	if fields.RecurrencyKind != nil &&
+	// An empty RecurrencyKind already has its ErrEmptyValue error, so it
+	// gets no second error here.
+	if fields.RecurrencyKind != nil && *fields.RecurrencyKind != "" &&
+		fields.ChargingProfileKind.IsValid() &&
 		fields.ChargingProfileKind != ChargingProfileKindTypeRecurring {
 		errs = append(errs, invalidValue(
 			"recurrencyKind",
