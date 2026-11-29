@@ -43,7 +43,10 @@ type ChargingScheduleFields struct {
 	Duration *Integer
 	// StartSchedule is startSchedule, dateTime, 0..1. Spec: "Optional.
 	// Starting point of an absolute schedule. If absent the schedule will
-	// be relative to start of charging."
+	// be relative to start of charging." Errata v4.0 item 3.57 adds: "When
+	// ChargingSchedule is used as part of a GetCompositeSchedule.conf
+	// message, then this field must be omitted." That rule depends on the
+	// message, so the message library checks it, not NewChargingSchedule.
 	StartSchedule *DateTime
 	// ChargingRateUnit is chargingRateUnit, [ChargingRateUnitType], 1..1
 	// (section 7.12). Spec: "Required. The unit of measure Limit is
@@ -81,7 +84,8 @@ type ChargingScheduleFields struct {
 // ChargingSchedule holds a list (chargingSchedulePeriod), so == does not
 // compile for it. To compare two values, compare the accessors one by one.
 //
-// Spec: OCPP 1.6 Edition 2, section 7.13 ChargingSchedule.
+// Spec: OCPP 1.6 Edition 2, section 7.13 ChargingSchedule, with errata
+// v4.0 items 3.57 and 4.17.
 type ChargingSchedule struct {
 	duration               *Integer
 	startSchedule          *DateTime
@@ -105,7 +109,7 @@ type ChargingSchedule struct {
 //     by errata v4.0 item 4.17: "The startPeriod of the first
 //     ChargingSchedulePeriod SHALL always be 0."
 //   - MinChargingRate, when set, has at most one fraction digit. Section
-//     7.13: "Accepts at most one digit fraction (e.g. 8.1)."
+//     7.13: "Accepts at most one digit fraction (e.g. 8.1)"
 //
 // OCPP 1.6 section 7.13 defines minChargingRate as a decimal and states no
 // minimum value, so a negative minChargingRate is accepted.

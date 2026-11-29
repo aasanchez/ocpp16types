@@ -6,7 +6,7 @@ import "fmt"
 var _ fmt.Stringer = Location("")
 
 // Location is the OCPP 1.6 enumeration Location: "Allowable values of the
-// optional "location" field of a value element in SampledValue."
+// optional 'location' field of a value element in SampledValue."
 //
 // IsValid reports whether a value is one of the values below. Any other value
 // is not allowed by the spec.
@@ -24,7 +24,7 @@ const (
 	LocationCable Location = "Cable"
 	// LocationEV is "EV": "Measurement taken by EV"
 	LocationEV Location = "EV"
-	// LocationInlet is "Inlet": "Measurement at network ("grid") inlet
+	// LocationInlet is "Inlet": "Measurement at network ('grid') inlet
 	// connection"
 	LocationInlet Location = "Inlet"
 	// LocationOutlet is "Outlet": "Measurement at a Connector. Default

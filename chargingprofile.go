@@ -37,7 +37,7 @@ type ChargingProfileFields struct {
 	// valid if ChargingProfilePurpose is set to TxProfile". The constructor
 	// returns an error for any other purpose.
 	TransactionId *Integer
-	// StackLevel is stackLevel, integer >= 0, 1..1. Spec: "Required. Value
+	// StackLevel is stackLevel, integer >=0, 1..1. Spec: "Required. Value
 	// determining level in hierarchy stack of profiles. Higher values have
 	// precedence over lower values. Lowest level is 0."
 	StackLevel Integer
@@ -75,7 +75,7 @@ type ChargingProfileFields struct {
 // that can be delivered per time interval."
 //
 // Fields: chargingProfileId (integer, 1..1), transactionId (integer, 0..1),
-// stackLevel (integer >= 0, 1..1), chargingProfilePurpose
+// stackLevel (integer >=0, 1..1), chargingProfilePurpose
 // ([ChargingProfilePurposeType], 1..1), chargingProfileKind
 // ([ChargingProfileKindType], 1..1), recurrencyKind ([RecurrencyKindType],
 // 0..1), validFrom (dateTime, 0..1), validTo (dateTime, 0..1) and

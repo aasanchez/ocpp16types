@@ -8,6 +8,12 @@ var _ fmt.Stringer = AuthorizationStatus("")
 // AuthorizationStatus is the OCPP 1.6 enumeration AuthorizationStatus:
 // "Status in a response to an Authorize.req."
 //
+// AuthorizationStatus is the status field of [IdTagInfo] (section 7.27),
+// so it is not only in Authorize.conf: IdTagInfo is also in
+// StartTransaction.conf, StopTransaction.conf and, through
+// [AuthorizationData] (section 7.1), SendLocalList.req. The spec text above
+// is quoted as written in section 7.2.
+//
 // IsValid reports whether a value is one of the values below. Any other value
 // is not allowed by the spec.
 //
@@ -31,6 +37,8 @@ const (
 	// AuthorizationStatusConcurrentTx is "ConcurrentTx": "Identifier is
 	// already involved in another transaction and multiple transactions
 	// are not allowed. (Only relevant for a StartTransaction.req.)"
+	// The Central System sends it in StartTransaction.conf, the answer to
+	// a StartTransaction.req.
 	AuthorizationStatusConcurrentTx AuthorizationStatus = "ConcurrentTx"
 )
 

@@ -8,6 +8,11 @@ var _ fmt.Stringer = ChargePointErrorCode("")
 // ChargePointErrorCode is the OCPP 1.6 enumeration ChargePointErrorCode:
 // "Charge Point status reported in StatusNotification.req."
 //
+// ChargePointErrorCode is the errorCode field of StatusNotification.req:
+// "This contains the error code reported by the Charge Point." The status
+// field of the same message is a [ChargePointStatus] (section 7.7). The
+// spec text above is quoted as written in section 7.6.
+//
 // IsValid reports whether a value is one of the values below. Any other value
 // is not allowed by the spec.
 //
