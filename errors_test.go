@@ -330,6 +330,9 @@ func TestValidationError_PackageLimits(t *testing.T) {
 	_, err = NewDateTime("2024-01-15T10:30:00.0000000001Z")
 	checkPackageLimit(t, "fraction finer than a nanosecond", err)
 
+	_, err = NewDateTime("9999-12-31T23:59:59-01:00")
+	checkPackageLimit(t, "year after 9999 in UTC", err)
+
 	huge, err := NewDecimal("1" + strings.Repeat("0", testDecimalHugeZeros))
 	if err != nil {
 		t.Fatalf(errUnexpectedFmt, err)

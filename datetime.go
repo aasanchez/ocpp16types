@@ -113,10 +113,14 @@ type DateTime struct {
 //   - [ErrEmptyValue] if value is empty.
 //   - [ErrInvalidValue] if value does not have the shape above, if a
 //     field is out of range (for example month 13, February 30, hour 24 or
-//     an offset outside -23:59 to +23:59), if the fraction is finer than a
-//     nanosecond, or if the value in UTC falls outside the years 0000 to
-//     9999 (an RFC 3339 year has four digits, so String could not write
-//     it).
+//     an offset outside -23:59 to +23:59), or if the fraction is finer
+//     than a nanosecond.
+//   - ErrInvalidValue if the value in UTC falls outside the years 0000 to
+//     9999, as "0000-01-01T00:00:00+01:00" (year -1 in UTC) and
+//     "9999-12-31T23:59:59-01:00" (year 10000 in UTC) do. RFC 3339 allows
+//     both, but DateTime stores the value in UTC and String writes a year
+//     of four digits. This is a package limit: the error has no spec
+//     section.
 //   - ErrInvalidValue for a leap second (second 60 at 23:59 UTC, as in
 //     "2016-12-31T23:59:60Z"). ISO 8601 and RFC 3339 allow it, but
 //     time.Time cannot hold it. This is a package limit, not a spec rule:
@@ -134,8 +138,8 @@ type DateTime struct {
 // JSON schemas. So the Rule of a shape, range, offset or year error starts
 // "RFC 3339 date-time, the ISO 8601 profile of the OCPP 1.6 JSON schemas"
 // and its Section is 3.15, the section that the profile implements. A
-// fraction finer than a nanosecond is also a package limit with no spec
-// section.
+// fraction finer than a nanosecond and a year outside 0000 to 9999 in UTC
+// are also package limits with no spec section.
 func NewDateTime(value string) (DateTime, error) {
 	if value == "" {
 		return DateTime{}, emptyValue(
@@ -219,7 +223,10 @@ func checkPackageLimits(input string, parts dateTimeParts, utc time.Time) error 
 }
 
 // newDateTimeUTC checks the year of a UTC value and returns the [DateTime].
-// input is the value that the caller gave, for the error.
+// input is the value that the caller gave, for the error. The year check is
+// a package limit, not a rule of RFC 3339: "0000-01-01T00:00:00+01:00" is a
+// valid RFC 3339 value, but its year in UTC is -1, which String cannot
+// write.
 func newDateTimeUTC(input string, utc time.Time) (DateTime, error) {
 	if year := utc.Year(); year < minDateTimeYear || year > maxDateTimeYear {
 		return DateTime{}, invalidValue(
@@ -227,14 +234,13 @@ func newDateTimeUTC(input string, utc time.Time) (DateTime, error) {
 			dateTimeType,
 			input,
 			fmt.Sprintf(
-				"%s: the year has four digits, so the year in UTC must be "+
-					"%04d to %04d (got %d)",
-				dateTimeProfile,
+				"package limit: DateTime stores the value in UTC, and "+
+					"String writes an RFC 3339 year of four digits, so "+
+					"the year in UTC must be %04d to %04d",
 				minDateTimeYear,
 				maxDateTimeYear,
-				year,
 			),
-			dateTimeSection,
+			"",
 		)
 	}
 

@@ -119,6 +119,8 @@ func TestNewDateTime_YearOutOfRange(t *testing.T) {
 	inputs := []string{
 		"0000-01-01T00:30:00+01:00",
 		"9999-12-31T23:30:00-01:00",
+		"0000-01-01T00:00:00+01:00",
+		"9999-12-31T23:59:59-01:00",
 	}
 
 	for _, input := range inputs {
@@ -132,6 +134,13 @@ func TestNewDateTime_YearOutOfRange(t *testing.T) {
 
 			if !errors.Is(err, ErrInvalidValue) {
 				t.Errorf("expected ErrInvalidValue, got: %v", err)
+			}
+
+			validationErr := ValidationErrors(err)[0]
+			if validationErr.Section != "" ||
+				!strings.HasPrefix(validationErr.Rule, "package limit: ") {
+				t.Errorf("want a package limit with no section, got %q (%q)",
+					validationErr.Rule, validationErr.Section)
 			}
 		})
 	}
@@ -478,7 +487,6 @@ func TestNewDateTime_ProfileErrorsCiteSection(t *testing.T) {
 		"2024-1-01T00:00:00Z",       // shape
 		"2024-13-01T00:00:00Z",      // range
 		"2024-01-01T00:00:00+24:00", // offset
-		"0000-01-01T00:00:00+01:00", // year in UTC
 	} {
 		_, err := NewDateTime(input)
 
