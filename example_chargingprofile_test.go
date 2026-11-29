@@ -1,6 +1,7 @@
 package ocpp16types_test
 
 import (
+	"errors"
 	"fmt"
 
 	st "github.com/aasanchez/ocpp16types"
@@ -104,4 +105,53 @@ func ExampleNewChargingProfile_zeroSchedule() {
 	// Output:
 	// chargingSchedule.chargingRateUnit: value cannot be empty: the unit of measure Limit is expressed in (ChargingRateUnitType, OCPP 1.6 section 7.13)
 	// chargingSchedule.chargingSchedulePeriod: value cannot be empty: list of ChargingSchedulePeriod elements defining maximum power or current usage over time. [cardinality 1..*] (ChargingSchedulePeriod, OCPP 1.6 section 7.13)
+}
+
+// ExampleNewChargingProfile_emptyRecurrencyKind shows that an empty
+// RecurrencyKind gets one error only, which wraps ErrEmptyValue. The rule
+// "recurrencyKind only with Recurring" does not run for an empty value,
+// because the empty value already has its own error. In the same way, the
+// rules that link fields do not run when ChargingProfilePurpose or
+// ChargingProfileKind is empty or unknown.
+func ExampleNewChargingProfile_emptyRecurrencyKind() {
+	limit, err := st.NewDecimal("32")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	period, err := st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodFields{
+		StartPeriod: st.Integer{},
+		Limit:       limit,
+	})
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	schedule, err := st.NewChargingSchedule(st.ChargingScheduleFields{
+		ChargingRateUnit:       st.ChargingRateUnitTypeA,
+		ChargingSchedulePeriod: []st.ChargingSchedulePeriod{period},
+	})
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	empty := st.RecurrencyKindType("")
+
+	_, err = st.NewChargingProfile(st.ChargingProfileFields{
+		ChargingProfileId:      st.Integer{},
+		StackLevel:             st.Integer{},
+		ChargingProfilePurpose: st.ChargingProfilePurposeTypeTxDefaultProfile,
+		ChargingProfileKind:    st.ChargingProfileKindTypeAbsolute,
+		RecurrencyKind:         &empty,
+		ChargingSchedule:       schedule,
+	})
+	fmt.Println(len(st.ValidationErrors(err)), errors.Is(err, st.ErrEmptyValue))
+	// Output:
+	// 1 true
 }
