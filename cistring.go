@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 // Compile-time interface verification.
@@ -50,7 +51,10 @@ func newCiString(
 ) (ciString, error) {
 	var errs []error
 
-	if len(input) > maxLen {
+	// The spec counts the length in characters, not bytes. The two differ
+	// only for non-ASCII input, which the printable ASCII rule rejects, but
+	// counting characters keeps the length rule correct on its own.
+	if utf8.RuneCountInString(input) > maxLen {
 		errs = append(errs, invalidValue(
 			"",
 			ciStringType,
