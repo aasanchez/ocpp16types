@@ -19,7 +19,9 @@
 //     ISO 8601 profile of the official OCPP 1.6 JSON schemas. [NewDateTime]
 //     checks the exact shape (every field has its full number of digits, a
 //     dot before the fraction). Any time zone offset is accepted (section
-//     3.15), and the value is stored in UTC.
+//     3.15), and the value is stored in UTC. Section 3.15 names no profile
+//     of ISO 8601, so the RFC 3339 profile is a package policy, and its
+//     errors say so.
 //   - [Decimal]: exact base-10 numbers for the field type "decimal", used
 //     by limit (section 7.14) and minChargingRate (section 7.13). Those
 //     two fields accept at most one fraction digit (for example 8.1);
@@ -119,7 +121,10 @@
 // ASCII allowed." Every CiString type and every String field, such as
 // SampledValue.value (section 7.43), accepts only the characters 32 to
 // 126. Any other character, including control characters and non-ASCII
-// UTF-8, returns an error that wraps [ErrInvalidValue].
+// UTF-8, returns an error that wraps [ErrInvalidValue]. Section 2.2 is in
+// chapter 2, which section 2.1 leaves out of the normative sections; the
+// package checks the rule because section 2.2 is the only definition of
+// CiString and String.
 //
 // A CiString is a "Case Insensitive String" (section 2.2), and section 7.28
 // says an IdToken "is a case insensitive string". Value and String return
@@ -186,8 +191,12 @@
 // and [ValidationErrors] to read every error that a constructor such as
 // [NewChargingProfile] joins.
 //
-// The error text ([ValidationError.Error]) never includes the rejected
-// value, only its length in bytes: the value can be an idTag (an RFID
+// The error text ([ValidationError.Error]) follows the Go convention for
+// error strings: it starts in lower case and has no final period. It drops
+// a leading "Required." or "Optional." from the rule, because the error
+// already says the value is empty or invalid. ValidationError.Rule keeps
+// the exact spec text. The error text never includes the rejected value,
+// only its length in bytes: the value can be an idTag (an RFID
 // token) or an input of any size, and the application decides whether to
 // show or log ValidationError.Value.
 //

@@ -179,6 +179,21 @@ The new names use the spelling of the spec.
   example, 20 times "é" now returns only the printable ASCII error, not also
   a length error.
 
+- **Error text.** `Error()` follows the Go convention for error strings.
+  It drops a leading "Required. " or "Optional. " and a final period from
+  the rule, and starts it in lower case unless the first word is in
+  capitals ("RFC", "SHALL"). For example, `... expressed in. (ChargingRateUnitType, ...)`
+  becomes `... the unit of measure Limit is expressed in (ChargingRateUnitType, ...)`.
+  `ValidationError.Rule` keeps the exact spec text.
+- **DateTime errors.** Section 3.15 asks for ISO 8601 and names no profile.
+  The package checks the RFC 3339 profile, which the official OCPP 1.6 JSON
+  schemas use. This is a package policy, and the errors now say so: the
+  `Rule` of every shape, range, offset and year error starts "RFC 3339
+  date-time, the ISO 8601 profile of the OCPP 1.6 JSON schemas", and its
+  `Section` is 3.15. Before, some of these errors had no section and others
+  quoted the ISO 8601 sentence. A leap second and a fraction finer than a
+  nanosecond stay package limits with no section.
+
 ### Added
 
 - `Decimal` and `NewDecimal` for the field type `decimal` (7.13, 7.14).
@@ -262,6 +277,14 @@ The new names use the spelling of the spec.
   `ChargingProfilePurposeTypeTxDefaultProfile` (7.10) now copy the spec
   text exactly. CONTRIBUTING says how to quote: exact text, and the spec's
   own quotation marks as single quotes.
+- The godoc names the rules that the spec does not state, and that the
+  package therefore does not check: `SampledValue.value` against its
+  format (7.43), the order of the periods after the first and a negative
+  duration (7.13), a negative startPeriod (7.14), startSchedule against the
+  kind of profile and validFrom later than validTo (7.8). It also says that
+  the 1..* rules come from the spec tables (the JSON schemas have no
+  `minItems`) and that section 2.2 is outside the normative sections but is
+  the only definition of CiString and String.
 - `make lint` no longer runs staticcheck a second time: golangci-lint
   already runs it. AGENTS.md and README no longer list it as a separate
   tool.

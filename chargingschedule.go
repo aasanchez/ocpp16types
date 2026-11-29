@@ -109,6 +109,15 @@ type ChargingSchedule struct {
 // OCPP 1.6 section 7.13 defines minChargingRate as a decimal and states no
 // minimum value, so a negative minChargingRate is accepted.
 //
+// Not checked, because section 7.13 states no rule for them:
+//   - The order of the periods after the first. The spec does not say that
+//     startPeriod increases, so the periods are not compared.
+//   - A negative duration. Duration is an integer with no stated minimum.
+//
+// The rule that the list has at least one period comes from the
+// cardinality 1..* in the table of section 7.13. The official OCPP 1.6
+// JSON schemas have no minItems for chargingSchedulePeriod.
+//
 // Size: section 7.13 states no maximum number of periods, so
 // NewChargingSchedule accepts a list of any length, and its time and memory
 // grow with the length of the list. The configuration key

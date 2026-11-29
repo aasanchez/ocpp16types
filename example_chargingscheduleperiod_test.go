@@ -57,7 +57,7 @@ func ExampleNewChargingSchedulePeriod_oneFractionDigit() {
 	}
 	// Output:
 	// 8.10: <nil>
-	// 8.15: limit: invalid value (4 bytes): Accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
+	// 8.15: limit: invalid value (4 bytes): accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
 }
 
 // ExampleNewChargingSchedulePeriod_wireText shows why limit should be built
@@ -97,6 +97,6 @@ func ExampleNewChargingSchedulePeriod_wireText() {
 		fmt.Printf("%s: %v\n", limit, err)
 	}
 	// Output:
-	// 8.10000000000000001: limit: invalid value (19 bytes): Accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
+	// 8.10000000000000001: limit: invalid value (19 bytes): accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
 	// 8.1: <nil>
 }

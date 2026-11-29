@@ -2,6 +2,7 @@ package ocpp16types
 
 import (
 	"errors"
+	"strings"
 	"testing"
 	"time"
 )
@@ -427,5 +428,34 @@ func requireInvalidDateTime(t *testing.T, err error) {
 
 	if found[0].Type != dateTimeType || !errors.Is(err, ErrInvalidValue) {
 		t.Fatalf("want a dateTime ErrInvalidValue, got %v", err)
+	}
+}
+
+// TestNewDateTime_ProfileErrorsCiteSection checks that every error of the
+// RFC 3339 profile names the profile as package policy and cites section
+// 3.15, the section that the profile implements.
+func TestNewDateTime_ProfileErrorsCiteSection(t *testing.T) {
+	t.Parallel()
+
+	for _, input := range []string{
+		"2024-1-01T00:00:00Z",       // shape
+		"2024-13-01T00:00:00Z",      // range
+		"2024-01-01T00:00:00+24:00", // offset
+		"0000-01-01T00:00:00+01:00", // year in UTC
+	} {
+		_, err := NewDateTime(input)
+
+		found := ValidationErrors(err)
+		if len(found) != 1 {
+			t.Fatalf("NewDateTime(%q): %d errors, want 1: %v", input, len(found), err)
+		}
+
+		if found[0].Section != dateTimeSection {
+			t.Errorf("NewDateTime(%q): Section = %q, want %q", input, found[0].Section, dateTimeSection)
+		}
+
+		if !strings.HasPrefix(found[0].Rule, dateTimeProfile+": ") {
+			t.Errorf("NewDateTime(%q): Rule = %q, want prefix %q", input, found[0].Rule, dateTimeProfile)
+		}
 	}
 }

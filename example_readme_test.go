@@ -168,7 +168,7 @@ func Example_chargingRateFraction() {
 	}
 	// Output:
 	// 8.1
-	// limit: invalid value (4 bytes): Accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
+	// limit: invalid value (4 bytes): accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
 }
 
 // Example_checkSentinelErrors mirrors the README section
