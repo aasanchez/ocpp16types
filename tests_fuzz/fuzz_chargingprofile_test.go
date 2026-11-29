@@ -43,7 +43,7 @@ func FuzzChargingProfile(f *testing.F) {
 	f.Fuzz(func(
 		t *testing.T,
 		profileID int,
-		hasTxID bool, txIDint,
+		hasTxID bool, txID int,
 		stackLevel int,
 		purpose string, kind string,
 		hasRecurr bool, recurr string,
@@ -93,7 +93,7 @@ func FuzzChargingProfile(f *testing.F) {
 		}
 
 		if hasTxID {
-			input.TransactionID = &txId
+			input.TransactionID = &txID
 		}
 
 		if hasRecurr {

@@ -1,6 +1,7 @@
 DATE := $(shell date +%Y)
 FUZZTIME ?= 5s
 FUZZPROCS ?= 4
+BENCHTIME ?= 1s
 
 ##@ Helpers
 help: ## Display this help message, listing all available targets and their descriptions.
@@ -30,6 +31,7 @@ test-all: lint test test-example test-fuzz test-race
 
 test-fuzz: ## Run fuzzers (requires Go 1.20+); uses fuzz build tag.
 	@echo "\n--- \033[1;32mRun fuzzers\033[0m ---"
+	@go vet -tags=fuzz ./tests_fuzz
 	@FUZZES=$$(go test -tags=fuzz -list Fuzz ./tests_fuzz | grep '^Fuzz'); \
 	if [ -z "$$FUZZES" ]; then \
 		echo "No fuzz tests found"; \
@@ -43,6 +45,12 @@ test-fuzz: ## Run fuzzers (requires Go 1.20+); uses fuzz build tag.
 test-race: ## Run full test suite with the race detector enabled (race tag optional).
 	@echo "\n--- \033[1;32mRun race detector\033[0m ---"
 	@go test -race -tags=race ./...
+
+test-bench: ## Run benchmarks (./tests_benchmark, bench build tag) and save results to reports/bench.txt.
+	@echo "\n--- \033[1;32mRun benchmarks\033[0m ---"
+	@mkdir -p reports
+	@go test -tags=bench -run=^$$ -bench=. -benchmem -benchtime=$(BENCHTIME) ./tests_benchmark >reports/bench.txt; \
+	status=$$?; cat reports/bench.txt; exit $$status
 
 ##@ Code Style and Static Analysis
 lint: ## Run static analysis, vetting, and linting using golangci-lint and other tools.
