@@ -58,6 +58,13 @@ type Integer struct {
 //
 // The check prevents a value of type int from wrapping around silently
 // when it is stored as int32.
+//
+// On a 32-bit platform (GOARCH=386 or arm), int has 32 bits, so every int
+// is in range and NewInteger never returns an error. A value of type int64,
+// for example from JSON or a database, can then be cut when you convert it
+// to int. Check its range before the conversion, for example with
+// math.MinInt32 and math.MaxInt32. Value returns an int32; pass it back
+// with NewInteger(int(n.Value())).
 func NewInteger(value int) (Integer, error) {
 	if value < integerMin || value > integerMax {
 		return Integer{}, invalidValue(
