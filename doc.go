@@ -7,8 +7,11 @@
 //     CiString255Type, CiString500Type). The length is a maximum, not a
 //     required length (errata 3.58 to 3.62), so an empty value is valid.
 //     Each type has an Equal method that compares values ignoring case.
-//   - DateTime: RFC 3339 timestamps; any time zone offset is accepted
-//     (section 3.15) and the value is stored in UTC
+//   - DateTime: RFC 3339 timestamps, the ISO 8601 profile of the official
+//     OCPP 1.6 JSON schemas. NewDateTime checks the exact shape (every field
+//     has its full number of digits, a dot before the fraction); any time
+//     zone offset is accepted (section 3.15) and the value is stored in
+//     UTC. NewDateTimeFromTime creates one from a time.Time.
 //   - Decimal: exact base-10 numbers for the field type "decimal", used by
 //     limit (7.14) and minChargingRate (7.13). Those two fields accept at
 //     most one digit fraction (e.g. 8.1); ChargingSchedulePeriod and
@@ -83,7 +86,9 @@
 // value can be an idTag (an RFID token) or an input of any size, and the
 // application decides whether to show or log ValidationError.Value. Two types store one
 // canonical form of the same value: DateTime stores the same point in time
-// in UTC, and Decimal stores the same number without a plus sign or
+// in UTC (a leap second, 23:59:60, becomes the next second, because
+// time.Time has no leap seconds, and fraction digits after the 9th must be
+// zeros, so no value is rounded), and Decimal stores the same number without a plus sign or
 // redundant zeros ("+08.10" becomes "8.1"). Decimal.Float64 returns an error
 // instead of a different number when the value is outside the float64
 // range.
