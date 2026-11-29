@@ -5,6 +5,11 @@ package ocpp16types
 // OCPP 1.6 Edition 2, section 2.2 (Definitions), says of both CiString and
 // String: "Only printable ASCII allowed." Printable ASCII is the range from
 // the space character (32) to the tilde character (126).
+//
+// Section 2.2 is part of chapter 2, Terminology and Conventions, which
+// section 2.1 leaves out of the normative sections. The package still
+// checks the rule, because section 2.2 is the only place that defines
+// CiString and String.
 const (
 	asciiPrintableMin = 32  // Space character
 	asciiPrintableMax = 126 // Tilde character

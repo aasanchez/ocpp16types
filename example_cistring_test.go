@@ -64,7 +64,7 @@ func ExampleNewCiString20Type_nonPrintable() {
 		return
 	}
 	// Output:
-	// invalid value (8 bytes): Only printable ASCII allowed (CiString20Type, OCPP 1.6 section 2.2)
+	// invalid value (8 bytes): only printable ASCII allowed (CiString20Type, OCPP 1.6 section 2.2)
 }
 
 func ExampleCiString20Type_Equal() {

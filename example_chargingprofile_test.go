@@ -102,6 +102,6 @@ func ExampleNewChargingProfile_zeroSchedule() {
 	})
 	fmt.Println(err)
 	// Output:
-	// chargingSchedule.chargingRateUnit: value cannot be empty: Required. The unit of measure Limit is expressed in. (ChargingRateUnitType, OCPP 1.6 section 7.13)
-	// chargingSchedule.chargingSchedulePeriod: value cannot be empty: Required. List of ChargingSchedulePeriod elements (cardinality 1..*) (ChargingSchedulePeriod, OCPP 1.6 section 7.13)
+	// chargingSchedule.chargingRateUnit: value cannot be empty: the unit of measure Limit is expressed in (ChargingRateUnitType, OCPP 1.6 section 7.13)
+	// chargingSchedule.chargingSchedulePeriod: value cannot be empty: list of ChargingSchedulePeriod elements (cardinality 1..*) (ChargingSchedulePeriod, OCPP 1.6 section 7.13)
 }

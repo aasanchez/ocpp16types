@@ -61,7 +61,7 @@ func TestValidationError_Error(t *testing.T) {
 				Section: "7.14",
 				Err:     ErrInvalidValue,
 			},
-			want: `limit: invalid value (4 bytes): Accepts at most one digit ` +
+			want: `limit: invalid value (4 bytes): accepts at most one digit ` +
 				`fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)`,
 		},
 		{
@@ -74,7 +74,7 @@ func TestValidationError_Error(t *testing.T) {
 				Section: "7.33",
 				Err:     ErrEmptyValue,
 			},
-			want: "sampledValue: value cannot be empty: Required. One or " +
+			want: "sampledValue: value cannot be empty: one or " +
 				"more measured values (SampledValue, OCPP 1.6 section 7.33)",
 		},
 		{
@@ -268,6 +268,31 @@ func assertFields(t *testing.T, err error, want []string) {
 	for i, field := range want {
 		if got[i].Field != field {
 			t.Errorf("ValidationErrors[%d].Field = %q, want %q", i, got[i].Field, field)
+		}
+	}
+}
+
+func TestErrorRule(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		rule string
+		want string
+	}{
+		{"", ""},
+		{"Required. The unit of measure Limit is expressed in.", "the unit of measure Limit is expressed in"},
+		{"Optional. Raw or signed data.", "raw or signed data"},
+		{"Only printable ASCII allowed", "only printable ASCII allowed"},
+		{"A value", "a value"},
+		{"RFC 3339 date-time", "RFC 3339 date-time"},
+		{"SHALL be 0.", "SHALL be 0"},
+		{"x", "x"},
+		{"already lower case", "already lower case"},
+	}
+
+	for _, tc := range cases {
+		if got := errorRule(tc.rule); got != tc.want {
+			t.Errorf("errorRule(%q) = %q, want %q", tc.rule, got, tc.want)
 		}
 	}
 }

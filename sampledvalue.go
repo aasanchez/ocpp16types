@@ -214,6 +214,11 @@ func (s SampledValue) String() string {
 //     [Location] (7.30) and Unit (7.45). A field that points to an empty
 //     string wraps [ErrEmptyValue].
 //
+// Not checked: section 7.43 says value is "a 'Raw' (decimal) number or
+// 'SignedData'", but its field type is String, and the spec states no
+// syntax for either form. So NewSampledValue does not check Value against
+// Format: any printable ASCII text is accepted.
+//
 // Size: Value is a String, and the spec states no maximum length for it
 // (sections 2.2 and 7.43), so NewSampledValue accepts a Value of any
 // length. Limit the size of untrusted input before you call

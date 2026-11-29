@@ -16,6 +16,13 @@ const (
 	// dateTimeRule and dateTimeSection are the rule on dateTime values.
 	dateTimeRule    = "Implementations MUST use ISO 8601 date time notation"
 	dateTimeSection = "3.15"
+	// dateTimeProfile starts the rule of every check of the RFC 3339
+	// profile. Section 3.15 asks for ISO 8601; the package checks the RFC
+	// 3339 profile of ISO 8601, which the official OCPP 1.6 JSON schemas
+	// use (format "date-time"). This is a package policy, so the rule names
+	// the profile and the section it implements.
+	dateTimeProfile = "RFC 3339 date-time, the ISO 8601 profile of the " +
+		"OCPP 1.6 JSON schemas"
 	// minDateTimeYear and maxDateTimeYear are the years that an RFC 3339
 	// timestamp can hold: the full-date has a four-digit year.
 	minDateTimeYear = 0
@@ -107,6 +114,14 @@ type DateTime struct {
 //     "2016-12-31T23:59:60Z"). ISO 8601 and RFC 3339 allow it, but
 //     time.Time cannot hold it. This is a package limit, not a spec rule:
 //     the error has no spec section.
+//
+// Section 3.15 asks for ISO 8601 but names no profile of it. Checking the
+// RFC 3339 profile is a package policy, taken from the official OCPP 1.6
+// JSON schemas. So the Rule of a shape, range, offset or year error starts
+// "RFC 3339 date-time, the ISO 8601 profile of the OCPP 1.6 JSON schemas"
+// and its Section is 3.15, the section that the profile implements. A
+// fraction finer than a nanosecond is also a package limit with no spec
+// section.
 func NewDateTime(value string) (DateTime, error) {
 	if value == "" {
 		return DateTime{}, emptyValue(
@@ -128,8 +143,7 @@ func NewDateTime(value string) (DateTime, error) {
 			"",
 			dateTimeType,
 			value,
-			dateTimeRule+" (RFC 3339): a date or time field is out of "+
-				"range",
+			dateTimeProfile+": a date or time field is out of range",
 			dateTimeSection,
 		)
 	}
@@ -146,13 +160,14 @@ func newDateTimeUTC(input string, utc time.Time) (DateTime, error) {
 			dateTimeType,
 			input,
 			fmt.Sprintf(
-				"RFC 3339 has a four-digit year: the year in UTC must be "+
+				"%s: the year has four digits, so the year in UTC must be "+
 					"%04d to %04d (got %d)",
+				dateTimeProfile,
 				minDateTimeYear,
 				maxDateTimeYear,
 				year,
 			),
-			"",
+			dateTimeSection,
 		)
 	}
 
@@ -177,7 +192,7 @@ func splitDateTime(input string) (dateTimeParts, error) {
 			"",
 			dateTimeType,
 			input,
-			dateTimeRule+" (RFC 3339): the shape must be "+
+			dateTimeProfile+": the shape must be "+
 				"YYYY-MM-DDThh:mm:ss[.fraction] then Z or +hh:mm or -hh:mm",
 			dateTimeSection,
 		)
@@ -301,8 +316,9 @@ func validateOffset(input string) error {
 			"",
 			dateTimeType,
 			input,
-			"RFC 3339 time zone offset must be -23:59 to +23:59",
-			"",
+			dateTimeProfile+": the time zone offset must be -23:59 to "+
+				"+23:59",
+			dateTimeSection,
 		)
 	}
 

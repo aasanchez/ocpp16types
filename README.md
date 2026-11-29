@@ -21,7 +21,7 @@ go get github.com/aasanchez/ocpp16types
 
 ## Design Principles
 
-- **Printable ASCII strings (section 2.2).** The spec defines both `CiString` and `String` as "Only printable ASCII allowed". Every CiString type and every `String` field (`SampledValue.value`) rejects any character outside 32–126, including control characters and non-ASCII UTF-8.
+- **Printable ASCII strings (section 2.2).** The spec defines both `CiString` and `String` as "Only printable ASCII allowed". Every CiString type and every `String` field (`SampledValue.value`) rejects any character outside 32–126, including control characters and non-ASCII UTF-8. Section 2.2 is in chapter 2, which section 2.1 leaves out of the normative sections; the package checks the rule because section 2.2 is the only definition of `CiString` and `String`.
 - **Case-insensitive comparison (sections 2.2 and 7.28).** A `CiString` is a "Case Insensitive String" and an `IdToken` "is a case insensitive string". Every CiString type and `IdToken` has an `Equal` method that ignores the case of the letters A–Z and a–z. `Value()` and `String()` keep the case as received. Use `Equal`, not `==`, to compare values: `==` is case-sensitive.
 - **Validation at construction time.** Every type is validated through a `New*` constructor. A nil error means the value passed every rule of its chapter 7 section that the package checks. Rules that the spec states for a message (chapter 6), such as `connectorId` >= 0, are checked by the message library, not here. A constructor returns an error only when the spec gives it a rule to check: `NewIdToken` (7.28) and `NewKeyValue` (7.29) take values that are already checked and add no rule of their own, so they return no error.
 - **One error layout in the godoc.** The godoc of every `New*` and `Parse*` function that returns an error has a sentence that starts "It returns", followed by a list of the rules it checks, each with its spec section and the sentinel error (`ErrInvalidValue` or `ErrEmptyValue`). Notes, such as the canonical form or the size of the input, follow the list.
@@ -51,7 +51,7 @@ go get github.com/aasanchez/ocpp16types
 | `CiString50Type` | 7.17 | Case-insensitive string; compare with `Equal` | Printable ASCII, max 50 chars, can be empty |
 | `CiString255Type` | 7.18 | Case-insensitive string; compare with `Equal` | Printable ASCII, max 255 chars, can be empty |
 | `CiString500Type` | 7.19 | Case-insensitive string; compare with `Equal` | Printable ASCII, max 500 chars, can be empty |
-| `DateTime` | 3.14, 3.15 | RFC 3339 timestamp; from a `time.Time` use `NewDateTime(t.UTC().Format(time.RFC3339Nano))`; without `UTC()`, an offset with seconds (old local mean times) is cut to minutes and the point in time moves. A year after 9999 in UTC is rejected | Exact shape `YYYY-MM-DDThh:mm:ss[.fraction]` then `Z` or `±hh:mm`, every field with its full digits, dot before the fraction. `t` and `z` can be lower case (RFC 3339 section 5.6). Any time zone offset (3.15); stored and printed in UTC. A leap second (`23:59:60`) is rejected: `time.Time` cannot hold it (package limit, not a spec rule). Fraction digits after the 9th must be `0` |
+| `DateTime` | 3.14, 3.15 | RFC 3339 timestamp, the ISO 8601 profile of the official JSON schemas (package policy: section 3.15 names no profile); from a `time.Time` use `NewDateTime(t.UTC().Format(time.RFC3339Nano))`; without `UTC()`, an offset with seconds (old local mean times) is cut to minutes and the point in time moves. A year after 9999 in UTC is rejected | Exact shape `YYYY-MM-DDThh:mm:ss[.fraction]` then `Z` or `±hh:mm`, every field with its full digits, dot before the fraction. `t` and `z` can be lower case (RFC 3339 section 5.6). Any time zone offset (3.15); stored and printed in UTC. A leap second (`23:59:60`) is rejected: `time.Time` cannot hold it (package limit, not a spec rule). Fraction digits after the 9th must be `0` |
 | `Decimal` | 7.13, 7.14 (field type) | Exact base-10 number for the field type `decimal` (`limit`, `minChargingRate`) | Decimal notation, no NaN or infinity; no precision rule of its own. `Float64` returns an error when the value is outside the float64 range |
 | `Integer` | 7.8, 7.13, 7.14 (field type) | OCPP `integer`, signed 32-bit (`int32`) | -2147483648 to 2147483647. Field rules such as `stackLevel` >= 0 (7.8) are checked on the field. |
 
@@ -257,7 +257,7 @@ _, err = types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodFields{
     Limit:       limit,
 })
 fmt.Println(err)
-// limit: invalid value (4 bytes): Accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
+// limit: invalid value (4 bytes): accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
 ```
 
 Build the `Decimal` from the wire text with `NewDecimal`. It keeps every digit that was sent, so the rule is checked exactly. The package has no constructor from `float64`: converting the text `8.10000000000000001` to a `float64` gives 8.1, which would pass the rule.
@@ -272,7 +272,7 @@ Every constructor returns its validation failures as `*ValidationError`. Each on
 | `Type` | OCPP type of the field | `decimal` |
 | `Value` | Rejected value as text, exactly as received. Not part of the error text (see below). | `8.15` |
 | `Rule` | Rule that the value breaks, in the spec wording where the spec states it | `Accepts at most one digit fraction (e.g. 8.1)` |
-| `Section` | Section of OCPP 1.6 Edition 2 that states the rule. Empty when the rule comes from another source, such as RFC 3339. | `7.14` |
+| `Section` | Section of OCPP 1.6 Edition 2 that states the rule. Empty for a package limit, such as a leap second, which `time.Time` cannot hold. | `7.14` |
 | `Err` | `ErrEmptyValue` or `ErrInvalidValue` (see the rule below) | `ErrInvalidValue` |
 
 One rule decides which sentinel error wraps the failure:
@@ -301,7 +301,7 @@ if errors.Is(err, types.ErrInvalidValue) {
 }
 ```
 
-The error text (`err.Error()`) never includes the rejected value. It gives the length of the value in bytes, the rule and the section, for example `idTag: invalid value (23 bytes): a case insensitive string with a maximum length of 20 characters (CiString20Type, OCPP 1.6 section 7.15)`. The value can be an idTag, which is an RFID token, or an input of any size, so the package keeps it out of your logs by default. Read `validationErr.Value` only where your application decides it is safe to show or log it.
+The error text (`err.Error()`) never includes the rejected value. It gives the length of the value in bytes, the rule and the section, for example `idTag: invalid value (23 bytes): a case insensitive string with a maximum length of 20 characters (CiString20Type, OCPP 1.6 section 7.15)`. The rule follows the Go convention for error strings: the error text leaves out a leading `Required.` or `Optional.` and the final period of the spec sentence, and starts in lower case, so `Accepts at most one digit fraction (e.g. 8.1)` prints as `accepts at most one digit fraction (e.g. 8.1)`. `validationErr.Rule` keeps the exact spec text. The value can be an idTag, which is an RFID token, or an input of any size, so the package keeps it out of your logs by default. Read `validationErr.Value` only where your application decides it is safe to show or log it.
 
 A constructor that checks many rules, such as `NewChargingProfile`, joins one error for each rule that fails. `types.ValidationErrors(err)` returns all of them, in order.
 

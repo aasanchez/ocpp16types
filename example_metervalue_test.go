@@ -38,7 +38,7 @@ func ExampleNewSampledValue_notPrintableASCII() {
 	_, err := st.NewSampledValue(st.SampledValueFields{Value: "21 °C"})
 	fmt.Println(err)
 	// Output:
-	// value: invalid value (6 bytes): Only printable ASCII allowed (String, OCPP 1.6 section 2.2)
+	// value: invalid value (6 bytes): only printable ASCII allowed (String, OCPP 1.6 section 2.2)
 }
 
 // ExampleNewMeterValue builds a MeterValue from SampledValue values that
@@ -74,5 +74,5 @@ func ExampleNewMeterValue() {
 	fmt.Println(err)
 	// Output:
 	// MeterValue{timestamp: 2025-01-02T15:00:00Z, sampledValue: [1 item]}
-	// sampledValue: value cannot be empty: Required. One or more measured values (cardinality 1..*) (SampledValue, OCPP 1.6 section 7.33)
+	// sampledValue: value cannot be empty: one or more measured values (cardinality 1..*) (SampledValue, OCPP 1.6 section 7.33)
 }

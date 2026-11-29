@@ -67,11 +67,13 @@ type ValidationError struct {
 	// safe to show or log it.
 	Value string
 	// Rule is the rule that the value breaks. Where the spec states the
-	// rule, Rule uses the spec wording.
+	// rule, Rule is the exact spec text, with its capital letters and final
+	// period. Error prints a shorter form (see [ValidationError.Error]).
 	Rule string
 	// Section is the section of OCPP 1.6 Edition 2 that states the rule,
-	// for example "7.14". It is empty when the rule comes from another
-	// source, such as RFC 3339; Rule then names that source.
+	// for example "7.14". It is empty for a package limit that no section
+	// states, such as a leap second, which time.Time cannot hold; Rule then
+	// says "package limit" or names the limit.
 	Section string
 	// Err is [ErrInvalidValue] or [ErrEmptyValue].
 	Err error
@@ -80,6 +82,12 @@ type ValidationError struct {
 // Error returns the error in the form
 // "field: invalid value (N bytes): rule (Type, OCPP 1.6 section N)". It
 // leaves out the parts that are empty.
+//
+// The rule follows the Go convention for error strings: Error drops a
+// leading "Required. " or "Optional. " and a final period from Rule, and
+// writes its first letter in lower case. For example, the Rule "Required.
+// The unit of measure Limit is expressed in." prints as "the unit of
+// measure Limit is expressed in". Rule keeps the exact spec text.
 //
 // Error never includes the rejected value, only its length in bytes. The
 // value can be an idTag (an RFID token, section 7.28) or an input of any
@@ -103,9 +111,9 @@ func (e *ValidationError) Error() string {
 		text.WriteString(")")
 	}
 
-	if e.Rule != "" {
+	if rule := errorRule(e.Rule); rule != "" {
 		text.WriteString(": ")
-		text.WriteString(e.Rule)
+		text.WriteString(rule)
 	}
 
 	switch {
@@ -118,6 +126,34 @@ func (e *ValidationError) Error() string {
 	}
 
 	return text.String()
+}
+
+// errorRule returns rule in the form of a Go error string, for Error. It
+// drops a leading "Required. " or "Optional. " (the cardinality, which the
+// error already states), drops a final period and writes the first letter
+// in lower case, unless the first word is an acronym or a keyword in
+// capitals such as "RFC" or "SHALL". Rule keeps the exact spec text.
+func errorRule(rule string) string {
+	for _, prefix := range []string{"Required. ", "Optional. "} {
+		rule = strings.TrimPrefix(rule, prefix)
+	}
+
+	rule = strings.TrimSuffix(rule, ".")
+
+	word, _, _ := strings.Cut(rule, " ")
+	if word == "" || isCapitalWord(word) {
+		return rule
+	}
+
+	return strings.ToLower(rule[:1]) + rule[1:]
+}
+
+// isCapitalWord reports whether word has two or more letters and its second
+// byte is an upper case ASCII letter, as in "RFC", "ISO" or "SHALL".
+func isCapitalWord(word string) bool {
+	const minLength = 2
+
+	return len(word) >= minLength && word[1] >= 'A' && word[1] <= 'Z'
 }
 
 // byteCount returns n as "1 byte" or "N bytes".

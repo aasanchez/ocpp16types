@@ -114,7 +114,9 @@ func (m MeterValue) String() string {
 // It returns a [*ValidationError] for the field "sampledValue" that wraps
 // [ErrEmptyValue] if:
 //   - [SampledValue] is empty, because its cardinality is 1..*
-//     (section 7.33).
+//     (section 7.33). The rule comes from the cardinality in the table
+//     of section 7.33; the official OCPP 1.6 JSON schemas have no minItems
+//     for sampledValue.
 //
 // Size: section 7.33 states no maximum number of sampled values, so
 // NewMeterValue accepts a list of any length. Limit the size of untrusted

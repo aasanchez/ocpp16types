@@ -124,6 +124,12 @@ type ChargingProfile struct {
 //     recurrencyKind is set to: Recurring." The errata text names
 //     recurrencyKind; the intended field is chargingProfileKind.
 //
+// Not checked, because section 7.8 states no rule for them:
+//   - startSchedule (section 7.13) against ChargingProfileKind. The
+//     descriptions of Absolute and Recurring suggest a start point, but
+//     the spec does not require startSchedule for them.
+//   - ValidFrom later than ValidTo. The spec does not order them.
+//
 // Size: NewChargingProfile accepts a schedule with any number of periods.
 // Limit the size of untrusted input before you build it; see
 // NewChargingSchedule.
