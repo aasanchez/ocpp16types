@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"strings"
 
-	st "github.com/aasanchez/ocpp16types"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 func ExampleNewDecimal() {
-	limit, err := st.NewDecimal("8.10")
+	limit, err := types.NewDecimal("8.10")
 	if err != nil {
 		fmt.Println(err)
 
@@ -24,7 +24,7 @@ func ExampleNewDecimal() {
 }
 
 func ExampleNewDecimal_invalid() {
-	_, err := st.NewDecimal("1e3")
+	_, err := types.NewDecimal("1e3")
 	if err != nil {
 		fmt.Println(err)
 
@@ -35,7 +35,7 @@ func ExampleNewDecimal_invalid() {
 }
 
 func ExampleDecimal_Float64() {
-	limit, err := st.NewDecimal("16.5")
+	limit, err := types.NewDecimal("16.5")
 	if err != nil {
 		fmt.Println(err)
 
@@ -45,7 +45,7 @@ func ExampleDecimal_Float64() {
 	value, err := limit.Float64()
 	fmt.Println(value, err)
 
-	huge, err := st.NewDecimal("1" + strings.Repeat("0", 400))
+	huge, err := types.NewDecimal("1" + strings.Repeat("0", 400))
 	if err != nil {
 		fmt.Println(err)
 
@@ -53,7 +53,7 @@ func ExampleDecimal_Float64() {
 	}
 
 	_, err = huge.Float64()
-	fmt.Println(errors.Is(err, st.ErrInvalidValue))
+	fmt.Println(errors.Is(err, types.ErrInvalidValue))
 	// Output:
 	// 16.5 <nil>
 	// true

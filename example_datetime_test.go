@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	st "github.com/aasanchez/ocpp16types"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 // ExampleNewDateTime_fromTime builds a DateTime from a time.Time, such as
@@ -14,7 +14,7 @@ func ExampleNewDateTime_fromTime() {
 	paris := time.FixedZone("CET", 60*60)
 	t := time.Date(2024, time.January, 15, 11, 30, 0, 500_000_000, paris)
 
-	dateTime, err := st.NewDateTime(t.UTC().Format(time.RFC3339Nano))
+	dateTime, err := types.NewDateTime(t.UTC().Format(time.RFC3339Nano))
 	if err != nil {
 		fmt.Println(err)
 
@@ -29,7 +29,7 @@ func ExampleNewDateTime_fromTime() {
 }
 
 func ExampleNewDateTime() {
-	dateTime, err := st.NewDateTime("2024-01-15T10:30:00Z")
+	dateTime, err := types.NewDateTime("2024-01-15T10:30:00Z")
 	if err != nil {
 		fmt.Println(err)
 
@@ -44,7 +44,7 @@ func ExampleNewDateTime() {
 // ExampleNewDateTime_offset shows that a time zone offset is accepted
 // (OCPP 1.6 section 3.15) and the value is stored in UTC.
 func ExampleNewDateTime_offset() {
-	dateTime, err := st.NewDateTime("2024-01-15T15:30:00+05:00")
+	dateTime, err := types.NewDateTime("2024-01-15T15:30:00+05:00")
 	if err != nil {
 		fmt.Println(err)
 
@@ -60,9 +60,9 @@ func ExampleNewDateTime_offset() {
 // date-time. The error names the rule and section 3.15, and gives the
 // length of the input, not the input.
 func ExampleNewDateTime_invalid() {
-	_, err := st.NewDateTime("not-a-date")
+	_, err := types.NewDateTime("not-a-date")
 	fmt.Println(err)
-	fmt.Println(errors.Is(err, st.ErrInvalidValue))
+	fmt.Println(errors.Is(err, types.ErrInvalidValue))
 	// Output:
 	// invalid value (10 bytes): RFC 3339 date-time, the ISO 8601 profile of the OCPP 1.6 JSON schemas: the shape must be YYYY-MM-DDThh:mm:ss[.fraction] then Z or +hh:mm or -hh:mm (dateTime, OCPP 1.6 section 3.15)
 	// true
@@ -71,7 +71,7 @@ func ExampleNewDateTime_invalid() {
 // ExampleNewDateTime_strict shows that NewDateTime checks the exact
 // RFC 3339 shape: every field has its full number of digits.
 func ExampleNewDateTime_strict() {
-	_, err := st.NewDateTime("2024-01-15T1:30:00Z")
+	_, err := types.NewDateTime("2024-01-15T1:30:00Z")
 	fmt.Println(err != nil)
 	// Output:
 	// true
@@ -80,7 +80,7 @@ func ExampleNewDateTime_strict() {
 // ExampleNewDateTime_lowerCase shows that the letters t and z can be lower
 // case, as RFC 3339 section 5.6 allows. String writes them in upper case.
 func ExampleNewDateTime_lowerCase() {
-	dateTime, err := st.NewDateTime("2024-01-15t10:30:00z")
+	dateTime, err := types.NewDateTime("2024-01-15t10:30:00z")
 	fmt.Println(dateTime, err)
 	// Output:
 	// 2024-01-15T10:30:00Z <nil>
@@ -89,8 +89,8 @@ func ExampleNewDateTime_lowerCase() {
 // ExampleNewDateTime_leapSecond shows that a leap second is rejected:
 // time.Time cannot hold second 60, so this is a package limit.
 func ExampleNewDateTime_leapSecond() {
-	_, err := st.NewDateTime("2016-12-31T23:59:60Z")
-	fmt.Println(errors.Is(err, st.ErrInvalidValue))
+	_, err := types.NewDateTime("2016-12-31T23:59:60Z")
+	fmt.Println(errors.Is(err, types.ErrInvalidValue))
 	// Output:
 	// true
 }
@@ -104,9 +104,9 @@ func ExampleNewDateTime_rangeOrPackageLimit() {
 		"2016-12-31T23:59:60Z",      // a leap second: package limit
 		"2016-12-31T23:59:60+01:00", // 22:59:60 UTC: out of range
 	} {
-		_, err := st.NewDateTime(input)
+		_, err := types.NewDateTime(input)
 
-		verr, ok := errors.AsType[*st.ValidationError](err)
+		verr, ok := errors.AsType[*types.ValidationError](err)
 		if !ok {
 			continue
 		}

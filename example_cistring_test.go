@@ -3,14 +3,14 @@ package ocpp16types_test
 import (
 	"fmt"
 
-	st "github.com/aasanchez/ocpp16types"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 // ExampleNewCiString20Type builds an idTag of the maximum length: the 20
 // hexadecimal characters of a 10-byte RFID card UID. idTag is an IdToken,
 // whose field type is CiString20Type (section 7.28).
 func ExampleNewCiString20Type() {
-	cistr, err := st.NewCiString20Type("04E91A2B3C4D5E6F7A8B")
+	cistr, err := types.NewCiString20Type("04E91A2B3C4D5E6F7A8B")
 	if err != nil {
 		fmt.Println(err)
 
@@ -26,7 +26,7 @@ func ExampleNewCiString20Type() {
 // too long for a CiString20Type. The error text gives the length, not the
 // value, because an idTag is an RFID token.
 func ExampleNewCiString20Type_invalid() {
-	_, err := st.NewCiString20Type("04E91A2B3C4D5E6F7A8B9")
+	_, err := types.NewCiString20Type("04E91A2B3C4D5E6F7A8B9")
 	if err != nil {
 		fmt.Println(err)
 
@@ -39,7 +39,7 @@ func ExampleNewCiString20Type_invalid() {
 func ExampleNewCiString20Type_empty() {
 	// The length is a maximum, not a required length (errata 3.58), so an
 	// empty CiString20Type is valid.
-	cistr, err := st.NewCiString20Type("")
+	cistr, err := types.NewCiString20Type("")
 	if err != nil {
 		fmt.Println(err)
 
@@ -53,7 +53,7 @@ func ExampleNewCiString20Type_empty() {
 
 func ExampleNewCiString20Type_nonPrintable() {
 	// Section 2.2: "Only printable ASCII allowed".
-	_, err := st.NewCiString20Type("RFID\tTAG")
+	_, err := types.NewCiString20Type("RFID\tTAG")
 	if err != nil {
 		fmt.Println(err)
 
@@ -66,14 +66,14 @@ func ExampleNewCiString20Type_nonPrintable() {
 func ExampleCiString20Type_Equal() {
 	// Section 2.2 defines CiString as "Case Insensitive String", so Equal
 	// ignores the case of the letters. Value keeps the case as received.
-	upper, err := st.NewCiString20Type("RFID-ABC123")
+	upper, err := types.NewCiString20Type("RFID-ABC123")
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	lower, err := st.NewCiString20Type("rfid-abc123")
+	lower, err := types.NewCiString20Type("rfid-abc123")
 	if err != nil {
 		fmt.Println(err)
 

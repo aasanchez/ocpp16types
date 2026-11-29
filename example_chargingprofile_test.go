@@ -4,21 +4,21 @@ import (
 	"errors"
 	"fmt"
 
-	st "github.com/aasanchez/ocpp16types"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 // ExampleNewChargingProfile reuses one validated ChargingSchedule in two
 // profiles. The schedule is not built again.
 func ExampleNewChargingProfile() {
-	limit, err := st.NewDecimal("11000")
+	limit, err := types.NewDecimal("11000")
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	period, err := st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodFields{
-		StartPeriod: st.Integer{}, // the first period starts at 0 (7.13)
+	period, err := types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodFields{
+		StartPeriod: types.Integer{}, // the first period starts at 0 (7.13)
 		Limit:       limit,
 	})
 	if err != nil {
@@ -27,9 +27,9 @@ func ExampleNewChargingProfile() {
 		return
 	}
 
-	schedule, err := st.NewChargingSchedule(st.ChargingScheduleFields{
-		ChargingRateUnit:       st.ChargingRateUnitTypeW,
-		ChargingSchedulePeriod: []st.ChargingSchedulePeriod{period},
+	schedule, err := types.NewChargingSchedule(types.ChargingScheduleFields{
+		ChargingRateUnit:       types.ChargingRateUnitTypeW,
+		ChargingSchedulePeriod: []types.ChargingSchedulePeriod{period},
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -38,18 +38,18 @@ func ExampleNewChargingProfile() {
 	}
 
 	for _, id := range []int{1, 2} {
-		profileId, err := st.NewInteger(id)
+		profileId, err := types.NewInteger(id)
 		if err != nil {
 			fmt.Println(err)
 
 			return
 		}
 
-		profile, err := st.NewChargingProfile(st.ChargingProfileFields{
+		profile, err := types.NewChargingProfile(types.ChargingProfileFields{
 			ChargingProfileId:      profileId,
-			StackLevel:             st.Integer{},
-			ChargingProfilePurpose: st.ChargingProfilePurposeTypeTxDefaultProfile,
-			ChargingProfileKind:    st.ChargingProfileKindTypeRelative,
+			StackLevel:             types.Integer{},
+			ChargingProfilePurpose: types.ChargingProfilePurposeTypeTxDefaultProfile,
+			ChargingProfileKind:    types.ChargingProfileKindTypeRelative,
 			ChargingSchedule:       schedule,
 		})
 		if err != nil {
@@ -69,15 +69,15 @@ func ExampleNewChargingProfile() {
 // of section 7.8 (errata 3.56): recurrencyKind SHALL only be used when
 // chargingProfileKind is Recurring.
 func ExampleNewChargingProfile_recurrencyKindOnlyWithRecurring() {
-	limit, err := st.NewDecimal("32")
+	limit, err := types.NewDecimal("32")
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	period, err := st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodFields{
-		StartPeriod: st.Integer{}, // the first period starts at 0 (7.13)
+	period, err := types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodFields{
+		StartPeriod: types.Integer{}, // the first period starts at 0 (7.13)
 		Limit:       limit,
 	})
 	if err != nil {
@@ -86,9 +86,9 @@ func ExampleNewChargingProfile_recurrencyKindOnlyWithRecurring() {
 		return
 	}
 
-	schedule, err := st.NewChargingSchedule(st.ChargingScheduleFields{
-		ChargingRateUnit:       st.ChargingRateUnitTypeA,
-		ChargingSchedulePeriod: []st.ChargingSchedulePeriod{period},
+	schedule, err := types.NewChargingSchedule(types.ChargingScheduleFields{
+		ChargingRateUnit:       types.ChargingRateUnitTypeA,
+		ChargingSchedulePeriod: []types.ChargingSchedulePeriod{period},
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -96,13 +96,13 @@ func ExampleNewChargingProfile_recurrencyKindOnlyWithRecurring() {
 		return
 	}
 
-	recurrency := st.RecurrencyKindTypeDaily
+	recurrency := types.RecurrencyKindTypeDaily
 
-	_, err = st.NewChargingProfile(st.ChargingProfileFields{
-		ChargingProfileId:      st.Integer{},
-		StackLevel:             st.Integer{},
-		ChargingProfilePurpose: st.ChargingProfilePurposeTypeTxDefaultProfile,
-		ChargingProfileKind:    st.ChargingProfileKindTypeAbsolute,
+	_, err = types.NewChargingProfile(types.ChargingProfileFields{
+		ChargingProfileId:      types.Integer{},
+		StackLevel:             types.Integer{},
+		ChargingProfilePurpose: types.ChargingProfilePurposeTypeTxDefaultProfile,
+		ChargingProfileKind:    types.ChargingProfileKindTypeAbsolute,
 		RecurrencyKind:         &recurrency,
 		ChargingSchedule:       schedule,
 	})
@@ -114,12 +114,12 @@ func ExampleNewChargingProfile_recurrencyKindOnlyWithRecurring() {
 // ExampleNewChargingProfile_zeroSchedule shows that a ChargingSchedule that
 // no constructor built is rejected: its required fields are empty.
 func ExampleNewChargingProfile_zeroSchedule() {
-	_, err := st.NewChargingProfile(st.ChargingProfileFields{
-		ChargingProfileId:      st.Integer{},
-		StackLevel:             st.Integer{},
-		ChargingProfilePurpose: st.ChargingProfilePurposeTypeTxDefaultProfile,
-		ChargingProfileKind:    st.ChargingProfileKindTypeRelative,
-		ChargingSchedule:       st.ChargingSchedule{},
+	_, err := types.NewChargingProfile(types.ChargingProfileFields{
+		ChargingProfileId:      types.Integer{},
+		StackLevel:             types.Integer{},
+		ChargingProfilePurpose: types.ChargingProfilePurposeTypeTxDefaultProfile,
+		ChargingProfileKind:    types.ChargingProfileKindTypeRelative,
+		ChargingSchedule:       types.ChargingSchedule{},
 	})
 	fmt.Println(err)
 	// Output:
@@ -134,15 +134,15 @@ func ExampleNewChargingProfile_zeroSchedule() {
 // rules that link fields do not run when ChargingProfilePurpose or
 // ChargingProfileKind is empty or unknown.
 func ExampleNewChargingProfile_emptyRecurrencyKind() {
-	limit, err := st.NewDecimal("32")
+	limit, err := types.NewDecimal("32")
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	period, err := st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodFields{
-		StartPeriod: st.Integer{},
+	period, err := types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodFields{
+		StartPeriod: types.Integer{},
 		Limit:       limit,
 	})
 	if err != nil {
@@ -151,9 +151,9 @@ func ExampleNewChargingProfile_emptyRecurrencyKind() {
 		return
 	}
 
-	schedule, err := st.NewChargingSchedule(st.ChargingScheduleFields{
-		ChargingRateUnit:       st.ChargingRateUnitTypeA,
-		ChargingSchedulePeriod: []st.ChargingSchedulePeriod{period},
+	schedule, err := types.NewChargingSchedule(types.ChargingScheduleFields{
+		ChargingRateUnit:       types.ChargingRateUnitTypeA,
+		ChargingSchedulePeriod: []types.ChargingSchedulePeriod{period},
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -161,17 +161,17 @@ func ExampleNewChargingProfile_emptyRecurrencyKind() {
 		return
 	}
 
-	empty := st.RecurrencyKindType("")
+	empty := types.RecurrencyKindType("")
 
-	_, err = st.NewChargingProfile(st.ChargingProfileFields{
-		ChargingProfileId:      st.Integer{},
-		StackLevel:             st.Integer{},
-		ChargingProfilePurpose: st.ChargingProfilePurposeTypeTxDefaultProfile,
-		ChargingProfileKind:    st.ChargingProfileKindTypeAbsolute,
+	_, err = types.NewChargingProfile(types.ChargingProfileFields{
+		ChargingProfileId:      types.Integer{},
+		StackLevel:             types.Integer{},
+		ChargingProfilePurpose: types.ChargingProfilePurposeTypeTxDefaultProfile,
+		ChargingProfileKind:    types.ChargingProfileKindTypeAbsolute,
 		RecurrencyKind:         &empty,
 		ChargingSchedule:       schedule,
 	})
-	fmt.Println(len(st.ValidationErrors(err)), errors.Is(err, st.ErrEmptyValue))
+	fmt.Println(len(types.ValidationErrors(err)), errors.Is(err, types.ErrEmptyValue))
 	// Output:
 	// 1 true
 }

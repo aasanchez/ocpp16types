@@ -4,26 +4,26 @@ import (
 	"fmt"
 	"strconv"
 
-	st "github.com/aasanchez/ocpp16types"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 func ExampleNewChargingSchedulePeriod() {
-	limit, err := st.NewDecimal("16.5")
+	limit, err := types.NewDecimal("16.5")
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	phases, err := st.NewInteger(3)
+	phases, err := types.NewInteger(3)
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	period, err := st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodFields{
-		StartPeriod:  st.Integer{},
+	period, err := types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodFields{
+		StartPeriod:  types.Integer{},
 		Limit:        limit,
 		NumberPhases: &phases,
 	})
@@ -42,15 +42,15 @@ func ExampleNewChargingSchedulePeriod() {
 // section 7.14: limit "Accepts at most one digit fraction (e.g. 8.1)".
 func ExampleNewChargingSchedulePeriod_oneFractionDigit() {
 	for _, text := range []string{"8.10", "8.15"} {
-		limit, err := st.NewDecimal(text)
+		limit, err := types.NewDecimal(text)
 		if err != nil {
 			fmt.Println(err)
 
 			return
 		}
 
-		_, err = st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodFields{
-			StartPeriod: st.Integer{},
+		_, err = types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodFields{
+			StartPeriod: types.Integer{},
 			Limit:       limit,
 		})
 		fmt.Printf("%s: %v\n", text, err)
@@ -68,7 +68,7 @@ func ExampleNewChargingSchedulePeriod_oneFractionDigit() {
 func ExampleNewChargingSchedulePeriod_wireText() {
 	const wireText = "8.10000000000000001"
 
-	exact, err := st.NewDecimal(wireText)
+	exact, err := types.NewDecimal(wireText)
 	if err != nil {
 		fmt.Println(err)
 
@@ -82,16 +82,16 @@ func ExampleNewChargingSchedulePeriod_wireText() {
 		return
 	}
 
-	rounded, err := st.NewDecimal(strconv.FormatFloat(parsed, 'f', -1, 64))
+	rounded, err := types.NewDecimal(strconv.FormatFloat(parsed, 'f', -1, 64))
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	for _, limit := range []st.Decimal{exact, rounded} {
-		_, err = st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodFields{
-			StartPeriod: st.Integer{},
+	for _, limit := range []types.Decimal{exact, rounded} {
+		_, err = types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodFields{
+			StartPeriod: types.Integer{},
 			Limit:       limit,
 		})
 		fmt.Printf("%s: %v\n", limit, err)

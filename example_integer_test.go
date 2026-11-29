@@ -3,13 +3,13 @@ package ocpp16types_test
 import (
 	"fmt"
 
-	st "github.com/aasanchez/ocpp16types"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 // ExampleNewInteger builds the duration of a one-hour charging schedule, in
 // seconds (section 7.13).
 func ExampleNewInteger() {
-	num, err := st.NewInteger(3600)
+	num, err := types.NewInteger(3600)
 	if err != nil {
 		fmt.Println(err)
 
@@ -26,7 +26,7 @@ func ExampleNewInteger() {
 // can hold a negative value. Fields with a stated rule, such as
 // stackLevel >= 0 (7.8), check it themselves.
 func ExampleNewInteger_negative() {
-	num, err := st.NewInteger(-42)
+	num, err := types.NewInteger(-42)
 	if err != nil {
 		fmt.Println(err)
 

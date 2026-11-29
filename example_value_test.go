@@ -3,7 +3,7 @@ package ocpp16types_test
 import (
 	"fmt"
 
-	st "github.com/aasanchez/ocpp16types"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 // The examples in this file show the rule for Value: it returns the value in
@@ -13,7 +13,7 @@ import (
 // ExampleCiString20Type_Value reads an idTag. The field type of IdToken,
 // and so of every idTag, is CiString20Type (section 7.28).
 func ExampleCiString20Type_Value() {
-	cistr, err := st.NewCiString20Type("RFID-Tag-123")
+	cistr, err := types.NewCiString20Type("RFID-Tag-123")
 	if err != nil {
 		fmt.Println(err)
 
@@ -29,7 +29,7 @@ func ExampleCiString20Type_Value() {
 // ExampleCiString25Type_Value reads a serial number. chargePointSerialNumber
 // in BootNotification.req is a CiString25Type (section 6.3).
 func ExampleCiString25Type_Value() {
-	cistr, err := st.NewCiString25Type("CP-SN-00123456")
+	cistr, err := types.NewCiString25Type("CP-SN-00123456")
 	if err != nil {
 		fmt.Println(err)
 
@@ -45,7 +45,7 @@ func ExampleCiString25Type_Value() {
 // ExampleCiString50Type_Value reads a configuration key name. The key of a
 // KeyValue is a CiString50Type (section 7.29).
 func ExampleCiString50Type_Value() {
-	cistr, err := st.NewCiString50Type("HeartbeatInterval")
+	cistr, err := types.NewCiString50Type("HeartbeatInterval")
 	if err != nil {
 		fmt.Println(err)
 
@@ -63,7 +63,7 @@ func ExampleCiString50Type_Value() {
 // diagnostics location is not a CiString: its type is anyURI (sections
 // 6.25 and 6.55).
 func ExampleCiString255Type_Value() {
-	cistr, err := st.NewCiString255Type("com.example.vendor")
+	cistr, err := types.NewCiString255Type("com.example.vendor")
 	if err != nil {
 		fmt.Println(err)
 
@@ -80,7 +80,7 @@ func ExampleCiString255Type_Value() {
 // heartbeat interval in seconds. The value of a KeyValue is a
 // CiString500Type (section 7.29).
 func ExampleCiString500Type_Value() {
-	cistr, err := st.NewCiString500Type("300")
+	cistr, err := types.NewCiString500Type("300")
 	if err != nil {
 		fmt.Println(err)
 
@@ -94,7 +94,7 @@ func ExampleCiString500Type_Value() {
 }
 
 func ExampleInteger_Value() {
-	integer, err := st.NewInteger(300)
+	integer, err := types.NewInteger(300)
 	if err != nil {
 		fmt.Println(err)
 
@@ -110,7 +110,7 @@ func ExampleInteger_Value() {
 func ExampleDateTime_Value() {
 	// Section 3.15: the receiver handles any offset. Value returns the same
 	// point in time as a time.Time in UTC.
-	dateTime, err := st.NewDateTime("2024-01-15T11:30:00+01:00")
+	dateTime, err := types.NewDateTime("2024-01-15T11:30:00+01:00")
 	if err != nil {
 		fmt.Println(err)
 
@@ -127,22 +127,22 @@ func ExampleDateTime_Value() {
 // value (section 7.29). It returns *CiString500Type, or nil when the field
 // is absent: "If key is known but not set, this field may be absent."
 func ExampleKeyValue_Value() {
-	key, err := st.NewCiString50Type("HeartbeatInterval")
+	key, err := types.NewCiString50Type("HeartbeatInterval")
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	setting, err := st.NewCiString500Type("300")
+	setting, err := types.NewCiString500Type("300")
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	set := st.NewKeyValue(st.KeyValueFields{Key: key, Value: &setting})
-	notSet := st.NewKeyValue(st.KeyValueFields{Key: key})
+	set := types.NewKeyValue(types.KeyValueFields{Key: key, Value: &setting})
+	notSet := types.NewKeyValue(types.KeyValueFields{Key: key})
 
 	fmt.Printf("%T %s\n", set.Value(), set.Value().Value())
 	fmt.Println(notSet.Value() == nil)
@@ -155,7 +155,7 @@ func ExampleKeyValue_Value() {
 // field value (section 7.43). Its field type is String (section 2.2), so it
 // returns a Go string.
 func ExampleSampledValue_Value() {
-	sampledValue, err := st.NewSampledValue(st.SampledValueFields{
+	sampledValue, err := types.NewSampledValue(types.SampledValueFields{
 		Value: "12.5",
 	})
 	if err != nil {
