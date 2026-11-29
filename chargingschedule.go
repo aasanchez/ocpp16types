@@ -11,6 +11,11 @@ var _ fmt.Stringer = (*ChargingSchedule)(nil)
 const (
 	// periodsLenZero is the empty periods length.
 	periodsLenZero = 0
+	// firstPeriodIndex is the index of the first ChargingSchedulePeriod.
+	firstPeriodIndex = 0
+	// firstStartPeriod is the only valid startPeriod of the first
+	// ChargingSchedulePeriod (OCPP 1.6 section 7.13, errata v4.0 4.17).
+	firstStartPeriod = 0
 )
 
 // ChargingScheduleInput represents the raw input data for creating a
@@ -21,7 +26,8 @@ type ChargingScheduleInput struct {
 	Duration *int
 	// Required: Unit of measure for charging rate
 	ChargingRateUnit string
-	// Required: List of charging schedule periods (at least one)
+	// Required: List of charging schedule periods (at least one). The
+	// StartPeriod of the first period SHALL be 0 (section 7.13).
 	ChargingSchedulePeriod []ChargingSchedulePeriodInput
 	// Optional: Minimum charging rate supported by the electric vehicle, in
 	// the chargingRateUnit (OCPP 1.6 section 7.13). The spec states no
@@ -46,6 +52,7 @@ type ChargingSchedule struct {
 //   - Duration (if provided) is negative or exceeds 2147483647
 //   - ChargingRateUnit is not a valid value ("W" or "A")
 //   - ChargingSchedulePeriod is empty or contains invalid periods
+//   - The StartPeriod of the first ChargingSchedulePeriod is not 0
 //   - MinChargingRate (if provided) is NaN or infinite
 //   - StartSchedule (if provided) is not a valid RFC3339 timestamp
 //
@@ -122,6 +129,10 @@ func validateChargingRateUnit(unit string) (ChargingRateUnit, error) {
 }
 
 // validateSchedulePeriods validates the charging schedule periods.
+//
+// OCPP 1.6 section 7.13 (with errata v4.0 4.17) says: "The startPeriod of
+// the first ChargingSchedulePeriod SHALL always be 0." The spec states no
+// order for the later periods, so they are not checked against each other.
 func validateSchedulePeriods(
 	periods []ChargingSchedulePeriodInput,
 ) ([]ChargingSchedulePeriod, []error) {
@@ -142,9 +153,23 @@ func validateSchedulePeriods(
 				errs,
 				fmt.Errorf("chargingSchedulePeriod[%d]: %w", i, err),
 			)
-		} else {
-			validPeriods = append(validPeriods, period)
+
+			continue
 		}
+
+		if i == firstPeriodIndex &&
+			period.StartPeriod().Value() != firstStartPeriod {
+			errs = append(errs, fmt.Errorf(
+				"chargingSchedulePeriod[%d]: startPeriod: %w: "+
+					"the first period SHALL start at 0",
+				i,
+				ErrInvalidValue,
+			))
+
+			continue
+		}
+
+		validPeriods = append(validPeriods, period)
 	}
 
 	return validPeriods, errs

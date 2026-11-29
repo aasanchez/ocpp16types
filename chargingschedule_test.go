@@ -3,6 +3,7 @@ package ocpp16types
 import (
 	"errors"
 	"math"
+	"strings"
 	"testing"
 )
 
@@ -472,5 +473,103 @@ func TestNewChargingSchedule_NonFiniteMinChargingRate(t *testing.T) {
 				t.Errorf("NewChargingSchedule(MinChargingRate=%s) error = %v, want ErrInvalidValue", name, err)
 			}
 		})
+	}
+}
+
+func TestNewChargingSchedule_FirstStartPeriodNotZero(t *testing.T) {
+	t.Parallel()
+
+	input := ChargingScheduleInput{
+		Duration:         nil,
+		ChargingRateUnit: testRateUnitW,
+		ChargingSchedulePeriod: []ChargingSchedulePeriodInput{
+			{
+				StartPeriod:  testStartPeriodSec,
+				Limit:        testLimitDefault,
+				NumberPhases: nil,
+			},
+		},
+		MinChargingRate: nil,
+		StartSchedule:   nil,
+	}
+
+	schedule, err := NewChargingSchedule(input)
+	if !errors.Is(err, ErrInvalidValue) {
+		t.Fatalf("error = %v, want ErrInvalidValue", err)
+	}
+
+	if !strings.Contains(err.Error(), "chargingSchedulePeriod[0]: startPeriod") {
+		t.Errorf(ErrorWantContains, err, "chargingSchedulePeriod[0]: startPeriod")
+	}
+
+	if schedule.ChargingSchedulePeriod() != nil {
+		t.Errorf("ChargingSchedulePeriod() = %v, want nil", schedule.ChargingSchedulePeriod())
+	}
+}
+
+func TestNewChargingSchedule_FirstStartPeriodNegative(t *testing.T) {
+	t.Parallel()
+
+	input := ChargingScheduleInput{
+		Duration:         nil,
+		ChargingRateUnit: testRateUnitW,
+		ChargingSchedulePeriod: []ChargingSchedulePeriodInput{
+			{
+				StartPeriod:  testInvalidDuration,
+				Limit:        testLimitDefault,
+				NumberPhases: nil,
+			},
+		},
+		MinChargingRate: nil,
+		StartSchedule:   nil,
+	}
+
+	_, err := NewChargingSchedule(input)
+	if !errors.Is(err, ErrInvalidValue) {
+		t.Fatalf("error = %v, want ErrInvalidValue", err)
+	}
+
+	if strings.Contains(err.Error(), "SHALL start at 0") {
+		t.Errorf("error %q reports the first-period rule twice", err)
+	}
+}
+
+// TestNewChargingSchedule_LaterPeriodsUnordered checks that only the first
+// startPeriod is fixed. OCPP 1.6 section 7.13 states no order for later
+// periods.
+func TestNewChargingSchedule_LaterPeriodsUnordered(t *testing.T) {
+	t.Parallel()
+
+	input := ChargingScheduleInput{
+		Duration:         nil,
+		ChargingRateUnit: testRateUnitW,
+		ChargingSchedulePeriod: []ChargingSchedulePeriodInput{
+			{
+				StartPeriod:  testStartPeriodZero,
+				Limit:        testLimitDefault,
+				NumberPhases: nil,
+			},
+			{
+				StartPeriod:  testLateStartPeriod,
+				Limit:        testLimitSecondary,
+				NumberPhases: nil,
+			},
+			{
+				StartPeriod:  testStartPeriodSec,
+				Limit:        testLimitDefault,
+				NumberPhases: nil,
+			},
+		},
+		MinChargingRate: nil,
+		StartSchedule:   nil,
+	}
+
+	schedule, err := NewChargingSchedule(input)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if got := len(schedule.ChargingSchedulePeriod()); got != len(input.ChargingSchedulePeriod) {
+		t.Errorf("len(ChargingSchedulePeriod()) = %d, want %d", got, len(input.ChargingSchedulePeriod))
 	}
 }
