@@ -28,7 +28,10 @@ more closely, and many of them break code written for v0.1.0.
    return types changed (see "Changed signatures").
 5. Check errors with `errors.Is` and `errors.As` (or `ValidationErrors`), not
    with the error text. The text has a new format.
-6. Read "Changed behaviour". Some input that v0.1.0 rejected is now valid, and
+6. Build each class from validated values: build every field with its own
+   constructor, then call `New<Class>(<Class>Fields)`. See "Changed
+   signatures".
+7. Read "Changed behaviour". Some input that v0.1.0 rejected is now valid, and
    some input that v0.1.0 accepted is now rejected.
 
 ### Removed
@@ -45,6 +48,13 @@ more closely, and many of them break code written for v0.1.0.
   `ErrorMismatch`, `ErrorMismatchValue`, `ErrorUnexpectedError`,
   `ErrorWantContains`, `ErrorWantNil`, `ErrorWantNonNil` and `ErrorWrapping`.
   They were test helpers, not part of the OCPP types.
+- The raw input structs `AuthorizationDataInput`, `IdTagInfoInput`,
+  `ChargingProfileInput`, `ChargingScheduleInput`,
+  `ChargingSchedulePeriodInput`, `KeyValueInput`, `MeterValueInput` and
+  `SampledValueInput`. Converting wire data, such as JSON, into the types is
+  the work of the transport library (OCPP-J).
+- `IdTagInfo.WithExpiryDate` and `IdTagInfo.WithParentIdTag`. Set
+  `ExpiryDate` and `ParentIdTag` in `IdTagInfoFields` (7.27).
 
 ### Renamed
 
@@ -76,6 +86,19 @@ The new names use the spelling of the spec.
 - `ChargingSchedule.ChargingRateUnit()` returns `ChargingRateUnitType`, not
   `ChargingRateUnit`.
 - `SampledValue.Value()` returns `string`, not `CiString500Type`.
+- Every class constructor takes a struct of validated values:
+  `NewAuthorizationData(AuthorizationDataFields)` (7.1),
+  `NewChargingProfile(ChargingProfileFields)` (7.8),
+  `NewChargingSchedule(ChargingScheduleFields)` (7.13),
+  `NewChargingSchedulePeriod(ChargingSchedulePeriodFields)` (7.14),
+  `NewIdTagInfo(IdTagInfoFields)` (7.27), `NewKeyValue(KeyValueFields)`
+  (7.29), `NewMeterValue(MeterValueFields)` (7.33) and
+  `NewSampledValue(SampledValueFields)` (7.43). A class field takes the class
+  value, for example a `ChargingSchedule`, a `[]SampledValue` or an
+  `*IdTagInfo`. `limit` and `minChargingRate` take a `Decimal`: build it from
+  the wire text with `NewDecimal`.
+- `NewKeyValue` returns only a `KeyValue`, without an error. Section 7.29 adds
+  no rule to the types of its fields.
 
 ### Changed behaviour
 
@@ -105,6 +128,14 @@ The new names use the spelling of the spec.
 - **`ChargingProfile` (7.8, errata v4.0 item 3.56).** `transactionId` is
   rejected unless the purpose is `TxProfile`. `recurrencyKind` is rejected
   unless the kind is `Recurring`.
+- **Required enumeration fields.** An empty `status` (7.27),
+  `chargingRateUnit` (7.13), `chargingProfilePurpose` or
+  `chargingProfileKind` (7.8) wraps `ErrEmptyValue`. A value that is not in
+  the enumeration wraps `ErrInvalidValue`.
+- **Class fields.** A class constructor checks a class field that no
+  constructor built, such as `ChargingSchedule{}` or `&IdTagInfo{}`, and
+  reports each failing rule with a path such as
+  `chargingSchedule.chargingRateUnit`.
 
 ### Added
 

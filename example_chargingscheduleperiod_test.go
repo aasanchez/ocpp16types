@@ -2,17 +2,28 @@ package ocpp16types_test
 
 import (
 	"fmt"
-	"math"
 
 	st "github.com/aasanchez/ocpp16types"
 )
 
 func ExampleNewChargingSchedulePeriod() {
-	phases := 3
+	limit, err := st.NewDecimal("16.5")
+	if err != nil {
+		fmt.Println(err)
 
-	period, err := st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodInput{
-		StartPeriod:  0,
-		Limit:        32.0,
+		return
+	}
+
+	phases, err := st.NewInteger(3)
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	period, err := st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodFields{
+		StartPeriod:  st.Integer{},
+		Limit:        limit,
 		NumberPhases: &phases,
 	})
 	if err != nil {
@@ -21,54 +32,29 @@ func ExampleNewChargingSchedulePeriod() {
 		return
 	}
 
-	fmt.Println(period.StartPeriod().String())
-	fmt.Println(period.Limit())
-	fmt.Println(period.NumberPhases().String())
+	fmt.Println(period)
 	// Output:
-	// 0
-	// 32
-	// 3
+	// ChargingSchedulePeriod{StartPeriod: 0, Limit: 16.5, NumberPhases: 3}
 }
 
-// numberPhases is optional. When it is absent and a number of phases is
-// needed, numberPhases=3 will be assumed (OCPP 1.6 sections 7.13 and 7.14).
-// NumberPhases returns nil; the package does not fill in the default.
-func ExampleNewChargingSchedulePeriod_minimal() {
-	period, err := st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodInput{
-		StartPeriod: 900,
-		Limit:       16.0,
-	})
-	if err != nil {
-		fmt.Println(err)
+// ExampleNewChargingSchedulePeriod_oneFractionDigit shows the rule of
+// section 7.14: limit "Accepts at most one digit fraction (e.g. 8.1)".
+func ExampleNewChargingSchedulePeriod_oneFractionDigit() {
+	for _, text := range []string{"8.10", "8.15"} {
+		limit, err := st.NewDecimal(text)
+		if err != nil {
+			fmt.Println(err)
 
-		return
+			return
+		}
+
+		_, err = st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodFields{
+			StartPeriod: st.Integer{},
+			Limit:       limit,
+		})
+		fmt.Printf("%s: %v\n", text, err)
 	}
-
-	fmt.Println(period.StartPeriod().String())
-	fmt.Println(period.Limit())
-	fmt.Println(period.NumberPhases() == nil)
 	// Output:
-	// 900
-	// 16
-	// true
-}
-
-// ExampleNewChargingSchedulePeriod_limitValues shows that a limit must be
-// a decimal number. OCPP 1.6 section 7.14 states no minimum value, so a
-// negative limit is accepted, but NaN and infinite values are rejected.
-func ExampleNewChargingSchedulePeriod_limitValues() {
-	negative, err := st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodInput{
-		StartPeriod: 0,
-		Limit:       -10.0,
-	})
-	fmt.Println(negative.Limit(), err)
-
-	_, err = st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodInput{
-		StartPeriod: 0,
-		Limit:       math.NaN(),
-	})
-	fmt.Println(err)
-	// Output:
-	// -10 <nil>
-	// limit: invalid value (3 bytes): a finite number (NaN and infinity are not decimal numbers) (decimal)
+	// 8.10: <nil>
+	// 8.15: limit: invalid value (4 bytes): Accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
 }

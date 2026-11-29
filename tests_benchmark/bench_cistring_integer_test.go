@@ -222,15 +222,15 @@ func BenchmarkNewIdTagInfo(b *testing.B) {
 	b.ReportAllocs()
 
 	for i := 0; i < b.N; i++ {
-		if _, err := st.NewIdTagInfo(
-			st.AuthorizationStatusAccepted,
-		); err != nil {
+		if _, err := st.NewIdTagInfo(st.IdTagInfoFields{
+			Status: st.AuthorizationStatusAccepted,
+		}); err != nil {
 			b.Fatal(err)
 		}
 	}
 }
 
-func BenchmarkIdTagInfoBuilderChain(b *testing.B) {
+func BenchmarkNewIdTagInfoAllFields(b *testing.B) {
 	b.ReportAllocs()
 
 	expiry, _ := st.NewDateTime(sampleTimestamp)
@@ -239,16 +239,12 @@ func BenchmarkIdTagInfoBuilderChain(b *testing.B) {
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		info, err := st.NewIdTagInfo(
-			st.AuthorizationStatusAccepted,
-		)
-		if err != nil {
+		if _, err := st.NewIdTagInfo(st.IdTagInfoFields{
+			ExpiryDate:  &expiry,
+			ParentIdTag: &parent,
+			Status:      st.AuthorizationStatusAccepted,
+		}); err != nil {
 			b.Fatal(err)
 		}
-
-		info = info.
-			WithExpiryDate(expiry).
-			WithParentIdTag(parent)
-		_ = info
 	}
 }

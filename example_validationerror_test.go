@@ -10,10 +10,16 @@ import (
 // ExampleValidationError shows how to use errors.AsType to read the field, the OCPP type, the
 // rejected value, the rule and the spec section of a validation error.
 func ExampleValidationError() {
-	_, err := st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodInput{
-		StartPeriod:  0,
-		Limit:        8.15,
-		NumberPhases: nil,
+	limit, err := st.NewDecimal("8.15")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	_, err = st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodFields{
+		StartPeriod: st.Integer{},
+		Limit:       limit,
 	})
 
 	if validationErr, ok := errors.AsType[*st.ValidationError](err); ok {
@@ -35,26 +41,29 @@ func ExampleValidationError() {
 }
 
 // ExampleValidationErrors shows how to list every rule that a ChargingProfile
-// breaks. NewChargingProfile checks all fields and joins the errors.
+// breaks. NewChargingProfile checks all its rules and joins the errors.
 func ExampleValidationErrors() {
-	_, err := st.NewChargingProfile(st.ChargingProfileInput{
-		ChargingProfileId:      1,
-		TransactionId:          nil,
-		StackLevel:             -1,
-		ChargingProfilePurpose: "TxProfile",
-		ChargingProfileKind:    "Absolute",
-		RecurrencyKind:         nil,
-		ValidFrom:              nil,
-		ValidTo:                nil,
-		ChargingSchedule: st.ChargingScheduleInput{
-			Duration:         nil,
-			ChargingRateUnit: "kW",
-			ChargingSchedulePeriod: []st.ChargingSchedulePeriodInput{
-				{StartPeriod: 0, Limit: 8.15, NumberPhases: nil},
-			},
-			MinChargingRate: nil,
-			StartSchedule:   nil,
-		},
+	stackLevel, err := st.NewInteger(-1)
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	transactionId, err := st.NewInteger(42)
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	_, err = st.NewChargingProfile(st.ChargingProfileFields{
+		ChargingProfileId:      st.Integer{},
+		TransactionId:          &transactionId,
+		StackLevel:             stackLevel,
+		ChargingProfilePurpose: st.ChargingProfilePurposeTxDefaultProfile,
+		ChargingProfileKind:    st.ChargingProfileKindType("Bogus"),
+		ChargingSchedule:       st.ChargingSchedule{},
 	})
 
 	for _, validationErr := range st.ValidationErrors(err) {
@@ -62,6 +71,8 @@ func ExampleValidationErrors() {
 	}
 	// Output:
 	// stackLevel (section 7.8)
-	// chargingSchedule.chargingRateUnit (section 7.12)
-	// chargingSchedule.chargingSchedulePeriod[0].limit (section 7.14)
+	// chargingProfileKind (section 7.9)
+	// chargingSchedule.chargingRateUnit (section 7.13)
+	// chargingSchedule.chargingSchedulePeriod (section 7.13)
+	// transactionId (section 7.8)
 }

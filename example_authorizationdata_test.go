@@ -6,15 +6,18 @@ import (
 	st "github.com/aasanchez/ocpp16types"
 )
 
+// ExampleNewAuthorizationData builds an entry of the Local Authorization
+// List from an IdToken and an IdTagInfo that are already validated.
 func ExampleNewAuthorizationData() {
-	expiryDate := "2027-12-31T23:59:59Z"
+	ciString, err := st.NewCiString20Type("RFID-ABC123")
+	if err != nil {
+		fmt.Println(err)
 
-	authData, err := st.NewAuthorizationData(st.AuthorizationDataInput{
-		IdTag: "TAG001",
-		IdTagInfo: &st.IdTagInfoInput{
-			Status:     "Accepted",
-			ExpiryDate: &expiryDate,
-		},
+		return
+	}
+
+	info, err := st.NewIdTagInfo(st.IdTagInfoFields{
+		Status: st.AuthorizationStatusAccepted,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -22,17 +25,34 @@ func ExampleNewAuthorizationData() {
 		return
 	}
 
-	fmt.Println(authData.IdTag().Value())
-	fmt.Println(authData.IdTagInfo().Status().String())
+	entry, err := st.NewAuthorizationData(st.AuthorizationDataFields{
+		IdTag:     st.NewIdToken(ciString),
+		IdTagInfo: &info,
+	})
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	fmt.Println(entry)
 	// Output:
-	// TAG001
-	// Accepted
+	// AuthorizationData{IdTag: RFID-ABC123, IdTagInfo: IdTagInfo{Status: Accepted}}
 }
 
+// ExampleNewAuthorizationData_deleteEntry shows an entry without idTagInfo.
+// In a Differential update it deletes the idTag from the Local
+// Authorization List (section 7.1).
 func ExampleNewAuthorizationData_deleteEntry() {
-	authData, err := st.NewAuthorizationData(st.AuthorizationDataInput{
-		IdTag:     "TAG002",
-		IdTagInfo: nil,
+	ciString, err := st.NewCiString20Type("RFID-OLD")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	entry, err := st.NewAuthorizationData(st.AuthorizationDataFields{
+		IdTag: st.NewIdToken(ciString),
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -40,9 +60,7 @@ func ExampleNewAuthorizationData_deleteEntry() {
 		return
 	}
 
-	fmt.Println(authData.IdTag().Value())
-	fmt.Println(authData.IdTagInfo() == nil)
+	fmt.Println(entry, entry.IdTagInfo() == nil)
 	// Output:
-	// TAG002
-	// true
+	// AuthorizationData{IdTag: RFID-OLD} true
 }

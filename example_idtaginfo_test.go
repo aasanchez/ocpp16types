@@ -7,7 +7,9 @@ import (
 )
 
 func ExampleNewIdTagInfo() {
-	info, err := st.NewIdTagInfo(st.AuthorizationStatusAccepted)
+	info, err := st.NewIdTagInfo(st.IdTagInfoFields{
+		Status: st.AuthorizationStatusAccepted,
+	})
 	if err != nil {
 		fmt.Println(err)
 
@@ -20,7 +22,9 @@ func ExampleNewIdTagInfo() {
 }
 
 func ExampleNewIdTagInfo_invalid() {
-	_, err := st.NewIdTagInfo(st.AuthorizationStatus("Bogus"))
+	_, err := st.NewIdTagInfo(st.IdTagInfoFields{
+		Status: st.AuthorizationStatus("Bogus"),
+	})
 	if err != nil {
 		fmt.Println(err)
 

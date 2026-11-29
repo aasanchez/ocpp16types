@@ -1,222 +1,69 @@
 package ocpp16types
 
-import (
-	"testing"
-)
-
-const (
-	errUnexpectedIdTagInfo = "unexpected error creating IdTagInfo: %v"
-	zeroLen                = 0
-)
-
-func TestNewIdTagInfo_Accepted(t *testing.T) {
-	t.Parallel()
-
-	info, err := NewIdTagInfo(AuthorizationStatusAccepted)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	if info.Status() != AuthorizationStatusAccepted {
-		t.Errorf(
-			ErrorMethodMismatch,
-			"IdTagInfo.Status()",
-			info.Status(),
-			AuthorizationStatusAccepted,
-		)
-	}
-}
+import "testing"
 
 func TestNewIdTagInfo_AllStatuses(t *testing.T) {
 	t.Parallel()
 
-	statuses := []AuthorizationStatus{
+	for _, status := range []AuthorizationStatus{
 		AuthorizationStatusAccepted,
 		AuthorizationStatusBlocked,
 		AuthorizationStatusExpired,
 		AuthorizationStatusInvalid,
 		AuthorizationStatusConcurrentTx,
-	}
-
-	for _, status := range statuses {
-		info, err := NewIdTagInfo(status)
-		if err != nil {
-			t.Errorf("unexpected error for status %s: %v", status, err)
-
-			continue
-		}
+	} {
+		info := mustIdTagInfo(t, status)
 
 		if info.Status() != status {
-			t.Errorf(
-				ErrorMethodMismatch,
-				"IdTagInfo.Status()",
-				info.Status(),
-				status,
-			)
+			t.Errorf(ErrorMethodMismatch, "Status()", info.Status(), status)
+		}
+
+		if info.ExpiryDate() != nil || info.ParentIdTag() != nil {
+			t.Errorf("NewIdTagInfo() = %v, want no optional fields", info)
 		}
 	}
+}
+
+func TestNewIdTagInfo_AllFields(t *testing.T) {
+	t.Parallel()
+
+	expiry := mustDateTime(t, "2024-12-31T23:59:59Z")
+	parent := mustIdToken(t, "PARENT")
+	fields := IdTagInfoFields{
+		ExpiryDate:  &expiry,
+		ParentIdTag: &parent,
+		Status:      AuthorizationStatusAccepted,
+	}
+
+	info, err := NewIdTagInfo(fields)
+	if err != nil {
+		t.Fatalf("NewIdTagInfo() error = %v", err)
+	}
+
+	// The IdTagInfo keeps its own copies of the caller's values.
+	*fields.ParentIdTag = mustIdToken(t, "OTHER")
+
+	wantString(t, "ExpiryDate()", info.ExpiryDate().String(), "2024-12-31T23:59:59Z")
+	wantString(t, "ParentIdTag()", info.ParentIdTag().String(), "PARENT")
+	wantString(
+		t,
+		"String()",
+		info.String(),
+		"IdTagInfo{Status: Accepted, ExpiryDate: 2024-12-31T23:59:59Z, ParentIdTag: PARENT}",
+	)
 }
 
 func TestNewIdTagInfo_InvalidStatus(t *testing.T) {
 	t.Parallel()
 
-	_, err := NewIdTagInfo(AuthorizationStatus("Bogus"))
-	if err == nil {
-		t.Fatalf(ErrorWantNil, "invalid authorization status")
-	}
-}
+	_, err := NewIdTagInfo(IdTagInfoFields{Status: "Bogus"})
 
-func TestIdTagInfo_WithExpiryDate(t *testing.T) {
-	t.Parallel()
-
-	info, err := NewIdTagInfo(AuthorizationStatusAccepted)
-	if err != nil {
-		t.Fatalf(errUnexpectedIdTagInfo, err)
-	}
-
-	dt, err := NewDateTime("2024-12-31T23:59:59Z")
-	if err != nil {
-		t.Fatalf("unexpected error creating DateTime: %v", err)
-	}
-
-	info = info.WithExpiryDate(dt)
-	expiryDate := info.ExpiryDate()
-
-	if expiryDate == nil {
-		t.Errorf(ErrorWantNonNil, "IdTagInfo.ExpiryDate()")
-	}
-}
-
-func TestIdTagInfo_WithParentIdTag(t *testing.T) {
-	t.Parallel()
-
-	info, err := NewIdTagInfo(AuthorizationStatusAccepted)
-	if err != nil {
-		t.Fatalf(errUnexpectedIdTagInfo, err)
-	}
-
-	token, err := NewCiString20Type("PARENT-TOKEN")
-	if err != nil {
-		t.Fatalf("unexpected error creating CiString20Type: %v", err)
-	}
-
-	parentToken := NewIdToken(token)
-	info = info.WithParentIdTag(parentToken)
-	retrievedParent := info.ParentIdTag()
-
-	if retrievedParent == nil {
-		t.Errorf(ErrorWantNonNil, "IdTagInfo.ParentIdTag()")
-	}
-}
-
-func TestIdTagInfo_ExpiryDate_Nil(t *testing.T) {
-	t.Parallel()
-
-	info, err := NewIdTagInfo(AuthorizationStatusAccepted)
-	if err != nil {
-		t.Fatalf(errUnexpectedIdTagInfo, err)
-	}
-
-	expiryDate := info.ExpiryDate()
-	if expiryDate != nil {
-		t.Errorf("IdTagInfo.ExpiryDate() = %v, want nil", expiryDate)
-	}
-}
-
-func TestIdTagInfo_ParentIdTag_Nil(t *testing.T) {
-	t.Parallel()
-
-	info, err := NewIdTagInfo(AuthorizationStatusAccepted)
-	if err != nil {
-		t.Fatalf(errUnexpectedIdTagInfo, err)
-	}
-
-	parentTag := info.ParentIdTag()
-	if parentTag != nil {
-		t.Errorf("IdTagInfo.ParentIdTag() = %v, want nil", parentTag)
-	}
-}
-
-func TestIdTagInfo_String(t *testing.T) {
-	t.Parallel()
-
-	info, err := NewIdTagInfo(AuthorizationStatusAccepted)
-	if err != nil {
-		t.Fatalf(errUnexpectedIdTagInfo, err)
-	}
-
-	strRepr := info.String()
-	if !containsSubstring(strRepr, "IdTagInfo") {
-		t.Errorf(
-			ErrorWantContains,
-			strRepr,
-			"IdTagInfo",
-		)
-	}
-}
-
-func TestIdTagInfo_String_WithExpiryDate(t *testing.T) {
-	t.Parallel()
-
-	info, err := NewIdTagInfo(AuthorizationStatusAccepted)
-	if err != nil {
-		t.Fatalf(errUnexpectedIdTagInfo, err)
-	}
-
-	dt, err := NewDateTime("2024-12-31T23:59:59Z")
-	if err != nil {
-		t.Fatalf("unexpected error creating DateTime: %v", err)
-	}
-
-	info = info.WithExpiryDate(dt)
-	strRepr := info.String()
-
-	if !containsSubstring(strRepr, "ExpiryDate") {
-		t.Errorf(
-			ErrorWantContains,
-			strRepr,
-			"ExpiryDate",
-		)
-	}
-}
-
-func TestIdTagInfo_String_WithParentIdTag(t *testing.T) {
-	t.Parallel()
-
-	info, err := NewIdTagInfo(AuthorizationStatusAccepted)
-	if err != nil {
-		t.Fatalf(errUnexpectedIdTagInfo, err)
-	}
-
-	token, err := NewCiString20Type("PARENT-TOKEN")
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	parentToken := NewIdToken(token)
-	info = info.WithParentIdTag(parentToken)
-	strRepr := info.String()
-
-	if !containsSubstring(strRepr, "ParentIdTag") {
-		t.Errorf(
-			ErrorWantContains,
-			strRepr,
-			"ParentIdTag",
-		)
-	}
-}
-
-func containsSubstring(str, substring string) bool {
-	return len(str) > zeroLen && len(substring) > zeroLen &&
-		findSubstring(str, substring)
-}
-
-func findSubstring(str, substring string) bool {
-	for i := zeroLen; i <= len(str)-len(substring); i++ {
-		if str[i:i+len(substring)] == substring {
-			return true
-		}
-	}
-
-	return false
+	requireValidationError(t, err, ValidationError{
+		Field:   "status",
+		Type:    "AuthorizationStatus",
+		Value:   "Bogus",
+		Rule:    "not a value of the AuthorizationStatus enumeration",
+		Section: "7.2",
+		Err:     ErrInvalidValue,
+	})
 }

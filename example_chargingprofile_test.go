@@ -1,30 +1,24 @@
 package ocpp16types_test
 
 import (
-	"errors"
 	"fmt"
 
 	st "github.com/aasanchez/ocpp16types"
 )
 
+// ExampleNewChargingProfile reuses one validated ChargingSchedule in two
+// profiles. The schedule is not built again.
 func ExampleNewChargingProfile() {
-	recurrency := "Daily"
-	validFrom := "2026-06-01T00:00:00Z"
+	period, err := newPeriod(0, "11000")
+	if err != nil {
+		fmt.Println(err)
 
-	profile, err := st.NewChargingProfile(st.ChargingProfileInput{
-		ChargingProfileId:      1,
-		StackLevel:             0,
-		ChargingProfilePurpose: "TxDefaultProfile",
-		ChargingProfileKind:    "Recurring",
-		RecurrencyKind:         &recurrency,
-		ValidFrom:              &validFrom,
-		ChargingSchedule: st.ChargingScheduleInput{
-			ChargingRateUnit: "A",
-			ChargingSchedulePeriod: []st.ChargingSchedulePeriodInput{
-				{StartPeriod: 0, Limit: 32.0},
-				{StartPeriod: 28800, Limit: 16.0},
-			},
-		},
+		return
+	}
+
+	schedule, err := st.NewChargingSchedule(st.ChargingScheduleFields{
+		ChargingRateUnit:       st.ChargingRateUnitTypeW,
+		ChargingSchedulePeriod: []st.ChargingSchedulePeriod{period},
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -32,68 +26,82 @@ func ExampleNewChargingProfile() {
 		return
 	}
 
-	fmt.Println(profile.ChargingProfileId().String())
-	fmt.Println(profile.ChargingProfilePurpose().String())
-	fmt.Println(profile.ChargingProfileKind().String())
-	fmt.Println(profile.RecurrencyKind().String())
-	// Output:
-	// 1
-	// TxDefaultProfile
-	// Recurring
-	// Daily
-}
+	for _, id := range []int{1, 2} {
+		profileId, err := st.NewInteger(id)
+		if err != nil {
+			fmt.Println(err)
 
-func ExampleNewChargingProfile_txProfile() {
-	txId := 42
+			return
+		}
 
-	profile, err := st.NewChargingProfile(st.ChargingProfileInput{
-		ChargingProfileId:      10,
-		TransactionId:          &txId,
-		StackLevel:             1,
-		ChargingProfilePurpose: "TxProfile",
-		ChargingProfileKind:    "Relative",
-		ChargingSchedule: st.ChargingScheduleInput{
-			ChargingRateUnit: "W",
-			ChargingSchedulePeriod: []st.ChargingSchedulePeriodInput{
-				{StartPeriod: 0, Limit: 11000.0},
-			},
-		},
-	})
-	if err != nil {
-		fmt.Println(err)
+		profile, err := st.NewChargingProfile(st.ChargingProfileFields{
+			ChargingProfileId:      profileId,
+			StackLevel:             st.Integer{},
+			ChargingProfilePurpose: st.ChargingProfilePurposeTxDefaultProfile,
+			ChargingProfileKind:    st.ChargingProfileKindRelative,
+			ChargingSchedule:       schedule,
+		})
+		if err != nil {
+			fmt.Println(err)
 
-		return
+			return
+		}
+
+		fmt.Println(profile)
 	}
-
-	fmt.Println(profile.TransactionId().String())
-	fmt.Println(profile.ChargingProfilePurpose().String())
 	// Output:
-	// 42
-	// TxProfile
+	// ChargingProfile{Id: 1, Purpose: TxDefaultProfile, Kind: Relative, StackLevel: 0}
+	// ChargingProfile{Id: 2, Purpose: TxDefaultProfile, Kind: Relative, StackLevel: 0}
 }
 
 // ExampleNewChargingProfile_recurrencyKindOnlyWithRecurring shows the rule
-// from OCPP 1.6 section 7.8 (errata 3.56): recurrencyKind SHALL only be used
-// when chargingProfileKind is Recurring.
+// of section 7.8 (errata 3.56): recurrencyKind SHALL only be used when
+// chargingProfileKind is Recurring.
 func ExampleNewChargingProfile_recurrencyKindOnlyWithRecurring() {
-	recurrency := "Daily"
+	period, err := newPeriod(0, "32")
+	if err != nil {
+		fmt.Println(err)
 
-	_, err := st.NewChargingProfile(st.ChargingProfileInput{
-		ChargingProfileId:      2,
-		StackLevel:             0,
-		ChargingProfilePurpose: "TxDefaultProfile",
-		ChargingProfileKind:    "Absolute",
-		RecurrencyKind:         &recurrency,
-		ChargingSchedule: st.ChargingScheduleInput{
-			ChargingRateUnit: "A",
-			ChargingSchedulePeriod: []st.ChargingSchedulePeriodInput{
-				{StartPeriod: 0, Limit: 32.0},
-			},
-		},
+		return
+	}
+
+	schedule, err := st.NewChargingSchedule(st.ChargingScheduleFields{
+		ChargingRateUnit:       st.ChargingRateUnitTypeA,
+		ChargingSchedulePeriod: []st.ChargingSchedulePeriod{period},
 	})
-	fmt.Println(errors.Is(err, st.ErrInvalidValue))
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	recurrency := st.RecurrencyKindDaily
+
+	_, err = st.NewChargingProfile(st.ChargingProfileFields{
+		ChargingProfileId:      st.Integer{},
+		StackLevel:             st.Integer{},
+		ChargingProfilePurpose: st.ChargingProfilePurposeTxDefaultProfile,
+		ChargingProfileKind:    st.ChargingProfileKindAbsolute,
+		RecurrencyKind:         &recurrency,
+		ChargingSchedule:       schedule,
+	})
 	fmt.Println(err)
 	// Output:
-	// true
 	// recurrencyKind: invalid value (5 bytes): SHALL only be used when chargingProfileKind is Recurring (errata 3.56) (RecurrencyKindType, OCPP 1.6 section 7.8)
+}
+
+// ExampleNewChargingProfile_zeroSchedule shows that a ChargingSchedule that
+// no constructor built is rejected: its required fields are empty.
+func ExampleNewChargingProfile_zeroSchedule() {
+	_, err := st.NewChargingProfile(st.ChargingProfileFields{
+		ChargingProfileId:      st.Integer{},
+		StackLevel:             st.Integer{},
+		ChargingProfilePurpose: st.ChargingProfilePurposeTxDefaultProfile,
+		ChargingProfileKind:    st.ChargingProfileKindRelative,
+		ChargingSchedule:       st.ChargingSchedule{},
+	})
+	fmt.Println(err)
+	// Output:
+	// chargingSchedule.chargingRateUnit: value cannot be empty: Required. The unit of measure Limit is expressed in. (ChargingRateUnitType, OCPP 1.6 section 7.13)
+	// chargingSchedule.chargingSchedulePeriod: value cannot be empty: Required. List of ChargingSchedulePeriod elements (cardinality 1..*) (ChargingSchedulePeriod, OCPP 1.6 section 7.13)
 }

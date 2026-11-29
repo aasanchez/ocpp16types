@@ -1,35 +1,24 @@
 package ocpp16types
 
 import (
-	"errors"
 	"fmt"
 )
 
 // Compile-time interface verification.
 var _ fmt.Stringer = (*AuthorizationData)(nil)
 
-// AuthorizationDataInput holds the raw fields of an AuthorizationData
-// (section 7.1). NewAuthorizationData validates them.
-type AuthorizationDataInput struct {
+// AuthorizationDataFields holds the validated fields of an
+// AuthorizationData (section 7.1). Build IdTag with NewIdToken and
+// IdTagInfo with NewIdTagInfo; NewAuthorizationData checks them.
+type AuthorizationDataFields struct {
 	// IdTag is idTag, IdToken, 1..1. Spec: "Required. The identifier to
 	// which this authorization applies."
-	IdTag string
+	IdTag IdToken
 	// IdTagInfo is idTagInfo, IdTagInfo, 0..1. Spec: "Optional. (Required
 	// when UpdateType is Full) This contains information about
 	// authorization status, expiry and parent id." Set it to nil to leave
 	// the field absent.
-	IdTagInfo *IdTagInfoInput
-}
-
-// IdTagInfoInput holds the raw fields of an IdTagInfo (section 7.27).
-type IdTagInfoInput struct {
-	// Status is status, AuthorizationStatus, 1..1 (section 7.2).
-	Status string
-	// ExpiryDate is expiryDate, dateTime, 0..1, as an RFC 3339 string
-	// (section 3.15).
-	ExpiryDate *string
-	// ParentIdTag is parentIdTag, IdToken, 0..1 (section 7.28).
-	ParentIdTag *string
+	IdTagInfo *IdTagInfo
 }
 
 // AuthorizationData is the OCPP 1.6 class AuthorizationData: "Elements that
@@ -83,78 +72,25 @@ func (a AuthorizationData) String() string {
 	return result
 }
 
-// NewAuthorizationData creates a new AuthorizationData from the given input.
+// NewAuthorizationData creates a new AuthorizationData from validated
+// fields.
 //
-// It checks every field and returns an error that joins one
-// *ValidationError for each rule that fails (see ValidationErrors). Each
-// one wraps ErrInvalidValue unless stated otherwise. The rules:
-//   - IdTag is an IdToken: a CiString20Type of at most 20 printable ASCII
-//     characters (sections 7.28, 7.15 and 2.2). An empty IdTag is valid.
-//   - When IdTagInfo is set: Status is an AuthorizationStatus value
-//     (section 7.2), ExpiryDate is a valid dateTime (section 3.15) and
-//     ParentIdTag is a valid IdToken (section 7.28).
+// It returns a *ValidationError for the field "idTagInfo.status" that wraps
+// ErrInvalidValue if IdTagInfo is set but its status is not an
+// AuthorizationStatus value, as in the zero value IdTagInfo{}. Status is
+// required (section 7.27). An IdTagInfo from NewIdTagInfo always passes.
 func NewAuthorizationData(
-	input AuthorizationDataInput,
+	fields AuthorizationDataFields,
 ) (AuthorizationData, error) {
-	var errs []error
-
-	ciString, err := NewCiString20Type(input.IdTag)
-	if err != nil {
-		errs = append(errs, inField("idTag", err))
-	}
-
-	var idTagInfo *IdTagInfo
-
-	if input.IdTagInfo != nil {
-		info, err := buildIdTagInfo(*input.IdTagInfo)
+	if fields.IdTagInfo != nil {
+		err := fields.IdTagInfo.validate()
 		if err != nil {
-			errs = append(errs, inField("idTagInfo", err))
-		} else {
-			idTagInfo = &info
+			return AuthorizationData{}, inField("idTagInfo", err)
 		}
-	}
-
-	if len(errs) > errCountZero {
-		return AuthorizationData{}, errors.Join(errs...)
 	}
 
 	return AuthorizationData{
-		idTag:     NewIdToken(ciString),
-		idTagInfo: idTagInfo,
+		idTag:     fields.IdTag,
+		idTagInfo: copyPointer(fields.IdTagInfo),
 	}, nil
-}
-
-// buildIdTagInfo builds an IdTagInfo (section 7.27) from input. It checks
-// every field and joins the errors.
-func buildIdTagInfo(input IdTagInfoInput) (IdTagInfo, error) {
-	var errs []error
-
-	idTagInfo, err := NewIdTagInfo(AuthorizationStatus(input.Status))
-	if err != nil {
-		errs = append(errs, err)
-	}
-
-	if input.ExpiryDate != nil {
-		expiryDate, err := NewDateTime(*input.ExpiryDate)
-		if err != nil {
-			errs = append(errs, inField("expiryDate", err))
-		} else {
-			idTagInfo = idTagInfo.WithExpiryDate(expiryDate)
-		}
-	}
-
-	if input.ParentIdTag != nil {
-		ciString, err := NewCiString20Type(*input.ParentIdTag)
-		if err != nil {
-			errs = append(errs, inField("parentIdTag", err))
-		} else {
-			idTagInfo = idTagInfo.WithParentIdTag(NewIdToken(ciString))
-		}
-	}
-
-	if len(errs) > errCountZero {
-		return IdTagInfo{}, errors.Join(errs...)
-	}
-
-	return idTagInfo, nil
 }

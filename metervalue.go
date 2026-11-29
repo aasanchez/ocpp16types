@@ -1,9 +1,8 @@
 package ocpp16types
 
 import (
-	"errors"
 	"fmt"
-	"strconv"
+	"slices"
 )
 
 // Compile-time interface verification.
@@ -18,15 +17,16 @@ const (
 		"(cardinality 1..*)"
 )
 
-// MeterValueInput holds the raw fields of a MeterValue (section 7.33).
-// NewMeterValue validates them.
-type MeterValueInput struct {
-	// Timestamp is timestamp, dateTime, 1..1, as an RFC 3339 string
-	// (section 3.15). Spec: "Required. Timestamp for measured value(s)."
-	Timestamp string
+// MeterValueFields holds the validated fields of a MeterValue
+// (section 7.33). Build each field with its own constructor (NewDateTime,
+// NewSampledValue); NewMeterValue checks the rule that section 7.33 adds.
+type MeterValueFields struct {
+	// Timestamp is timestamp, dateTime, 1..1. Spec: "Required. Timestamp
+	// for measured value(s)."
+	Timestamp DateTime
 	// SampledValue is sampledValue, SampledValue, 1..*. Spec: "Required.
 	// One or more measured values"
-	SampledValue []SampledValueInput
+	SampledValue []SampledValue
 }
 
 // MeterValue is the OCPP 1.6 class MeterValue: "Collection of one or more
@@ -103,81 +103,29 @@ func (m MeterValue) String() string {
 	return result
 }
 
-// NewMeterValue creates a new MeterValue from the given input.
+// NewMeterValue creates a new MeterValue from validated fields.
 //
-// It checks every field and returns an error that joins one
-// *ValidationError for each rule that fails (see ValidationErrors). Each
-// one wraps ErrInvalidValue unless stated otherwise. The rules:
-//   - Timestamp is a valid dateTime (sections 7.33 and 3.15). An empty
-//     Timestamp wraps ErrEmptyValue; an invalid one wraps ErrInvalidValue.
-//   - SampledValue has at least one entry, because its cardinality is 1..*
-//     (section 7.33). An empty list wraps ErrEmptyValue.
-//   - Each entry is a valid SampledValue (section 7.43); see
-//     NewSampledValue.
+// It returns a *ValidationError that wraps ErrEmptyValue if SampledValue
+// is empty, because its cardinality is 1..* (section 7.33).
 //
 // Size: section 7.33 states no maximum number of sampled values, so
-// NewMeterValue accepts a list of any length. It checks every entry and
-// reports one *ValidationError for each rule that fails, so time, memory
-// and the number of errors grow with the length of the list. Limit the
-// size of untrusted input before you call NewMeterValue, for example in the
-// transport layer.
-func NewMeterValue(input MeterValueInput) (MeterValue, error) {
-	var errs []error
+// NewMeterValue accepts a list of any length. Limit the size of untrusted
+// input before you build the list, for example in the transport layer.
+func NewMeterValue(fields MeterValueFields) (MeterValue, error) {
+	meterValue := newMeterValue(fields)
 
-	timestamp, err := NewDateTime(input.Timestamp)
+	err := meterValue.validate()
 	if err != nil {
-		errs = append(errs, inField("timestamp", err))
+		return MeterValue{}, err
 	}
 
-	sampledValues, sampledValueErrs := validateMeterValueSampledValues(
-		input.SampledValue,
-	)
-	errs = append(errs, sampledValueErrs...)
-
-	if len(errs) > errCountZero {
-		return MeterValue{}, errors.Join(errs...)
-	}
-
-	return MeterValue{
-		timestamp:    timestamp,
-		sampledValue: sampledValues,
-	}, nil
+	return meterValue, nil
 }
 
-// validateMeterValueSampledValues validates sampledValue (section 7.33):
-// the list has at least one entry, and each entry is a valid SampledValue
-// (section 7.43).
-func validateMeterValueSampledValues(
-	sampledValues []SampledValueInput,
-) ([]SampledValue, []error) {
-	if len(sampledValues) == sampledValuesLenZero {
-		return nil, []error{
-			emptyValue(
-				"sampledValue",
-				"SampledValue",
-				sampledValueRequiredRule,
-				"7.33",
-			),
-		}
+// newMeterValue copies checked fields into a MeterValue.
+func newMeterValue(fields MeterValueFields) MeterValue {
+	return MeterValue{
+		timestamp:    fields.Timestamp,
+		sampledValue: slices.Clone(fields.SampledValue),
 	}
-
-	var errs []error
-
-	var validValues []SampledValue
-
-	for i, svInput := range sampledValues {
-		sampledValue, err := NewSampledValue(svInput)
-		if err != nil {
-			errs = append(
-				errs,
-				inField("sampledValue["+strconv.Itoa(i)+"]", err),
-			)
-
-			continue
-		}
-
-		validValues = append(validValues, sampledValue)
-	}
-
-	return validValues, errs
 }

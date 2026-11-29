@@ -6,13 +6,20 @@ import (
 	st "github.com/aasanchez/ocpp16types"
 )
 
-func ExampleNewMeterValue() {
-	mv, err := st.NewMeterValue(st.MeterValueInput{
-		Timestamp: "2026-01-15T10:30:00Z",
-		SampledValue: []st.SampledValueInput{
-			{Value: "1500.0"},
-			{Value: "230.1"},
-		},
+func ExampleNewSampledValue() {
+	measurand, err := st.ParseMeasurand("Energy.Active.Import.Register")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	unit := st.UnitOfMeasureKWh
+
+	sampledValue, err := st.NewSampledValue(st.SampledValueFields{
+		Value:     "12.5",
+		Measurand: &measurand,
+		Unit:      &unit,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -20,29 +27,52 @@ func ExampleNewMeterValue() {
 		return
 	}
 
-	// SampledValue copies the list on each call: call it once and keep the
-	// result.
-	sampledValues := mv.SampledValue()
-
-	fmt.Println(mv.Timestamp().String())
-	fmt.Println(len(sampledValues))
-	fmt.Println(sampledValues[0].Value())
+	fmt.Println(sampledValue)
 	// Output:
-	// 2026-01-15T10:30:00Z
-	// 2
-	// 1500.0
+	// SampledValue{Value: 12.5, Measurand: Energy.Active.Import.Register, Unit: kWh}
 }
 
-func ExampleNewMeterValue_invalid() {
-	_, err := st.NewMeterValue(st.MeterValueInput{
-		Timestamp:    "2026-01-15T10:30:00Z",
-		SampledValue: nil,
+// ExampleNewSampledValue_notPrintableASCII shows the rule of section 2.2:
+// a String field allows only printable ASCII.
+func ExampleNewSampledValue_notPrintableASCII() {
+	_, err := st.NewSampledValue(st.SampledValueFields{Value: "21 °C"})
+	fmt.Println(err)
+	// Output:
+	// value: invalid value (6 bytes): Only printable ASCII allowed (String, OCPP 1.6 section 2.2)
+}
+
+// ExampleNewMeterValue builds a MeterValue from SampledValue values that
+// are already validated.
+func ExampleNewMeterValue() {
+	timestamp, err := st.NewDateTime("2025-01-02T15:00:00Z")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	energy, err := st.NewSampledValue(st.SampledValueFields{Value: "1250"})
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	meterValue, err := st.NewMeterValue(st.MeterValueFields{
+		Timestamp:    timestamp,
+		SampledValue: []st.SampledValue{energy},
 	})
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
+
+	fmt.Println(meterValue)
+
+	_, err = st.NewMeterValue(st.MeterValueFields{Timestamp: timestamp})
+	fmt.Println(err)
 	// Output:
+	// MeterValue{Timestamp: 2025-01-02T15:00:00Z, SampledValue: [1 items]}
 	// sampledValue: value cannot be empty: Required. One or more measured values (cardinality 1..*) (SampledValue, OCPP 1.6 section 7.33)
 }
