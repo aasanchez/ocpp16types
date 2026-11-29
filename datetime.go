@@ -26,6 +26,22 @@ const (
 	// RFC 3339 allows (time-numoffset uses time-hour and time-minute).
 	maxOffsetHour   = 23
 	maxOffsetMinute = 59
+	// dateTimeLayout is the fixed start of an RFC 3339 date-time, where d
+	// is a digit. secondsEnd is its length.
+	dateTimeLayout = "dddd-dd-ddTdd:dd:dd"
+	secondsEnd     = len(dateTimeLayout)
+	// minDateTimeLength is the shortest RFC 3339 date-time, with "Z".
+	minDateTimeLength = secondsEnd + 1
+	// maxFractionLength is the number of fraction digits that time.Time
+	// holds (nanoseconds).
+	maxFractionLength = 1 + 9
+	// leapSecond is second 60, which ISO 8601 and RFC 3339 allow for a
+	// leap second; lastSecond, lastMinute and lastHour are the last second
+	// of a UTC day.
+	leapSecond = "60"
+	lastSecond = "59"
+	lastMinute = 59
+	lastHour   = 23
 )
 
 // DateTime is an OCPP 1.6 dateTime value: a point in time written in
@@ -52,20 +68,40 @@ type DateTime struct {
 }
 
 // NewDateTime creates a DateTime from an RFC 3339 string, the ISO 8601
-// profile that OCPP 1.6 implementations use (section 3.15). Section 3.15
-// says receivers "must be able to handle fractional seconds and time zone
-// offsets", so NewDateTime accepts both.
+// profile that OCPP 1.6 implementations use (section 3.15). The official
+// OCPP 1.6 JSON schemas use the same profile for every dateTime field
+// (format "date-time"). Section 3.15 says receivers "must be able to handle
+// fractional seconds and time zone offsets", so NewDateTime accepts both.
 //
-// The input can have fractional seconds and any time zone offset, for
-// example "2024-01-15T10:30:00Z", "2024-01-15T10:30:00.123Z" or
-// "2024-01-15T15:30:00+05:00". NewDateTime converts the value to UTC.
+// The input must have exactly this shape:
+//
+//	YYYY-MM-DDThh:mm:ss[.fraction](Z|+hh:mm|-hh:mm)
+//
+// Every field has its full number of digits ("T1:30:00" is rejected), the
+// letters T and Z are upper case, and the fraction uses a dot and has at
+// least one digit. Examples: "2024-01-15T10:30:00Z",
+// "2024-01-15T10:30:00.123Z" and "2024-01-15T15:30:00+05:00".
+//
+// NewDateTime stores one canonical form of the same point in time:
+//   - The value is converted to UTC.
+//   - A leap second, "23:59:60" (ISO 8601 and RFC 3339 allow it), is stored
+//     as the next second, 00:00:00 of the next day in UTC, because
+//     time.Time has no leap seconds. Unix time does the same. A leap second
+//     is accepted only at 23:59 UTC.
+//   - A fraction can have more than 9 digits only when the extra digits are
+//     zeros. They are insignificant (section 3.15), so the value does not
+//     change. A non-zero digit after the 9th (finer than a nanosecond, the
+//     resolution of time.Time) is rejected, so NewDateTime never rounds or
+//     cuts a value.
 //
 // NewDateTime returns a *ValidationError that wraps:
 //   - ErrEmptyValue if the input is empty.
-//   - ErrInvalidValue if the input is not RFC 3339 (this includes an offset
-//     hour above 23 or an offset minute above 59), or if the value in UTC
-//     falls outside the years 0000 to 9999 (an RFC 3339 year has four
-//     digits, so String could not write it).
+//   - ErrInvalidValue if the input does not have the shape above, if a
+//     field is out of range (for example month 13, February 30, hour 24 or
+//     an offset outside -23:59 to +23:59), if a leap second is not at
+//     23:59 UTC, if the fraction is finer than a nanosecond, or if the
+//     value in UTC falls outside the years 0000 to 9999 (an RFC 3339 year
+//     has four digits, so String could not write it).
 func NewDateTime(input string) (DateTime, error) {
 	if input == "" {
 		return DateTime{}, emptyValue(
@@ -76,24 +112,62 @@ func NewDateTime(input string) (DateTime, error) {
 		)
 	}
 
-	timestamp, err := time.Parse(time.RFC3339, input)
-	if err != nil {
-		return DateTime{}, invalidValue(
-			"",
-			dateTimeType,
-			input,
-			dateTimeRule+" (RFC 3339)",
-			dateTimeSection,
-		)
-	}
-
-	err = validateOffset(input)
+	parts, err := splitDateTime(input)
 	if err != nil {
 		return DateTime{}, err
 	}
 
+	timestamp, parseErr := time.Parse(time.RFC3339Nano, parts.normalized)
+	if parseErr != nil {
+		return DateTime{}, invalidValue(
+			"",
+			dateTimeType,
+			input,
+			dateTimeRule+" (RFC 3339): a date or time field is out of "+
+				"range",
+			dateTimeSection,
+		)
+	}
+
 	utc := timestamp.UTC()
 
+	if parts.leapSecond {
+		if utc.Hour() != lastHour || utc.Minute() != lastMinute {
+			return DateTime{}, invalidValue(
+				"",
+				dateTimeType,
+				input,
+				"RFC 3339 leap second: second 60 is allowed only at "+
+					"23:59 UTC",
+				"",
+			)
+		}
+
+		utc = utc.Add(time.Second)
+	}
+
+	return newDateTimeUTC(input, utc)
+}
+
+// NewDateTimeFromTime creates a DateTime from a time.Time, so an
+// application does not need to format a value and parse it again. The
+// value is converted to UTC (section 3.14 recommends UTC) and the monotonic
+// clock reading is removed; the point in time does not change.
+//
+// Spec: OCPP 1.6 Edition 2, section 3.15 Time notations.
+//
+// NewDateTimeFromTime returns a *ValidationError that wraps ErrInvalidValue
+// if the value in UTC falls outside the years 0000 to 9999 (an RFC 3339
+// year has four digits, so String could not write it).
+func NewDateTimeFromTime(value time.Time) (DateTime, error) {
+	utc := value.Round(0).UTC()
+
+	return newDateTimeUTC(utc.Format(time.RFC3339Nano), utc)
+}
+
+// newDateTimeUTC checks the year of a UTC value and returns the DateTime.
+// input is the value that the caller gave, for the error.
+func newDateTimeUTC(input string, utc time.Time) (DateTime, error) {
 	if year := utc.Year(); year < minDateTimeYear || year > maxDateTimeYear {
 		return DateTime{}, invalidValue(
 			"",
@@ -113,11 +187,120 @@ func NewDateTime(input string) (DateTime, error) {
 	return DateTime{value: utc}, nil
 }
 
+// dateTimeParts is the result of splitDateTime.
+type dateTimeParts struct {
+	// normalized is the input with second 60 replaced by 59 and the
+	// insignificant fraction digits after the 9th removed, ready for
+	// time.Parse.
+	normalized string
+	// leapSecond is true when the input has second 60.
+	leapSecond bool
+}
+
+// splitDateTime checks the exact RFC 3339 shape of input, which time.Parse
+// does not do (it accepts a one-digit hour and a comma before the
+// fraction). It checks the offset range and the fraction length, and it
+// prepares the input for time.Parse. time.Parse checks the range of the
+// date and time fields.
+func splitDateTime(input string) (dateTimeParts, error) {
+	if !hasDateTimeShape(input) {
+		return dateTimeParts{}, invalidValue(
+			"",
+			dateTimeType,
+			input,
+			dateTimeRule+" (RFC 3339): the shape must be "+
+				"YYYY-MM-DDThh:mm:ss[.fraction] then Z or +hh:mm or -hh:mm",
+			dateTimeSection,
+		)
+	}
+
+	err := validateOffset(input)
+	if err != nil {
+		return dateTimeParts{}, err
+	}
+
+	head := input[:secondsEnd]
+	rest := input[secondsEnd:]
+	parts := dateTimeParts{}
+
+	if input[secondsEnd-2:secondsEnd] == leapSecond {
+		parts.leapSecond = true
+		head = input[:secondsEnd-2] + lastSecond
+	}
+
+	zone := rest[strings.IndexAny(rest, "Z+-"):]
+	fraction := strings.TrimSuffix(rest, zone)
+
+	if len(fraction) > maxFractionLength {
+		if strings.Trim(fraction[maxFractionLength:], "0") != "" {
+			return dateTimeParts{}, invalidValue(
+				"",
+				dateTimeType,
+				input,
+				"time.Time holds nanoseconds: a fraction digit after the "+
+					"9th must be 0",
+				"",
+			)
+		}
+
+		fraction = fraction[:maxFractionLength]
+	}
+
+	parts.normalized = head + fraction + zone
+
+	return parts, nil
+}
+
+// hasDateTimeShape reports whether input has the RFC 3339 date-time shape
+// YYYY-MM-DDThh:mm:ss[.fraction](Z|+hh:mm|-hh:mm), with every digit in
+// place. It does not check the range of the fields.
+func hasDateTimeShape(input string) bool {
+	if len(input) < minDateTimeLength {
+		return false
+	}
+
+	for index := range secondsEnd {
+		want, got := dateTimeLayout[index], input[index]
+		if want == 'd' && !isDigit(got) || want != 'd' && got != want {
+			return false
+		}
+	}
+
+	rest := input[secondsEnd:]
+
+	if rest[0] == '.' {
+		digits := 1
+		for digits < len(rest) && isDigit(rest[digits]) {
+			digits++
+		}
+
+		if digits == 1 {
+			return false
+		}
+
+		rest = rest[digits:]
+	}
+
+	if rest == "Z" {
+		return true
+	}
+
+	return len(rest) == offsetLength &&
+		(rest[0] == '+' || rest[0] == '-') &&
+		isDigit(rest[1]) && isDigit(rest[2]) && rest[3] == ':' &&
+		isDigit(rest[4]) && isDigit(rest[5])
+}
+
+// isDigit reports whether b is an ASCII digit.
+func isDigit(b byte) bool {
+	return b >= '0' && b <= '9'
+}
+
 // validateOffset checks the hour and minute of a numeric offset. The input
-// must already parse as RFC 3339. time.Parse accepts offset hours up to 24
-// and offset minutes up to 99, but RFC 3339 allows 00-23 and 00-59.
+// must already have the RFC 3339 shape. time.Parse accepts offset hours up
+// to 24 and offset minutes up to 99, but RFC 3339 allows 00-23 and 00-59.
 func validateOffset(input string) error {
-	if strings.HasSuffix(input, "Z") || strings.HasSuffix(input, "z") {
+	if strings.HasSuffix(input, "Z") {
 		return nil
 	}
 
@@ -132,8 +315,7 @@ func validateOffset(input string) error {
 			"",
 			dateTimeType,
 			input,
-			"RFC 3339 time zone offset "+offset+
-				" is outside -23:59 to +23:59",
+			"RFC 3339 time zone offset must be -23:59 to +23:59",
 			"",
 		)
 	}
