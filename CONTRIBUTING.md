@@ -37,7 +37,10 @@ When changing validation or type definitions, include:
   the caller. Keep the public API to the minimum the spec needs.
 - Give every enumeration type an `IsValid` method, a `String` method and a
   `Parse<Type>(input string)` function that calls `parseEnum` with the type
-  name and its spec section. Add the values to the table in `enum_test.go`
+  name and its spec section. Give every constant the enumeration type
+  itself, not a short alias such as `type m = Measurand`: `go doc` and
+  pkg.go.dev list a constant under its type only when the declaration names
+  that type. Add the values to the table in `enum_test.go`
   and the function to `tests_fuzz/fuzz_parseenum_test.go`.
 - If the zero value of a new class breaks the spec, for example because a
   required (1..1 or 1..*) field is empty, give the class an unexported
@@ -125,8 +128,19 @@ text.
   an errata sheet changes the text, for example
   `section 7.15 CiString20Type, as corrected by errata v4.0 item 3.58`.
 - Enumeration value: `// NameValue is "Value": "<spec description>"`.
-- Constructor (`New*` and `Parse*`): list each rule it checks, with the section of that rule and
-  the sentinel error that the failure wraps.
+- Constructor (`New*` and `Parse*`): use one layout. First the purpose.
+  Then the errors: a sentence that starts `It returns a *ValidationError`
+  (or `It returns an error that joins one *ValidationError` when the
+  constructor reports every failing rule), followed by a bullet list of the
+  rules it checks. Each rule cites its section. The sentence names the
+  sentinel error (`ErrInvalidValue` or `ErrEmptyValue`), or each rule names
+  it when the rules differ. Notes, such as the canonical form or the size of
+  the input, come last. A constructor without a rule of its own returns no
+  error and says that it "cannot fail". `godoc_spec_test.go` checks the
+  sentence and the list.
+- Class type: say whether `==` is correct for it (see doc.go, "Comparing
+  values"). A class with a pointer or slice field is not comparable with
+  `==` in a useful way.
 - A rule that the spec states for a message (chapter 6) or for a series of
   messages, not for the type, is named in the godoc as not checked here.
 - Errata v4.0 text replaces the Edition 2 text. Say so where you use it.

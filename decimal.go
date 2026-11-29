@@ -56,8 +56,9 @@ type Decimal struct {
 // hold at least one digit. Exponents ("1e3"), spaces, NaN and infinity are
 // not decimal notation.
 //
-// Returns a *ValidationError that wraps ErrInvalidValue if the text is not
-// decimal notation.
+// It returns a *ValidationError that wraps ErrInvalidValue if:
+//   - the text is not decimal notation, as described above.
+//
 // NewDecimal checks no range and no number of fraction digits, because the
 // field type decimal states neither (sections 7.13 and 7.14).
 func NewDecimal(value string) (Decimal, error) {
@@ -90,8 +91,9 @@ func NewDecimal(value string) (Decimal, error) {
 // passes the rule "Accepts at most one digit fraction (e.g. 8.1)". Use
 // NewDecimal on the text instead.
 //
-// Returns a *ValidationError that wraps ErrInvalidValue if the value is NaN
-// or infinite, because these are not numbers.
+// It returns a *ValidationError that wraps ErrInvalidValue if:
+//   - the value is NaN or infinite, because these are not numbers.
+//
 // Like NewDecimal, it checks no range and no number of fraction digits
 // (sections 7.13 and 7.14).
 func NewDecimalFromFloat64(value float64) (Decimal, error) {

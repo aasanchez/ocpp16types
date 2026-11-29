@@ -14,17 +14,14 @@ var _ fmt.Stringer = ValueFormat("")
 // Spec: OCPP 1.6 Edition 2, section 7.49 ValueFormat.
 type ValueFormat string
 
-// Alias for shorter constant names within this package.
-type vf = ValueFormat
-
 // ValueFormat values, as defined in OCPP 1.6 Edition 2, section 7.49.
 const (
 	// ValueFormatRaw is "Raw": "Data is to be interpreted as
 	// integer/decimal numeric data."
-	ValueFormatRaw vf = "Raw"
+	ValueFormatRaw ValueFormat = "Raw"
 	// ValueFormatSignedData is "SignedData": "Data is represented as a
 	// signed binary data block, encoded as hex data."
-	ValueFormatSignedData vf = "SignedData"
+	ValueFormatSignedData ValueFormat = "SignedData"
 )
 
 // IsValid reports whether the value is one of the ValueFormat values in OCPP
@@ -48,8 +45,9 @@ func (v ValueFormat) String() string {
 // input is not trimmed. For example, ParseValueFormat("Raw") returns
 // ValueFormatRaw, but ParseValueFormat("raw") returns an error.
 //
-// ParseValueFormat returns a *ValidationError that wraps ErrInvalidValue if
-// input is not one of the ValueFormat values. This includes an empty input.
+// It returns a *ValidationError that wraps ErrInvalidValue if:
+//   - input is not one of the ValueFormat values of section 7.49. This
+//     includes an empty input.
 func ParseValueFormat(input string) (ValueFormat, error) {
 	return parseEnum[ValueFormat](input, "ValueFormat", "7.49")
 }

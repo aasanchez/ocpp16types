@@ -41,6 +41,12 @@ type IdTagInfoFields struct {
 // The Go name follows the spec spelling (IdTagInfo, not IDTagInfo). See
 // CONTRIBUTING.md, "Naming".
 //
+// Do not compare two IdTagInfo values with ==. IdTagInfo keeps each optional
+// field as a pointer to a private copy, so == compares the pointers: two
+// values with the same fields are not == when an optional field is set.
+// Compare the accessors one by one instead; for an optional field, check for
+// nil first, then compare the values.
+//
 // Spec: OCPP 1.6 Edition 2, section 7.27 IdTagInfo.
 type IdTagInfo struct {
 	status      AuthorizationStatus
@@ -50,9 +56,11 @@ type IdTagInfo struct {
 
 // NewIdTagInfo creates a new IdTagInfo from validated fields.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if Status is not
-// one of the AuthorizationStatus values (section 7.2). The spec marks status
-// as "Required" (section 7.27).
+// It returns a *ValidationError for the field "status" if:
+//   - Status is empty. The spec marks status as "Required" (section 7.27).
+//     The error wraps ErrEmptyValue.
+//   - Status is not one of the AuthorizationStatus values (section 7.2).
+//     The error wraps ErrInvalidValue.
 func NewIdTagInfo(fields IdTagInfoFields) (IdTagInfo, error) {
 	info := newIdTagInfo(fields)
 

@@ -108,9 +108,9 @@ func (c ChargePointErrorCode) String() string {
 // ChargePointErrorCodeConnectorLockFailure, but
 // ParseChargePointErrorCode("connectorlockfailure") returns an error.
 //
-// ParseChargePointErrorCode returns a *ValidationError that wraps
-// ErrInvalidValue if input is not one of the ChargePointErrorCode values. This
-// includes an empty input.
+// It returns a *ValidationError that wraps ErrInvalidValue if:
+//   - input is not one of the ChargePointErrorCode values of section 7.6. This
+//     includes an empty input.
 func ParseChargePointErrorCode(input string) (ChargePointErrorCode, error) {
 	return parseEnum[ChargePointErrorCode](input, "ChargePointErrorCode", "7.6")
 }

@@ -53,9 +53,9 @@ func (r RegistrationStatus) String() string {
 // ParseRegistrationStatus("Accepted") returns RegistrationStatusAccepted, but
 // ParseRegistrationStatus("accepted") returns an error.
 //
-// ParseRegistrationStatus returns a *ValidationError that wraps ErrInvalidValue
-// if input is not one of the RegistrationStatus values. This includes an empty
-// input.
+// It returns a *ValidationError that wraps ErrInvalidValue if:
+//   - input is not one of the RegistrationStatus values of section 7.38. This
+//     includes an empty input.
 func ParseRegistrationStatus(input string) (RegistrationStatus, error) {
 	return parseEnum[RegistrationStatus](input, "RegistrationStatus", "7.38")
 }

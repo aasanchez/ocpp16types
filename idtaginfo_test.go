@@ -67,3 +67,18 @@ func TestNewIdTagInfo_InvalidStatus(t *testing.T) {
 		Err:     ErrInvalidValue,
 	})
 }
+
+func TestNewIdTagInfo_EmptyStatus(t *testing.T) {
+	t.Parallel()
+
+	_, err := NewIdTagInfo(IdTagInfoFields{})
+
+	requireValidationError(t, err, ValidationError{
+		Field:   "status",
+		Type:    "AuthorizationStatus",
+		Value:   "",
+		Rule:    idTagInfoStatusRule,
+		Section: "7.27",
+		Err:     ErrEmptyValue,
+	})
+}

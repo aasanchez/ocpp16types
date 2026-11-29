@@ -23,7 +23,10 @@ go get github.com/aasanchez/ocpp16types
 
 - **Printable ASCII strings (section 2.2).** The spec defines both `CiString` and `String` as "Only printable ASCII allowed". Every CiString type and every `String` field (`SampledValue.value`) rejects any character outside 32–126, including control characters and non-ASCII UTF-8.
 - **Case-insensitive comparison (sections 2.2 and 7.28).** A `CiString` is a "Case Insensitive String" and an `IdToken` "is a case insensitive string". Every CiString type and `IdToken` has an `Equal` method that ignores the case of the letters A–Z and a–z. `Value()` and `String()` keep the case as received. Use `Equal`, not `==`, to compare values: `==` is case-sensitive.
-- **Validation at construction time.** Every type is validated through a `New*` constructor. If the constructor returns without error, the value is guaranteed to be spec-compliant.
+- **Validation at construction time.** Every type is validated through a `New*` constructor. If the constructor returns without error, the value is guaranteed to be spec-compliant. A constructor returns an error only when the spec gives it a rule to check: `NewIdToken` (7.28) and `NewKeyValue` (7.29) take values that are already checked and add no rule of their own, so they return no error.
+- **One error layout in the godoc.** The godoc of every `New*` and `Parse*` function that returns an error has a sentence that starts "It returns", followed by a list of the rules it checks, each with its spec section and the sentinel error (`ErrInvalidValue` or `ErrEmptyValue`). Notes, such as the canonical form or the size of the input, follow the list.
+- **Comparing values with `==`.** `==` is correct for `Integer`, `Decimal`, `DateTime` and every enumeration. `Decimal` and `DateTime` store one canonical form, so `"8.10"` and `"8.1"` are `==`, and so are `"2024-01-15T15:30:00+05:00"` and `"2024-01-15T10:30:00Z"`. On a CiString type and `IdToken`, `==` is case-sensitive: use `Equal`. Do not use `==` on a class. `IdTagInfo`, `AuthorizationData`, `KeyValue`, `SampledValue` and `ChargingSchedulePeriod` keep each optional field as a pointer to a private copy, so two values with the same fields are not `==` when an optional field is set. `MeterValue`, `ChargingSchedule` and `ChargingProfile` hold a list, so `==` does not compile. Compare the accessors one by one instead.
+- **Optional fields.** A field with cardinality 0..1 is a pointer in the `<Class>Fields` struct, and its accessor returns a pointer to a copy, or nil when the field is absent. Check for nil before you read the value (see [Reading Optional Fields](#reading-optional-fields)).
 - **Zero values.** A value that no constructor built is the Go zero value, such as `types.IdTagInfo{}`. Four zero values break the spec, because a required field has no value: `IdTagInfo` (status, 7.27), `MeterValue` (sampledValue, 7.33), `ChargingSchedule` (chargingRateUnit and chargingSchedulePeriod, 7.13) and `ChargingProfile` (chargingProfilePurpose, chargingProfileKind and chargingSchedule, 7.8). Always build these types with their constructor. The zero value of every other struct type is a valid value under the spec, for example an empty `CiString20Type` (7.15) or the `Integer` 0. The zero value of an enumeration is the empty string, which is not a value of any enumeration: `IsValid()` returns false, so use `Parse<Type>` or a named constant. No method panics on a zero value.
 - **Exact enumeration values.** Each enumeration has a `Parse<Type>` function that accepts only the case-sensitive spelling of a value in the spec, such as `"kWh"` for `UnitOfMeasure` (7.45). Use it for values that arrive from the other party, instead of a plain conversion such as `types.UnitOfMeasure(s)`, which accepts any string.
 - **Immutability.** All struct fields are unexported and accessed via value receivers. Constructors defensively copy pointers and slices.
@@ -91,7 +94,7 @@ go get github.com/aasanchez/ocpp16types
 | `UnitOfMeasure` | 7.45 | Wh, kWh, varh, kvarh, W, kW, VA, kVA, var, kvar, A, V, Celsius, Fahrenheit, K, Percent |
 | `ValueFormat` | 7.49 | Raw, SignedData |
 
-All enumerations expose an `IsValid() bool` method and a `String() string` method.
+All 35 enumerations follow one pattern, so what you learn from one applies to all: a string type, one typed constant for each value in its spec section (the godoc of each constant quotes the spec text), an `IsValid() bool` method, a `String() string` method and a `Parse<Type>(string)` function.
 
 Each enumeration also has a `Parse<Type>(string)` function, for example `ParseChargePointStatus`. It accepts only the exact spelling of a value in the spec section of the type. The match is case-sensitive and the input is not trimmed, so `"Accepted"` is an `AuthorizationStatus` and `"accepted"` or `" Accepted"` is not. Any other input returns a `*ValidationError` that wraps `ErrInvalidValue` and names the type and its section.
 
@@ -196,6 +199,27 @@ if err != nil {
 
 fmt.Println(info)
 // IdTagInfo{Status: Accepted, ExpiryDate: 2026-12-31T23:59:59Z, ParentIdTag: ParentTag001}
+```
+
+### Reading Optional Fields
+
+The accessor of an optional (0..1) field returns nil when the field is absent. Check for nil before you read the value:
+
+```go
+info, err := types.NewIdTagInfo(types.IdTagInfoFields{
+    Status: types.AuthorizationStatusAccepted,
+})
+if err != nil {
+    log.Fatal(err)
+}
+
+if expiry := info.ExpiryDate(); expiry != nil {
+    fmt.Println("expires at", expiry.String())
+} else {
+    // Section 7.27: "If expiryDate is not given, the status has no end date."
+    fmt.Println("no end date")
+}
+// no end date
 ```
 
 ### Charging Rates with One Fraction Digit

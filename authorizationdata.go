@@ -33,6 +33,12 @@ type AuthorizationDataFields struct {
 // Full" depends on the SendLocalList.req message, so this type does not
 // check it.
 //
+// Do not compare two AuthorizationData values with ==. AuthorizationData keeps
+// each optional field as a pointer to a private copy, so == compares the
+// pointers: two values with the same fields are not == when an optional field
+// is set. Compare the accessors one by one instead; for an optional field,
+// check for nil first, then compare the values.
+//
 // Spec: OCPP 1.6 Edition 2, section 7.1 AuthorizationData.
 type AuthorizationData struct {
 	idTag     IdToken
@@ -75,10 +81,15 @@ func (a AuthorizationData) String() string {
 // NewAuthorizationData creates a new AuthorizationData from validated
 // fields.
 //
-// It returns a *ValidationError for the field "idTagInfo.status" that wraps
-// ErrInvalidValue if IdTagInfo is set but its status is not an
-// AuthorizationStatus value, as in the zero value IdTagInfo{}. Status is
-// required (section 7.27). An IdTagInfo from NewIdTagInfo always passes.
+// It returns a *ValidationError for the field "idTagInfo.status" if
+// IdTagInfo is set and:
+//   - its status is empty, as in the zero value IdTagInfo{}. The spec marks
+//     status as "Required" (section 7.27). The error wraps ErrEmptyValue.
+//   - its status is not one of the AuthorizationStatus values
+//     (section 7.2). The error wraps ErrInvalidValue.
+//
+// An IdTagInfo from NewIdTagInfo always passes. A nil IdTagInfo is valid,
+// because idTagInfo is optional (0..1, section 7.1).
 func NewAuthorizationData(
 	fields AuthorizationDataFields,
 ) (AuthorizationData, error) {

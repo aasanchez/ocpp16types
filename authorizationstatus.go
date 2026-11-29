@@ -60,9 +60,9 @@ func (a AuthorizationStatus) String() string {
 // ParseAuthorizationStatus("Accepted") returns AuthorizationStatusAccepted, but
 // ParseAuthorizationStatus("accepted") returns an error.
 //
-// ParseAuthorizationStatus returns a *ValidationError that wraps
-// ErrInvalidValue if input is not one of the AuthorizationStatus values. This
-// includes an empty input.
+// It returns a *ValidationError that wraps ErrInvalidValue if:
+//   - input is not one of the AuthorizationStatus values of section 7.2. This
+//     includes an empty input.
 func ParseAuthorizationStatus(input string) (AuthorizationStatus, error) {
 	return parseEnum[AuthorizationStatus](input, "AuthorizationStatus", "7.2")
 }

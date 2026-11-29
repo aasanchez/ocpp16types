@@ -25,44 +25,41 @@ var _ fmt.Stringer = Measurand("")
 // Spec: OCPP 1.6 Edition 2, section 7.31 Measurand.
 type Measurand string
 
-// Alias for shorter constant names within this package.
-type m = Measurand
-
 // Measurand values, as defined in OCPP 1.6 Edition 2, section 7.31.
 const (
 	// MeasurandCurrentExport is "Current.Export": "Instantaneous current
 	// flow from EV"
-	MeasurandCurrentExport m = "Current.Export"
+	MeasurandCurrentExport Measurand = "Current.Export"
 	// MeasurandCurrentImport is "Current.Import": "Instantaneous current
 	// flow to EV"
-	MeasurandCurrentImport m = "Current.Import"
+	MeasurandCurrentImport Measurand = "Current.Import"
 	// MeasurandCurrentOffered is "Current.Offered": "Maximum current
 	// offered to EV"
-	MeasurandCurrentOffered m = "Current.Offered"
+	MeasurandCurrentOffered Measurand = "Current.Offered"
 	// MeasurandEnergyActiveExportRegister is
 	// "Energy.Active.Export.Register": "Numerical value read from the
 	// "active electrical energy" (Wh or kWh) register of the (most
 	// authoritative) electrical meter measuring energy exported (to the
 	// grid)."
-	MeasurandEnergyActiveExportRegister m = "Energy.Active.Export.Register"
+	MeasurandEnergyActiveExportRegister Measurand = "Energy.Active.Export.Register"
 	// MeasurandEnergyActiveImportRegister is
 	// "Energy.Active.Import.Register": "Numerical value read from the
 	// "active electrical energy" (Wh or kWh) register of the (most
 	// authoritative) electrical meter measuring energy imported (from
 	// the grid supply)."
-	MeasurandEnergyActiveImportRegister m = "Energy.Active.Import.Register"
+	MeasurandEnergyActiveImportRegister Measurand = "Energy.Active.Import.Register"
 	// MeasurandEnergyReactiveExportRegister is
 	// "Energy.Reactive.Export.Register": "Numerical value read from the
 	// "reactive electrical energy" (VARh or kVARh) register of the (most
 	// authoritative) electrical meter measuring energy exported (to the
 	// grid)."
-	MeasurandEnergyReactiveExportRegister m = "Energy.Reactive.Export.Register"
+	MeasurandEnergyReactiveExportRegister Measurand = "Energy.Reactive.Export.Register"
 	// MeasurandEnergyReactiveImportRegister is
 	// "Energy.Reactive.Import.Register": "Numerical value read from the
 	// "reactive electrical energy" (VARh or kVARh) register of the (most
 	// authoritative) electrical meter measuring energy imported (from
 	// the grid supply)."
-	MeasurandEnergyReactiveImportRegister m = "Energy.Reactive.Import.Register"
+	MeasurandEnergyReactiveImportRegister Measurand = "Energy.Reactive.Import.Register"
 	// MeasurandEnergyActiveExportInterval is
 	// "Energy.Active.Export.Interval": "Absolute amount of "active
 	// electrical energy" (Wh or kWh) exported (to the grid) during an
@@ -70,7 +67,7 @@ const (
 	// ReadingContext, and applicable interval duration configuration
 	// values (in seconds) for "ClockAlignedDataInterval" and
 	// "MeterValueSampleInterval"."
-	MeasurandEnergyActiveExportInterval m = "Energy.Active.Export.Interval"
+	MeasurandEnergyActiveExportInterval Measurand = "Energy.Active.Export.Interval"
 	// MeasurandEnergyActiveImportInterval is
 	// "Energy.Active.Import.Interval": "Absolute amount of "active
 	// electrical energy" (Wh or kWh) imported (from the grid supply)
@@ -78,7 +75,7 @@ const (
 	// ReadingContext, and applicable interval duration configuration
 	// values (in seconds) for "ClockAlignedDataInterval" and
 	// "MeterValueSampleInterval"."
-	MeasurandEnergyActiveImportInterval m = "Energy.Active.Import.Interval"
+	MeasurandEnergyActiveImportInterval Measurand = "Energy.Active.Import.Interval"
 	// MeasurandEnergyReactiveExportInterval is
 	// "Energy.Reactive.Export.Interval": "Absolute amount of "reactive
 	// electrical energy" (VARh or kVARh) exported (to the grid) during
@@ -86,7 +83,7 @@ const (
 	// ReadingContext, and applicable interval duration configuration
 	// values (in seconds) for "ClockAlignedDataInterval" and
 	// "MeterValueSampleInterval"."
-	MeasurandEnergyReactiveExportInterval m = "Energy.Reactive.Export.Interval"
+	MeasurandEnergyReactiveExportInterval Measurand = "Energy.Reactive.Export.Interval"
 	// MeasurandEnergyReactiveImportInterval is
 	// "Energy.Reactive.Import.Interval": "Absolute amount of "reactive
 	// electrical energy" (VARh or kVARh) imported (from the grid supply)
@@ -94,41 +91,41 @@ const (
 	// ReadingContext, and applicable interval duration configuration
 	// values (in seconds) for "ClockAlignedDataInterval" and
 	// "MeterValueSampleInterval"."
-	MeasurandEnergyReactiveImportInterval m = "Energy.Reactive.Import.Interval"
+	MeasurandEnergyReactiveImportInterval Measurand = "Energy.Reactive.Import.Interval"
 	// MeasurandFrequency is "Frequency": "Instantaneous reading of
 	// powerline frequency. NOTE: OCPP 1.6 does not have a UnitOfMeasure
 	// for frequency, the UnitOfMeasure for any SampledValue with
 	// measurand: Frequency is Hertz."
-	MeasurandFrequency m = "Frequency"
+	MeasurandFrequency Measurand = "Frequency"
 	// MeasurandPowerActiveExport is "Power.Active.Export":
 	// "Instantaneous active power exported by EV. (W or kW)"
-	MeasurandPowerActiveExport m = "Power.Active.Export"
+	MeasurandPowerActiveExport Measurand = "Power.Active.Export"
 	// MeasurandPowerActiveImport is "Power.Active.Import":
 	// "Instantaneous active power imported by EV. (W or kW)"
-	MeasurandPowerActiveImport m = "Power.Active.Import"
+	MeasurandPowerActiveImport Measurand = "Power.Active.Import"
 	// MeasurandPowerFactor is "Power.Factor": "Instantaneous power
 	// factor of total energy flow"
-	MeasurandPowerFactor m = "Power.Factor"
+	MeasurandPowerFactor Measurand = "Power.Factor"
 	// MeasurandPowerOffered is "Power.Offered": "Maximum power offered
 	// to EV"
-	MeasurandPowerOffered m = "Power.Offered"
+	MeasurandPowerOffered Measurand = "Power.Offered"
 	// MeasurandPowerReactiveExport is "Power.Reactive.Export":
 	// "Instantaneous reactive power exported by EV. (var or kvar)"
-	MeasurandPowerReactiveExport m = "Power.Reactive.Export"
+	MeasurandPowerReactiveExport Measurand = "Power.Reactive.Export"
 	// MeasurandPowerReactiveImport is "Power.Reactive.Import":
 	// "Instantaneous reactive power imported by EV. (var or kvar)"
-	MeasurandPowerReactiveImport m = "Power.Reactive.Import"
+	MeasurandPowerReactiveImport Measurand = "Power.Reactive.Import"
 	// MeasurandRPM is "RPM": "Fan speed in RPM"
-	MeasurandRPM m = "RPM"
+	MeasurandRPM Measurand = "RPM"
 	// MeasurandSoC is "SoC": "State of charge of charging vehicle in
 	// percentage"
-	MeasurandSoC m = "SoC"
+	MeasurandSoC Measurand = "SoC"
 	// MeasurandTemperature is "Temperature": "Temperature reading inside
 	// Charge Point."
-	MeasurandTemperature m = "Temperature"
+	MeasurandTemperature Measurand = "Temperature"
 	// MeasurandVoltage is "Voltage": "Instantaneous AC RMS supply
 	// voltage"
-	MeasurandVoltage m = "Voltage"
+	MeasurandVoltage Measurand = "Voltage"
 )
 
 // IsValid reports whether the value is one of the Measurand values in OCPP
@@ -174,8 +171,9 @@ func (m Measurand) String() string {
 // MeasurandCurrentExport, but ParseMeasurand("current.export") returns an
 // error.
 //
-// ParseMeasurand returns a *ValidationError that wraps ErrInvalidValue if input
-// is not one of the Measurand values. This includes an empty input.
+// It returns a *ValidationError that wraps ErrInvalidValue if:
+//   - input is not one of the Measurand values of section 7.31. This includes
+//     an empty input.
 func ParseMeasurand(input string) (Measurand, error) {
 	return parseEnum[Measurand](input, "Measurand", "7.31")
 }

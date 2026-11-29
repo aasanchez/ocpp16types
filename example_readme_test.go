@@ -117,6 +117,29 @@ func Example_readmeIdTagInfo() {
 	// IdTagInfo{Status: Accepted, ExpiryDate: 2026-12-31T23:59:59Z, ParentIdTag: ParentTag001}
 }
 
+// Example_readmeOptionalField mirrors the README section
+// "Reading Optional Fields".
+func Example_readmeOptionalField() {
+	info, err := types.NewIdTagInfo(types.IdTagInfoFields{
+		Status: types.AuthorizationStatusAccepted,
+	})
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	if expiry := info.ExpiryDate(); expiry != nil {
+		fmt.Println("expires at", expiry.String())
+	} else {
+		// Section 7.27: "If expiryDate is not given, the status has no end
+		// date."
+		fmt.Println("no end date")
+	}
+	// Output:
+	// no end date
+}
+
 // Example_readmeChargingRate mirrors the README section
 // "Charging Rates with One Fraction Digit".
 func Example_readmeChargingRate() {

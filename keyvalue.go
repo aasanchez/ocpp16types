@@ -27,6 +27,12 @@ type KeyValueFields struct {
 // Fields: key (CiString50Type, 1..1), readonly (boolean, 1..1) and value
 // (CiString500Type, 0..1).
 //
+// Do not compare two KeyValue values with ==. KeyValue keeps each optional
+// field as a pointer to a private copy, so == compares the pointers: two
+// values with the same fields are not == when an optional field is set.
+// Compare the accessors one by one instead; for an optional field, check for
+// nil first, then compare the values.
+//
 // Spec: OCPP 1.6 Edition 2, section 7.29 KeyValue.
 type KeyValue struct {
 	key      CiString50Type

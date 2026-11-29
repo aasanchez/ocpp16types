@@ -1,6 +1,9 @@
 package ocpp16types
 
-import "testing"
+import (
+	"errors"
+	"testing"
+)
 
 func TestNewAuthorizationData_WithIdTagInfo(t *testing.T) {
 	t.Parallel()
@@ -61,4 +64,22 @@ func TestNewAuthorizationData_ZeroIdTagInfo(t *testing.T) {
 		Section: "7.27",
 		Err:     ErrEmptyValue,
 	})
+}
+
+func TestNewAuthorizationData_InvalidIdTagInfoStatus(t *testing.T) {
+	t.Parallel()
+
+	_, err := NewAuthorizationData(AuthorizationDataFields{
+		IdTag:     IdToken{},
+		IdTagInfo: &IdTagInfo{status: AuthorizationStatus("Bogus")},
+	})
+
+	found := ValidationErrors(err)
+	if len(found) != 1 {
+		t.Fatalf("ValidationErrors(%v) has %d errors, want 1", err, len(found))
+	}
+
+	if found[0].Field != "idTagInfo.status" || !errors.Is(err, ErrInvalidValue) {
+		t.Errorf("error = %v, want idTagInfo.status wrapping ErrInvalidValue", err)
+	}
 }

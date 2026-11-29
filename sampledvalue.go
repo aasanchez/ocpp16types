@@ -58,6 +58,12 @@ type SampledValueFields struct {
 // The value field has the field type String. Section 2.2 defines String as
 // "Case Sensitive String. Only printable ASCII allowed."
 //
+// Do not compare two SampledValue values with ==. SampledValue keeps each
+// optional field as a pointer to a private copy, so == compares the pointers:
+// two values with the same fields are not == when an optional field is set.
+// Compare the accessors one by one instead; for an optional field, check for
+// nil first, then compare the values.
+//
 // Spec: OCPP 1.6 Edition 2, section 7.43 SampledValue.
 type SampledValue struct {
 	value     string
@@ -186,9 +192,8 @@ func (s SampledValue) String() string {
 
 // NewSampledValue creates a new SampledValue from validated fields.
 //
-// It checks every field and returns an error that joins one
-// *ValidationError for each rule that fails (see ValidationErrors). Each
-// one wraps ErrInvalidValue. The rules:
+// It returns an error that joins one *ValidationError for each rule that
+// fails (see ValidationErrors). Each one wraps ErrInvalidValue. The rules:
 //   - Value contains only printable ASCII characters (32-126), because its
 //     field type is String (sections 2.2 and 7.43). A value with any other
 //     character, such as "°" or a control character, fails. An empty Value

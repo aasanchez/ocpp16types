@@ -81,6 +81,10 @@ type ChargingProfileFields struct {
 // 0..1), validFrom (dateTime, 0..1), validTo (dateTime, 0..1) and
 // chargingSchedule (ChargingSchedule, 1..1).
 //
+// ChargingProfile holds a list (chargingSchedule.chargingSchedulePeriod), so
+// == does not compile for it. To compare two values, compare the accessors one
+// by one.
+//
 // Spec: OCPP 1.6 Edition 2, section 7.8 ChargingProfile, with errata v4.0
 // item 3.56.
 type ChargingProfile struct {
@@ -97,9 +101,9 @@ type ChargingProfile struct {
 
 // NewChargingProfile creates a new ChargingProfile from validated fields.
 //
-// It checks the rules of section 7.8 and returns an error that joins one
-// *ValidationError for each rule that fails (see ValidationErrors). Each
-// one wraps ErrInvalidValue unless stated otherwise. The rules:
+// It returns an error that joins one *ValidationError for each rule that
+// fails (see ValidationErrors). Each one wraps ErrInvalidValue unless the
+// rule says otherwise. The rules of section 7.8:
 //   - StackLevel is "integer >=0": a negative value fails.
 //   - ChargingProfilePurpose is "Required" and is a
 //     ChargingProfilePurposeType value (section 7.10). An empty purpose

@@ -159,6 +159,26 @@ The new names use the spelling of the spec.
 ### Documentation
 
 - Every godoc cites the OCPP 1.6 Edition 2 section.
+- doc.go, README and the godoc of each class say where `==` is correct
+  (`Integer`, `Decimal`, `DateTime`, enumerations) and where it is not
+  (CiString types and `IdToken` compare case-sensitively; classes with a
+  pointer or slice field). The package adds no `Equal` on classes.
+- doc.go and README state when a constructor returns an error: only when the
+  spec gives it a rule to check. `NewIdToken` (7.28) and `NewKeyValue` (7.29)
+  return no error.
+- Every `New*` and `Parse*` function documents its errors in one layout: a
+  sentence that starts "It returns", then a list of the rules with their
+  sections. `godoc_spec_test.go` checks it.
+- The godoc of `NewIdTagInfo` and `NewAuthorizationData` now says that an
+  empty status wraps `ErrEmptyValue` (7.27). It said `ErrInvalidValue`. The
+  behaviour did not change.
+- The constants of `ChargingProfilePurposeType`, `Location`, `Measurand`,
+  `MessageTrigger`, `Phase`, `ReadingContext`, `UnitOfMeasure` and
+  `ValueFormat` are now declared with their own type instead of a short
+  alias, so `go doc` and pkg.go.dev list them under their type, like the
+  other enumerations. The names and values did not change.
+- doc.go, README and a new example (`ExampleIdTagInfo_ExpiryDate`) show how
+  to read an optional field: check the accessor result for nil.
 - `CHANGELOG.md` (this file).
 
 ## [0.1.0] - 2026-03-29
