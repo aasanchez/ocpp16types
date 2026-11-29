@@ -74,6 +74,31 @@ func Example_readmeIdTagInfo() {
 	// IdTagInfo{Status: Accepted, ExpiryDate: 2026-12-31T23:59:59Z, ParentIdTag: ParentTag001}
 }
 
+// Example_readmeChargingRate mirrors the README section
+// "Charging Rates with One Fraction Digit".
+func Example_readmeChargingRate() {
+	period, err := types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodInput{
+		StartPeriod: 0,
+		Limit:       8.1,
+	})
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	fmt.Println(period.Limit().String())
+
+	_, err = types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodInput{
+		StartPeriod: 0,
+		Limit:       8.15,
+	})
+	fmt.Println(err)
+	// Output:
+	// 8.1
+	// limit: invalid value: 8.15 has more than one fraction digit
+}
+
 // Example_readmeErrors mirrors the README section
 // "Error Handling with Sentinel Errors".
 func Example_readmeErrors() {

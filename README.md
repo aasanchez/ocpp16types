@@ -40,6 +40,7 @@ go get github.com/aasanchez/ocpp16types
 | `CiString255Type` | Case-insensitive string | Printable ASCII, max 255 chars, can be empty |
 | `CiString500Type` | Case-insensitive string | Printable ASCII, max 500 chars, can be empty |
 | `DateTime` | RFC 3339 timestamp | Any time zone offset (3.15); stored and printed in UTC |
+| `Decimal` | Exact base-10 number for the field type `decimal` (`limit`, `minChargingRate`) | Decimal notation, no NaN or infinity; no precision rule of its own |
 | `Integer` | Non-negative 32-bit integer (`uint32`) | 0–2147483647 |
 
 ### Enumeration Types
@@ -92,8 +93,8 @@ All enumerations expose an `IsValid() bool` method and a `String() string` metho
 | `IdTagInfo` | Authorization info (status + optional expiry/parent) | Constructor + builder (`WithExpiryDate`, `WithParentIdTag`) |
 | `SampledValue` | Single meter value sample with optional context metadata (7.43). `value` is a `String` with no length limit and may be empty. | Constructor |
 | `MeterValue` | Timestamped meter reading containing sampled values | Constructor |
-| `ChargingSchedulePeriod` | Single period within a charging schedule | Constructor |
-| `ChargingSchedule` | Full schedule with rate unit and periods. The first period SHALL start at 0 (section 7.13) | Constructor |
+| `ChargingSchedulePeriod` | Single period within a charging schedule; `limit` accepts at most one digit fraction (7.14) | Constructor |
+| `ChargingSchedule` | Full schedule with rate unit and periods. The first period SHALL start at 0, and `minChargingRate` accepts at most one digit fraction (section 7.13) | Constructor |
 | `ChargingProfile` | Complete charging profile with nested schedule | Input struct + constructor |
 | `AuthorizationData` | Authorization cache/list entry | Constructor |
 | `KeyValue` | Configuration key–value pair | Constructor |
@@ -155,6 +156,28 @@ info = info.
 
 fmt.Println(info)
 // IdTagInfo{Status: Accepted, ExpiryDate: 2026-12-31T23:59:59Z, ParentIdTag: ParentTag001}
+```
+
+### Charging Rates with One Fraction Digit
+
+The fields `limit` (7.14) and `minChargingRate` (7.13) have the field type `decimal` and "Accept at most one digit fraction (e.g. 8.1)". They are stored as an exact `Decimal`, so 8.1 is exactly 8.1 and not a binary approximation:
+
+```go
+period, err := types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodInput{
+    StartPeriod: 0,
+    Limit:       8.1,
+})
+if err != nil {
+    log.Fatal(err)
+}
+
+fmt.Println(period.Limit().String()) // "8.1"
+
+_, err = types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodInput{
+    StartPeriod: 0,
+    Limit:       8.15,
+})
+fmt.Println(err) // limit: invalid value: 8.15 has more than one fraction digit
 ```
 
 ### Error Handling with Sentinel Errors

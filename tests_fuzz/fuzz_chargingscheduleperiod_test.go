@@ -23,6 +23,9 @@ func FuzzChargingSchedulePeriod(f *testing.F) {
 	f.Add(0, -1.0, false, 0)
 	f.Add(0, math.NaN(), false, 0)
 	f.Add(0, math.Inf(1), false, 0)
+	f.Add(0, 8.1, false, 0)
+	f.Add(0, 8.15, false, 0)
+	f.Add(0, 0.30000000000000004, false, 0)
 
 	f.Fuzz(func(
 		t *testing.T,
@@ -71,11 +74,15 @@ func FuzzChargingSchedulePeriod(f *testing.F) {
 			t.Fatalf("accepted invalid Limit %f", limit)
 		}
 
-		if period.Limit() != limit {
+		if period.Limit().Float64() != limit {
 			t.Fatalf(
-				"Limit() = %f, want %f",
+				"Limit() = %s, want %v",
 				period.Limit(), limit,
 			)
+		}
+
+		if period.Limit().FractionDigits() > 1 {
+			t.Fatalf("accepted Limit %s with more than one fraction digit", period.Limit())
 		}
 
 		// OCPP 1.6 section 7.14 states no range for numberPhases, so
