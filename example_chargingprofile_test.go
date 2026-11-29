@@ -10,7 +10,17 @@ import (
 // ExampleNewChargingProfile reuses one validated ChargingSchedule in two
 // profiles. The schedule is not built again.
 func ExampleNewChargingProfile() {
-	period, err := newPeriod(0, "11000")
+	limit, err := st.NewDecimal("11000")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	period, err := st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodFields{
+		StartPeriod: st.Integer{}, // the first period starts at 0 (7.13)
+		Limit:       limit,
+	})
 	if err != nil {
 		fmt.Println(err)
 
@@ -59,7 +69,17 @@ func ExampleNewChargingProfile() {
 // of section 7.8 (errata 3.56): recurrencyKind SHALL only be used when
 // chargingProfileKind is Recurring.
 func ExampleNewChargingProfile_recurrencyKindOnlyWithRecurring() {
-	period, err := newPeriod(0, "32")
+	limit, err := st.NewDecimal("32")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	period, err := st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodFields{
+		StartPeriod: st.Integer{}, // the first period starts at 0 (7.13)
+		Limit:       limit,
+	})
 	if err != nil {
 		fmt.Println(err)
 

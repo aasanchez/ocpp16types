@@ -6,13 +6,10 @@ import (
 	st "github.com/aasanchez/ocpp16types"
 )
 
-const (
-	exampleIntegerValue    = 42
-	exampleIntegerNegative = -42
-)
-
+// ExampleNewInteger builds the duration of a one-hour charging schedule, in
+// seconds (section 7.13).
 func ExampleNewInteger() {
-	num, err := st.NewInteger(exampleIntegerValue)
+	num, err := st.NewInteger(3600)
 	if err != nil {
 		fmt.Println(err)
 
@@ -21,7 +18,7 @@ func ExampleNewInteger() {
 
 	fmt.Println(num.String())
 	// Output:
-	// 42
+	// 3600
 }
 
 // ExampleNewInteger_negative shows that Integer accepts negative values.
@@ -29,7 +26,7 @@ func ExampleNewInteger() {
 // can hold a negative value. Fields with a stated rule, such as
 // stackLevel >= 0 (7.8), check it themselves.
 func ExampleNewInteger_negative() {
-	num, err := st.NewInteger(exampleIntegerNegative)
+	num, err := st.NewInteger(-42)
 	if err != nil {
 		fmt.Println(err)
 
