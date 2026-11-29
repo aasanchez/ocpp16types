@@ -159,6 +159,14 @@ func FuzzChargingProfile(f *testing.F) {
 			t.Fatal("Kind invalid")
 		}
 
+		if hasTxID && purpose != "TxProfile" {
+			t.Fatalf("accepted TransactionID with purpose %q", purpose)
+		}
+
+		if kind == "Recurring" && !hasRecurr {
+			t.Fatal("accepted Recurring profile without RecurrencyKind")
+		}
+
 		if hasTxID && cp.TransactionID() == nil {
 			t.Fatal("TransactionID nil")
 		}

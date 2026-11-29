@@ -1,6 +1,7 @@
 package ocpp16types
 
 import (
+	"errors"
 	"math"
 	"testing"
 )
@@ -10,6 +11,7 @@ const (
 	testStackLevel      = 0
 	testInvalidNegative = -1
 	testPurpose         = "TxDefaultProfile"
+	testPurposeTx       = "TxProfile"
 	testKind            = "Absolute"
 	testRecurrency      = "Daily"
 	testValidFromStr    = "2024-01-01T00:00:00Z"
@@ -50,7 +52,7 @@ func TestNewChargingProfile_AllValid(t *testing.T) {
 		ChargingProfileID:      testProfileID,
 		TransactionID:          &txID,
 		StackLevel:             testStackLevel,
-		ChargingProfilePurpose: testPurpose,
+		ChargingProfilePurpose: testPurposeTx,
 		ChargingProfileKind:    testKind,
 		RecurrencyKind:         &recurrKind,
 		ValidFrom:              &validFrom,
@@ -331,7 +333,7 @@ func TestNewChargingProfile_ValidTransactionID(
 		ChargingProfileID:      testProfileID,
 		TransactionID:          &txID,
 		StackLevel:             testStackLevel,
-		ChargingProfilePurpose: testPurpose,
+		ChargingProfilePurpose: testPurposeTx,
 		ChargingProfileKind:    testKind,
 		RecurrencyKind:         nil,
 		ValidFrom:              nil,
@@ -372,7 +374,7 @@ func TestNewChargingProfile_InvalidTransactionID(
 		ChargingProfileID:      testProfileID,
 		TransactionID:          &txID,
 		StackLevel:             testStackLevel,
-		ChargingProfilePurpose: testPurpose,
+		ChargingProfilePurpose: testPurposeTx,
 		ChargingProfileKind:    testKind,
 		RecurrencyKind:         nil,
 		ValidFrom:              nil,
@@ -490,7 +492,7 @@ func TestChargingProfile_String_AllOptionals(t *testing.T) {
 		ChargingProfileID:      testProfileID,
 		TransactionID:          &txID,
 		StackLevel:             testStackLevel,
-		ChargingProfilePurpose: testPurpose,
+		ChargingProfilePurpose: testPurposeTx,
 		ChargingProfileKind:    testKind,
 		RecurrencyKind:         &recurrKind,
 		ValidFrom:              &validFrom,
@@ -503,7 +505,7 @@ func TestChargingProfile_String_AllOptionals(t *testing.T) {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	expected := "ChargingProfile{Id: 1, Purpose: TxDefaultProfile, Kind: Absolute, StackLevel: 0, TransactionId: 42, RecurrencyKind: Daily, ValidFrom: 2024-01-01T00:00:00Z, ValidTo: 2024-12-31T23:59:59Z}"
+	expected := "ChargingProfile{Id: 1, Purpose: TxProfile, Kind: Absolute, StackLevel: 0, TransactionId: 42, RecurrencyKind: Daily, ValidFrom: 2024-01-01T00:00:00Z, ValidTo: 2024-12-31T23:59:59Z}"
 	if profile.String() != expected {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -526,7 +528,7 @@ func TestChargingProfile_Getters(t *testing.T) {
 		ChargingProfileID:      testProfileID,
 		TransactionID:          &txID,
 		StackLevel:             testStackLevel,
-		ChargingProfilePurpose: testPurpose,
+		ChargingProfilePurpose: testPurposeTx,
 		ChargingProfileKind:    testKind,
 		RecurrencyKind:         &recurrKind,
 		ValidFrom:              &validFrom,
@@ -549,7 +551,7 @@ func TestChargingProfile_Getters(t *testing.T) {
 		)
 	}
 
-	purpose := ChargingProfilePurposeType(testPurpose)
+	purpose := ChargingProfilePurposeType(testPurposeTx)
 	if profile.ChargingProfilePurpose() != purpose {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -581,7 +583,7 @@ func TestNewChargingProfile_LargeIDs(t *testing.T) {
 		ChargingProfileID:      testLargeTxID,
 		TransactionID:          &txID,
 		StackLevel:             testStackLevel,
-		ChargingProfilePurpose: testPurpose,
+		ChargingProfilePurpose: testPurposeTx,
 		ChargingProfileKind:    testKind,
 		RecurrencyKind:         nil,
 		ValidFrom:              nil,
@@ -600,5 +602,74 @@ func TestNewChargingProfile_LargeIDs(t *testing.T) {
 
 	if got := profile.TransactionID().Value(); got != testLargeTxID {
 		t.Errorf(ErrorMethodMismatch, testTransactionID, got, testLargeTxID)
+	}
+}
+
+func TestNewChargingProfile_TransactionIDNeedsTxProfile(t *testing.T) {
+	t.Parallel()
+
+	purposes := []string{"ChargePointMaxProfile", "TxDefaultProfile"}
+
+	for _, purpose := range purposes {
+		t.Run(purpose, func(t *testing.T) {
+			t.Parallel()
+
+			txID := testTxID
+
+			_, err := NewChargingProfile(ChargingProfileInput{
+				ChargingProfileID:      testProfileID,
+				TransactionID:          &txID,
+				StackLevel:             testStackLevel,
+				ChargingProfilePurpose: purpose,
+				ChargingProfileKind:    testKind,
+				RecurrencyKind:         nil,
+				ValidFrom:              nil,
+				ValidTo:                nil,
+				ChargingSchedule:       validScheduleInput(),
+			})
+			if !errors.Is(err, ErrInvalidValue) {
+				t.Errorf("NewChargingProfile(TransactionID, %s) error = %v, want ErrInvalidValue", purpose, err)
+			}
+		})
+	}
+}
+
+func TestNewChargingProfile_TxProfileWithoutTransactionID(t *testing.T) {
+	t.Parallel()
+
+	// RemoteStartTransaction sends a TxProfile before the transaction
+	// exists, so TransactionID stays optional for TxProfile.
+	_, err := NewChargingProfile(ChargingProfileInput{
+		ChargingProfileID:      testProfileID,
+		TransactionID:          nil,
+		StackLevel:             testStackLevel,
+		ChargingProfilePurpose: testPurposeTx,
+		ChargingProfileKind:    testKind,
+		RecurrencyKind:         nil,
+		ValidFrom:              nil,
+		ValidTo:                nil,
+		ChargingSchedule:       validScheduleInput(),
+	})
+	if err != nil {
+		t.Errorf("NewChargingProfile(TxProfile, no TransactionID) error = %v, want nil", err)
+	}
+}
+
+func TestNewChargingProfile_RecurringNeedsRecurrencyKind(t *testing.T) {
+	t.Parallel()
+
+	_, err := NewChargingProfile(ChargingProfileInput{
+		ChargingProfileID:      testProfileID,
+		TransactionID:          nil,
+		StackLevel:             testStackLevel,
+		ChargingProfilePurpose: testPurpose,
+		ChargingProfileKind:    "Recurring",
+		RecurrencyKind:         nil,
+		ValidFrom:              nil,
+		ValidTo:                nil,
+		ChargingSchedule:       validScheduleInput(),
+	})
+	if !errors.Is(err, ErrEmptyValue) {
+		t.Errorf("NewChargingProfile(Recurring, no RecurrencyKind) error = %v, want ErrEmptyValue", err)
 	}
 }

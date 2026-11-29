@@ -21,7 +21,8 @@ const (
 type ChargingProfileInput struct {
 	// Required: Unique identifier of this profile
 	ChargingProfileID int
-	// Optional: Only valid if ChargingProfilePurpose is TxProfile
+	// Optional: Only valid if ChargingProfilePurpose is TxProfile. The
+	// constructor returns an error for any other purpose.
 	TransactionID *int
 	// Required: Value determining level in hierarchy stack of profiles
 	StackLevel int
@@ -29,7 +30,7 @@ type ChargingProfileInput struct {
 	ChargingProfilePurpose string
 	// Required: Indicates the kind of schedule
 	ChargingProfileKind string
-	// Optional: Only for Recurring profiles
+	// Optional: Required when ChargingProfileKind is Recurring
 	RecurrencyKind *string
 	// Optional: Point in time at which the profile starts to be valid
 	// (RFC3339 format)
@@ -65,6 +66,8 @@ type ChargingProfile struct {
 //   - ValidFrom (if provided) is not a valid RFC3339 timestamp
 //   - ValidTo (if provided) is not a valid RFC3339 timestamp
 //   - ChargingSchedule is invalid
+//   - TransactionID is provided and ChargingProfilePurpose is not TxProfile
+//   - ChargingProfileKind is Recurring and RecurrencyKind is not provided
 func NewChargingProfile(input ChargingProfileInput) (ChargingProfile, error) {
 	var errs []error
 
@@ -137,6 +140,8 @@ func NewChargingProfile(input ChargingProfileInput) (ChargingProfile, error) {
 		errs = append(errs, fmt.Errorf("chargingSchedule: %w", err))
 	}
 
+	errs = append(errs, validateChargingProfileRules(input)...)
+
 	if len(errs) > errCountZero {
 		return ChargingProfile{}, errors.Join(errs...)
 	}
@@ -152,6 +157,36 @@ func NewChargingProfile(input ChargingProfileInput) (ChargingProfile, error) {
 		validTo:                validTo,
 		chargingSchedule:       chargingSchedule,
 	}, nil
+}
+
+// validateChargingProfileRules checks the rules in OCPP 1.6 that link
+// fields of a charging profile:
+//   - transactionId is only valid when chargingProfilePurpose is TxProfile.
+//   - A Recurring profile needs recurrencyKind, which says when the
+//     schedule restarts.
+func validateChargingProfileRules(input ChargingProfileInput) []error {
+	var errs []error
+
+	if input.TransactionID != nil &&
+		ChargingProfilePurposeType(input.ChargingProfilePurpose) != ChargingProfilePurposeTxProfile {
+		errs = append(errs, fmt.Errorf(
+			"transactionID: %w: only allowed when chargingProfilePurpose is %s",
+			ErrInvalidValue,
+			ChargingProfilePurposeTxProfile,
+		))
+	}
+
+	if ChargingProfileKindType(input.ChargingProfileKind) ==
+		ChargingProfileKindRecurring &&
+		input.RecurrencyKind == nil {
+		errs = append(errs, fmt.Errorf(
+			"recurrencyKind: %w: required when chargingProfileKind is %s",
+			ErrEmptyValue,
+			ChargingProfileKindRecurring,
+		))
+	}
+
+	return errs
 }
 
 // validateChargingProfileID validates the charging profile ID.
