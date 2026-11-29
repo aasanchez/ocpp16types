@@ -90,6 +90,16 @@ type DateTime struct {
 // (format "date-time"). Section 3.15 says receivers "must be able to handle
 // fractional seconds and time zone offsets", so NewDateTime accepts both.
 //
+// To build a DateTime from a [time.Time], such as time.Now(), format it in
+// UTC first:
+//
+//	dateTime, err := ocpp16types.NewDateTime(t.UTC().Format(time.RFC3339Nano))
+//
+// Call UTC before Format. RFC3339Nano writes the offset in hours and
+// minutes only, so an offset with seconds (some historical local times)
+// would be cut, and the point in time would move. The error is not nil
+// only when t is outside the years 0000 to 9999 in UTC.
+//
 // value must have exactly this shape:
 //
 //	YYYY-MM-DDThh:mm:ss[.fraction](Z|+hh:mm|-hh:mm)
