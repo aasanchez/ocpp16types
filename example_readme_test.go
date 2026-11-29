@@ -11,7 +11,9 @@ import (
 	types "github.com/aasanchez/ocpp16types"
 )
 
-// Example_createCiString mirrors the README section "Creating a CiString".
+// Example_createCiString builds a CiString20Type, the type of an idTag or a
+// chargePointModel, from text. It runs the code of the README section
+// "Creating a CiString".
 func Example_createCiString() {
 	cistr, err := types.NewCiString20Type("ABC123")
 	if err != nil {
@@ -31,8 +33,10 @@ func Example_createCiString() {
 	// 0 <nil>
 }
 
-// Example_compareCiStrings mirrors the README section
-// "Comparing CiStrings".
+// Example_compareCiStrings compares two idTags that differ only in case.
+// CiString types and IdToken are case insensitive (sections 2.2 and 7.28),
+// so use Equal, not ==. It runs the code of the README section "Comparing
+// CiStrings".
 func Example_compareCiStrings() {
 	upper, err := types.NewCiString20Type("RFID-ABC123")
 	if err != nil {
@@ -61,8 +65,9 @@ func Example_compareCiStrings() {
 	// true
 }
 
-// Example_parseEnumeration mirrors the README section
-// "Working with Enumerations".
+// Example_parseEnumeration uses an enumeration constant and parses a value
+// that arrived as text. It runs the code of the README section "Working
+// with Enumerations".
 func Example_parseEnumeration() {
 	status := types.AuthorizationStatusAccepted
 	fmt.Println(status.IsValid())
@@ -82,8 +87,9 @@ func Example_parseEnumeration() {
 	// true
 }
 
-// Example_buildIdTagInfo mirrors the README section
-// "Building an IdTagInfo with Optional Fields".
+// Example_buildIdTagInfo builds an IdTagInfo (section 7.27) with its two
+// optional fields. It runs the code of the README section "Building an
+// IdTagInfo with Optional Fields".
 func Example_buildIdTagInfo() {
 	dt, err := types.NewDateTime("2026-12-31T23:59:59Z")
 	if err != nil {
@@ -117,7 +123,8 @@ func Example_buildIdTagInfo() {
 	// IdTagInfo{expiryDate: 2026-12-31T23:59:59Z, parentIdTag: ParentTag001, status: Accepted}
 }
 
-// Example_readOptionalField mirrors the README section
+// Example_readOptionalField reads an optional field: the accessor returns
+// nil when the field is absent. It runs the code of the README section
 // "Reading Optional Fields".
 func Example_readOptionalField() {
 	info, err := types.NewIdTagInfo(types.IdTagInfoFields{
@@ -140,8 +147,9 @@ func Example_readOptionalField() {
 	// no end date
 }
 
-// Example_chargingRateFraction mirrors the README section
-// "Charging Rates with One Fraction Digit".
+// Example_chargingRateFraction checks the rule "Accepts at most one digit
+// fraction (e.g. 8.1)." on limit (section 7.14). It runs the code of the
+// README section "Charging Rates with One Fraction Digit".
 func Example_chargingRateFraction() {
 	for _, text := range []string{"8.1", "8.15"} {
 		limit, err := types.NewDecimal(text)
@@ -170,8 +178,9 @@ func Example_chargingRateFraction() {
 	// limit: invalid value (4 bytes): accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
 }
 
-// Example_checkSentinelErrors mirrors the README section
-// "Error Handling with Sentinel Errors".
+// Example_checkSentinelErrors tells an empty input (ErrEmptyValue) from a
+// wrong input (ErrInvalidValue). It runs the code of the README section
+// "Error Handling".
 func Example_checkSentinelErrors() {
 	_, err := types.ParseChargePointStatus("")
 	if errors.Is(err, types.ErrEmptyValue) {
@@ -187,104 +196,72 @@ func Example_checkSentinelErrors() {
 	// invalid value
 }
 
-// authorizeReqInput is the raw input for an Authorize.req message.
-type authorizeReqInput struct {
-	IdTag string
-}
-
-// authorizeReqMessage represents an OCPP 1.6 Authorize.req message.
-type authorizeReqMessage struct {
-	IdTag types.IdToken
-}
-
-// authorizeReq builds a validated Authorize.req message.
-func authorizeReq(input authorizeReqInput) (authorizeReqMessage, error) {
-	str, err := types.NewCiString20Type(input.IdTag)
-	if err != nil {
-		return authorizeReqMessage{}, fmt.Errorf("idTag: %w", err)
+// Example_authorizeReq shows how a message package uses ocpp16types: the
+// Authorize.req message (section 6.1) holds its idTag as an IdToken. It
+// runs the code of the README section "Example: Authorize.req".
+func Example_authorizeReq() {
+	// AuthorizeReq is an OCPP 1.6 Authorize.req message (section 6.1).
+	type AuthorizeReq struct {
+		IdTag types.IdToken // idTag, IdToken, 1..1
 	}
 
-	return authorizeReqMessage{IdTag: types.NewIdToken(str)}, nil
-}
-
-// Example_authorizeReq mirrors the README section
-// "Example: Authorize.req".
-func Example_authorizeReq() {
-	msg, err := authorizeReq(authorizeReqInput{IdTag: "RFID-TAG-123"})
+	idTagText, err := types.NewCiString20Type("RFID-TAG-123")
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	fmt.Println(msg.IdTag)
+	req := AuthorizeReq{IdTag: types.NewIdToken(idTagText)}
+	fmt.Println(req.IdTag)
 
-	_, err = authorizeReq(authorizeReqInput{IdTag: "RFID\tTAG"})
+	// A tab is not printable ASCII (section 2.2).
+	_, err = types.NewCiString20Type("RFID\tTAG")
 	fmt.Println(errors.Is(err, types.ErrInvalidValue))
 	// Output:
 	// RFID-TAG-123
 	// true
 }
 
-// authorizeConfInput is the raw input for an Authorize.conf message.
-type authorizeConfInput struct {
-	Status      string
-	ExpiryDate  *string // optional
-	ParentIdTag *string // optional
-}
-
-// authorizeConfMessage represents an OCPP 1.6 Authorize.conf message.
-type authorizeConfMessage struct {
-	IdTagInfo types.IdTagInfo
-}
-
-// authorizeConf builds a validated Authorize.conf message.
-func authorizeConf(input authorizeConfInput) (authorizeConfMessage, error) {
-	// Build each field with its own constructor, then the class.
-	status, err := types.ParseAuthorizationStatus(input.Status)
-	if err != nil {
-		return authorizeConfMessage{}, fmt.Errorf("status: %w", err)
-	}
-
-	fields := types.IdTagInfoFields{Status: status}
-
-	if input.ExpiryDate != nil {
-		expiryDate, err := types.NewDateTime(*input.ExpiryDate)
-		if err != nil {
-			return authorizeConfMessage{}, fmt.Errorf("expiryDate: %w", err)
-		}
-
-		fields.ExpiryDate = &expiryDate
-	}
-
-	if input.ParentIdTag != nil {
-		ciStr, err := types.NewCiString20Type(*input.ParentIdTag)
-		if err != nil {
-			return authorizeConfMessage{}, fmt.Errorf("parentIdTag: %w", err)
-		}
-
-		parentIdTag := types.NewIdToken(ciStr)
-		fields.ParentIdTag = &parentIdTag
-	}
-
-	info, err := types.NewIdTagInfo(fields)
-	if err != nil {
-		return authorizeConfMessage{}, err
-	}
-
-	return authorizeConfMessage{IdTagInfo: info}, nil
-}
-
-// Example_authorizeConf mirrors the README section
-// "Example: Authorize.conf".
+// Example_authorizeConf shows how a message package takes an IdTagInfo
+// (section 7.27) for the Authorize.conf message (section 6.2), and rejects
+// the zero IdTagInfo, which has no status. It runs the code of the README
+// section "Example: Authorize.conf".
 func Example_authorizeConf() {
-	expiry := "2026-12-31T23:59:59Z"
-	parent := "ParentTag001"
+	// AuthorizeConf is an OCPP 1.6 Authorize.conf message (section 6.2).
+	type AuthorizeConf struct {
+		IdTagInfo types.IdTagInfo // idTagInfo, IdTagInfo, 1..1
+	}
 
-	msg, err := authorizeConf(authorizeConfInput{
-		Status:      "Accepted",
-		ExpiryDate:  &expiry,
-		ParentIdTag: &parent,
+	newAuthorizeConf := func(idTagInfo types.IdTagInfo) (AuthorizeConf, error) {
+		// The zero IdTagInfo has no status, which section 7.27 requires.
+		if !idTagInfo.Status().IsValid() {
+			return AuthorizeConf{}, fmt.Errorf("idTagInfo.status: %w", types.ErrEmptyValue)
+		}
+
+		return AuthorizeConf{IdTagInfo: idTagInfo}, nil
+	}
+
+	expiryDate, err := types.NewDateTime("2026-12-31T23:59:59Z")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	parentText, err := types.NewCiString20Type("ParentTag001")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	parentIdTag := types.NewIdToken(parentText)
+
+	info, err := types.NewIdTagInfo(types.IdTagInfoFields{
+		ExpiryDate:  &expiryDate,
+		ParentIdTag: &parentIdTag,
+		Status:      types.AuthorizationStatusAccepted,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -292,27 +269,35 @@ func Example_authorizeConf() {
 		return
 	}
 
-	fmt.Println(msg.IdTagInfo)
+	conf, err := newAuthorizeConf(info)
+	fmt.Println(conf.IdTagInfo, err)
+
+	_, err = newAuthorizeConf(types.IdTagInfo{})
+	fmt.Println(err)
 	// Output:
-	// IdTagInfo{expiryDate: 2026-12-31T23:59:59Z, parentIdTag: ParentTag001, status: Accepted}
+	// IdTagInfo{expiryDate: 2026-12-31T23:59:59Z, parentIdTag: ParentTag001, status: Accepted} <nil>
+	// idTagInfo.status: value cannot be empty
 }
 
-// bootNotificationReqMessage mirrors the README section
-// "Example: BootNotification.req struct".
-type bootNotificationReqMessage struct {
-	ChargePointVendor       types.CiString20Type
-	ChargePointModel        types.CiString20Type
-	ChargePointSerialNumber *types.CiString25Type // optional
-	ChargeBoxSerialNumber   *types.CiString25Type // optional
-	FirmwareVersion         *types.CiString50Type // optional
-	Iccid                   *types.CiString20Type // optional
-	Imsi                    *types.CiString20Type // optional
-	MeterType               *types.CiString25Type // optional
-	MeterSerialNumber       *types.CiString25Type // optional
-}
-
-// Example_bootNotificationReq shows that the README struct compiles.
+// Example_bootNotificationReq shows how the CiString types compose into a
+// message with required and optional fields: BootNotification.req
+// (section 6.3). It runs the code of the README section "Example:
+// BootNotification.req struct".
 func Example_bootNotificationReq() {
+	// BootNotificationReq is an OCPP 1.6 BootNotification.req message
+	// (section 6.3).
+	type BootNotificationReq struct {
+		ChargePointVendor       types.CiString20Type
+		ChargePointModel        types.CiString20Type
+		ChargePointSerialNumber *types.CiString25Type // optional
+		ChargeBoxSerialNumber   *types.CiString25Type // optional
+		FirmwareVersion         *types.CiString50Type // optional
+		Iccid                   *types.CiString20Type // optional
+		Imsi                    *types.CiString20Type // optional
+		MeterType               *types.CiString25Type // optional
+		MeterSerialNumber       *types.CiString25Type // optional
+	}
+
 	vendor, err := types.NewCiString20Type("VendorX")
 	if err != nil {
 		fmt.Println(err)
@@ -327,7 +312,7 @@ func Example_bootNotificationReq() {
 		return
 	}
 
-	msg := bootNotificationReqMessage{
+	msg := BootNotificationReq{
 		ChargePointVendor: vendor,
 		ChargePointModel:  model,
 	}

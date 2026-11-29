@@ -27,7 +27,7 @@ needs a new major version.
 
 - **Printable ASCII strings (section 2.2).** The spec defines both `CiString` and `String` as "Only printable ASCII allowed". Every CiString type and every `String` field (`SampledValue.value`) rejects any character outside 32–126, including control characters and non-ASCII UTF-8. Section 2.2 is in chapter 2, which section 2.1 leaves out of the normative sections; the package checks the rule because section 2.2 is the only definition of `CiString` and `String`.
 - **Case-insensitive comparison (sections 2.2 and 7.28).** A `CiString` is a "Case Insensitive String" and an `IdToken` "is a case insensitive string". Every CiString type and `IdToken` has an `Equal` method that ignores the case of the letters A–Z and a–z. `Value()` and `String()` keep the case as received. Use `Equal`, not `==`, to compare values: `==` is case-sensitive. A Go map key compares like `==`, so for a map keyed by idTag that ignores case, use `strings.ToLower(token.String())` as the key.
-- **Validation at construction time.** Every type is validated through a `New*` constructor. A nil error means the value passed every rule of its chapter 7 section that the package checks. Rules that the spec states for a message (chapter 6), such as `connectorId` >= 0, are checked by the message library, not here. A constructor returns an error only when the spec gives it a rule to check: `NewIdToken` (7.28) and `NewKeyValue` (7.29) take values that are already checked and add no rule of their own, so they return no error.
+- **Validation at construction time.** Every type is validated by its constructor: `New<Type>` for the primitive types and classes, and `Parse<Type>` for the enumerations. A nil error means the value passed every rule of its chapter 7 section that the package checks. Rules that the spec states for a message (chapter 6), such as `connectorId` >= 0, are checked by the message library, not here. A constructor returns an error only when the spec gives it a rule to check: `NewIdToken` (7.28) and `NewKeyValue` (7.29) take values that are already checked and add no rule of their own, so they return no error.
 - **One error layout in the godoc.** The godoc of every `New*` and `Parse*` function that returns an error has a sentence that starts "It returns", followed by a list of the rules it checks, each with its spec section and the sentinel error (`ErrInvalidValue` or `ErrEmptyValue`). Notes, such as the canonical form or the size of the input, follow the list.
 - **Comparing values with `==`.** `==` is correct for `Integer`, `Decimal`, `DateTime` and every enumeration. `Decimal` and `DateTime` store one canonical form, so `"8.10"` and `"8.1"` are `==`, and so are `"2024-01-15T15:30:00+05:00"` and `"2024-01-15T10:30:00Z"`. On a CiString type and `IdToken`, `==` is case-sensitive: use `Equal`. Do not use `==` on a class. `IdTagInfo`, `AuthorizationData`, `KeyValue`, `SampledValue` and `ChargingSchedulePeriod` keep each optional field as a pointer to a private copy, so two values with the same fields are not `==` when an optional field is set. `MeterValue`, `ChargingSchedule` and `ChargingProfile` hold a list, so `==` does not compile. Compare the accessors one by one instead.
 - **Optional fields.** A field with cardinality 0..1 is a pointer in the `<Class>Fields` struct, and its accessor returns a pointer to a copy, or nil when the field is absent. Check for nil before you read the value (see [Reading Optional Fields](#reading-optional-fields)).
@@ -42,7 +42,7 @@ needs a new major version.
 - **Errors that cite the spec.** Every validation failure is a `*ValidationError` that names the field, the OCPP type, the rejected value, the rule and the spec section. The error text leaves out the rejected value, so idTags do not reach your logs by default. It wraps `ErrInvalidValue` or `ErrEmptyValue`, so `errors.Is()` still works.
 - **Spec spelling for names.** Go names use the spelling of the OCPP 1.6 spec, even where Go style would write `ID`. For example: `IdToken` (7.28), `IdTagInfo` (7.27), `IdTag()`, `ParentIdTag()`, `TransactionId()` and `ChargingProfileId()`. A name you read in the spec is the name you type in Go. See [CONTRIBUTING.md](CONTRIBUTING.md#naming).
 - **Godoc in the spec's words.** Every type, constructor and enumeration value cites its OCPP 1.6 Edition 2 section and quotes the spec text, for example `Spec: OCPP 1.6 Edition 2, section 7.13 ChargingSchedule.` Each constructor lists the spec rules it checks and the section of each rule. Run `go doc` on any type to read the spec next to the code.
-- **`fmt.Stringer` everywhere.** Every public type implements `fmt.Stringer` via compile-time interface assertions.
+- **`fmt.Stringer` on every value.** Every primitive type, enumeration and class implements `fmt.Stringer`, checked by compile-time interface assertions. `ValidationError` implements `error`, and the `<Class>Fields` structs are inputs with no `String` method.
 
 ## Type Inventory
 
@@ -82,22 +82,22 @@ needs a new major version.
 | `FirmwareStatus` | 7.25 | Downloaded, DownloadFailed, Downloading, Idle, InstallationFailed, Installing, Installed |
 | `GetCompositeScheduleStatus` | 7.26 | Accepted, Rejected |
 | `Location` | 7.30 | Body, Cable, EV, Inlet, Outlet |
-| `Measurand` | 7.31 | Energy.Active.Export.Register, Power.Active.Import, … (22 values) |
+| `Measurand` | 7.31 | Current.Export, Current.Import, Current.Offered, Energy.Active.Export.Register, … (22 values) |
 | `MessageTrigger` | 7.32 | BootNotification, DiagnosticsStatusNotification, FirmwareStatusNotification, Heartbeat, MeterValues, StatusNotification |
 | `Phase` | 7.34 | L1, L2, L3, N, L1-N, L2-N, L3-N, L1-L2, L2-L3, L3-L1 |
 | `ReadingContext` | 7.35 | Interruption.Begin, Interruption.End, Other, Sample.Clock, Sample.Periodic, Transaction.Begin, Transaction.End, Trigger |
+| `Reason` (stop reason) | 7.36 | DeAuthorized, EmergencyStop, EVDisconnected, HardReset, Local, Other, PowerLoss, Reboot, Remote, SoftReset, UnlockCommand |
 | `RecurrencyKindType` | 7.37 | Daily, Weekly |
 | `RegistrationStatus` | 7.38 | Accepted, Pending, Rejected |
 | `RemoteStartStopStatus` | 7.39 | Accepted, Rejected (one type for RemoteStartTransaction.conf and RemoteStopTransaction.conf) |
 | `ReservationStatus` | 7.40 | Accepted, Faulted, Occupied, Rejected, Unavailable |
 | `ResetStatus` | 7.41 | Accepted, Rejected |
 | `ResetType` | 7.42 | Hard, Soft |
-| `Reason` (stop reason) | 7.36 | EmergencyStop, EVDisconnected, HardReset, Local, Other, PowerLoss, Reboot, Remote, SoftReset, UnlockCommand, DeAuthorized |
 | `TriggerMessageStatus` | 7.44 | Accepted, Rejected, NotImplemented |
+| `UnitOfMeasure` | 7.45 | Wh, kWh, varh, kvarh, W, kW, VA, kVA, var, kvar, A, V, Celsius, Fahrenheit, K, Percent |
 | `UnlockStatus` | 7.46 | Unlocked, UnlockFailed, NotSupported |
 | `UpdateStatus` | 7.47 | Accepted, Failed, NotSupported, VersionMismatch |
 | `UpdateType` | 7.48 | Differential, Full |
-| `UnitOfMeasure` | 7.45 | Wh, kWh, varh, kvarh, W, kW, VA, kVA, var, kvar, A, V, Celsius, Fahrenheit, K, Percent |
 | `ValueFormat` | 7.49 | Raw, SignedData |
 
 All 35 enumerations follow one pattern, so what you learn from one applies to all: a string type, one typed constant for each value in its spec section (the godoc of each constant quotes the spec text), an `IsValid() bool` method, a `String() string` method and a `Parse<Type>(string)` function.
@@ -116,7 +116,7 @@ Each enumeration also has a `Parse<Type>(string)` function, for example `ParseCh
 | `ChargingSchedulePeriod` | 7.14 | Single period within a charging schedule; `limit` accepts at most one digit fraction (7.14) | `NewChargingSchedulePeriod(...Fields)` |
 | `ChargingSchedule` | 7.13 | Full schedule with rate unit and periods. The first period SHALL start at 0, and `minChargingRate` accepts at most one digit fraction (section 7.13) | `NewChargingSchedule(...Fields)` |
 | `ChargingProfile` | 7.8 | Complete charging profile with nested schedule. Checks the linked-field rules of section 7.8: `transactionId` only with `TxProfile`, `recurrencyKind` only with `Recurring` (errata 3.56). These two rules run only when the purpose or the kind holds a value of its enumeration, and not for an empty `recurrencyKind`: an empty or unknown value gets one error only | `NewChargingProfile(...Fields)` |
-| `AuthorizationData` | 7.1 | Authorization cache/list entry | `NewAuthorizationData(...Fields)` |
+| `AuthorizationData` | 7.1 | Entry of the Local Authorization List, sent in SendLocalList.req (not an Authorization Cache entry) | `NewAuthorizationData(...Fields)` |
 | `KeyValue` | 7.29 | Configuration key–value pair | `NewKeyValue(KeyValueFields)` |
 
 Every class has one constructor, `New<Class>(<Class>Fields)`. The fields are values that are already validated: an `Integer`, a `DateTime`, a `Decimal`, an enumeration value or another class, such as a `ChargingSchedule`, a `[]SampledValue` or an `IdTagInfo`. Build each field with its own constructor (`NewInteger`, `NewDateTime`, `NewDecimal`, `Parse<Type>`, the CiString constructors), then the class. The class constructor checks the rules that its section adds, such as "transactionId only with TxProfile" (7.8). It also checks enumeration fields with `IsValid`, because a typed value can hold any string.
@@ -305,7 +305,7 @@ if errors.Is(err, types.ErrInvalidValue) {
 }
 ```
 
-The error text (`err.Error()`) never includes the rejected value. It gives the length of the value in bytes, the rule and the section, for example `idTag: invalid value (23 bytes): a case insensitive string with a maximum length of 20 characters. [errata v4.0 item 3.58] (CiString20Type, OCPP 1.6 section 7.15)`. The rule follows the Go convention for error strings: the error text leaves out a leading `Required.` or `Optional.` and the final period of the spec sentence, and starts in lower case, so `Accepts at most one digit fraction (e.g. 8.1).` prints as `accepts at most one digit fraction (e.g. 8.1)`. `validationErr.Rule` keeps the exact spec text. The value can be an idTag, which is an RFID token, or an input of any size, so the package keeps it out of your logs by default. Read `validationErr.Value` only where your application decides it is safe to show or log it.
+The error text (`err.Error()`) never includes the rejected value. It gives the length of the value in bytes, the rule and the section, for example `limit: invalid value (4 bytes): accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)` for the limit `8.15` above. The rule follows the Go convention for error strings: the error text leaves out a leading `Required.` or `Optional.` and the final period of the spec sentence, and starts in lower case, so `Accepts at most one digit fraction (e.g. 8.1).` prints as `accepts at most one digit fraction (e.g. 8.1)`. `validationErr.Rule` keeps the exact spec text. The value can be an idTag, which is an RFID token, or an input of any size, so the package keeps it out of your logs by default. Read `validationErr.Value` only where your application decides it is safe to show or log it.
 
 A constructor that checks many rules, such as `NewChargingProfile`, joins one error for each rule that fails. `types.ValidationErrors(err)` returns all of them, in order.
 
@@ -318,85 +318,59 @@ if errors.Is(err, types.ErrEmptyValue) {
 
 ### Example: Authorize.req
 
-This shows how a message package, such as `ocpp16messages`, can use `ocpp16types` to build a validated OCPP message:
+This shows how a message package, such as `ocpp16messages`, can use `ocpp16types`. The message takes values that are already typed and checked. Converting wire text, such as JSON, into these types is the work of the transport library (OCPP-J); here `NewCiString20Type` stands in for it.
 
 ```go
 import types "github.com/aasanchez/ocpp16types"
 
-// ReqInput is the raw input for an Authorize.req message.
-type ReqInput struct {
-    IdTag string
+// AuthorizeReq is an OCPP 1.6 Authorize.req message (section 6.1).
+type AuthorizeReq struct {
+    IdTag types.IdToken // idTag, IdToken, 1..1
 }
 
-// ReqMessage represents an OCPP 1.6 Authorize.req message.
-type ReqMessage struct {
-    IdTag types.IdToken
+idTagText, err := types.NewCiString20Type("RFID-TAG-123")
+if err != nil {
+    return err // a *ValidationError: too long or not printable ASCII
 }
 
-func Req(input ReqInput) (ReqMessage, error) {
-    str, err := types.NewCiString20Type(input.IdTag)
-    if err != nil {
-        return ReqMessage{}, fmt.Errorf("idTag: %w", err)
-    }
-
-    return ReqMessage{IdTag: types.NewIdToken(str)}, nil
-}
+req := AuthorizeReq{IdTag: types.NewIdToken(idTagText)}
 ```
 
 ### Example: Authorize.conf
 
-Building a response with validated status and optional fields:
+The message field `idTagInfo` is an `IdTagInfo` class (section 7.27). Build it with `NewIdTagInfo`, then pass it to the message. A message constructor that receives an `IdTagInfo` from other code can reject the zero value, which has no status:
 
 ```go
 import types "github.com/aasanchez/ocpp16types"
 
-// ConfInput is the raw input for an Authorize.conf message.
-type ConfInput struct {
-    Status      string
-    ExpiryDate  *string // optional
-    ParentIdTag *string // optional
+// AuthorizeConf is an OCPP 1.6 Authorize.conf message (section 6.2).
+type AuthorizeConf struct {
+    IdTagInfo types.IdTagInfo // idTagInfo, IdTagInfo, 1..1
 }
 
-// ConfMessage represents an OCPP 1.6 Authorize.conf message.
-type ConfMessage struct {
-    IdTagInfo types.IdTagInfo
+func NewAuthorizeConf(idTagInfo types.IdTagInfo) (AuthorizeConf, error) {
+    // The zero IdTagInfo has no status, which section 7.27 requires.
+    if !idTagInfo.Status().IsValid() {
+        return AuthorizeConf{}, fmt.Errorf("idTagInfo.status: %w", types.ErrEmptyValue)
+    }
+
+    return AuthorizeConf{IdTagInfo: idTagInfo}, nil
 }
 
-func Conf(input ConfInput) (ConfMessage, error) {
-    // Build each field with its own constructor, then the class.
-    status, err := types.ParseAuthorizationStatus(input.Status)
-    if err != nil {
-        return ConfMessage{}, fmt.Errorf("status: %w", err)
-    }
+expiryDate, err := types.NewDateTime("2026-12-31T23:59:59Z")
+// handle err
+parentText, err := types.NewCiString20Type("ParentTag001")
+// handle err
+parentIdTag := types.NewIdToken(parentText)
 
-    fields := types.IdTagInfoFields{Status: status}
+info, err := types.NewIdTagInfo(types.IdTagInfoFields{
+    ExpiryDate:  &expiryDate,
+    ParentIdTag: &parentIdTag,
+    Status:      types.AuthorizationStatusAccepted,
+})
+// handle err
 
-    if input.ExpiryDate != nil {
-        expiryDate, err := types.NewDateTime(*input.ExpiryDate)
-        if err != nil {
-            return ConfMessage{}, fmt.Errorf("expiryDate: %w", err)
-        }
-
-        fields.ExpiryDate = &expiryDate
-    }
-
-    if input.ParentIdTag != nil {
-        ciStr, err := types.NewCiString20Type(*input.ParentIdTag)
-        if err != nil {
-            return ConfMessage{}, fmt.Errorf("parentIdTag: %w", err)
-        }
-
-        parentIdTag := types.NewIdToken(ciStr)
-        fields.ParentIdTag = &parentIdTag
-    }
-
-    info, err := types.NewIdTagInfo(fields)
-    if err != nil {
-        return ConfMessage{}, err
-    }
-
-    return ConfMessage{IdTagInfo: info}, nil
-}
+conf, err := NewAuthorizeConf(info)
 ```
 
 ### Example: BootNotification.req struct
@@ -406,8 +380,9 @@ Shows how types compose into a full OCPP message with required and optional fiel
 ```go
 import types "github.com/aasanchez/ocpp16types"
 
-// ReqMessage represents an OCPP 1.6 BootNotification.req message.
-type ReqMessage struct {
+// BootNotificationReq is an OCPP 1.6 BootNotification.req message
+// (section 6.3).
+type BootNotificationReq struct {
     ChargePointVendor       types.CiString20Type
     ChargePointModel        types.CiString20Type
     ChargePointSerialNumber *types.CiString25Type // optional
