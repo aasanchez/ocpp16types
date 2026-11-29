@@ -58,7 +58,7 @@ go get github.com/aasanchez/ocpp16types
 | `ClearCacheStatus` | Accepted, Rejected |
 | `ClearChargingProfileStatus` | Accepted, Unknown |
 | `ConfigurationStatus` | Accepted, Rejected, RebootRequired, NotSupported |
-| `DataTransferStatus` | Accepted, Rejected, UnknownMessageId, UnknownVendor |
+| `DataTransferStatus` | Accepted, Rejected, UnknownMessageId, UnknownVendorId |
 | `DiagnosticsStatus` | Idle, Uploaded, UploadFailed, Uploading |
 | `FirmwareStatus` | Downloaded, DownloadFailed, Downloading, Idle, InstallationFailed, Installing, Installed |
 | `GetCompositeScheduleStatus` | Accepted, Rejected |

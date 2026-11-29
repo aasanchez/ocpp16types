@@ -8,7 +8,7 @@ const (
 	dtStatusAcceptedStr  = "Accepted"
 	dtStatusRejectedStr  = "Rejected"
 	dtStatusUnkMsgIDStr  = "UnknownMessageId"
-	dtStatusUnkVendorStr = "UnknownVendor"
+	dtStatusUnkVendorStr = "UnknownVendorId"
 	dtStatusMethodString = "DataTransferStatus.String()"
 )
 
@@ -56,10 +56,10 @@ func TestDataTransferStatus_IsValid_UnkVendor(
 ) {
 	t.Parallel()
 
-	if !DataTransferStatusUnknownVendor.IsValid() {
+	if !DataTransferStatusUnknownVendorID.IsValid() {
 		t.Errorf(
 			ErrorIsValidFalse,
-			"DataTransferStatusUnknownVendor",
+			"DataTransferStatusUnknownVendorID",
 		)
 	}
 }
@@ -159,13 +159,43 @@ func TestDataTransferStatus_String_UnkVendor(
 ) {
 	t.Parallel()
 
-	got := DataTransferStatusUnknownVendor.String()
+	got := DataTransferStatusUnknownVendorID.String()
 	if got != dtStatusUnkVendorStr {
 		t.Errorf(
 			ErrorMethodMismatch,
 			dtStatusMethodString,
 			got,
 			dtStatusUnkVendorStr,
+		)
+	}
+}
+
+func TestDataTransferStatus_IsValid_OldUnknownVendor(
+	t *testing.T,
+) {
+	t.Parallel()
+
+	// Section 4.3 prose writes 'UnknownVendor', but section 7.23 and the
+	// JSON schema define only "UnknownVendorId".
+	s := DataTransferStatus("UnknownVendor")
+	if s.IsValid() {
+		t.Errorf(
+			ErrorIsValidTrue,
+			"DataTransferStatus(\"UnknownVendor\")",
+		)
+	}
+}
+
+func TestDataTransferStatus_IsValid_LowercaseVendorId(
+	t *testing.T,
+) {
+	t.Parallel()
+
+	s := DataTransferStatus("unknownvendorid")
+	if s.IsValid() {
+		t.Errorf(
+			ErrorIsValidTrue,
+			"DataTransferStatus(\"unknownvendorid\")",
 		)
 	}
 }

@@ -5,25 +5,39 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = DataTransferStatus("")
 
-// DataTransferStatus represents the result of a DataTransfer request
-// as defined in OCPP 1.6.
+// DataTransferStatus is the status returned in DataTransfer.conf
+// (OCPP 1.6 Edition 2, section 7.23).
 type DataTransferStatus string
 
-// DataTransferStatus enumeration values as defined in OCPP 1.6.
+// DataTransferStatus enumeration values (OCPP 1.6 Edition 2, section 7.23).
 const (
-	DataTransferStatusAccepted         DataTransferStatus = "Accepted"
-	DataTransferStatusRejected         DataTransferStatus = "Rejected"
+	// DataTransferStatusAccepted means the message has been accepted and the
+	// contained request is accepted.
+	DataTransferStatusAccepted DataTransferStatus = "Accepted"
+	// DataTransferStatusRejected means the message has been accepted but the
+	// contained request is rejected.
+	DataTransferStatusRejected DataTransferStatus = "Rejected"
+	// DataTransferStatusUnknownMessageID means the message could not be
+	// interpreted due to unknown messageId string.
 	DataTransferStatusUnknownMessageID DataTransferStatus = "UnknownMessageId"
-	DataTransferStatusUnknownVendor    DataTransferStatus = "UnknownVendor"
+	// DataTransferStatusUnknownVendorID means the message could not be
+	// interpreted due to unknown vendorId string.
+	//
+	// The wire value is "UnknownVendorId", as defined in section 7.23 and in
+	// the official DataTransferResponse JSON schema. The prose of section 4.3
+	// writes 'UnknownVendor'; the enumeration in section 7.23 is the
+	// definition of the value.
+	DataTransferStatusUnknownVendorID DataTransferStatus = "UnknownVendorId"
 )
 
-// IsValid checks if the DataTransferStatus value is valid per OCPP 1.6.
+// IsValid reports whether d is one of the values defined in OCPP 1.6
+// Edition 2, section 7.23. The comparison is case-sensitive.
 func (d DataTransferStatus) IsValid() bool {
 	switch d {
 	case DataTransferStatusAccepted,
 		DataTransferStatusRejected,
 		DataTransferStatusUnknownMessageID,
-		DataTransferStatusUnknownVendor:
+		DataTransferStatusUnknownVendorID:
 		return true
 	default:
 		return false
