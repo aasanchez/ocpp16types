@@ -9,13 +9,12 @@ import (
 )
 
 const (
-	authDataTag       = "TAG-1"
-	authDataParent    = "PARENT-1"
-	profileID         = 1
-	stackLevelZero    = 0
-	listVersionSample = 42
-	keyValueKey       = "HeartbeatInterval"
-	keyValueValue     = "60"
+	authDataTag    = "TAG-1"
+	authDataParent = "PARENT-1"
+	profileID      = 1
+	stackLevelZero = 0
+	keyValueKey    = "HeartbeatInterval"
+	keyValueValue  = "60"
 )
 
 func BenchmarkNewAuthorizationData_WithIDTagInfo(b *testing.B) {
@@ -131,18 +130,6 @@ func BenchmarkNewKeyValue_WithoutValue(b *testing.B) {
 
 	for i := 0; i < b.N; i++ {
 		if _, err := st.NewKeyValue(input); err != nil {
-			b.Fatal(err)
-		}
-	}
-}
-
-func BenchmarkNewListVersionNumber(b *testing.B) {
-	b.ReportAllocs()
-
-	for i := 0; i < b.N; i++ {
-		if _, err := st.NewListVersionNumber(
-			listVersionSample,
-		); err != nil {
 			b.Fatal(err)
 		}
 	}

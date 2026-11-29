@@ -35,7 +35,6 @@
 //   - ChargingSchedulePeriod: single period within a charging schedule
 //   - ChargingSchedule: schedule for charging with rate unit and periods
 //   - ChargingProfile: complete charging profile with schedule and metadata
-//   - ListVersionNumber: version number for the local authorization list
 //
 // All types enforce validation at construction time and are designed for
 // thread-safe concurrent use with immutable fields and value receivers.

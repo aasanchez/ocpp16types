@@ -97,7 +97,8 @@ All enumerations expose an `IsValid() bool` method and a `String() string` metho
 | `ChargingProfile` | Complete charging profile with nested schedule | Input struct + constructor |
 | `AuthorizationData` | Authorization cache/list entry | Constructor |
 | `KeyValue` | Configuration key–value pair | Constructor |
-| `ListVersionNumber` | Versioned list identifier | Constructor |
+
+The package holds only the types of chapter 7 of the OCPP 1.6 specification. A message field that chapter 6 defines as a plain `integer`, such as `listVersion` in `GetLocalListVersion.conf` and `SendLocalList.req`, is not a chapter 7 type. The message package, such as `ocpp16messages`, defines its own type and rules for that field.
 
 ## Usage
 
