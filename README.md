@@ -11,7 +11,7 @@ Strictly validated Go types for the **Open Charge Point Protocol (OCPP) 1.6** sp
 
 ## Requirements
 
-- Go **1.23** or later
+- Go **1.26** or later
 
 ## Installation
 
@@ -252,7 +252,7 @@ The project includes four test suites orchestrated via `make`:
 ```bash
 make test           # Unit tests with coverage report
 make test-example   # Testable examples (godoc)
-make test-fuzz      # Fuzz testing (Go 1.20+, ./tests_fuzz)
+make test-fuzz      # Fuzz testing (./tests_fuzz)
 make test-race      # Race detector
 make test-all       # All of the above + lint
 ```
