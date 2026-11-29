@@ -1,6 +1,8 @@
 package ocpp16types
 
 import (
+	"errors"
+	"strings"
 	"testing"
 )
 
@@ -304,5 +306,45 @@ func TestNewSampledValue_NilOptionals(t *testing.T) {
 
 	if sampledVal.Unit() != nil {
 		t.Errorf("SampledValue.Unit() = %v, want nil", sampledVal.Unit())
+	}
+}
+
+func TestNewSampledValue_LongValue(t *testing.T) {
+	t.Parallel()
+
+	// Signed meter data is often longer than 500 characters.
+	longValue := strings.Repeat("A", 2000)
+
+	sampledValue, err := NewSampledValue(SampledValueInput{Value: longValue})
+	if err != nil {
+		t.Fatalf("NewSampledValue(2000 characters) error = %v, want nil", err)
+	}
+
+	if sampledValue.Value() != longValue {
+		t.Errorf("Value() length = %d, want %d", len(sampledValue.Value()), len(longValue))
+	}
+}
+
+func TestNewSampledValue_UnicodeValue(t *testing.T) {
+	t.Parallel()
+
+	const value = "12,5 °C"
+
+	sampledValue, err := NewSampledValue(SampledValueInput{Value: value})
+	if err != nil {
+		t.Fatalf("NewSampledValue(%q) error = %v, want nil", value, err)
+	}
+
+	if sampledValue.Value() != value {
+		t.Errorf("Value() = %q, want %q", sampledValue.Value(), value)
+	}
+}
+
+func TestNewSampledValue_InvalidUTF8(t *testing.T) {
+	t.Parallel()
+
+	_, err := NewSampledValue(SampledValueInput{Value: "\xff\xfe"})
+	if !errors.Is(err, ErrInvalidValue) {
+		t.Errorf("NewSampledValue(invalid UTF-8) error = %v, want ErrInvalidValue", err)
 	}
 }
