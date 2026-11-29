@@ -34,7 +34,8 @@
 //   - IdTagInfo: authorization information with builder
 //     pattern for optional fields
 //   - SampledValue: single meter value sample with optional context metadata
-//     (section 7.43); value is a String with no length limit and may be empty
+//     (section 7.43); value is a String with no length limit and may be empty,
+//     and accepts only printable ASCII (section 2.2)
 //   - MeterValue: timestamped meter reading with sampled values
 //   - AuthorizationData: entry in the local authorization list
 //   - KeyValue: configuration key-value pair
@@ -46,6 +47,13 @@
 // Names follow the spelling of the OCPP 1.6 spec, not the Go initialism
 // style. For example, the spec type IdToken (7.28) is IdToken here, not
 // IDToken, and the field transactionId has the accessor TransactionId.
+//
+// Strings (section 2.2): the spec defines CiString as "Case Insensitive String.
+// Only printable ASCII allowed." and String as "Case Sensitive String. Only
+// printable ASCII allowed." Every CiString type and every String field, such
+// as SampledValue.value (section 7.43), accepts only the characters 32-126.
+// Any other character, including control characters and non-ASCII UTF-8,
+// returns an error that wraps ErrInvalidValue.
 //
 // All types enforce validation at construction time and are designed for
 // thread-safe concurrent use with immutable fields and value receivers.

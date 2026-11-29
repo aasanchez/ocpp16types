@@ -31,6 +31,12 @@ func FuzzSampledValue(f *testing.F) {
 		false, "", false, "",
 	)
 	f.Add(
+		"21.5 °C",
+		false, "", false, "",
+		false, "", false, "",
+		false, "", false, "",
+	)
+	f.Add(
 		"\x00",
 		true, "bogus",
 		true, "bogus",
@@ -99,6 +105,13 @@ func FuzzSampledValue(f *testing.F) {
 			}
 
 			return
+		}
+
+		// Section 2.2: a String holds only printable ASCII (32-126).
+		for i := range len(value) {
+			if value[i] < ' ' || value[i] > '~' {
+				t.Fatalf("accepted non-printable ASCII value %q", value)
+			}
 		}
 
 		if sv.Value() != value {

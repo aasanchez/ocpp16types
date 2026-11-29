@@ -21,6 +21,7 @@ go get github.com/aasanchez/ocpp16types
 
 ## Design Principles
 
+- **Printable ASCII strings (section 2.2).** The spec defines both `CiString` and `String` as "Only printable ASCII allowed". Every CiString type and every `String` field (`SampledValue.value`) rejects any character outside 32–126, including control characters and non-ASCII UTF-8.
 - **Validation at construction time.** Every type is validated through a `New*` constructor. If the constructor returns without error, the value is guaranteed to be spec-compliant.
 - **Immutability.** All struct fields are unexported and accessed via value receivers. Constructors defensively copy pointers and slices.
 - **Thread safety.** Value receivers and immutable fields make all types safe for concurrent use without synchronization.
@@ -91,7 +92,7 @@ All enumerations expose an `IsValid() bool` method and a `String() string` metho
 |------|-------------|---------|
 | `IdToken` | Identifier token wrapping `CiString20Type` | Constructor |
 | `IdTagInfo` | Authorization info (status + optional expiry/parent) | Constructor + builder (`WithExpiryDate`, `WithParentIdTag`) |
-| `SampledValue` | Single meter value sample with optional context metadata (7.43). `value` is a `String` with no length limit and may be empty. | Constructor |
+| `SampledValue` | Single meter value sample with optional context metadata (7.43). `value` is a `String`: printable ASCII only (2.2), no length limit, and may be empty. | Constructor |
 | `MeterValue` | Timestamped meter reading containing sampled values | Constructor |
 | `ChargingSchedulePeriod` | Single period within a charging schedule; `limit` accepts at most one digit fraction (7.14) | Constructor |
 | `ChargingSchedule` | Full schedule with rate unit and periods. The first period SHALL start at 0, and `minChargingRate` accepts at most one digit fraction (section 7.13) | Constructor |
