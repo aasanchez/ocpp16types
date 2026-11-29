@@ -1,5 +1,7 @@
 package ocpp16types
 
+import "testing"
+
 // Format strings for test failure messages. They are defined in a _test.go
 // file so that they are not part of the public API.
 const (
@@ -31,3 +33,18 @@ const (
 	// true was expected. Parameter: the type name and value tested.
 	ErrorIsValidFalse = "%s.IsValid() = false, want true"
 )
+
+// requireValidationError checks that err holds exactly one
+// *ValidationError and that it equals want.
+func requireValidationError(t *testing.T, err error, want ValidationError) {
+	t.Helper()
+
+	found := ValidationErrors(err)
+	if len(found) != 1 {
+		t.Fatalf("ValidationErrors(%v) has %d errors, want 1", err, len(found))
+	}
+
+	if *found[0] != want {
+		t.Errorf("ValidationError = %#v, want %#v", *found[0], want)
+	}
+}

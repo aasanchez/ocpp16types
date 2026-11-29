@@ -30,7 +30,7 @@ type KeyValue struct {
 }
 
 // NewKeyValue creates a new KeyValue from input.
-// Returns an error if:
+// Returns an error that joins one *ValidationError for each field that fails:
 //   - Key exceeds 50 characters or contains invalid chars
 //   - Value (if provided) exceeds 500 characters or contains invalid chars
 func NewKeyValue(input KeyValueInput) (KeyValue, error) {
@@ -38,7 +38,7 @@ func NewKeyValue(input KeyValueInput) (KeyValue, error) {
 
 	key, err := NewCiString50Type(input.Key)
 	if err != nil {
-		errs = append(errs, fmt.Errorf("key: %w", err))
+		errs = append(errs, inField("key", err))
 	}
 
 	var value *CiString500Type
@@ -46,7 +46,7 @@ func NewKeyValue(input KeyValueInput) (KeyValue, error) {
 	if input.Value != nil {
 		val, err := NewCiString500Type(*input.Value)
 		if err != nil {
-			errs = append(errs, fmt.Errorf("value: %w", err))
+			errs = append(errs, inField("value", err))
 		} else {
 			value = &val
 		}

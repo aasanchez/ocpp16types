@@ -45,8 +45,8 @@ func (l Location) String() string {
 // input is not trimmed. For example, ParseLocation("Body") returns
 // LocationBody, but ParseLocation("body") returns an error.
 //
-// ParseLocation returns an error that wraps ErrInvalidValue if input is not
-// one of the Location values. This includes an empty input.
+// ParseLocation returns a *ValidationError that wraps ErrInvalidValue if
+// input is not one of the Location values. This includes an empty input.
 func ParseLocation(input string) (Location, error) {
 	return parseEnum[Location](input, "Location", "7.30")
 }

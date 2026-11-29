@@ -2,12 +2,9 @@ package ocpp16types
 
 import (
 	"errors"
+	"strconv"
+	"strings"
 )
-
-// errorFieldFormat wraps an error with the name of the field that caused
-// it. The first parameter is the field name and the second is the wrapped
-// error, so errors.Is and errors.As still work.
-const errorFieldFormat = "%s: %w"
 
 var (
 	// ErrEmptyValue is a sentinel error for empty field validation.
@@ -16,3 +13,179 @@ var (
 	// ErrInvalidValue is a sentinel error for invalid field validation.
 	ErrInvalidValue = errors.New("invalid value")
 )
+
+// specName is the name of the specification that ValidationError cites.
+const specName = "OCPP 1.6 section "
+
+// ValidationError describes one value that breaks a rule of the OCPP 1.6
+// specification. Every constructor in this package returns its validation
+// failures as *ValidationError values.
+//
+// A *ValidationError wraps ErrInvalidValue or ErrEmptyValue, so errors.Is
+// still works. Use errors.AsType (or errors.As) to read the field, the OCPP
+// type, the rejected value, the rule and the spec section:
+//
+//	if validationErr, ok := errors.AsType[*ValidationError](err); ok {
+//		fmt.Println(validationErr.Field, validationErr.Section)
+//	}
+//
+// A constructor that checks many fields, such as NewChargingProfile, can
+// return one error that joins several *ValidationError values.
+// errors.AsType returns the first one. ValidationErrors returns all of them.
+type ValidationError struct {
+	// Field is the path to the field, in the spec spelling, from the type
+	// that the constructor builds. For example,
+	// "chargingSchedule.chargingSchedulePeriod[0].limit". Field is empty
+	// when the constructor builds one value and not a class, for example
+	// NewInteger or NewCiString20Type.
+	Field string
+	// Type is the OCPP type of the field, as the spec names it. For example
+	// "CiString20Type", "integer", "decimal", "dateTime" or
+	// "ChargingRateUnitType".
+	Type string
+	// Value is the rejected value as text. It is empty when the value is
+	// missing.
+	Value string
+	// Rule is the rule that the value breaks. Where the spec states the
+	// rule, Rule uses the spec wording.
+	Rule string
+	// Section is the section of OCPP 1.6 Edition 2 that states the rule,
+	// for example "7.14". It is empty when the rule comes from another
+	// source, such as RFC 3339; Rule then names that source.
+	Section string
+	// Err is ErrInvalidValue or ErrEmptyValue.
+	Err error
+}
+
+// Error returns the error in the form
+// "field: invalid value "got": rule (Type, OCPP 1.6 section N)". It leaves
+// out the parts that are empty.
+func (e *ValidationError) Error() string {
+	var text strings.Builder
+
+	if e.Field != "" {
+		text.WriteString(e.Field)
+		text.WriteString(": ")
+	}
+
+	if e.Err != nil {
+		text.WriteString(e.Err.Error())
+	}
+
+	if !errors.Is(e.Err, ErrEmptyValue) {
+		text.WriteString(" ")
+		text.WriteString(strconv.Quote(e.Value))
+	}
+
+	if e.Rule != "" {
+		text.WriteString(": ")
+		text.WriteString(e.Rule)
+	}
+
+	switch {
+	case e.Type != "" && e.Section != "":
+		text.WriteString(" (" + e.Type + ", " + specName + e.Section + ")")
+	case e.Type != "":
+		text.WriteString(" (" + e.Type + ")")
+	case e.Section != "":
+		text.WriteString(" (" + specName + e.Section + ")")
+	}
+
+	return text.String()
+}
+
+// Unwrap returns Err, so that errors.Is(err, ErrInvalidValue) and
+// errors.Is(err, ErrEmptyValue) work.
+func (e *ValidationError) Unwrap() error {
+	return e.Err
+}
+
+// ValidationErrors returns every *ValidationError in err, in order. It looks
+// through errors joined with errors.Join and errors wrapped with
+// fmt.Errorf. It returns nil if err holds no *ValidationError.
+func ValidationErrors(err error) []*ValidationError {
+	var found []*ValidationError
+
+	walkValidationErrors(err, func(validationErr *ValidationError) {
+		found = append(found, validationErr)
+	})
+
+	return found
+}
+
+// walkValidationErrors calls visit for every *ValidationError in the tree
+// of err. It does not look inside a *ValidationError.
+func walkValidationErrors(err error, visit func(*ValidationError)) {
+	if err == nil {
+		return
+	}
+
+	//nolint:errorlint // The type switch walks the tree one level at a time.
+	switch wrapped := err.(type) {
+	case *ValidationError:
+		visit(wrapped)
+	case interface{ Unwrap() []error }:
+		for _, inner := range wrapped.Unwrap() {
+			walkValidationErrors(inner, visit)
+		}
+	case interface{ Unwrap() error }:
+		walkValidationErrors(wrapped.Unwrap(), visit)
+	}
+}
+
+// inField adds field to the front of the Field path of every
+// *ValidationError in err, and returns err. A constructor uses it when a
+// field of its class fails, so that the error names the full path, for
+// example "chargingSchedulePeriod[0].limit". It returns nil if err is nil.
+func inField(field string, err error) error {
+	walkValidationErrors(err, func(validationErr *ValidationError) {
+		switch {
+		case validationErr.Field == "":
+			validationErr.Field = field
+		case strings.HasPrefix(validationErr.Field, "["):
+			validationErr.Field = field + validationErr.Field
+		default:
+			validationErr.Field = field + "." + validationErr.Field
+		}
+	})
+
+	return err
+}
+
+// invalidValue returns a *ValidationError that wraps ErrInvalidValue.
+func invalidValue(
+	field, ocppType, value, rule, section string,
+) *ValidationError {
+	return &ValidationError{
+		Field:   field,
+		Type:    ocppType,
+		Value:   value,
+		Rule:    rule,
+		Section: section,
+		Err:     ErrInvalidValue,
+	}
+}
+
+// emptyValue returns a *ValidationError that wraps ErrEmptyValue.
+func emptyValue(field, ocppType, rule, section string) *ValidationError {
+	return &ValidationError{
+		Field:   field,
+		Type:    ocppType,
+		Value:   "",
+		Rule:    rule,
+		Section: section,
+		Err:     ErrEmptyValue,
+	}
+}
+
+// invalidEnum returns a *ValidationError for a value that is not one of the
+// values of the enumeration ocppType, defined in the given spec section.
+func invalidEnum(field, ocppType, value, section string) *ValidationError {
+	return invalidValue(
+		field,
+		ocppType,
+		value,
+		"not a value of the "+ocppType+" enumeration",
+		section,
+	)
+}

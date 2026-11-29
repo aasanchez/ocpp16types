@@ -16,6 +16,13 @@ const (
 	integerMin = math.MinInt32
 	// integerMax is the maximum allowed value for Integer.
 	integerMax = math.MaxInt32
+	// integerType is the spec name of the field type integer.
+	integerType = "integer"
+	// integerRule is the Rule of the *ValidationError for a value outside
+	// the Integer range. Chapter 7 states no range, so the rule names its
+	// source, the OCPP 1.6 SOAP schema.
+	integerRule = "a signed 32-bit integer, -2147483648 to 2147483647 " +
+		"(xs:int in the OCPP 1.6 SOAP schema)"
 )
 
 // Integer represents the OCPP 1.6 field type integer.
@@ -37,21 +44,18 @@ type Integer struct {
 
 // NewInteger creates a new Integer from an int.
 //
-// It returns an error that wraps ErrInvalidValue if the value is outside the
-// signed 32-bit range (-2147483648 to 2147483647). This prevents a value of
-// type int from wrapping around silently when it is stored as int32.
+// It returns a *ValidationError that wraps ErrInvalidValue if the value is
+// outside the signed 32-bit range (-2147483648 to 2147483647). This prevents
+// a value of type int from wrapping around silently when it is stored as
+// int32.
 func NewInteger(value int) (Integer, error) {
 	if value < integerMin || value > integerMax {
-		return Integer{}, fmt.Errorf(
-			"NewInteger: "+errorFieldFormat,
-			"value",
-			fmt.Errorf(
-				"%w: %d out of range (%d to %d)",
-				ErrInvalidValue,
-				value,
-				integerMin,
-				integerMax,
-			),
+		return Integer{}, invalidValue(
+			"",
+			integerType,
+			strconv.Itoa(value),
+			integerRule,
+			"",
 		)
 	}
 

@@ -40,5 +40,5 @@ func ExampleNewMeterValue_invalid() {
 		return
 	}
 	// Output:
-	// NewMeterValue: SampledValue: value cannot be empty
+	// sampledValue: value cannot be empty: Required. One or more measured values (cardinality 1..*) (SampledValue, OCPP 1.6 section 7.33)
 }

@@ -3,6 +3,7 @@ package ocpp16types
 import (
 	"errors"
 	"fmt"
+	"strconv"
 )
 
 // Compile-time interface verification.
@@ -16,6 +17,10 @@ const (
 	// firstStartPeriod is the only valid startPeriod of the first
 	// ChargingSchedulePeriod (OCPP 1.6 section 7.13, errata v4.0 4.17).
 	firstStartPeriod = 0
+	// firstStartPeriodRule is the Rule of the *ValidationError for a first
+	// ChargingSchedulePeriod that does not start at 0.
+	firstStartPeriodRule = "The startPeriod of the first " +
+		"ChargingSchedulePeriod SHALL always be 0 (errata v4.0 4.17)"
 )
 
 // ChargingScheduleInput represents the raw input data for creating a
@@ -49,7 +54,8 @@ type ChargingSchedule struct {
 }
 
 // NewChargingSchedule creates a new ChargingSchedule from input.
-// Returns an error if:
+// It checks every field and returns an error that joins one
+// *ValidationError for each rule that fails (see ValidationErrors):
 //   - Duration (if provided) is outside the Integer range (-2147483648 to
 //     2147483647)
 //   - ChargingRateUnit is not a valid value ("W" or "A")
@@ -73,7 +79,7 @@ func NewChargingSchedule(
 	if input.Duration != nil {
 		d, err := NewInteger(*input.Duration)
 		if err != nil {
-			errs = append(errs, fmt.Errorf("duration: %w", err))
+			errs = append(errs, inField("duration", err))
 		} else {
 			duration = &d
 		}
@@ -84,7 +90,7 @@ func NewChargingSchedule(
 	if input.StartSchedule != nil {
 		ss, err := NewDateTime(*input.StartSchedule)
 		if err != nil {
-			errs = append(errs, fmt.Errorf("startSchedule: %w", err))
+			errs = append(errs, inField("startSchedule", err))
 		} else {
 			startSchedule = &ss
 		}
@@ -101,9 +107,9 @@ func NewChargingSchedule(
 	var minChargingRate *Decimal
 
 	if input.MinChargingRate != nil {
-		rate, err := newChargingRate(*input.MinChargingRate)
+		rate, err := newChargingRate(*input.MinChargingRate, "7.13")
 		if err != nil {
-			errs = append(errs, fmt.Errorf("minChargingRate: %w", err))
+			errs = append(errs, inField("minChargingRate", err))
 		} else {
 			minChargingRate = &rate
 		}
@@ -126,7 +132,12 @@ func NewChargingSchedule(
 func validateChargingRateUnit(unit string) (ChargingRateUnitType, error) {
 	chargingRateUnit := ChargingRateUnitType(unit)
 	if !chargingRateUnit.IsValid() {
-		return "", fmt.Errorf("chargingRateUnit: %w", ErrInvalidValue)
+		return "", invalidEnum(
+			"chargingRateUnit",
+			"ChargingRateUnitType",
+			unit,
+			"7.12",
+		)
 	}
 
 	return chargingRateUnit, nil
@@ -142,7 +153,13 @@ func validateSchedulePeriods(
 ) ([]ChargingSchedulePeriod, []error) {
 	if len(periods) == periodsLenZero {
 		return nil, []error{
-			fmt.Errorf("chargingSchedulePeriod: %w", ErrEmptyValue),
+			emptyValue(
+				"chargingSchedulePeriod",
+				"ChargingSchedulePeriod",
+				"Required. List of ChargingSchedulePeriod elements "+
+					"(cardinality 1..*)",
+				"7.13",
+			),
 		}
 	}
 
@@ -155,7 +172,7 @@ func validateSchedulePeriods(
 		if err != nil {
 			errs = append(
 				errs,
-				fmt.Errorf("chargingSchedulePeriod[%d]: %w", i, err),
+				inField("chargingSchedulePeriod["+strconv.Itoa(i)+"]", err),
 			)
 
 			continue
@@ -163,11 +180,12 @@ func validateSchedulePeriods(
 
 		if i == firstPeriodIndex &&
 			period.StartPeriod().Value() != firstStartPeriod {
-			errs = append(errs, fmt.Errorf(
-				"chargingSchedulePeriod[%d]: startPeriod: %w: "+
-					"the first period SHALL start at 0",
-				i,
-				ErrInvalidValue,
+			errs = append(errs, invalidValue(
+				"chargingSchedulePeriod["+strconv.Itoa(i)+"].startPeriod",
+				integerType,
+				period.StartPeriod().String(),
+				firstStartPeriodRule,
+				"7.13",
 			))
 
 			continue

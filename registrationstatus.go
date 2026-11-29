@@ -37,8 +37,8 @@ func (r RegistrationStatus) String() string {
 // input is not trimmed. For example, ParseRegistrationStatus("Accepted") returns
 // RegistrationStatusAccepted, but ParseRegistrationStatus("accepted") returns an error.
 //
-// ParseRegistrationStatus returns an error that wraps ErrInvalidValue if input is not
-// one of the RegistrationStatus values. This includes an empty input.
+// ParseRegistrationStatus returns a *ValidationError that wraps ErrInvalidValue if
+// input is not one of the RegistrationStatus values. This includes an empty input.
 func ParseRegistrationStatus(input string) (RegistrationStatus, error) {
 	return parseEnum[RegistrationStatus](input, "RegistrationStatus", "7.38")
 }

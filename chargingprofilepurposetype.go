@@ -46,8 +46,8 @@ func (c ChargingProfilePurposeType) String() string {
 // input is not trimmed. For example, ParseChargingProfilePurposeType("ChargePointMaxProfile") returns
 // ChargingProfilePurposeChargePointMaxProfile, but ParseChargingProfilePurposeType("chargepointmaxprofile") returns an error.
 //
-// ParseChargingProfilePurposeType returns an error that wraps ErrInvalidValue if input is not
-// one of the ChargingProfilePurposeType values. This includes an empty input.
+// ParseChargingProfilePurposeType returns a *ValidationError that wraps ErrInvalidValue if
+// input is not one of the ChargingProfilePurposeType values. This includes an empty input.
 func ParseChargingProfilePurposeType(input string) (ChargingProfilePurposeType, error) {
 	return parseEnum[ChargingProfilePurposeType](input, "ChargingProfilePurposeType", "7.10")
 }

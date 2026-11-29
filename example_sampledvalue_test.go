@@ -79,5 +79,5 @@ func ExampleNewSampledValue_notPrintableASCII() {
 		fmt.Println(err)
 	}
 	// Output:
-	// NewSampledValue: Value: invalid value: String: value contains non-printable ASCII characters
+	// value: invalid value "21.5 °C": Only printable ASCII allowed (String, OCPP 1.6 section 2.2)
 }

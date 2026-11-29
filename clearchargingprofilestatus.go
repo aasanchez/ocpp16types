@@ -36,8 +36,8 @@ func (c ClearChargingProfileStatus) String() string {
 // input is not trimmed. For example, ParseClearChargingProfileStatus("Accepted") returns
 // ClearChargingProfileStatusAccepted, but ParseClearChargingProfileStatus("accepted") returns an error.
 //
-// ParseClearChargingProfileStatus returns an error that wraps ErrInvalidValue if input is not
-// one of the ClearChargingProfileStatus values. This includes an empty input.
+// ParseClearChargingProfileStatus returns a *ValidationError that wraps ErrInvalidValue if
+// input is not one of the ClearChargingProfileStatus values. This includes an empty input.
 func ParseClearChargingProfileStatus(input string) (ClearChargingProfileStatus, error) {
 	return parseEnum[ClearChargingProfileStatus](input, "ClearChargingProfileStatus", "7.21")
 }

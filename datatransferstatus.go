@@ -54,8 +54,8 @@ func (d DataTransferStatus) String() string {
 // input is not trimmed. For example, ParseDataTransferStatus("Accepted") returns
 // DataTransferStatusAccepted, but ParseDataTransferStatus("accepted") returns an error.
 //
-// ParseDataTransferStatus returns an error that wraps ErrInvalidValue if input is not
-// one of the DataTransferStatus values. This includes an empty input.
+// ParseDataTransferStatus returns a *ValidationError that wraps ErrInvalidValue if
+// input is not one of the DataTransferStatus values. This includes an empty input.
 func ParseDataTransferStatus(input string) (DataTransferStatus, error) {
 	return parseEnum[DataTransferStatus](input, "DataTransferStatus", "7.23")
 }

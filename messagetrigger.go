@@ -54,8 +54,8 @@ func (m MessageTrigger) String() string {
 // input is not trimmed. For example, ParseMessageTrigger("BootNotification") returns
 // MessageTriggerBootNotification, but ParseMessageTrigger("bootnotification") returns an error.
 //
-// ParseMessageTrigger returns an error that wraps ErrInvalidValue if input is not
-// one of the MessageTrigger values. This includes an empty input.
+// ParseMessageTrigger returns a *ValidationError that wraps ErrInvalidValue if
+// input is not one of the MessageTrigger values. This includes an empty input.
 func ParseMessageTrigger(input string) (MessageTrigger, error) {
 	return parseEnum[MessageTrigger](input, "MessageTrigger", "7.32")
 }

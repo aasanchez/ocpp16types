@@ -40,8 +40,8 @@ func (d DiagnosticsStatus) String() string {
 // input is not trimmed. For example, ParseDiagnosticsStatus("Idle") returns
 // DiagnosticsStatusIdle, but ParseDiagnosticsStatus("idle") returns an error.
 //
-// ParseDiagnosticsStatus returns an error that wraps ErrInvalidValue if input is not
-// one of the DiagnosticsStatus values. This includes an empty input.
+// ParseDiagnosticsStatus returns a *ValidationError that wraps ErrInvalidValue if
+// input is not one of the DiagnosticsStatus values. This includes an empty input.
 func ParseDiagnosticsStatus(input string) (DiagnosticsStatus, error) {
 	return parseEnum[DiagnosticsStatus](input, "DiagnosticsStatus", "7.24")
 }

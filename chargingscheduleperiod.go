@@ -41,7 +41,7 @@ type ChargingSchedulePeriod struct {
 }
 
 // NewChargingSchedulePeriod creates a new ChargingSchedulePeriod from input.
-// Returns an error if:
+// It stops at the first field that fails and returns a *ValidationError if:
 //   - StartPeriod is outside the Integer range (-2147483648 to 2147483647)
 //   - Limit is NaN or infinite
 //   - Limit has more than one fraction digit (section 7.14: "Accepts at
@@ -57,12 +57,12 @@ func NewChargingSchedulePeriod(
 ) (ChargingSchedulePeriod, error) {
 	startPeriod, err := NewInteger(input.StartPeriod)
 	if err != nil {
-		return ChargingSchedulePeriod{}, fmt.Errorf("startPeriod: %w", err)
+		return ChargingSchedulePeriod{}, inField("startPeriod", err)
 	}
 
-	limit, err := newChargingRate(input.Limit)
+	limit, err := newChargingRate(input.Limit, "7.14")
 	if err != nil {
-		return ChargingSchedulePeriod{}, fmt.Errorf("limit: %w", err)
+		return ChargingSchedulePeriod{}, inField("limit", err)
 	}
 
 	var numberPhases *Integer
@@ -70,7 +70,7 @@ func NewChargingSchedulePeriod(
 	if input.NumberPhases != nil {
 		np, err := NewInteger(*input.NumberPhases)
 		if err != nil {
-			return ChargingSchedulePeriod{}, fmt.Errorf("numberPhases: %w", err)
+			return ChargingSchedulePeriod{}, inField("numberPhases", err)
 		}
 
 		numberPhases = &np
@@ -85,20 +85,23 @@ func NewChargingSchedulePeriod(
 
 // newChargingRate converts a charging rate, the value of limit (7.14) or
 // minChargingRate (7.13), to a Decimal. Both fields "Accept at most one
-// digit fraction (e.g. 8.1)" and state no minimum value. It returns an
-// error that wraps ErrInvalidValue if the value is NaN, infinite or has
-// more than one fraction digit.
-func newChargingRate(value float64) (Decimal, error) {
+// digit fraction (e.g. 8.1)" and state no minimum value. section is the
+// section of the field. It returns a *ValidationError that wraps
+// ErrInvalidValue if the value is NaN, infinite or has more than one
+// fraction digit.
+func newChargingRate(value float64, section string) (Decimal, error) {
 	rate, err := NewDecimalFromFloat64(value)
 	if err != nil {
 		return Decimal{}, err
 	}
 
 	if rate.FractionDigits() > maxRateFractionDigits {
-		return Decimal{}, fmt.Errorf(
-			"%w: %s has more than one fraction digit",
-			ErrInvalidValue,
-			rate,
+		return Decimal{}, invalidValue(
+			"",
+			decimalType,
+			rate.String(),
+			"Accepts at most one digit fraction (e.g. 8.1)",
+			section,
 		)
 	}
 

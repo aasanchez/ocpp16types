@@ -57,6 +57,25 @@ other initialisms. Write initialisms that the spec does not name, such as
 `RFID` in test data, in the Go style. (The staticcheck check `ST1003` is off by
 default in golangci-lint.)
 
+### Errors
+
+Every validation failure is a `*ValidationError` (`errors.go`). Do not return
+an ad-hoc `fmt.Errorf` or `errors.New` error from a constructor.
+
+- Build the error with `invalidValue`, `emptyValue` or `invalidEnum`. Set
+  `Type` to the OCPP type name, `Rule` to the spec wording of the rule, and
+  `Section` to the section that states it. When the rule does not come from
+  the spec (for example RFC 3339), leave `Section` empty and name the source
+  in `Rule`.
+- A constructor of a single value, such as `NewInteger`, leaves `Field` empty.
+- A constructor of a class wraps the error of each field with
+  `inField("<specFieldName>", err)`, using the spec field name. Use
+  `inField("list[<i>]", err)` for a list item. This builds the full path, for
+  example `chargingSchedule.chargingSchedulePeriod[0].limit`.
+- Join the errors of several fields with `errors.Join`.
+- Test the error with `requireValidationError` (`helpers_test.go`), not by
+  matching the message text.
+
 ### Concurrency / immutability
 
 If your change touches pointers or slices:

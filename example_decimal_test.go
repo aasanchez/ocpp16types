@@ -29,7 +29,7 @@ func ExampleNewDecimal_invalid() {
 		return
 	}
 	// Output:
-	// NewDecimal: value: invalid value: "1e3" is not a decimal number
+	// invalid value "1e3": decimal notation: an optional sign, digits, and an optional decimal point followed by digits (decimal)
 }
 
 func ExampleNewDecimalFromFloat64() {

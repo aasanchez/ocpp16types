@@ -50,8 +50,8 @@ func (c ChargePointStatus) String() string {
 // input is not trimmed. For example, ParseChargePointStatus("Available") returns
 // ChargePointStatusAvailable, but ParseChargePointStatus("available") returns an error.
 //
-// ParseChargePointStatus returns an error that wraps ErrInvalidValue if input is not
-// one of the ChargePointStatus values. This includes an empty input.
+// ParseChargePointStatus returns a *ValidationError that wraps ErrInvalidValue if
+// input is not one of the ChargePointStatus values. This includes an empty input.
 func ParseChargePointStatus(input string) (ChargePointStatus, error) {
 	return parseEnum[ChargePointStatus](input, "ChargePointStatus", "7.7")
 }

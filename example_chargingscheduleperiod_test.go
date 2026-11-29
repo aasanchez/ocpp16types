@@ -70,5 +70,5 @@ func ExampleNewChargingSchedulePeriod_limitValues() {
 	fmt.Println(err)
 	// Output:
 	// -10 <nil>
-	// limit: NewDecimalFromFloat64: value: invalid value: NaN is not a finite number
+	// limit: invalid value "NaN": a finite number (NaN and infinity are not decimal numbers) (decimal)
 }

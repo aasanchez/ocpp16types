@@ -3,6 +3,7 @@ package ocpp16types
 import (
 	"errors"
 	"fmt"
+	"strconv"
 	"time"
 )
 
@@ -65,14 +66,13 @@ type meterValueValidation struct {
 }
 
 // NewMeterValue creates a new MeterValue from the given input.
-// It validates all fields and accumulates errors, returning them together.
+// It validates all fields and accumulates errors, returning them together
+// with errors.Join. Each error is a *ValidationError; use ValidationErrors to
+// read all of them.
 func NewMeterValue(input MeterValueInput) (MeterValue, error) {
 	validated, errs := validateMeterValueInput(input)
 	if errs != nil {
-		return MeterValue{}, fmt.Errorf(
-			"NewMeterValue: %w",
-			errors.Join(errs...),
-		)
+		return MeterValue{}, errors.Join(errs...)
 	}
 
 	return MeterValue(validated), nil
@@ -105,7 +105,7 @@ func validateMeterValueTimestamp(
 	if err != nil {
 		return DateTime{value: time.Time{}}, append(
 			errs,
-			fmt.Errorf(errorFieldFormat, "Timestamp", err),
+			inField("timestamp", err),
 		)
 	}
 
@@ -119,7 +119,12 @@ func validateMeterValueSampledValues(
 	if len(sampledValues) == meterValueErrCountZero {
 		return nil, append(
 			errs,
-			fmt.Errorf(errorFieldFormat, "SampledValue", ErrEmptyValue),
+			emptyValue(
+				"sampledValue",
+				"SampledValue",
+				"Required. One or more measured values (cardinality 1..*)",
+				"7.33",
+			),
 		)
 	}
 
@@ -128,7 +133,10 @@ func validateMeterValueSampledValues(
 	for i, svInput := range sampledValues {
 		sampledValue, err := NewSampledValue(svInput)
 		if err != nil {
-			errs = append(errs, fmt.Errorf("sampledValue[%d]: %w", i, err))
+			errs = append(
+				errs,
+				inField("sampledValue["+strconv.Itoa(i)+"]", err),
+			)
 		} else {
 			validValues = append(validValues, sampledValue)
 		}
