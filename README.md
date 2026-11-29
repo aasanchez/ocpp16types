@@ -260,7 +260,7 @@ fmt.Println(err)
 // limit: invalid value (4 bytes): Accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
 ```
 
-Build the `Decimal` from the wire text with `NewDecimal`. It keeps every digit that was sent, so the rule is checked exactly. `NewDecimalFromFloat64` rounds to the nearest float64 first: the text `8.10000000000000001` becomes 8.1 and passes the rule. Use it only for values that start as a `float64` in your application.
+Build the `Decimal` from the wire text with `NewDecimal`. It keeps every digit that was sent, so the rule is checked exactly. The package has no constructor from `float64`: converting the text `8.10000000000000001` to a `float64` gives 8.1, which would pass the rule.
 
 ### Error Handling
 

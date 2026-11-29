@@ -60,9 +60,7 @@ type ChargingScheduleFields struct {
 	// digit fraction (e.g. 8.1)" The spec states no minimum value.
 	//
 	// Build it from the wire text with NewDecimal, which keeps every digit
-	// that was sent. NewDecimalFromFloat64 rounds to the nearest float64
-	// first: the text 8.10000000000000001 becomes 8.1 and passes the rule.
-	// Use it only for values that start as a float64.
+	// that was sent, so the rule is checked on the exact value.
 	MinChargingRate *Decimal
 }
 

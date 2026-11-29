@@ -21,11 +21,11 @@ var (
 // items 3.58 to 3.62 state that it is "a maximum length, not a required
 // length".
 const (
-	CiString20Max  = 20
-	CiString25Max  = 25
-	CiString50Max  = 50
-	CiString255Max = 255
-	CiString500Max = 500
+	ciString20Max  = 20
+	ciString25Max  = 25
+	ciString50Max  = 50
+	ciString255Max = 255
+	ciString500Max = 500
 )
 
 // ciString is the internal implementation of OCPP 1.6 case-insensitive string
@@ -111,7 +111,7 @@ type CiString20Type struct {
 //   - At most 20 characters (section 7.15, errata v4.0 item 3.58).
 //   - Only printable ASCII, characters 32 to 126 (section 2.2).
 func NewCiString20Type(value string) (CiString20Type, error) {
-	cs, err := newCiString(value, CiString20Max, "CiString20Type", "7.15")
+	cs, err := newCiString(value, ciString20Max, "CiString20Type", "7.15")
 
 	return CiString20Type{value: cs}, err
 }
@@ -156,7 +156,7 @@ type CiString25Type struct {
 //   - At most 25 characters (section 7.16, errata v4.0 item 3.59).
 //   - Only printable ASCII, characters 32 to 126 (section 2.2).
 func NewCiString25Type(value string) (CiString25Type, error) {
-	cs, err := newCiString(value, CiString25Max, "CiString25Type", "7.16")
+	cs, err := newCiString(value, ciString25Max, "CiString25Type", "7.16")
 
 	return CiString25Type{value: cs}, err
 }
@@ -201,7 +201,7 @@ type CiString50Type struct {
 //   - At most 50 characters (section 7.17, errata v4.0 item 3.60).
 //   - Only printable ASCII, characters 32 to 126 (section 2.2).
 func NewCiString50Type(value string) (CiString50Type, error) {
-	cs, err := newCiString(value, CiString50Max, "CiString50Type", "7.17")
+	cs, err := newCiString(value, ciString50Max, "CiString50Type", "7.17")
 
 	return CiString50Type{value: cs}, err
 }
@@ -246,7 +246,7 @@ type CiString255Type struct {
 //   - At most 255 characters (section 7.18, errata v4.0 item 3.61).
 //   - Only printable ASCII, characters 32 to 126 (section 2.2).
 func NewCiString255Type(value string) (CiString255Type, error) {
-	cs, err := newCiString(value, CiString255Max, "CiString255Type", "7.18")
+	cs, err := newCiString(value, ciString255Max, "CiString255Type", "7.18")
 
 	return CiString255Type{value: cs}, err
 }
@@ -291,7 +291,7 @@ type CiString500Type struct {
 //   - At most 500 characters (section 7.19, errata v4.0 item 3.62).
 //   - Only printable ASCII, characters 32 to 126 (section 2.2).
 func NewCiString500Type(value string) (CiString500Type, error) {
-	cis, err := newCiString(value, CiString500Max, "CiString500Type", "7.19")
+	cis, err := newCiString(value, ciString500Max, "CiString500Type", "7.19")
 
 	return CiString500Type{value: cis}, err
 }
