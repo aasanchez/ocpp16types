@@ -6,7 +6,10 @@ import (
 	st "github.com/aasanchez/ocpp16types"
 )
 
-const exampleIntegerValue = 42
+const (
+	exampleIntegerValue    = 42
+	exampleIntegerOverflow = 2147483648
+)
 
 func ExampleNewInteger() {
 	num, err := st.NewInteger(exampleIntegerValue)
@@ -22,12 +25,12 @@ func ExampleNewInteger() {
 }
 
 func ExampleNewInteger_invalid() {
-	_, err := st.NewInteger(-1)
+	_, err := st.NewInteger(exampleIntegerOverflow)
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 	// Output:
-	// NewInteger: value: invalid value: -1 out of range (0-2147483647)
+	// NewInteger: value: invalid value: 2147483648 out of range (int32)
 }

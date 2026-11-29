@@ -19,6 +19,7 @@ func FuzzInteger(f *testing.F) {
 	f.Add(math.MaxInt32)
 	f.Add(math.MaxInt32 + 1)
 	f.Add(math.MinInt32)
+	f.Add(math.MinInt32 - 1)
 	f.Add(-100)
 
 	f.Fuzz(func(t *testing.T, i int) {
@@ -38,14 +39,14 @@ func FuzzInteger(f *testing.F) {
 				)
 			}
 
-			if i >= 0 && i <= math.MaxInt32 {
+			if i >= math.MinInt32 && i <= math.MaxInt32 {
 				t.Fatalf("NewInteger(%d) returned error for in-range value: %v", i, err)
 			}
 
 			return
 		}
 
-		if i < 0 || i > math.MaxInt32 {
+		if i < math.MinInt32 || i > math.MaxInt32 {
 			t.Fatalf("NewInteger(%d) accepted out-of-range value", i)
 		}
 

@@ -39,7 +39,7 @@ go get github.com/aasanchez/ocpp16types
 | `CiString255Type` | Case-insensitive string | Printable ASCII, max 255 chars |
 | `CiString500Type` | Case-insensitive string | Printable ASCII, max 500 chars |
 | `DateTime` | RFC 3339 timestamp | Must be UTC |
-| `Integer` | Non-negative 32-bit integer (`int32`) | 0–2147483647 |
+| `Integer` | Signed 32-bit integer (`int32`) | -2147483648 to 2147483647 |
 
 ### Enumeration Types
 
@@ -152,7 +152,7 @@ if errors.Is(err, types.ErrEmptyValue) {
     // handle empty input
 }
 
-_, err = types.NewInteger(-1)
+_, err = types.NewInteger(2147483648)
 if errors.Is(err, types.ErrInvalidValue) {
     // handle out-of-range value
 }

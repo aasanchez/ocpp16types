@@ -11,8 +11,6 @@ var _ fmt.Stringer = (*ChargingProfile)(nil)
 const (
 	// errCountZero is the empty error count.
 	errCountZero = 0
-	// stackLevelMin is the minimum valid stack level.
-	stackLevelMin = 0
 )
 
 // ChargingProfileInput represents the raw input data for creating a
@@ -76,7 +74,7 @@ func NewChargingProfile(input ChargingProfileInput) (ChargingProfile, error) {
 	var transactionID *Integer
 
 	if input.TransactionID != nil {
-		txID, err := NewInteger(*input.TransactionID)
+		txID, err := newNonNegativeInteger(*input.TransactionID)
 		if err != nil {
 			errs = append(errs, fmt.Errorf("transactionID: %w", err))
 		} else {
@@ -156,7 +154,7 @@ func NewChargingProfile(input ChargingProfileInput) (ChargingProfile, error) {
 
 // validateChargingProfileID validates the charging profile ID.
 func validateChargingProfileID(id int) (Integer, error) {
-	profileID, err := NewInteger(id)
+	profileID, err := newNonNegativeInteger(id)
 	if err != nil {
 		return Integer{}, fmt.Errorf("chargingProfileID: %w", err)
 	}
@@ -166,11 +164,7 @@ func validateChargingProfileID(id int) (Integer, error) {
 
 // validateStackLevel validates the stack level.
 func validateStackLevel(level int) (Integer, error) {
-	if level < stackLevelMin {
-		return Integer{}, fmt.Errorf("stackLevel: %w", ErrInvalidValue)
-	}
-
-	stackLevel, err := NewInteger(level)
+	stackLevel, err := newNonNegativeInteger(level)
 	if err != nil {
 		return Integer{}, fmt.Errorf("stackLevel: %w", err)
 	}

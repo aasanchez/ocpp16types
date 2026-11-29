@@ -2,8 +2,6 @@ package ocpp16types
 
 import (
 	"fmt"
-	"math"
-	"strconv"
 )
 
 // Compile-time interface verification.
@@ -26,44 +24,37 @@ const (
 //   - 0: The local authorization list is empty
 //   - >0: The version number of the local authorization list
 type ListVersionNumber struct {
-	value int32
+	value Integer
 }
 
 // NewListVersionNumber creates a new ListVersionNumber from an int value.
 // Returns an error if the value is outside int32 range.
 func NewListVersionNumber(value int) (ListVersionNumber, error) {
-	if value < math.MinInt32 || value > math.MaxInt32 {
-		return ListVersionNumber{}, fmt.Errorf(
-			"NewListVersionNumber: "+ErrorFieldFormat,
-			"value",
-			fmt.Errorf(
-				"%w: %d out of range (int32)",
-				ErrInvalidValue,
-				value,
-			),
-		)
+	integer, err := NewInteger(value)
+	if err != nil {
+		return ListVersionNumber{}, fmt.Errorf("NewListVersionNumber: %w", err)
 	}
 
-	return ListVersionNumber{value: int32(value)}, nil
+	return ListVersionNumber{value: integer}, nil
 }
 
 // Value returns the underlying int32 value of the ListVersionNumber.
 func (listVersionNumber ListVersionNumber) Value() int32 {
-	return listVersionNumber.value
+	return listVersionNumber.value.Value()
 }
 
 // IsUnsupported returns true if the Charge Point does not support
 // Local Authorization Lists.
 func (listVersionNumber ListVersionNumber) IsUnsupported() bool {
-	return listVersionNumber.value == ListVersionUnsupported
+	return listVersionNumber.value.Value() == ListVersionUnsupported
 }
 
 // IsEmpty returns true if the local authorization list is empty.
 func (listVersionNumber ListVersionNumber) IsEmpty() bool {
-	return listVersionNumber.value == ListVersionEmpty
+	return listVersionNumber.value.Value() == ListVersionEmpty
 }
 
 // String returns the string representation of the ListVersionNumber.
 func (listVersionNumber ListVersionNumber) String() string {
-	return strconv.FormatInt(int64(listVersionNumber.value), decimalBase)
+	return listVersionNumber.value.String()
 }
