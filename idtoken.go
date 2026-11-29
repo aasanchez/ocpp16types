@@ -12,13 +12,16 @@ var _ fmt.Stringer = (*IdToken)(nil)
 //
 // The Go name follows the spec spelling (IdToken, not IDToken). See
 // CONTRIBUTING.md, "Naming".
+//
+// Spec: OCPP 1.6 Edition 2, section 7.28 IdToken.
 type IdToken struct {
 	value CiString20Type
 }
 
-// NewIdToken creates a new IdToken from a CiString20Type value.
-// NewCiString20Type already validates the length and the characters, so this
-// constructor cannot fail.
+// NewIdToken creates a new IdToken from a CiString20Type value. Section 7.28
+// defines the field type of IdToken as CiString20Type. NewCiString20Type
+// already checks the rules of that type (at most 20 printable ASCII
+// characters), so this constructor cannot fail.
 func NewIdToken(ciString20Type CiString20Type) IdToken {
 	return IdToken{value: ciString20Type}
 }

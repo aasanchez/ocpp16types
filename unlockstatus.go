@@ -5,21 +5,32 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = UnlockStatus("")
 
-// UnlockStatus represents the result of an UnlockConnector request.
+// UnlockStatus is the OCPP 1.6 enumeration UnlockStatus: "Status in response
+// to UnlockConnector.req."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.46 UnlockStatus.
 type UnlockStatus string
 
-// UnlockStatus enumeration values as defined in OCPP 1.6.
+// UnlockStatus values, as defined in OCPP 1.6 Edition 2, section 7.46.
 const (
-	// UnlockStatusUnlocked indicates the connector has unlocked successfully.
+	// UnlockStatusUnlocked is "Unlocked": "Connector has successfully
+	// been unlocked."
 	UnlockStatusUnlocked UnlockStatus = "Unlocked"
-	// UnlockStatusUnlockFailed indicates the connector failed to unlock.
+	// UnlockStatusUnlockFailed is "UnlockFailed": "Failed to unlock the
+	// connector: The Charge Point has tried to unlock the connector and
+	// has detected that the connector is still locked or the unlock
+	// mechanism failed."
 	UnlockStatusUnlockFailed UnlockStatus = "UnlockFailed"
-	// UnlockStatusNotSupported indicates the Charge Point has no connector
-	// lock.
+	// UnlockStatusNotSupported is "NotSupported": "Charge Point has no
+	// connector lock, or ConnectorId is unknown."
 	UnlockStatusNotSupported UnlockStatus = "NotSupported"
 )
 
-// IsValid checks if the UnlockStatus value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the UnlockStatus values in OCPP
+// 1.6 Edition 2, section 7.46.
 func (u UnlockStatus) IsValid() bool {
 	switch u {
 	case UnlockStatusUnlocked,
@@ -31,7 +42,7 @@ func (u UnlockStatus) IsValid() bool {
 	}
 }
 
-// String returns the string representation of UnlockStatus.
+// String returns the value as written in the spec.
 func (u UnlockStatus) String() string {
 	return string(u)
 }

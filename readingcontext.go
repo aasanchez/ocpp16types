@@ -5,40 +5,47 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = ReadingContext("")
 
-// ReadingContext represents the context of a meter value reading
-// as defined in OCPP 1.6.
+// ReadingContext is the OCPP 1.6 enumeration ReadingContext: "Values of the
+// context field of a value in SampledValue."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.35 ReadingContext.
 type ReadingContext string
 
 // Alias for shorter constant names within this package.
 type rc = ReadingContext
 
-// ReadingContext enumeration values as defined in OCPP 1.6.
+// ReadingContext values, as defined in OCPP 1.6 Edition 2, section 7.35.
 const (
-	// ReadingContextInterruptionBegin indicates the value was taken at the
-	// beginning of an interruption.
+	// ReadingContextInterruptionBegin is "Interruption.Begin": "Value
+	// taken at start of interruption."
 	ReadingContextInterruptionBegin rc = "Interruption.Begin"
-	// ReadingContextInterruptionEnd indicates the value was taken at the end
-	// of an interruption.
+	// ReadingContextInterruptionEnd is "Interruption.End": "Value taken
+	// when resuming after interruption."
 	ReadingContextInterruptionEnd rc = "Interruption.End"
-	// ReadingContextOther indicates an unspecified reading context.
+	// ReadingContextOther is "Other": "Value for any other situations."
 	ReadingContextOther rc = "Other"
-	// ReadingContextSampleClock indicates the value was taken at a
-	// clock-aligned interval.
+	// ReadingContextSampleClock is "Sample.Clock": "Value taken at clock
+	// aligned interval."
 	ReadingContextSampleClock rc = "Sample.Clock"
-	// ReadingContextSamplePeriodic indicates the value was taken at a
-	// periodic interval.
+	// ReadingContextSamplePeriodic is "Sample.Periodic": "Value taken as
+	// periodic sample relative to start time of transaction."
 	ReadingContextSamplePeriodic rc = "Sample.Periodic"
-	// ReadingContextTransactionBegin indicates the value was taken at the
-	// start of a transaction.
+	// ReadingContextTransactionBegin is "Transaction.Begin": "Value
+	// taken at start of transaction."
 	ReadingContextTransactionBegin rc = "Transaction.Begin"
-	// ReadingContextTransactionEnd indicates the value was taken at the end
-	// of a transaction.
+	// ReadingContextTransactionEnd is "Transaction.End": "Value taken at
+	// end of transaction."
 	ReadingContextTransactionEnd rc = "Transaction.End"
-	// ReadingContextTrigger indicates the value was taken because of a trigger.
+	// ReadingContextTrigger is "Trigger": "Value taken in response to a
+	// TriggerMessage.req"
 	ReadingContextTrigger rc = "Trigger"
 )
 
-// IsValid checks if the ReadingContext value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the ReadingContext values in
+// OCPP 1.6 Edition 2, section 7.35.
 func (r ReadingContext) IsValid() bool {
 	switch r {
 	case ReadingContextInterruptionBegin,
@@ -55,7 +62,7 @@ func (r ReadingContext) IsValid() bool {
 	}
 }
 
-// String returns the string representation of ReadingContext.
+// String returns the value as written in the spec.
 func (r ReadingContext) String() string {
 	return string(r)
 }

@@ -5,33 +5,38 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = DataTransferStatus("")
 
-// DataTransferStatus is the status returned in DataTransfer.conf
-// (OCPP 1.6 Edition 2, section 7.23).
+// DataTransferStatus is the OCPP 1.6 enumeration DataTransferStatus: "Status
+// in DataTransfer.conf."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.23 DataTransferStatus.
 type DataTransferStatus string
 
-// DataTransferStatus enumeration values (OCPP 1.6 Edition 2, section 7.23).
+// DataTransferStatus values, as defined in OCPP 1.6 Edition 2, section 7.23.
 const (
-	// DataTransferStatusAccepted means the message has been accepted and the
-	// contained request is accepted.
+	// DataTransferStatusAccepted is "Accepted": "Message has been
+	// accepted and the contained request is accepted."
 	DataTransferStatusAccepted DataTransferStatus = "Accepted"
-	// DataTransferStatusRejected means the message has been accepted but the
-	// contained request is rejected.
+	// DataTransferStatusRejected is "Rejected": "Message has been
+	// accepted but the contained request is rejected."
 	DataTransferStatusRejected DataTransferStatus = "Rejected"
-	// DataTransferStatusUnknownMessageId means the message could not be
-	// interpreted due to unknown messageId string.
+	// DataTransferStatusUnknownMessageId is "UnknownMessageId": "Message
+	// could not be interpreted due to unknown messageId string."
 	DataTransferStatusUnknownMessageId DataTransferStatus = "UnknownMessageId"
-	// DataTransferStatusUnknownVendorId means the message could not be
-	// interpreted due to unknown vendorId string.
+	// DataTransferStatusUnknownVendorId is "UnknownVendorId": "Message
+	// could not be interpreted due to unknown vendorId string."
 	//
-	// The wire value is "UnknownVendorId", as defined in section 7.23 and in
-	// the official DataTransferResponse JSON schema. The prose of section 4.3
-	// writes 'UnknownVendor'; the enumeration in section 7.23 is the
-	// definition of the value.
+	// The wire value is "UnknownVendorId", as defined in section 7.23
+	// and in the official DataTransferResponse JSON schema. The prose of
+	// section 4.3 writes 'UnknownVendor'; the enumeration in section
+	// 7.23 is the definition of the value.
 	DataTransferStatusUnknownVendorId DataTransferStatus = "UnknownVendorId"
 )
 
-// IsValid reports whether d is one of the values defined in OCPP 1.6
-// Edition 2, section 7.23. The comparison is case-sensitive.
+// IsValid reports whether the value is one of the DataTransferStatus values
+// in OCPP 1.6 Edition 2, section 7.23.
 func (d DataTransferStatus) IsValid() bool {
 	switch d {
 	case DataTransferStatusAccepted,
@@ -44,7 +49,7 @@ func (d DataTransferStatus) IsValid() bool {
 	}
 }
 
-// String returns the string representation of DataTransferStatus.
+// String returns the value as written in the spec.
 func (d DataTransferStatus) String() string {
 	return string(d)
 }

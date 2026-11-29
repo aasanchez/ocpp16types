@@ -5,19 +5,35 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = ConfigurationStatus("")
 
-// ConfigurationStatus represents the result of a ChangeConfiguration request
-// as defined in OCPP 1.6.
+// ConfigurationStatus is the OCPP 1.6 enumeration ConfigurationStatus:
+// "Status in ChangeConfiguration.conf."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.22 ConfigurationStatus.
 type ConfigurationStatus string
 
-// ConfigurationStatus enumeration values as defined in OCPP 1.6.
+// ConfigurationStatus values, as defined in OCPP 1.6 Edition 2, section 7.22.
 const (
-	ConfigurationStatusAccepted       ConfigurationStatus = "Accepted"
-	ConfigurationStatusRejected       ConfigurationStatus = "Rejected"
+	// ConfigurationStatusAccepted is "Accepted": "Configuration key is
+	// supported and setting has been changed."
+	ConfigurationStatusAccepted ConfigurationStatus = "Accepted"
+	// ConfigurationStatusRejected is "Rejected": "Configuration key is
+	// supported, but setting could not be changed."
+	ConfigurationStatusRejected ConfigurationStatus = "Rejected"
+	// ConfigurationStatusRebootRequired is "RebootRequired":
+	// "Configuration key is supported and setting has been changed, but
+	// change will be available after reboot (Charge Point will not
+	// reboot itself)"
 	ConfigurationStatusRebootRequired ConfigurationStatus = "RebootRequired"
-	ConfigurationStatusNotSupported   ConfigurationStatus = "NotSupported"
+	// ConfigurationStatusNotSupported is "NotSupported": "Configuration
+	// key is not supported."
+	ConfigurationStatusNotSupported ConfigurationStatus = "NotSupported"
 )
 
-// IsValid checks if the ConfigurationStatus value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the ConfigurationStatus values
+// in OCPP 1.6 Edition 2, section 7.22.
 func (c ConfigurationStatus) IsValid() bool {
 	switch c {
 	case ConfigurationStatusAccepted,
@@ -30,7 +46,7 @@ func (c ConfigurationStatus) IsValid() bool {
 	}
 }
 
-// String returns the string representation of ConfigurationStatus.
+// String returns the value as written in the spec.
 func (c ConfigurationStatus) String() string {
 	return string(c)
 }

@@ -8,27 +8,43 @@ import (
 // Compile-time interface verification.
 var _ fmt.Stringer = (*AuthorizationData)(nil)
 
-// AuthorizationDataInput represents the raw input data for creating an
-// AuthorizationData entry in the local authorization li
+// AuthorizationDataInput holds the raw fields of an AuthorizationData
+// (section 7.1). NewAuthorizationData validates them.
 type AuthorizationDataInput struct {
-	// Required: The identifier to be authorized.
+	// IdTag is idTag, IdToken, 1..1. Spec: "Required. The identifier to
+	// which this authorization applies."
 	IdTag string
-	// Optional: Authorization status information for this idTag.
-	// When omitted in a Differential update, the entry is deleted.
+	// IdTagInfo is idTagInfo, IdTagInfo, 0..1. Spec: "Optional. (Required
+	// when UpdateType is Full) This contains information about
+	// authorization status, expiry and parent id." Set it to nil to leave
+	// the field absent.
 	IdTagInfo *IdTagInfoInput
 }
 
-// IdTagInfoInput represents the raw input data for IdTagInfo.
+// IdTagInfoInput holds the raw fields of an IdTagInfo (section 7.27).
 type IdTagInfoInput struct {
-	// Required: Authorization status.
+	// Status is status, AuthorizationStatus, 1..1 (section 7.2).
 	Status string
-	// Optional: Expiry date in RFC3339 format.
+	// ExpiryDate is expiryDate, dateTime, 0..1, as an RFC 3339 string
+	// (section 3.15).
 	ExpiryDate *string
-	// Optional: Parent identifier tag.
+	// ParentIdTag is parentIdTag, IdToken, 0..1 (section 7.28).
 	ParentIdTag *string
 }
 
-// AuthorizationData represents an entry in the local authorization list.
+// AuthorizationData is the OCPP 1.6 class AuthorizationData: "Elements that
+// constitute an entry of a Local Authorization List update."
+//
+// Fields: idTag (IdToken, 1..1) and idTagInfo (IdTagInfo, 0..1).
+//
+// For a Differential update the spec says: "If this element is present, then
+// this entry SHALL be added or updated in the Local Authorization List. If
+// this element is absent, than the entry for this idtag in the Local
+// Authorization List SHALL be deleted." The rule "Required when UpdateType is
+// Full" depends on the SendLocalList.req message, so this type does not
+// check it.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.1 AuthorizationData.
 type AuthorizationData struct {
 	idTag     IdToken
 	idTagInfo *IdTagInfo
@@ -40,7 +56,9 @@ func (a AuthorizationData) IdTag() IdToken {
 	return a.idTag
 }
 
-// IdTagInfo returns a defensive copy of the authorization info, or nil if not set.
+// IdTagInfo returns a copy of idTagInfo (section 7.1), or nil if the field
+// is absent. Spec: "This contains information about authorization status,
+// expiry and parent id."
 func (a AuthorizationData) IdTagInfo() *IdTagInfo {
 	if a.idTagInfo == nil {
 		return nil
@@ -66,14 +84,15 @@ func (a AuthorizationData) String() string {
 }
 
 // NewAuthorizationData creates a new AuthorizationData from the given input.
+//
 // It checks every field and returns an error that joins one
-// *ValidationError for each rule that fails (see ValidationErrors):
-//   - IdTag exceeds 20 characters or contains invalid chars (an empty
-//     IdTag is a valid CiString20Type)
-//   - IdTagInfo.Status is invalid (when IdTagInfo is provided)
-//   - IdTagInfo.ExpiryDate (if provided) is not a valid dateTime
-//   - IdTagInfo.ParentIdTag (if provided) exceeds 20 characters or contains
-//     invalid chars
+// *ValidationError for each rule that fails (see ValidationErrors). Each
+// one wraps ErrInvalidValue unless stated otherwise. The rules:
+//   - IdTag is an IdToken: a CiString20Type of at most 20 printable ASCII
+//     characters (sections 7.28, 7.15 and 2.2). An empty IdTag is valid.
+//   - When IdTagInfo is set: Status is an AuthorizationStatus value
+//     (section 7.2), ExpiryDate is a valid dateTime (section 3.15) and
+//     ParentIdTag is a valid IdToken (section 7.28).
 func NewAuthorizationData(
 	input AuthorizationDataInput,
 ) (AuthorizationData, error) {

@@ -43,6 +43,9 @@ const (
 // Decimal values are equal with == when they hold the same number.
 //
 // The zero value of Decimal is the number 0.
+//
+// Spec: OCPP 1.6 Edition 2, chapter 7, field type decimal (sections 7.13
+// and 7.14). Chapter 7 has no section of its own for decimal.
 type Decimal struct {
 	value string
 }
@@ -55,6 +58,8 @@ type Decimal struct {
 //
 // Returns a *ValidationError that wraps ErrInvalidValue if the text is not
 // decimal notation.
+// NewDecimal checks no range and no number of fraction digits, because the
+// field type decimal states neither (sections 7.13 and 7.14).
 func NewDecimal(value string) (Decimal, error) {
 	decimal, ok := parseDecimal(value)
 	if !ok {
@@ -81,6 +86,8 @@ func NewDecimal(value string) (Decimal, error) {
 //
 // Returns a *ValidationError that wraps ErrInvalidValue if the value is NaN
 // or infinite, because these are not numbers.
+// Like NewDecimal, it checks no range and no number of fraction digits
+// (sections 7.13 and 7.14).
 func NewDecimalFromFloat64(value float64) (Decimal, error) {
 	if math.IsNaN(value) || math.IsInf(value, 0) {
 		return Decimal{}, invalidValue(

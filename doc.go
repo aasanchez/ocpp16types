@@ -80,6 +80,15 @@
 // package only reports errors: it never panics, logs, exits or changes a
 // value, so the application decides what to do.
 //
+// Spec citations: the godoc of every type, constructor and enumeration
+// value cites the OCPP 1.6 Edition 2 section it implements and quotes the
+// spec text in double quotes. Each type ends with a line such as
+// "Spec: OCPP 1.6 Edition 2, section 7.13 ChargingSchedule." Each
+// constructor lists the spec rules it checks, with the section of each
+// rule. Where errata v4.0 changes the text, the godoc uses the errata text
+// and names the errata item. Rules that the spec states for a message, not
+// for a type, are named as not checked here.
+//
 // All types enforce validation at construction time and are designed for
 // thread-safe concurrent use with immutable fields and value receivers.
 // Zero external dependencies — uses only Go standard library.

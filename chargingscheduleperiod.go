@@ -14,27 +14,35 @@ const (
 	maxRateFractionDigits = 1
 )
 
-// ChargingSchedulePeriodInput represents the raw input data for creating a
-// ChargingSchedulePeriod. The constructor NewChargingSchedulePeriod validates
-// all fields automatically.
+// ChargingSchedulePeriodInput holds the raw fields of a
+// ChargingSchedulePeriod (section 7.14). NewChargingSchedulePeriod validates
+// them.
 type ChargingSchedulePeriodInput struct {
-	// Required: Start of the period relative to schedule start (seconds)
+	// StartPeriod is startPeriod, integer, 1..1. Spec: "Required. Start of
+	// the period, in seconds from the start of schedule. The value of
+	// StartPeriod also defines the stop time of the previous period."
 	StartPeriod int
-	// Required: Charging rate limit during the schedule period, in the
-	// applicable chargingRateUnit, for example in Amperes or Watts
-	// (OCPP 1.6 section 7.14). The spec states no minimum value. Accepts at
-	// most one digit fraction (e.g. 8.1).
+	// Limit is limit, decimal, 1..1. Spec: "Required. Charging rate limit
+	// during the schedule period, in the applicable chargingRateUnit, for
+	// example in Amperes or Watts. Accepts at most one digit fraction (e.g.
+	// 8.1)." The spec states no minimum value.
 	Limit float64
-	// Optional. The number of phases that can be used for charging. If a
-	// number of phases is needed, numberPhases=3 will be assumed unless
-	// another number is given (OCPP 1.6 section 7.14). The spec states no
-	// range for this field, so any value that is a valid Integer is
-	// accepted. Use nil when the field is absent.
+	// NumberPhases is numberPhases, integer, 0..1. Spec: "Optional. The
+	// number of phases that can be used for charging. If a number of phases
+	// is needed, numberPhases=3 will be assumed unless another number is
+	// given." The spec states no range for this field, so any value that is
+	// a valid Integer is accepted. Use nil when the field is absent.
 	NumberPhases *int
 }
 
-// ChargingSchedulePeriod represents a period within a charging schedule
-// as defined in OCPP 1.6.
+// ChargingSchedulePeriod is the OCPP 1.6 class ChargingSchedulePeriod:
+// "Charging schedule period structure defines a time period in a charging
+// schedule, as used in: ChargingSchedule."
+//
+// Fields: startPeriod (integer, 1..1), limit (decimal, 1..1) and
+// numberPhases (integer, 0..1).
+//
+// Spec: OCPP 1.6 Edition 2, section 7.14 ChargingSchedulePeriod.
 type ChargingSchedulePeriod struct {
 	startPeriod  Integer
 	limit        Decimal
@@ -42,13 +50,17 @@ type ChargingSchedulePeriod struct {
 }
 
 // NewChargingSchedulePeriod creates a new ChargingSchedulePeriod from input.
+//
 // It checks every field and returns an error that joins one
-// *ValidationError for each rule that fails (see ValidationErrors):
-//   - StartPeriod is outside the Integer range (-2147483648 to 2147483647)
-//   - Limit is NaN or infinite
-//   - Limit has more than one fraction digit (section 7.14: "Accepts at
-//     most one digit fraction (e.g. 8.1)")
-//   - NumberPhases (if provided) is not a valid Integer (see NewInteger)
+// *ValidationError for each rule that fails (see ValidationErrors). Each
+// one wraps ErrInvalidValue unless stated otherwise. The rules:
+//   - StartPeriod is an integer (section 7.14): it must fit the Integer
+//     range (-2147483648 to 2147483647).
+//   - Limit is a decimal (section 7.14): NaN and infinite values fail.
+//   - Limit has at most one fraction digit. Section 7.14: "Accepts at most
+//     one digit fraction (e.g. 8.1)."
+//   - NumberPhases, when set, is an integer (section 7.14): it must fit the
+//     Integer range.
 //
 // OCPP 1.6 section 7.14 defines limit as a decimal and states no minimum
 // value, so a negative limit is accepted. NaN and infinite values are
@@ -116,7 +128,8 @@ func newChargingRate(value float64, section string) (Decimal, error) {
 	return rate, nil
 }
 
-// StartPeriod returns the start period in seconds relative to schedule start.
+// StartPeriod returns startPeriod (section 7.14): "Start of the period, in
+// seconds from the start of schedule."
 func (c ChargingSchedulePeriod) StartPeriod() Integer {
 	return c.startPeriod
 }
@@ -130,7 +143,7 @@ func (c ChargingSchedulePeriod) Limit() Decimal {
 
 // NumberPhases returns the number of phases that can be used for charging,
 // or nil if the field is absent. When it is absent and a number of phases is
-// needed, numberPhases=3 will be assumed (OCPP 1.6 sections 7.13 and 7.14).
+// needed, numberPhases=3 will be assumed (OCPP 1.6 sections 7.12 and 7.14).
 // This package does not fill in that default.
 func (c ChargingSchedulePeriod) NumberPhases() *Integer {
 	if c.numberPhases == nil {

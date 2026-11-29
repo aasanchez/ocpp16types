@@ -15,27 +15,37 @@ const (
 	meterValueErrCountZero = 0
 )
 
-// MeterValueInput represents the raw input data for creating a MeterValue.
+// MeterValueInput holds the raw fields of a MeterValue (section 7.33).
+// NewMeterValue validates them.
 type MeterValueInput struct {
-	// Required: The timestamp of the measurement in RFC3339 format.
+	// Timestamp is timestamp, dateTime, 1..1, as an RFC 3339 string
+	// (section 3.15). Spec: "Required. Timestamp for measured value(s)."
 	Timestamp string
-	// Required: One or more sampled values.
+	// SampledValue is sampledValue, SampledValue, 1..*. Spec: "Required.
+	// One or more measured values"
 	SampledValue []SampledValueInput
 }
 
-// MeterValue represents a collection of sampled values at a specific timestamp
-// as defined in OCPP 1.6.
+// MeterValue is the OCPP 1.6 class MeterValue: "Collection of one or more
+// sampled values in MeterValues.req and StopTransaction.req. All sampled
+// values in a MeterValue are sampled at the same point in time."
+//
+// Fields: timestamp (dateTime, 1..1) and sampledValue (SampledValue, 1..*).
+//
+// Spec: OCPP 1.6 Edition 2, section 7.33 MeterValue.
 type MeterValue struct {
 	timestamp    DateTime
 	sampledValue []SampledValue
 }
 
-// Timestamp returns the measurement timestamp.
+// Timestamp returns timestamp (section 7.33). Spec: "Timestamp for measured
+// value(s)."
 func (m MeterValue) Timestamp() DateTime {
 	return m.timestamp
 }
 
-// SampledValue returns a defensive copy of the sampled values.
+// SampledValue returns a copy of sampledValue (section 7.33): "One or more
+// measured values".
 func (m MeterValue) SampledValue() []SampledValue {
 	if m.sampledValue == nil {
 		return nil
@@ -66,9 +76,16 @@ type meterValueValidation struct {
 }
 
 // NewMeterValue creates a new MeterValue from the given input.
-// It validates all fields and accumulates errors, returning them together
-// with errors.Join. Each error is a *ValidationError; use ValidationErrors to
-// read all of them.
+//
+// It checks every field and returns an error that joins one
+// *ValidationError for each rule that fails (see ValidationErrors). Each
+// one wraps ErrInvalidValue unless stated otherwise. The rules:
+//   - Timestamp is a valid dateTime (sections 7.33 and 3.15). An empty
+//     Timestamp wraps ErrEmptyValue; an invalid one wraps ErrInvalidValue.
+//   - SampledValue has at least one entry, because its cardinality is 1..*
+//     (section 7.33). An empty list wraps ErrEmptyValue.
+//   - Each entry is a valid SampledValue (section 7.43); see
+//     NewSampledValue.
 func NewMeterValue(input MeterValueInput) (MeterValue, error) {
 	validated, errs := validateMeterValueInput(input)
 	if errs != nil {

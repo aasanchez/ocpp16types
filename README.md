@@ -30,62 +30,63 @@ go get github.com/aasanchez/ocpp16types
 - **Report, do not decide.** The package enforces the spec and reports every rule a value breaks as a returned error. It never panics, logs, exits, retries or changes a value. Your application decides what to do with the error.
 - **Errors that cite the spec.** Every validation failure is a `*ValidationError` that names the field, the OCPP type, the rejected value, the rule and the spec section. It wraps `ErrInvalidValue` or `ErrEmptyValue`, so `errors.Is()` still works.
 - **Spec spelling for names.** Go names use the spelling of the OCPP 1.6 spec, even where Go style would write `ID`. For example: `IdToken` (7.28), `IdTagInfo` (7.27), `IdTag()`, `ParentIdTag()`, `TransactionId()` and `ChargingProfileId()`. A name you read in the spec is the name you type in Go. See [CONTRIBUTING.md](CONTRIBUTING.md#naming).
+- **Godoc in the spec's words.** Every type, constructor and enumeration value cites its OCPP 1.6 Edition 2 section and quotes the spec text, for example `Spec: OCPP 1.6 Edition 2, section 7.13 ChargingSchedule.` Each constructor lists the spec rules it checks and the section of each rule. Run `go doc` on any type to read the spec next to the code.
 - **`fmt.Stringer` everywhere.** Every public type implements `fmt.Stringer` via compile-time interface assertions.
 
 ## Type Inventory
 
 ### Value Types
 
-| Type | Description | Constraints |
-|------|-------------|-------------|
-| `CiString20Type` | Case-insensitive string; compare with `Equal` | Printable ASCII, max 20 chars, can be empty |
-| `CiString25Type` | Case-insensitive string; compare with `Equal` | Printable ASCII, max 25 chars, can be empty |
-| `CiString50Type` | Case-insensitive string; compare with `Equal` | Printable ASCII, max 50 chars, can be empty |
-| `CiString255Type` | Case-insensitive string; compare with `Equal` | Printable ASCII, max 255 chars, can be empty |
-| `CiString500Type` | Case-insensitive string; compare with `Equal` | Printable ASCII, max 500 chars, can be empty |
-| `DateTime` | RFC 3339 timestamp | Any time zone offset (3.15); stored and printed in UTC |
-| `Decimal` | Exact base-10 number for the field type `decimal` (`limit`, `minChargingRate`) | Decimal notation, no NaN or infinity; no precision rule of its own |
-| `Integer` | OCPP `integer`, signed 32-bit (`int32`) | -2147483648 to 2147483647. Field rules such as `stackLevel` >= 0 (7.8) are checked on the field. |
+| Type | Section | Description | Constraints |
+|------|---------|-------------|-------------|
+| `CiString20Type` | 7.15 | Case-insensitive string; compare with `Equal` | Printable ASCII, max 20 chars, can be empty |
+| `CiString25Type` | 7.16 | Case-insensitive string; compare with `Equal` | Printable ASCII, max 25 chars, can be empty |
+| `CiString50Type` | 7.17 | Case-insensitive string; compare with `Equal` | Printable ASCII, max 50 chars, can be empty |
+| `CiString255Type` | 7.18 | Case-insensitive string; compare with `Equal` | Printable ASCII, max 255 chars, can be empty |
+| `CiString500Type` | 7.19 | Case-insensitive string; compare with `Equal` | Printable ASCII, max 500 chars, can be empty |
+| `DateTime` | 3.14, 3.15 | RFC 3339 timestamp | Any time zone offset (3.15); stored and printed in UTC |
+| `Decimal` | 7.13, 7.14 (field type) | Exact base-10 number for the field type `decimal` (`limit`, `minChargingRate`) | Decimal notation, no NaN or infinity; no precision rule of its own |
+| `Integer` | 7.8, 7.13, 7.14 (field type) | OCPP `integer`, signed 32-bit (`int32`) | -2147483648 to 2147483647. Field rules such as `stackLevel` >= 0 (7.8) are checked on the field. |
 
 ### Enumeration Types
 
-| Type | Values |
-|------|--------|
-| `AuthorizationStatus` | Accepted, Blocked, Expired, Invalid, ConcurrentTx |
-| `AvailabilityStatus` | Accepted, Rejected, Scheduled |
-| `AvailabilityType` | Inoperative, Operative |
-| `CancelReservationStatus` | Accepted, Rejected |
-| `ChargePointErrorCode` | ConnectorLockFailure, EVCommunicationError, GroundFailure, … (16 values) |
-| `ChargePointStatus` | Available, Preparing, Charging, SuspendedEVSE, SuspendedEV, Finishing, Reserved, Unavailable, Faulted |
-| `ChargingProfileKindType` | Absolute, Recurring, Relative |
-| `ChargingProfilePurposeType` | ChargePointMaxProfile, TxDefaultProfile, TxProfile |
-| `ChargingProfileStatus` | Accepted, Rejected, NotSupported |
-| `ChargingRateUnitType` | W, A |
-| `ClearCacheStatus` | Accepted, Rejected |
-| `ClearChargingProfileStatus` | Accepted, Unknown |
-| `ConfigurationStatus` | Accepted, Rejected, RebootRequired, NotSupported |
-| `DataTransferStatus` | Accepted, Rejected, UnknownMessageId, UnknownVendorId |
-| `DiagnosticsStatus` | Idle, Uploaded, UploadFailed, Uploading |
-| `FirmwareStatus` | Downloaded, DownloadFailed, Downloading, Idle, InstallationFailed, Installing, Installed |
-| `GetCompositeScheduleStatus` | Accepted, Rejected |
-| `Location` | Body, Cable, EV, Inlet, Outlet |
-| `Measurand` | Energy.Active.Export.Register, Power.Active.Import, … (22 values) |
-| `MessageTrigger` | BootNotification, DiagnosticsStatusNotification, FirmwareStatusNotification, Heartbeat, MeterValues, StatusNotification |
-| `Phase` | L1, L2, L3, N, L1-N, L2-N, L3-N, L1-L2, L2-L3, L3-L1 |
-| `ReadingContext` | Interruption.Begin, Interruption.End, Other, Sample.Clock, Sample.Periodic, Transaction.Begin, Transaction.End, Trigger |
-| `RecurrencyKindType` | Daily, Weekly |
-| `RegistrationStatus` | Accepted, Pending, Rejected |
-| `RemoteStartStopStatus` | Accepted, Rejected (one type for RemoteStartTransaction.conf and RemoteStopTransaction.conf) |
-| `ReservationStatus` | Accepted, Faulted, Occupied, Rejected, Unavailable |
-| `ResetStatus` | Accepted, Rejected |
-| `ResetType` | Hard, Soft |
-| `Reason` (stop reason) | EmergencyStop, EVDisconnected, HardReset, Local, Other, PowerLoss, Reboot, Remote, SoftReset, UnlockCommand, DeAuthorized |
-| `TriggerMessageStatus` | Accepted, Rejected, NotImplemented |
-| `UnlockStatus` | Unlocked, UnlockFailed, NotSupported |
-| `UpdateStatus` | Accepted, Failed, NotSupported, VersionMismatch |
-| `UpdateType` | Differential, Full |
-| `UnitOfMeasure` | Wh, kWh, varh, kvarh, W, kW, VA, kVA, var, kvar, A, V, Celsius, Fahrenheit, K, Percent |
-| `ValueFormat` | Raw, SignedData |
+| Type | Section | Values |
+|------|---------|--------|
+| `AuthorizationStatus` | 7.2 | Accepted, Blocked, Expired, Invalid, ConcurrentTx |
+| `AvailabilityStatus` | 7.3 | Accepted, Rejected, Scheduled |
+| `AvailabilityType` | 7.4 | Inoperative, Operative |
+| `CancelReservationStatus` | 7.5 | Accepted, Rejected |
+| `ChargePointErrorCode` | 7.6 | ConnectorLockFailure, EVCommunicationError, GroundFailure, … (16 values) |
+| `ChargePointStatus` | 7.7 | Available, Preparing, Charging, SuspendedEVSE, SuspendedEV, Finishing, Reserved, Unavailable, Faulted |
+| `ChargingProfileKindType` | 7.9 | Absolute, Recurring, Relative |
+| `ChargingProfilePurposeType` | 7.10 | ChargePointMaxProfile, TxDefaultProfile, TxProfile |
+| `ChargingProfileStatus` | 7.11 | Accepted, Rejected, NotSupported |
+| `ChargingRateUnitType` | 7.12 | W, A |
+| `ClearCacheStatus` | 7.20 | Accepted, Rejected |
+| `ClearChargingProfileStatus` | 7.21 | Accepted, Unknown |
+| `ConfigurationStatus` | 7.22 | Accepted, Rejected, RebootRequired, NotSupported |
+| `DataTransferStatus` | 7.23 | Accepted, Rejected, UnknownMessageId, UnknownVendorId |
+| `DiagnosticsStatus` | 7.24 | Idle, Uploaded, UploadFailed, Uploading |
+| `FirmwareStatus` | 7.25 | Downloaded, DownloadFailed, Downloading, Idle, InstallationFailed, Installing, Installed |
+| `GetCompositeScheduleStatus` | 7.26 | Accepted, Rejected |
+| `Location` | 7.30 | Body, Cable, EV, Inlet, Outlet |
+| `Measurand` | 7.31 | Energy.Active.Export.Register, Power.Active.Import, … (22 values) |
+| `MessageTrigger` | 7.32 | BootNotification, DiagnosticsStatusNotification, FirmwareStatusNotification, Heartbeat, MeterValues, StatusNotification |
+| `Phase` | 7.34 | L1, L2, L3, N, L1-N, L2-N, L3-N, L1-L2, L2-L3, L3-L1 |
+| `ReadingContext` | 7.35 | Interruption.Begin, Interruption.End, Other, Sample.Clock, Sample.Periodic, Transaction.Begin, Transaction.End, Trigger |
+| `RecurrencyKindType` | 7.37 | Daily, Weekly |
+| `RegistrationStatus` | 7.38 | Accepted, Pending, Rejected |
+| `RemoteStartStopStatus` | 7.39 | Accepted, Rejected (one type for RemoteStartTransaction.conf and RemoteStopTransaction.conf) |
+| `ReservationStatus` | 7.40 | Accepted, Faulted, Occupied, Rejected, Unavailable |
+| `ResetStatus` | 7.41 | Accepted, Rejected |
+| `ResetType` | 7.42 | Hard, Soft |
+| `Reason` (stop reason) | 7.36 | EmergencyStop, EVDisconnected, HardReset, Local, Other, PowerLoss, Reboot, Remote, SoftReset, UnlockCommand, DeAuthorized |
+| `TriggerMessageStatus` | 7.44 | Accepted, Rejected, NotImplemented |
+| `UnlockStatus` | 7.46 | Unlocked, UnlockFailed, NotSupported |
+| `UpdateStatus` | 7.47 | Accepted, Failed, NotSupported, VersionMismatch |
+| `UpdateType` | 7.48 | Differential, Full |
+| `UnitOfMeasure` | 7.45 | Wh, kWh, varh, kvarh, W, kW, VA, kVA, var, kvar, A, V, Celsius, Fahrenheit, K, Percent |
+| `ValueFormat` | 7.49 | Raw, SignedData |
 
 All enumerations expose an `IsValid() bool` method and a `String() string` method.
 
@@ -93,17 +94,17 @@ Each enumeration also has a `Parse<Type>(string)` function, for example `ParseCh
 
 ### Composite Types
 
-| Type | Description | Pattern |
-|------|-------------|---------|
-| `IdToken` | Identifier token wrapping `CiString20Type`; compare with `Equal` (case-insensitive, 7.28) | Constructor |
-| `IdTagInfo` | Authorization info (status + optional expiry/parent) | Constructor + builder (`WithExpiryDate`, `WithParentIdTag`) |
-| `SampledValue` | Single meter value sample with optional context metadata (7.43). `value` is a `String`: printable ASCII only (2.2), no length limit, and may be empty. | Constructor |
-| `MeterValue` | Timestamped meter reading containing sampled values | Constructor |
-| `ChargingSchedulePeriod` | Single period within a charging schedule; `limit` accepts at most one digit fraction (7.14) | Constructor |
-| `ChargingSchedule` | Full schedule with rate unit and periods. The first period SHALL start at 0, and `minChargingRate` accepts at most one digit fraction (section 7.13) | Constructor |
-| `ChargingProfile` | Complete charging profile with nested schedule. Checks the linked-field rules of section 7.8: `transactionId` only with `TxProfile`, `recurrencyKind` only with `Recurring` (errata 3.56) | Input struct + constructor |
-| `AuthorizationData` | Authorization cache/list entry | Constructor |
-| `KeyValue` | Configuration key–value pair | Constructor |
+| Type | Section | Description | Pattern |
+|------|---------|-------------|---------|
+| `IdToken` | 7.28 | Identifier token wrapping `CiString20Type`; compare with `Equal` (case-insensitive, 7.28) | Constructor |
+| `IdTagInfo` | 7.27 | Authorization info (status + optional expiry/parent) | Constructor + builder (`WithExpiryDate`, `WithParentIdTag`) |
+| `SampledValue` | 7.43 | Single meter value sample with optional context metadata (7.43). `value` is a `String`: printable ASCII only (2.2), no length limit, and may be empty. | Constructor |
+| `MeterValue` | 7.33 | Timestamped meter reading containing sampled values | Constructor |
+| `ChargingSchedulePeriod` | 7.14 | Single period within a charging schedule; `limit` accepts at most one digit fraction (7.14) | Constructor |
+| `ChargingSchedule` | 7.13 | Full schedule with rate unit and periods. The first period SHALL start at 0, and `minChargingRate` accepts at most one digit fraction (section 7.13) | Constructor |
+| `ChargingProfile` | 7.8 | Complete charging profile with nested schedule. Checks the linked-field rules of section 7.8: `transactionId` only with `TxProfile`, `recurrencyKind` only with `Recurring` (errata 3.56) | Input struct + constructor |
+| `AuthorizationData` | 7.1 | Authorization cache/list entry | Constructor |
+| `KeyValue` | 7.29 | Configuration key–value pair | Constructor |
 
 The package holds only the types of chapter 7 of the OCPP 1.6 specification. A message field that chapter 6 defines as a plain `integer`, such as `listVersion` in `GetLocalListVersion.conf` and `SendLocalList.req`, is not a chapter 7 type. The message package, such as `ocpp16messages`, defines its own type and rules for that field.
 

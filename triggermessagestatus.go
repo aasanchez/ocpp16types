@@ -5,17 +5,32 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = TriggerMessageStatus("")
 
-// TriggerMessageStatus represents the result of a TriggerMessage request.
+// TriggerMessageStatus is the OCPP 1.6 enumeration TriggerMessageStatus:
+// "Status in TriggerMessage.conf."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.44 TriggerMessageStatus.
 type TriggerMessageStatus string
 
-// TriggerMessageStatus enumeration values as defined in OCPP 1.6.
+// TriggerMessageStatus values, as defined in OCPP 1.6 Edition 2, section
+// 7.44.
 const (
-	TriggerMessageStatusAccepted       TriggerMessageStatus = "Accepted"
-	TriggerMessageStatusRejected       TriggerMessageStatus = "Rejected"
+	// TriggerMessageStatusAccepted is "Accepted": "Requested
+	// notification will be sent."
+	TriggerMessageStatusAccepted TriggerMessageStatus = "Accepted"
+	// TriggerMessageStatusRejected is "Rejected": "Requested
+	// notification will not be sent."
+	TriggerMessageStatusRejected TriggerMessageStatus = "Rejected"
+	// TriggerMessageStatusNotImplemented is "NotImplemented": "Requested
+	// notification cannot be sent because it is either not implemented
+	// or unknown."
 	TriggerMessageStatusNotImplemented TriggerMessageStatus = "NotImplemented"
 )
 
-// IsValid checks if the TriggerMessageStatus value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the TriggerMessageStatus values
+// in OCPP 1.6 Edition 2, section 7.44.
 func (t TriggerMessageStatus) IsValid() bool {
 	switch t {
 	case TriggerMessageStatusAccepted,
@@ -27,7 +42,7 @@ func (t TriggerMessageStatus) IsValid() bool {
 	}
 }
 
-// String returns the string representation of TriggerMessageStatus.
+// String returns the value as written in the spec.
 func (t TriggerMessageStatus) String() string {
 	return string(t)
 }

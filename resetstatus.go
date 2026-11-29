@@ -5,16 +5,24 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = ResetStatus("")
 
-// ResetStatus represents the result of a Reset request.
+// ResetStatus is the OCPP 1.6 enumeration ResetStatus: "Result of Reset.req."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.41 ResetStatus.
 type ResetStatus string
 
-// ResetStatus enumeration values as defined in OCPP 1.6.
+// ResetStatus values, as defined in OCPP 1.6 Edition 2, section 7.41.
 const (
+	// ResetStatusAccepted is "Accepted": "Command will be executed."
 	ResetStatusAccepted ResetStatus = "Accepted"
+	// ResetStatusRejected is "Rejected": "Command will not be executed."
 	ResetStatusRejected ResetStatus = "Rejected"
 )
 
-// IsValid checks if the ResetStatus value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the ResetStatus values in OCPP
+// 1.6 Edition 2, section 7.41.
 func (r ResetStatus) IsValid() bool {
 	switch r {
 	case ResetStatusAccepted,
@@ -25,7 +33,7 @@ func (r ResetStatus) IsValid() bool {
 	}
 }
 
-// String returns the string representation of ResetStatus.
+// String returns the value as written in the spec.
 func (r ResetStatus) String() string {
 	return string(r)
 }

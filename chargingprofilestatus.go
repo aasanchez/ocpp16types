@@ -5,24 +5,31 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = ChargingProfileStatus("")
 
-// ChargingProfileStatus represents the status returned by the Charge Point
-// in response to a SetChargingProfile.req as defined in OCPP 1.6.
+// ChargingProfileStatus is the OCPP 1.6 enumeration ChargingProfileStatus:
+// "Status returned in response to SetChargingProfile.req."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.11 ChargingProfileStatus.
 type ChargingProfileStatus string
 
-// ChargingProfileStatus enumeration values as defined in OCPP 1.6.
+// ChargingProfileStatus values, as defined in OCPP 1.6 Edition 2, section
+// 7.11.
 const (
-	// ChargingProfileStatusAccepted indicates the request has been accepted
-	// and will be executed.
+	// ChargingProfileStatusAccepted is "Accepted": "Request has been
+	// accepted and will be executed."
 	ChargingProfileStatusAccepted ChargingProfileStatus = "Accepted"
-	// ChargingProfileStatusRejected indicates the request has not been
-	// accepted and will not be executed.
+	// ChargingProfileStatusRejected is "Rejected": "Request has not been
+	// accepted and will not be executed."
 	ChargingProfileStatusRejected ChargingProfileStatus = "Rejected"
-	// ChargingProfileStatusNotSupported indicates that charging profile is
-	// not supported by the Charge Point.
+	// ChargingProfileStatusNotSupported is "NotSupported": "Charge Point
+	// indicates that the request is not supported."
 	ChargingProfileStatusNotSupported ChargingProfileStatus = "NotSupported"
 )
 
-// IsValid checks if the ChargingProfileStatus value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the ChargingProfileStatus
+// values in OCPP 1.6 Edition 2, section 7.11.
 func (c ChargingProfileStatus) IsValid() bool {
 	switch c {
 	case ChargingProfileStatusAccepted,
@@ -34,7 +41,7 @@ func (c ChargingProfileStatus) IsValid() bool {
 	}
 }
 
-// String returns the string representation of ChargingProfileStatus.
+// String returns the value as written in the spec.
 func (c ChargingProfileStatus) String() string {
 	return string(c)
 }

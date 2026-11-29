@@ -5,22 +5,44 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = FirmwareStatus("")
 
-// FirmwareStatus represents the status of a firmware download or installation
-// as defined in OCPP 1.6.
+// FirmwareStatus is the OCPP 1.6 enumeration FirmwareStatus: "Status of a
+// firmware download as reported in FirmwareStatusNotification.req."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.25 FirmwareStatus.
 type FirmwareStatus string
 
-// FirmwareStatus enumeration values as defined in OCPP 1.6.
+// FirmwareStatus values, as defined in OCPP 1.6 Edition 2, section 7.25.
 const (
-	FirmwareStatusDownloaded         FirmwareStatus = "Downloaded"
-	FirmwareStatusDownloadFailed     FirmwareStatus = "DownloadFailed"
-	FirmwareStatusDownloading        FirmwareStatus = "Downloading"
-	FirmwareStatusIdle               FirmwareStatus = "Idle"
+	// FirmwareStatusDownloaded is "Downloaded": "New firmware has been
+	// downloaded by Charge Point."
+	FirmwareStatusDownloaded FirmwareStatus = "Downloaded"
+	// FirmwareStatusDownloadFailed is "DownloadFailed": "Charge point
+	// failed to download firmware."
+	FirmwareStatusDownloadFailed FirmwareStatus = "DownloadFailed"
+	// FirmwareStatusDownloading is "Downloading": "Firmware is being
+	// downloaded."
+	FirmwareStatusDownloading FirmwareStatus = "Downloading"
+	// FirmwareStatusIdle is "Idle": "Charge Point is not performing
+	// firmware update related tasks. Status Idle SHALL only be used as
+	// in a FirmwareStatusNotification.req that was triggered by a
+	// TriggerMessage.req"
+	FirmwareStatusIdle FirmwareStatus = "Idle"
+	// FirmwareStatusInstallationFailed is "InstallationFailed":
+	// "Installation of new firmware has failed."
 	FirmwareStatusInstallationFailed FirmwareStatus = "InstallationFailed"
-	FirmwareStatusInstalling         FirmwareStatus = "Installing"
-	FirmwareStatusInstalled          FirmwareStatus = "Installed"
+	// FirmwareStatusInstalling is "Installing": "Firmware is being
+	// installed."
+	FirmwareStatusInstalling FirmwareStatus = "Installing"
+	// FirmwareStatusInstalled is "Installed": "New firmware has
+	// successfully been installed in charge point."
+	FirmwareStatusInstalled FirmwareStatus = "Installed"
 )
 
-// IsValid checks if the FirmwareStatus value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the FirmwareStatus values in
+// OCPP 1.6 Edition 2, section 7.25.
 func (f FirmwareStatus) IsValid() bool {
 	switch f {
 	case FirmwareStatusDownloaded,
@@ -36,7 +58,7 @@ func (f FirmwareStatus) IsValid() bool {
 	}
 }
 
-// String returns the string representation of FirmwareStatus.
+// String returns the value as written in the spec.
 func (f FirmwareStatus) String() string {
 	return string(f)
 }

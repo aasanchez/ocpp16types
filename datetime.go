@@ -43,12 +43,18 @@ const (
 // DateTime therefore accepts any time zone offset and stores the value in
 // UTC. The point in time does not change; only the original offset is not
 // kept. String always returns the UTC form.
+//
+// Spec: OCPP 1.6 Edition 2, section 3.14 Time zones and section 3.15 Time
+// notations. Chapter 7 uses dateTime for fields such as expiryDate (7.27),
+// validFrom and validTo (7.8), startSchedule (7.13) and timestamp (7.33).
 type DateTime struct {
 	value time.Time
 }
 
 // NewDateTime creates a DateTime from an RFC 3339 string, the ISO 8601
-// profile that OCPP 1.6 implementations use (section 3.15).
+// profile that OCPP 1.6 implementations use (section 3.15). Section 3.15
+// says receivers "must be able to handle fractional seconds and time zone
+// offsets", so NewDateTime accepts both.
 //
 // The input can have fractional seconds and any time zone offset, for
 // example "2024-01-15T10:30:00Z", "2024-01-15T10:30:00.123Z" or

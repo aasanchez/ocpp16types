@@ -5,19 +5,35 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = DiagnosticsStatus("")
 
-// DiagnosticsStatus represents the status of a diagnostics upload
-// as defined in OCPP 1.6.
+// DiagnosticsStatus is the OCPP 1.6 enumeration DiagnosticsStatus: "Status in
+// DiagnosticsStatusNotification.req."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.24 DiagnosticsStatus.
 type DiagnosticsStatus string
 
-// DiagnosticsStatus enumeration values as defined in OCPP 1.6.
+// DiagnosticsStatus values, as defined in OCPP 1.6 Edition 2, section 7.24.
 const (
-	DiagnosticsStatusIdle         DiagnosticsStatus = "Idle"
-	DiagnosticsStatusUploaded     DiagnosticsStatus = "Uploaded"
+	// DiagnosticsStatusIdle is "Idle": "Charge Point is not performing
+	// diagnostics related tasks. Status Idle SHALL only be used as in a
+	// DiagnosticsStatusNotification.req that was triggered by a
+	// TriggerMessage.req"
+	DiagnosticsStatusIdle DiagnosticsStatus = "Idle"
+	// DiagnosticsStatusUploaded is "Uploaded": "Diagnostics information
+	// has been uploaded."
+	DiagnosticsStatusUploaded DiagnosticsStatus = "Uploaded"
+	// DiagnosticsStatusUploadFailed is "UploadFailed": "Uploading of
+	// diagnostics failed."
 	DiagnosticsStatusUploadFailed DiagnosticsStatus = "UploadFailed"
-	DiagnosticsStatusUploading    DiagnosticsStatus = "Uploading"
+	// DiagnosticsStatusUploading is "Uploading": "File is being
+	// uploaded."
+	DiagnosticsStatusUploading DiagnosticsStatus = "Uploading"
 )
 
-// IsValid checks if the DiagnosticsStatus value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the DiagnosticsStatus values in
+// OCPP 1.6 Edition 2, section 7.24.
 func (d DiagnosticsStatus) IsValid() bool {
 	switch d {
 	case DiagnosticsStatusIdle,
@@ -30,7 +46,7 @@ func (d DiagnosticsStatus) IsValid() bool {
 	}
 }
 
-// String returns the string representation of DiagnosticsStatus.
+// String returns the value as written in the spec.
 func (d DiagnosticsStatus) String() string {
 	return string(d)
 }

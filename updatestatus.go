@@ -5,24 +5,37 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = UpdateStatus("")
 
-// UpdateStatus represents the result of a SendLocalList request.
+// UpdateStatus is the OCPP 1.6 enumeration UpdateStatus: "Type of update for
+// a SendLocalList.req."
+//
+// UpdateStatus is the status field of SendLocalList.conf. The spec text above
+// is quoted as written in section 7.47.
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.47 UpdateStatus.
 type UpdateStatus string
 
-// UpdateStatus enumeration values as defined in OCPP 1.6.
+// UpdateStatus values, as defined in OCPP 1.6 Edition 2, section 7.47.
 const (
-	// UpdateStatusAccepted indicates the local authorization list update was
-	// accepted.
+	// UpdateStatusAccepted is "Accepted": "Local Authorization List
+	// successfully updated."
 	UpdateStatusAccepted UpdateStatus = "Accepted"
-	// UpdateStatusFailed indicates the local authorization list update failed.
+	// UpdateStatusFailed is "Failed": "Failed to update the Local
+	// Authorization List."
 	UpdateStatusFailed UpdateStatus = "Failed"
-	// UpdateStatusNotSupported indicates the Charge Point does not support
-	// local authorization lists.
+	// UpdateStatusNotSupported is "NotSupported": "Update of Local
+	// Authorization List is not supported by Charge Point."
 	UpdateStatusNotSupported UpdateStatus = "NotSupported"
-	// UpdateStatusVersionMismatch indicates a version number mismatch.
+	// UpdateStatusVersionMismatch is "VersionMismatch": "Version number
+	// in the request for a differential update is less or equal then
+	// version number of current list."
 	UpdateStatusVersionMismatch UpdateStatus = "VersionMismatch"
 )
 
-// IsValid checks if the UpdateStatus value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the UpdateStatus values in OCPP
+// 1.6 Edition 2, section 7.47.
 func (u UpdateStatus) IsValid() bool {
 	switch u {
 	case UpdateStatusAccepted,
@@ -35,7 +48,7 @@ func (u UpdateStatus) IsValid() bool {
 	}
 }
 
-// String returns the string representation of UpdateStatus.
+// String returns the value as written in the spec.
 func (u UpdateStatus) String() string {
 	return string(u)
 }

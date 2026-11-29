@@ -23,28 +23,50 @@ const (
 		"ChargingSchedulePeriod SHALL always be 0 (errata v4.0 4.17)"
 )
 
-// ChargingScheduleInput represents the raw input data for creating a
-// ChargingSchedule. The constructor NewChargingSchedule validates all fields
-// automatically.
+// ChargingScheduleInput holds the raw fields of a ChargingSchedule
+// (section 7.13). NewChargingSchedule validates them.
 type ChargingScheduleInput struct {
-	// Optional: Duration of the charging schedule in seconds
+	// Duration is duration, integer, 0..1. Spec: "Optional. Duration of the
+	// charging schedule in seconds. If the duration is left empty, the last
+	// period will continue indefinitely or until end of the transaction in
+	// case startSchedule is absent."
 	Duration *int
-	// Required: Unit of measure for charging rate. Must be a
-	// ChargingRateUnitType value, "W" or "A" (section 7.12).
+	// ChargingRateUnit is chargingRateUnit, ChargingRateUnitType, 1..1.
+	// Spec: "Required. The unit of measure Limit is expressed in." Must be
+	// "W" or "A" (section 7.12).
 	ChargingRateUnit string
-	// Required: List of charging schedule periods (at least one). The
-	// StartPeriod of the first period SHALL be 0 (section 7.13).
+	// ChargingSchedulePeriod is chargingSchedulePeriod,
+	// ChargingSchedulePeriod, 1..*. Spec: "Required. List of
+	// ChargingSchedulePeriod elements defining maximum power or current
+	// usage over time. The startPeriod of the first ChargingSchedulePeriod
+	// SHALL always be 0." (section 7.13, errata v4.0 item 4.17)
 	ChargingSchedulePeriod []ChargingSchedulePeriodInput
-	// Optional: Minimum charging rate supported by the electric vehicle, in
-	// the chargingRateUnit (OCPP 1.6 section 7.13). The spec states no
-	// minimum value. Accepts at most one digit fraction (e.g. 8.1).
+	// MinChargingRate is minChargingRate, decimal, 0..1. Spec: "Optional.
+	// Minimum charging rate supported by the electric vehicle. The unit of
+	// measure is defined by the chargingRateUnit. [...] Accepts at most one
+	// digit fraction (e.g. 8.1)" The spec states no minimum value.
 	MinChargingRate *float64
-	// Optional: Starting point of an absolute schedule (RFC3339 format)
+	// StartSchedule is startSchedule, dateTime, 0..1, as an RFC 3339
+	// string (section 3.15). Spec: "Optional. Starting point of an absolute
+	// schedule. If absent the schedule will be relative to start of
+	// charging."
 	StartSchedule *string
 }
 
-// ChargingSchedule represents a composite charging schedule as defined in
-// OCPP 1.6.
+// ChargingSchedule is the OCPP 1.6 class ChargingSchedule: "Charging
+// schedule structure defines a list of charging periods, as used in:
+// GetCompositeSchedule.conf and ChargingProfile."
+//
+// Fields: duration (integer, 0..1), startSchedule (dateTime, 0..1),
+// chargingRateUnit (ChargingRateUnitType, 1..1), chargingSchedulePeriod
+// (ChargingSchedulePeriod, 1..*) and minChargingRate (decimal, 0..1).
+//
+// Errata v4.0 item 3.57 adds to startSchedule: "When ChargingSchedule is
+// used as part of a GetCompositeSchedule.conf message, then this field must
+// be omitted." That rule depends on the message, so this type does not
+// check it.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.13 ChargingSchedule.
 type ChargingSchedule struct {
 	duration               *Integer
 	startSchedule          *DateTime
@@ -54,17 +76,26 @@ type ChargingSchedule struct {
 }
 
 // NewChargingSchedule creates a new ChargingSchedule from input.
+//
 // It checks every field and returns an error that joins one
-// *ValidationError for each rule that fails (see ValidationErrors):
-//   - Duration (if provided) is outside the Integer range (-2147483648 to
-//     2147483647)
-//   - ChargingRateUnit is not a valid value ("W" or "A")
-//   - ChargingSchedulePeriod is empty or contains invalid periods
-//   - The StartPeriod of the first ChargingSchedulePeriod is not 0
-//   - MinChargingRate (if provided) is NaN or infinite
-//   - MinChargingRate (if provided) has more than one fraction digit
-//     (section 7.13: "Accepts at most one digit fraction (e.g. 8.1)")
-//   - StartSchedule (if provided) is not a valid RFC3339 timestamp
+// *ValidationError for each rule that fails (see ValidationErrors). Each
+// one wraps ErrInvalidValue unless stated otherwise. The rules:
+//   - Duration, when set, is an integer (section 7.13): it must fit the
+//     Integer range (-2147483648 to 2147483647).
+//   - ChargingRateUnit is a ChargingRateUnitType value, "W" or "A"
+//     (sections 7.13 and 7.12).
+//   - ChargingSchedulePeriod has at least one entry, because its
+//     cardinality is 1..* (section 7.13). An empty list wraps
+//     ErrEmptyValue.
+//   - Each period is a valid ChargingSchedulePeriod (section 7.14); see
+//     NewChargingSchedulePeriod.
+//   - The StartPeriod of the first period is 0. Section 7.13, as corrected
+//     by errata v4.0 item 4.17: "The startPeriod of the first
+//     ChargingSchedulePeriod SHALL always be 0."
+//   - MinChargingRate, when set, is a decimal with at most one fraction
+//     digit. Section 7.13: "Accepts at most one digit fraction (e.g.
+//     8.1)." NaN and infinite values fail.
+//   - StartSchedule, when set, is a valid dateTime (section 3.15).
 //
 // OCPP 1.6 section 7.13 defines minChargingRate as a decimal and states no
 // minimum value, so a negative minChargingRate is accepted. NaN and infinite
@@ -197,7 +228,8 @@ func validateSchedulePeriods(
 	return validPeriods, errs
 }
 
-// Duration returns the duration in seconds, or nil if not specified.
+// Duration returns duration (section 7.13), or nil if the field is absent:
+// "Duration of the charging schedule in seconds."
 func (c ChargingSchedule) Duration() *Integer {
 	if c.duration == nil {
 		return nil
@@ -208,7 +240,9 @@ func (c ChargingSchedule) Duration() *Integer {
 	return &copiedDuration
 }
 
-// StartSchedule returns the start schedule, or nil if not specified.
+// StartSchedule returns startSchedule (section 7.13), or nil if the field
+// is absent: "Starting point of an absolute schedule. If absent the
+// schedule will be relative to start of charging."
 func (c ChargingSchedule) StartSchedule() *DateTime {
 	if c.startSchedule == nil {
 		return nil
@@ -225,7 +259,9 @@ func (c ChargingSchedule) ChargingRateUnit() ChargingRateUnitType {
 	return c.chargingRateUnit
 }
 
-// ChargingSchedulePeriod returns the list of charging schedule periods.
+// ChargingSchedulePeriod returns a copy of chargingSchedulePeriod
+// (section 7.13): "List of ChargingSchedulePeriod elements defining maximum
+// power or current usage over time."
 func (c ChargingSchedule) ChargingSchedulePeriod() []ChargingSchedulePeriod {
 	if c.chargingSchedulePeriod == nil {
 		return nil

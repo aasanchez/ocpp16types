@@ -5,40 +5,55 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = Reason("")
 
-// Reason represents the reason for stopping a transaction as defined in
-// OCPP 1.6 specification. The Charge Point SHALL send the reason if the
-// transaction was not stopped normally (i.e., not stopped via EV driver
-// presenting an idTag).
+// Reason is the OCPP 1.6 enumeration Reason: "Reason for stopping a
+// transaction in StopTransaction.req."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.36 Reason.
 type Reason string
 
-// Reason enumeration values as defined in OCPP 1.6.
+// Reason values, as defined in OCPP 1.6 Edition 2, section 7.36.
 const (
-	// ReasonDeAuthorized indicates the transaction was stopped because of the
-	// authorization status in a StartTransaction.conf.
+	// ReasonDeAuthorized is "DeAuthorized": "The transaction was stopped
+	// because of the authorization status in a StartTransaction.conf"
 	ReasonDeAuthorized Reason = "DeAuthorized"
-	// ReasonEmergencyStop indicates an emergency stop button was used.
+	// ReasonEmergencyStop is "EmergencyStop": "Emergency stop button was
+	// used."
 	ReasonEmergencyStop Reason = "EmergencyStop"
-	// ReasonEVDisconnected indicates disconnection of cable on EV side.
+	// ReasonEVDisconnected is "EVDisconnected": "disconnecting of cable,
+	// vehicle moved away from inductive charge unit."
 	ReasonEVDisconnected Reason = "EVDisconnected"
-	// ReasonHardReset indicates a hard reset command was received.
+	// ReasonHardReset is "HardReset": "A hard reset command was
+	// received."
 	ReasonHardReset Reason = "HardReset"
-	// ReasonLocal indicates a normal stop by the EV driver presenting idTag.
+	// ReasonLocal is "Local": "Stopped locally on request of the user at
+	// the Charge Point. This is a regular termination of a transaction.
+	// Examples: presenting an RFID tag, pressing a button to stop."
 	ReasonLocal Reason = "Local"
-	// ReasonOther indicates an unspecified reason.
+	// ReasonOther is "Other": "Any other reason."
 	ReasonOther Reason = "Other"
-	// ReasonPowerLoss indicates a power outage occurred.
+	// ReasonPowerLoss is "PowerLoss": "Complete loss of power."
 	ReasonPowerLoss Reason = "PowerLoss"
-	// ReasonReboot indicates a local reboot command.
+	// ReasonReboot is "Reboot": "A locally initiated reset/reboot
+	// occurred. (for instance watchdog kicked in)"
 	ReasonReboot Reason = "Reboot"
-	// ReasonRemote indicates a remote stop transaction request was received.
+	// ReasonRemote is "Remote": "Stopped remotely on request of the
+	// user. This is a regular termination of a transaction. Examples:
+	// termination using a smartphone app, exceeding a (non local)
+	// prepaid credit."
 	ReasonRemote Reason = "Remote"
-	// ReasonSoftReset indicates a soft reset command was received.
+	// ReasonSoftReset is "SoftReset": "A soft reset command was
+	// received."
 	ReasonSoftReset Reason = "SoftReset"
-	// ReasonUnlockCommand indicates an unlock connector command was received.
+	// ReasonUnlockCommand is "UnlockCommand": "Central System sent an
+	// Unlock Connector command."
 	ReasonUnlockCommand Reason = "UnlockCommand"
 )
 
-// IsValid checks if the Reason value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the Reason values in OCPP 1.6
+// Edition 2, section 7.36.
 func (r Reason) IsValid() bool {
 	switch r {
 	case ReasonDeAuthorized,
@@ -58,7 +73,7 @@ func (r Reason) IsValid() bool {
 	}
 }
 
-// String returns the string representation of Reason.
+// String returns the value as written in the spec.
 func (r Reason) String() string {
 	return string(r)
 }

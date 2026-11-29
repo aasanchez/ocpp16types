@@ -5,16 +5,27 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = ClearCacheStatus("")
 
-// ClearCacheStatus represents the result of a ClearCache request.
+// ClearCacheStatus is the OCPP 1.6 enumeration ClearCacheStatus: "Status
+// returned in response to ClearCache.req."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.20 ClearCacheStatus.
 type ClearCacheStatus string
 
-// ClearCacheStatus enumeration values as defined in OCPP 1.6.
+// ClearCacheStatus values, as defined in OCPP 1.6 Edition 2, section 7.20.
 const (
+	// ClearCacheStatusAccepted is "Accepted": "Command has been
+	// executed."
 	ClearCacheStatusAccepted ClearCacheStatus = "Accepted"
+	// ClearCacheStatusRejected is "Rejected": "Command has not been
+	// executed."
 	ClearCacheStatusRejected ClearCacheStatus = "Rejected"
 )
 
-// IsValid checks if the ClearCacheStatus value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the ClearCacheStatus values in
+// OCPP 1.6 Edition 2, section 7.20.
 func (c ClearCacheStatus) IsValid() bool {
 	switch c {
 	case ClearCacheStatusAccepted,
@@ -25,7 +36,7 @@ func (c ClearCacheStatus) IsValid() bool {
 	}
 }
 
-// String returns the string representation of ClearCacheStatus.
+// String returns the value as written in the spec.
 func (c ClearCacheStatus) String() string {
 	return string(c)
 }

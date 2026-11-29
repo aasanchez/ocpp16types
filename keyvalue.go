@@ -8,21 +8,27 @@ import (
 // Compile-time interface verification.
 var _ fmt.Stringer = (*KeyValue)(nil)
 
-// KeyValueInput represents the raw input data for creating a KeyValue.
-// The constructor NewKeyValue validates all fields automatically.
+// KeyValueInput holds the raw fields of a KeyValue (section 7.29).
+// NewKeyValue validates them.
 type KeyValueInput struct {
-	// Required: Configuration key name (CiString50Type: max 50 chars, can be
-	// empty)
+	// Key is key, CiString50Type, 1..1. Spec: "Required." It can be empty.
 	Key string
-	// Required: Whether the configuration value is read-only
+	// Readonly is readonly, boolean, 1..1. Spec: "Required. False if the
+	// value can be set with the ChangeConfiguration message."
 	Readonly bool
-	// Optional: Configuration value (max 500 chars), nil if key is known but
-	// not set
+	// Value is value, CiString500Type, 0..1. Spec: "Optional. If key is
+	// known but not set, this field may be absent." Set it to nil to leave
+	// the field absent.
 	Value *string
 }
 
-// KeyValue represents a configuration key-value pair as defined in OCPP 1.6.
-// It is used in GetConfiguration.conf to return configuration settings.
+// KeyValue is the OCPP 1.6 class KeyValue: "Contains information about a
+// specific configuration key. It is returned in GetConfiguration.conf."
+//
+// Fields: key (CiString50Type, 1..1), readonly (boolean, 1..1) and value
+// (CiString500Type, 0..1).
+//
+// Spec: OCPP 1.6 Edition 2, section 7.29 KeyValue.
 type KeyValue struct {
 	key      CiString50Type
 	readonly bool
@@ -30,9 +36,14 @@ type KeyValue struct {
 }
 
 // NewKeyValue creates a new KeyValue from input.
-// Returns an error that joins one *ValidationError for each field that fails:
-//   - Key exceeds 50 characters or contains invalid chars
-//   - Value (if provided) exceeds 500 characters or contains invalid chars
+//
+// It checks every field and returns an error that joins one
+// *ValidationError for each rule that fails (see ValidationErrors). Each
+// one wraps ErrInvalidValue unless stated otherwise. The rules:
+//   - Key is a CiString50Type: at most 50 printable ASCII characters
+//     (sections 7.29, 7.17 and 2.2).
+//   - Value, when set, is a CiString500Type: at most 500 printable ASCII
+//     characters (sections 7.29, 7.19 and 2.2).
 func NewKeyValue(input KeyValueInput) (KeyValue, error) {
 	var errs []error
 
@@ -63,17 +74,19 @@ func NewKeyValue(input KeyValueInput) (KeyValue, error) {
 	}, nil
 }
 
-// Key returns the configuration key name.
+// Key returns key (section 7.29).
 func (k KeyValue) Key() CiString50Type {
 	return k.key
 }
 
-// Readonly returns whether the configuration value is read-only.
+// Readonly returns readonly (section 7.29). Spec: "False if the value can be
+// set with the ChangeConfiguration message."
 func (k KeyValue) Readonly() bool {
 	return k.readonly
 }
 
-// Value returns the configuration value, or nil if not set.
+// Value returns a copy of value (section 7.29), or nil if the field is
+// absent. Spec: "If key is known but not set, this field may be absent."
 func (k KeyValue) Value() *CiString500Type {
 	if k.value == nil {
 		return nil

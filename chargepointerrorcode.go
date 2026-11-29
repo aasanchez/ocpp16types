@@ -5,31 +5,73 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = ChargePointErrorCode("")
 
-// ChargePointErrorCode represents the error code reported in a
-// StatusNotification as defined in OCPP 1.6.
+// ChargePointErrorCode is the OCPP 1.6 enumeration ChargePointErrorCode:
+// "Charge Point status reported in StatusNotification.req."
+//
+// IsValid reports whether a value is one of the values below. Any other value
+// is not allowed by the spec.
+//
+// Spec: OCPP 1.6 Edition 2, section 7.6 ChargePointErrorCode.
 type ChargePointErrorCode string
 
-// ChargePointErrorCode enumeration values as defined in OCPP 1.6.
+// ChargePointErrorCode values, as defined in OCPP 1.6 Edition 2, section 7.6.
 const (
+	// ChargePointErrorCodeConnectorLockFailure is
+	// "ConnectorLockFailure": "Failure to lock or unlock connector."
 	ChargePointErrorCodeConnectorLockFailure ChargePointErrorCode = "ConnectorLockFailure"
+	// ChargePointErrorCodeEVCommunicationError is
+	// "EVCommunicationError": "Communication failure with the vehicle,
+	// might be Mode 3 or other communication protocol problem. This is
+	// not a real error in the sense that the Charge Point doesn't need
+	// to go to the faulted state. Instead, it should go to the
+	// SuspendedEVSE state."
 	ChargePointErrorCodeEVCommunicationError ChargePointErrorCode = "EVCommunicationError"
-	ChargePointErrorCodeGroundFailure        ChargePointErrorCode = "GroundFailure"
-	ChargePointErrorCodeHighTemperature      ChargePointErrorCode = "HighTemperature"
-	ChargePointErrorCodeInternalError        ChargePointErrorCode = "InternalError"
-	ChargePointErrorCodeLocalListConflict    ChargePointErrorCode = "LocalListConflict"
-	ChargePointErrorCodeNoError              ChargePointErrorCode = "NoError"
-	ChargePointErrorCodeOtherError           ChargePointErrorCode = "OtherError"
-	ChargePointErrorCodeOverCurrentFailure   ChargePointErrorCode = "OverCurrentFailure"
-	ChargePointErrorCodeOverVoltage          ChargePointErrorCode = "OverVoltage"
-	ChargePointErrorCodePowerMeterFailure    ChargePointErrorCode = "PowerMeterFailure"
-	ChargePointErrorCodePowerSwitchFailure   ChargePointErrorCode = "PowerSwitchFailure"
-	ChargePointErrorCodeReaderFailure        ChargePointErrorCode = "ReaderFailure"
-	ChargePointErrorCodeResetFailure         ChargePointErrorCode = "ResetFailure"
-	ChargePointErrorCodeUnderVoltage         ChargePointErrorCode = "UnderVoltage"
-	ChargePointErrorCodeWeakSignal           ChargePointErrorCode = "WeakSignal"
+	// ChargePointErrorCodeGroundFailure is "GroundFailure": "Ground
+	// fault circuit interrupter has been activated."
+	ChargePointErrorCodeGroundFailure ChargePointErrorCode = "GroundFailure"
+	// ChargePointErrorCodeHighTemperature is "HighTemperature":
+	// "Temperature inside Charge Point is too high."
+	ChargePointErrorCodeHighTemperature ChargePointErrorCode = "HighTemperature"
+	// ChargePointErrorCodeInternalError is "InternalError": "Error in
+	// internal hard- or software component."
+	ChargePointErrorCodeInternalError ChargePointErrorCode = "InternalError"
+	// ChargePointErrorCodeLocalListConflict is "LocalListConflict": "The
+	// authorization information received from the Central System is in
+	// conflict with the LocalAuthorizationList."
+	ChargePointErrorCodeLocalListConflict ChargePointErrorCode = "LocalListConflict"
+	// ChargePointErrorCodeNoError is "NoError": "No error to report."
+	ChargePointErrorCodeNoError ChargePointErrorCode = "NoError"
+	// ChargePointErrorCodeOtherError is "OtherError": "Other type of
+	// error. More information in vendorErrorCode."
+	ChargePointErrorCodeOtherError ChargePointErrorCode = "OtherError"
+	// ChargePointErrorCodeOverCurrentFailure is "OverCurrentFailure":
+	// "Over current protection device has tripped."
+	ChargePointErrorCodeOverCurrentFailure ChargePointErrorCode = "OverCurrentFailure"
+	// ChargePointErrorCodeOverVoltage is "OverVoltage": "Voltage has
+	// risen above an acceptable level."
+	ChargePointErrorCodeOverVoltage ChargePointErrorCode = "OverVoltage"
+	// ChargePointErrorCodePowerMeterFailure is "PowerMeterFailure":
+	// "Failure to read electrical/energy/power meter."
+	ChargePointErrorCodePowerMeterFailure ChargePointErrorCode = "PowerMeterFailure"
+	// ChargePointErrorCodePowerSwitchFailure is "PowerSwitchFailure":
+	// "Failure to control power switch."
+	ChargePointErrorCodePowerSwitchFailure ChargePointErrorCode = "PowerSwitchFailure"
+	// ChargePointErrorCodeReaderFailure is "ReaderFailure": "Failure
+	// with idTag reader."
+	ChargePointErrorCodeReaderFailure ChargePointErrorCode = "ReaderFailure"
+	// ChargePointErrorCodeResetFailure is "ResetFailure": "Unable to
+	// perform a reset."
+	ChargePointErrorCodeResetFailure ChargePointErrorCode = "ResetFailure"
+	// ChargePointErrorCodeUnderVoltage is "UnderVoltage": "Voltage has
+	// dropped below an acceptable level."
+	ChargePointErrorCodeUnderVoltage ChargePointErrorCode = "UnderVoltage"
+	// ChargePointErrorCodeWeakSignal is "WeakSignal": "Wireless
+	// communication device reports a weak signal."
+	ChargePointErrorCodeWeakSignal ChargePointErrorCode = "WeakSignal"
 )
 
-// IsValid checks if the ChargePointErrorCode value is valid per OCPP 1.6.
+// IsValid reports whether the value is one of the ChargePointErrorCode values
+// in OCPP 1.6 Edition 2, section 7.6.
 func (c ChargePointErrorCode) IsValid() bool {
 	switch c {
 	case ChargePointErrorCodeConnectorLockFailure,
@@ -54,7 +96,7 @@ func (c ChargePointErrorCode) IsValid() bool {
 	}
 }
 
-// String returns the string representation of ChargePointErrorCode.
+// String returns the value as written in the spec.
 func (c ChargePointErrorCode) String() string {
 	return string(c)
 }
