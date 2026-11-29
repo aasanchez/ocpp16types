@@ -11,17 +11,16 @@ help: ## Display this help message, listing all available targets and their desc
 test: ## Run all tests starting with "Test" and collect coverage.
 	@echo "\n--- \033[1;32mExecute Unit Test\033[0m ---"
 	@rm -rf reports && mkdir -p reports
-	@go clean -cache -testcache -modcache
-	@go test -mod=readonly \
+	@go test -mod=readonly -count=1 \
 		-coverpkg=$$(go list ./... | grep -v -e /tests -e tests_ | tr '\n' ',' | sed 's/,$$//') \
 		-coverprofile=reports/coverage.out \
 		-v ./... >reports/test.txt
 	@echo "\n--- \033[32mCoverage Percentage\033[0m:"
 	@go tool cover -func=reports/coverage.out | tail -1 | awk -F" " '{print $$NF}'
 
-test-coverage: test ## Generate and open a detailed HTML coverage report in the default browser.
+test-coverage: test ## Generate a detailed HTML coverage report in reports/coverage.html.
 	@go tool cover -html=reports/coverage.out -o reports/coverage.html
-	@open -a "Google Chrome" reports/coverage.html
+	@echo "Coverage report: reports/coverage.html"
 
 test-example: ## Run documentation-based example tests to verify correctness of usage examples.
 	@echo "\n--- \033[1;32mTest Examples\033[0m ---"
@@ -42,9 +41,9 @@ test-fuzz: ## Run fuzzers (requires Go 1.20+); uses fuzz build tag.
 		done; \
 	fi
 
-test-race: ## Run full test suite with the race detector enabled (race tag optional).
+test-race: ## Run the full test suite with the race detector.
 	@echo "\n--- \033[1;32mRun race detector\033[0m ---"
-	@go test -race -tags=race ./...
+	@go test -race ./...
 
 test-bench: ## Run benchmarks (./tests_benchmark, bench build tag) and save results to reports/bench.txt.
 	@echo "\n--- \033[1;32mRun benchmarks\033[0m ---"
@@ -89,9 +88,6 @@ format: ## Format Go code to maintain consistent styling across the codebase.
 pkgsite: ## Start a local pkgsite server to browse Go documentation interactively.
 	@echo "Stopping any running pkgsite processes..."
 	@pkill pkgsite || true
-	@echo "Tidying up Go modules..."
-	@go mod tidy
 	@echo "Launching pkgsite in the background..."
 	@nohup pkgsite -http=:8080 . > /dev/null 2>&1 &
-	@echo "pkgsite server started. You can view the documentation at http://localhost:8080/github.com/aasanchez/ocpp16types"
-	@open -a "Google Chrome" http://localhost:8080/github.com/aasanchez/ocpp16types
+	@echo "pkgsite server started. Open http://localhost:8080/github.com/aasanchez/ocpp16types"

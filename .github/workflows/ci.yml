@@ -21,13 +21,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # oldstable is the go.mod minimum (1.26); stable is the latest release.
+        # oldstable runs the minimum Go version of go.mod, read from the
+        # file, so it stays the minimum when new Go releases ship. stable is
+        # the latest release. The names keep the check names stable.
         go-version: [oldstable, stable]
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-go@v7.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: ${{ matrix.go-version }}
+          go-version: ${{ matrix.go-version == 'stable' && 'stable' || '' }}
+          go-version-file: ${{ matrix.go-version == 'oldstable' && 'go.mod' || '' }}
 
       # The fuzz and bench build tags add ./tests_fuzz and ./tests_benchmark,
       # so every push compiles them. They run only in the Weekly workflow.
@@ -35,17 +38,14 @@ jobs:
         run: go vet -tags=fuzz,bench ./...
 
       # Linters check the source, not the Go version, so run them once.
-      - name: Run staticcheck
-        if: matrix.go-version == 'stable'
-        uses: dominikh/staticcheck-action@v1
-        with:
-          version: latest
-
+      # golangci.yml enables staticcheck, so it has no step of its own. The
+      # linter version is pinned, so a new release cannot break CI on a push
+      # that changed nothing; update it on purpose.
       - name: Run golangci-lint
         if: matrix.go-version == 'stable'
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
-          version: latest
+          version: v2.15.0
           # The config file has no leading dot, so name it explicitly.
           # Include the fuzz and bench build tags so those files are linted.
           args: --config golangci.yml --build-tags=fuzz,bench
@@ -93,7 +93,7 @@ jobs:
 
       - name: Upload coverage to Codecov
         if: matrix.go-version == 'stable'
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: reports/coverage.out
           fail_ci_if_error: false
