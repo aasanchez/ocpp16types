@@ -21,6 +21,14 @@ const (
 	// ChargingSchedulePeriod that does not start at 0.
 	firstStartPeriodRule = "The startPeriod of the first " +
 		"ChargingSchedulePeriod SHALL always be 0 (errata v4.0 4.17)"
+	// chargingRateUnitRule is the Rule of the *ValidationError for a
+	// ChargingSchedule without chargingRateUnit (section 7.13).
+	chargingRateUnitRule = "Required. The unit of measure Limit is " +
+		"expressed in."
+	// schedulePeriodRequiredRule is the Rule of the *ValidationError for a
+	// ChargingSchedule without chargingSchedulePeriod (section 7.13).
+	schedulePeriodRequiredRule = "Required. List of ChargingSchedulePeriod " +
+		"elements (cardinality 1..*)"
 )
 
 // ChargingScheduleInput holds the raw fields of a ChargingSchedule
@@ -197,8 +205,7 @@ func validateSchedulePeriods(
 			emptyValue(
 				"chargingSchedulePeriod",
 				"ChargingSchedulePeriod",
-				"Required. List of ChargingSchedulePeriod elements "+
-					"(cardinality 1..*)",
+				schedulePeriodRequiredRule,
 				"7.13",
 			),
 		}
@@ -236,6 +243,46 @@ func validateSchedulePeriods(
 	}
 
 	return validPeriods, errs
+}
+
+// validate reports whether the ChargingSchedule meets the rules of
+// section 7.13. It returns nil for every value from NewChargingSchedule.
+//
+// The zero value ChargingSchedule{} does not pass. validate returns an
+// error that joins one *ValidationError for each rule that fails:
+//   - chargingRateUnit is "Required" (section 7.13). An empty unit wraps
+//     ErrEmptyValue.
+//   - chargingSchedulePeriod has at least one entry, because its
+//     cardinality is 1..* (section 7.13). An empty list wraps
+//     ErrEmptyValue.
+//
+// A constructor that takes a ChargingSchedule calls validate to reject the
+// zero value. validate never panics.
+func (c ChargingSchedule) validate() error {
+	var errs []error
+
+	err := requiredEnum(
+		"chargingRateUnit",
+		"ChargingRateUnitType",
+		c.chargingRateUnit,
+		chargingRateUnitRule,
+		"7.13",
+		"7.12",
+	)
+	if err != nil {
+		errs = append(errs, err)
+	}
+
+	if len(c.chargingSchedulePeriod) == periodsLenZero {
+		errs = append(errs, emptyValue(
+			"chargingSchedulePeriod",
+			"ChargingSchedulePeriod",
+			schedulePeriodRequiredRule,
+			"7.13",
+		))
+	}
+
+	return errors.Join(errs...)
 }
 
 // Duration returns duration (section 7.13), or nil if the field is absent:

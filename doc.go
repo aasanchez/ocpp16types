@@ -106,6 +106,16 @@
 // MeterValue.SampledValue return a new copy on each call, so call them once
 // and keep the result instead of calling them for each index in a loop.
 //
+// Zero values: a value that no constructor built is the Go zero value. The
+// zero values of IdTagInfo, MeterValue, ChargingSchedule and ChargingProfile
+// break the spec, because a required field has no value (sections 7.27,
+// 7.33, 7.13 and 7.8). Always build these types with their constructor.
+// The zero value of every other struct type is a valid value under the
+// spec, for example an empty CiString20Type (section 7.15) or the Integer
+// 0. The zero value of an enumeration is the empty string, which is not a
+// value of any enumeration: IsValid returns false, so use Parse<Type> or a
+// named constant. No method panics on a zero value.
+//
 // Spec citations: the godoc of every type, constructor and enumeration
 // value cites the OCPP 1.6 Edition 2 section it implements and quotes the
 // spec text in double quotes. Each type ends with a line such as
