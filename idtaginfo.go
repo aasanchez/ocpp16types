@@ -20,7 +20,7 @@ type IDTagInfo struct {
 func NewIDTagInfo(status AuthorizationStatus) (IDTagInfo, error) {
 	if !status.IsValid() {
 		return IDTagInfo{}, fmt.Errorf(
-			"NewIDTagInfo: "+ErrorFieldFormat,
+			"NewIDTagInfo: "+errorFieldFormat,
 			"AuthorizationStatus",
 			ErrInvalidValue,
 		)

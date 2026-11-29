@@ -88,7 +88,7 @@ func BenchmarkNewChargingProfile_AllOptionals(b *testing.B) {
 		ChargingProfileID:      profileID,
 		TransactionID:          &transactionID,
 		StackLevel:             stackLevelZero,
-		ChargingProfilePurpose: st.TxProfile.String(),
+		ChargingProfilePurpose: st.ChargingProfilePurposeTxProfile.String(),
 		ChargingProfileKind:    st.ChargingProfileKindRecurring.String(),
 		RecurrencyKind:         &recurrencyKind,
 		ValidFrom:              &validFrom,

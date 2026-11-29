@@ -5,19 +5,15 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = ResetType("")
 
-// Hard is the reset type value for a hard reset.
-const Hard = "Hard"
-
-// Soft is the reset type value for a soft reset.
-const Soft = "Soft"
-
 // ResetType represents the type of reset to perform on a Charge Point.
 type ResetType string
 
 // ResetType enumeration values as defined in OCPP 1.6.
 const (
-	ResetTypeHard ResetType = Hard
-	ResetTypeSoft ResetType = Soft
+	// ResetTypeHard requests a hard reset.
+	ResetTypeHard ResetType = "Hard"
+	// ResetTypeSoft requests a soft reset.
+	ResetTypeSoft ResetType = "Soft"
 )
 
 // IsValid checks if the ResetType value is valid per OCPP 1.6.

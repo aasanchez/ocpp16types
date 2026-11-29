@@ -13,59 +13,59 @@ type uom = UnitOfMeasure
 
 // UnitOfMeasure enumeration values as defined in OCPP 1.6.
 const (
-	// UnitWh is watt-hours (energy).
-	UnitWh uom = "Wh"
-	// UnitKWh is kilowatt-hours (energy).
-	UnitKWh uom = "kWh"
-	// UnitVarh is var-hours (reactive energy).
-	UnitVarh uom = "varh"
-	// UnitKvarh is kilovar-hours (reactive energy).
-	UnitKvarh uom = "kvarh"
-	// UnitW is watts (power).
-	UnitW uom = "W"
-	// UnitKW is kilowatts (power).
-	UnitKW uom = "kW"
-	// UnitVA is volt-amperes (apparent power).
-	UnitVA uom = "VA"
-	// UnitKVA is kilovolt-amperes (apparent power).
-	UnitKVA uom = "kVA"
-	// UnitVar is vars (reactive power).
-	UnitVar uom = "var"
-	// UnitKvar is kilovars (reactive power).
-	UnitKvar uom = "kvar"
-	// UnitA is amperes (current).
-	UnitA uom = "A"
-	// UnitV is volts (voltage).
-	UnitV uom = "V"
-	// UnitCelsius is degrees Celsius (temperature).
-	UnitCelsius uom = "Celsius"
-	// UnitFahrenheit is degrees Fahrenheit (temperature).
-	UnitFahrenheit uom = "Fahrenheit"
-	// UnitK is Kelvin (temperature).
-	UnitK uom = "K"
-	// UnitPercent is a percentage value.
-	UnitPercent uom = "Percent"
+	// UnitOfMeasureWh is watt-hours (energy).
+	UnitOfMeasureWh uom = "Wh"
+	// UnitOfMeasureKWh is kilowatt-hours (energy).
+	UnitOfMeasureKWh uom = "kWh"
+	// UnitOfMeasureVarh is var-hours (reactive energy).
+	UnitOfMeasureVarh uom = "varh"
+	// UnitOfMeasureKvarh is kilovar-hours (reactive energy).
+	UnitOfMeasureKvarh uom = "kvarh"
+	// UnitOfMeasureW is watts (power).
+	UnitOfMeasureW uom = "W"
+	// UnitOfMeasureKW is kilowatts (power).
+	UnitOfMeasureKW uom = "kW"
+	// UnitOfMeasureVA is volt-amperes (apparent power).
+	UnitOfMeasureVA uom = "VA"
+	// UnitOfMeasureKVA is kilovolt-amperes (apparent power).
+	UnitOfMeasureKVA uom = "kVA"
+	// UnitOfMeasureVar is vars (reactive power).
+	UnitOfMeasureVar uom = "var"
+	// UnitOfMeasureKvar is kilovars (reactive power).
+	UnitOfMeasureKvar uom = "kvar"
+	// UnitOfMeasureA is amperes (current).
+	UnitOfMeasureA uom = "A"
+	// UnitOfMeasureV is volts (voltage).
+	UnitOfMeasureV uom = "V"
+	// UnitOfMeasureCelsius is degrees Celsius (temperature).
+	UnitOfMeasureCelsius uom = "Celsius"
+	// UnitOfMeasureFahrenheit is degrees Fahrenheit (temperature).
+	UnitOfMeasureFahrenheit uom = "Fahrenheit"
+	// UnitOfMeasureK is Kelvin (temperature).
+	UnitOfMeasureK uom = "K"
+	// UnitOfMeasurePercent is a percentage value.
+	UnitOfMeasurePercent uom = "Percent"
 )
 
 // IsValid checks if the UnitOfMeasure value is valid per OCPP 1.6.
 func (u UnitOfMeasure) IsValid() bool {
 	switch u {
-	case UnitWh,
-		UnitKWh,
-		UnitVarh,
-		UnitKvarh,
-		UnitW,
-		UnitKW,
-		UnitVA,
-		UnitKVA,
-		UnitVar,
-		UnitKvar,
-		UnitA,
-		UnitV,
-		UnitCelsius,
-		UnitFahrenheit,
-		UnitK,
-		UnitPercent:
+	case UnitOfMeasureWh,
+		UnitOfMeasureKWh,
+		UnitOfMeasureVarh,
+		UnitOfMeasureKvarh,
+		UnitOfMeasureW,
+		UnitOfMeasureKW,
+		UnitOfMeasureVA,
+		UnitOfMeasureKVA,
+		UnitOfMeasureVar,
+		UnitOfMeasureKvar,
+		UnitOfMeasureA,
+		UnitOfMeasureV,
+		UnitOfMeasureCelsius,
+		UnitOfMeasureFahrenheit,
+		UnitOfMeasureK,
+		UnitOfMeasurePercent:
 		return true
 	default:
 		return false

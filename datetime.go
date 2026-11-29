@@ -25,7 +25,7 @@ type DateTime struct {
 func NewDateTime(input string) (DateTime, error) {
 	if input == "" {
 		return DateTime{}, fmt.Errorf(
-			"NewDateTime: "+ErrorFieldFormat,
+			"NewDateTime: "+errorFieldFormat,
 			dateTimeField,
 			ErrEmptyValue,
 		)
@@ -34,7 +34,7 @@ func NewDateTime(input string) (DateTime, error) {
 	timestamp, err := time.Parse(time.RFC3339, input)
 	if err != nil {
 		return DateTime{}, fmt.Errorf(
-			"NewDateTime: "+ErrorFieldFormat,
+			"NewDateTime: "+errorFieldFormat,
 			dateTimeField,
 			fmt.Errorf("%w: %w", ErrInvalidValue, err),
 		)
@@ -43,7 +43,7 @@ func NewDateTime(input string) (DateTime, error) {
 	_, offset := timestamp.Zone()
 	if offset != utcOffsetSeconds {
 		return DateTime{}, fmt.Errorf(
-			"NewDateTime: "+ErrorFieldFormat,
+			"NewDateTime: "+errorFieldFormat,
 			dateTimeField,
 			fmt.Errorf(
 				"%w: expected UTC offset, got %s",

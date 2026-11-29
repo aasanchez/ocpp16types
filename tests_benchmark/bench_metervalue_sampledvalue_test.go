@@ -37,7 +37,7 @@ func BenchmarkNewSampledValue_AllOptionals(b *testing.B) {
 	measurand := st.MeasurandEnergyActiveImportRegister.String()
 	phase := st.PhaseL1.String()
 	location := st.LocationOutlet.String()
-	unit := st.UnitWh.String()
+	unit := st.UnitOfMeasureWh.String()
 
 	input := st.SampledValueInput{
 		Value:     sampleValue,

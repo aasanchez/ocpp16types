@@ -34,7 +34,7 @@ type ListVersionNumber struct {
 func NewListVersionNumber(value int) (ListVersionNumber, error) {
 	if value < math.MinInt32 || value > math.MaxInt32 {
 		return ListVersionNumber{}, fmt.Errorf(
-			"NewListVersionNumber: "+ErrorFieldFormat,
+			"NewListVersionNumber: "+errorFieldFormat,
 			"value",
 			fmt.Errorf(
 				"%w: %d out of range (int32)",

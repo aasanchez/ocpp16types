@@ -14,20 +14,22 @@ type cppt = ChargingProfilePurposeType
 
 // ChargingProfilePurposeType enumeration values as defined in OCPP 1.6.
 const (
-	// ChargePointMaxProfile limits overall charge point power.
-	ChargePointMaxProfile cppt = "ChargePointMaxProfile"
-	// TxDefaultProfile is the default profile for transactions.
-	TxDefaultProfile cppt = "TxDefaultProfile"
-	// TxProfile is for a specific transaction.
-	TxProfile cppt = "TxProfile"
+	// ChargingProfilePurposeChargePointMaxProfile limits the overall power of
+	// the Charge Point.
+	ChargingProfilePurposeChargePointMaxProfile cppt = "ChargePointMaxProfile"
+	// ChargingProfilePurposeTxDefaultProfile is the default profile for
+	// transactions.
+	ChargingProfilePurposeTxDefaultProfile cppt = "TxDefaultProfile"
+	// ChargingProfilePurposeTxProfile is for a specific transaction.
+	ChargingProfilePurposeTxProfile cppt = "TxProfile"
 )
 
 // IsValid checks if the ChargingProfilePurposeType value is valid per OCPP 1.6.
 func (c ChargingProfilePurposeType) IsValid() bool {
 	switch c {
-	case ChargePointMaxProfile,
-		TxDefaultProfile,
-		TxProfile:
+	case ChargingProfilePurposeChargePointMaxProfile,
+		ChargingProfilePurposeTxDefaultProfile,
+		ChargingProfilePurposeTxProfile:
 		return true
 	default:
 		return false

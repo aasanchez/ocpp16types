@@ -73,7 +73,7 @@ func NewAuthorizationData(
 	ciString, err := NewCiString20Type(input.IDTag)
 	if err != nil {
 		return AuthorizationData{}, fmt.Errorf(
-			"NewAuthorizationData: "+ErrorFieldFormat,
+			"NewAuthorizationData: "+errorFieldFormat,
 			"IDTag",
 			err,
 		)
@@ -91,7 +91,7 @@ func NewAuthorizationData(
 	idTagInfo, err := buildIDTagInfo(*input.IDTagInfo)
 	if err != nil {
 		return AuthorizationData{}, fmt.Errorf(
-			"NewAuthorizationData: "+ErrorFieldFormat,
+			"NewAuthorizationData: "+errorFieldFormat,
 			"IDTagInfo",
 			err,
 		)
@@ -115,7 +115,7 @@ func buildIDTagInfo(input IDTagInfoInput) (IDTagInfo, error) {
 		expiryDate, err := NewDateTime(*input.ExpiryDate)
 		if err != nil {
 			return IDTagInfo{}, fmt.Errorf(
-				ErrorFieldFormat,
+				errorFieldFormat,
 				"ExpiryDate",
 				err,
 			)
@@ -128,7 +128,7 @@ func buildIDTagInfo(input IDTagInfoInput) (IDTagInfo, error) {
 		ciString, err := NewCiString20Type(*input.ParentIDTag)
 		if err != nil {
 			return IDTagInfo{}, fmt.Errorf(
-				ErrorFieldFormat,
+				errorFieldFormat,
 				"ParentIDTag",
 				err,
 			)

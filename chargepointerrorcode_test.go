@@ -27,7 +27,7 @@ const (
 func TestChargePointErrorCode_IsValid_NoError(t *testing.T) {
 	t.Parallel()
 
-	if !ErrCodeNoError.IsValid() {
+	if !ChargePointErrorCodeNoError.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "ErrCodeNoError")
 	}
 }
@@ -35,7 +35,7 @@ func TestChargePointErrorCode_IsValid_NoError(t *testing.T) {
 func TestChargePointErrorCode_IsValid_ConnectorLockFailure(t *testing.T) {
 	t.Parallel()
 
-	if !ErrCodeConnectorLockFailure.IsValid() {
+	if !ChargePointErrorCodeConnectorLockFailure.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "ErrCodeConnectorLockFailure")
 	}
 }
@@ -43,7 +43,7 @@ func TestChargePointErrorCode_IsValid_ConnectorLockFailure(t *testing.T) {
 func TestChargePointErrorCode_IsValid_EVCommunicationError(t *testing.T) {
 	t.Parallel()
 
-	if !ErrCodeEVCommunicationError.IsValid() {
+	if !ChargePointErrorCodeEVCommunicationError.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "ErrCodeEVCommunicationError")
 	}
 }
@@ -51,7 +51,7 @@ func TestChargePointErrorCode_IsValid_EVCommunicationError(t *testing.T) {
 func TestChargePointErrorCode_IsValid_GroundFailure(t *testing.T) {
 	t.Parallel()
 
-	if !ErrCodeGroundFailure.IsValid() {
+	if !ChargePointErrorCodeGroundFailure.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "ErrCodeGroundFailure")
 	}
 }
@@ -59,7 +59,7 @@ func TestChargePointErrorCode_IsValid_GroundFailure(t *testing.T) {
 func TestChargePointErrorCode_IsValid_HighTemperature(t *testing.T) {
 	t.Parallel()
 
-	if !ErrCodeHighTemperature.IsValid() {
+	if !ChargePointErrorCodeHighTemperature.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "ErrCodeHighTemperature")
 	}
 }
@@ -67,7 +67,7 @@ func TestChargePointErrorCode_IsValid_HighTemperature(t *testing.T) {
 func TestChargePointErrorCode_IsValid_InternalError(t *testing.T) {
 	t.Parallel()
 
-	if !ErrCodeInternalError.IsValid() {
+	if !ChargePointErrorCodeInternalError.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "ErrCodeInternalError")
 	}
 }
@@ -75,7 +75,7 @@ func TestChargePointErrorCode_IsValid_InternalError(t *testing.T) {
 func TestChargePointErrorCode_IsValid_LocalListConflict(t *testing.T) {
 	t.Parallel()
 
-	if !ErrCodeLocalListConflict.IsValid() {
+	if !ChargePointErrorCodeLocalListConflict.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "ErrCodeLocalListConflict")
 	}
 }
@@ -83,7 +83,7 @@ func TestChargePointErrorCode_IsValid_LocalListConflict(t *testing.T) {
 func TestChargePointErrorCode_IsValid_OtherError(t *testing.T) {
 	t.Parallel()
 
-	if !ErrCodeOtherError.IsValid() {
+	if !ChargePointErrorCodeOtherError.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "ErrCodeOtherError")
 	}
 }
@@ -91,7 +91,7 @@ func TestChargePointErrorCode_IsValid_OtherError(t *testing.T) {
 func TestChargePointErrorCode_IsValid_OverCurrentFailure(t *testing.T) {
 	t.Parallel()
 
-	if !ErrCodeOverCurrentFailure.IsValid() {
+	if !ChargePointErrorCodeOverCurrentFailure.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "ErrCodeOverCurrentFailure")
 	}
 }
@@ -99,7 +99,7 @@ func TestChargePointErrorCode_IsValid_OverCurrentFailure(t *testing.T) {
 func TestChargePointErrorCode_IsValid_OverVoltage(t *testing.T) {
 	t.Parallel()
 
-	if !ErrCodeOverVoltage.IsValid() {
+	if !ChargePointErrorCodeOverVoltage.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "ErrCodeOverVoltage")
 	}
 }
@@ -107,7 +107,7 @@ func TestChargePointErrorCode_IsValid_OverVoltage(t *testing.T) {
 func TestChargePointErrorCode_IsValid_PowerMeterFailure(t *testing.T) {
 	t.Parallel()
 
-	if !ErrCodePowerMeterFailure.IsValid() {
+	if !ChargePointErrorCodePowerMeterFailure.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "ErrCodePowerMeterFailure")
 	}
 }
@@ -115,7 +115,7 @@ func TestChargePointErrorCode_IsValid_PowerMeterFailure(t *testing.T) {
 func TestChargePointErrorCode_IsValid_PowerSwitchFailure(t *testing.T) {
 	t.Parallel()
 
-	if !ErrCodePowerSwitchFailure.IsValid() {
+	if !ChargePointErrorCodePowerSwitchFailure.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "ErrCodePowerSwitchFailure")
 	}
 }
@@ -123,7 +123,7 @@ func TestChargePointErrorCode_IsValid_PowerSwitchFailure(t *testing.T) {
 func TestChargePointErrorCode_IsValid_ReaderFailure(t *testing.T) {
 	t.Parallel()
 
-	if !ErrCodeReaderFailure.IsValid() {
+	if !ChargePointErrorCodeReaderFailure.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "ErrCodeReaderFailure")
 	}
 }
@@ -131,7 +131,7 @@ func TestChargePointErrorCode_IsValid_ReaderFailure(t *testing.T) {
 func TestChargePointErrorCode_IsValid_ResetFailure(t *testing.T) {
 	t.Parallel()
 
-	if !ErrCodeResetFailure.IsValid() {
+	if !ChargePointErrorCodeResetFailure.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "ErrCodeResetFailure")
 	}
 }
@@ -139,7 +139,7 @@ func TestChargePointErrorCode_IsValid_ResetFailure(t *testing.T) {
 func TestChargePointErrorCode_IsValid_UnderVoltage(t *testing.T) {
 	t.Parallel()
 
-	if !ErrCodeUnderVoltage.IsValid() {
+	if !ChargePointErrorCodeUnderVoltage.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "ErrCodeUnderVoltage")
 	}
 }
@@ -147,7 +147,7 @@ func TestChargePointErrorCode_IsValid_UnderVoltage(t *testing.T) {
 func TestChargePointErrorCode_IsValid_WeakSignal(t *testing.T) {
 	t.Parallel()
 
-	if !ErrCodeWeakSignal.IsValid() {
+	if !ChargePointErrorCodeWeakSignal.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "ErrCodeWeakSignal")
 	}
 }
@@ -182,7 +182,7 @@ func TestChargePointErrorCode_IsValid_Lowercase(t *testing.T) {
 func TestChargePointErrorCode_String_NoError(t *testing.T) {
 	t.Parallel()
 
-	got := ErrCodeNoError.String()
+	got := ChargePointErrorCodeNoError.String()
 	if got != errCodeNoErrorStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -196,7 +196,7 @@ func TestChargePointErrorCode_String_NoError(t *testing.T) {
 func TestChargePointErrorCode_String_ConnectorLockFailure(t *testing.T) {
 	t.Parallel()
 
-	got := ErrCodeConnectorLockFailure.String()
+	got := ChargePointErrorCodeConnectorLockFailure.String()
 	if got != errCodeConnectorLockFailureStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -210,7 +210,7 @@ func TestChargePointErrorCode_String_ConnectorLockFailure(t *testing.T) {
 func TestChargePointErrorCode_String_EVCommunicationError(t *testing.T) {
 	t.Parallel()
 
-	got := ErrCodeEVCommunicationError.String()
+	got := ChargePointErrorCodeEVCommunicationError.String()
 	if got != errCodeEVCommunicationErrorStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -224,7 +224,7 @@ func TestChargePointErrorCode_String_EVCommunicationError(t *testing.T) {
 func TestChargePointErrorCode_String_GroundFailure(t *testing.T) {
 	t.Parallel()
 
-	got := ErrCodeGroundFailure.String()
+	got := ChargePointErrorCodeGroundFailure.String()
 	if got != errCodeGroundFailureStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -238,7 +238,7 @@ func TestChargePointErrorCode_String_GroundFailure(t *testing.T) {
 func TestChargePointErrorCode_String_HighTemperature(t *testing.T) {
 	t.Parallel()
 
-	got := ErrCodeHighTemperature.String()
+	got := ChargePointErrorCodeHighTemperature.String()
 	if got != errCodeHighTemperatureStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -252,7 +252,7 @@ func TestChargePointErrorCode_String_HighTemperature(t *testing.T) {
 func TestChargePointErrorCode_String_InternalError(t *testing.T) {
 	t.Parallel()
 
-	got := ErrCodeInternalError.String()
+	got := ChargePointErrorCodeInternalError.String()
 	if got != errCodeInternalErrorStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -266,7 +266,7 @@ func TestChargePointErrorCode_String_InternalError(t *testing.T) {
 func TestChargePointErrorCode_String_LocalListConflict(t *testing.T) {
 	t.Parallel()
 
-	got := ErrCodeLocalListConflict.String()
+	got := ChargePointErrorCodeLocalListConflict.String()
 	if got != errCodeLocalListConflictStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -280,7 +280,7 @@ func TestChargePointErrorCode_String_LocalListConflict(t *testing.T) {
 func TestChargePointErrorCode_String_OtherError(t *testing.T) {
 	t.Parallel()
 
-	got := ErrCodeOtherError.String()
+	got := ChargePointErrorCodeOtherError.String()
 	if got != errCodeOtherErrorStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -294,7 +294,7 @@ func TestChargePointErrorCode_String_OtherError(t *testing.T) {
 func TestChargePointErrorCode_String_OverCurrentFailure(t *testing.T) {
 	t.Parallel()
 
-	got := ErrCodeOverCurrentFailure.String()
+	got := ChargePointErrorCodeOverCurrentFailure.String()
 	if got != errCodeOverCurrentFailureStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -308,7 +308,7 @@ func TestChargePointErrorCode_String_OverCurrentFailure(t *testing.T) {
 func TestChargePointErrorCode_String_OverVoltage(t *testing.T) {
 	t.Parallel()
 
-	got := ErrCodeOverVoltage.String()
+	got := ChargePointErrorCodeOverVoltage.String()
 	if got != errCodeOverVoltageStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -322,7 +322,7 @@ func TestChargePointErrorCode_String_OverVoltage(t *testing.T) {
 func TestChargePointErrorCode_String_PowerMeterFailure(t *testing.T) {
 	t.Parallel()
 
-	got := ErrCodePowerMeterFailure.String()
+	got := ChargePointErrorCodePowerMeterFailure.String()
 	if got != errCodePowerMeterFailureStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -336,7 +336,7 @@ func TestChargePointErrorCode_String_PowerMeterFailure(t *testing.T) {
 func TestChargePointErrorCode_String_PowerSwitchFailure(t *testing.T) {
 	t.Parallel()
 
-	got := ErrCodePowerSwitchFailure.String()
+	got := ChargePointErrorCodePowerSwitchFailure.String()
 	if got != errCodePowerSwitchFailureStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -350,7 +350,7 @@ func TestChargePointErrorCode_String_PowerSwitchFailure(t *testing.T) {
 func TestChargePointErrorCode_String_ReaderFailure(t *testing.T) {
 	t.Parallel()
 
-	got := ErrCodeReaderFailure.String()
+	got := ChargePointErrorCodeReaderFailure.String()
 	if got != errCodeReaderFailureStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -364,7 +364,7 @@ func TestChargePointErrorCode_String_ReaderFailure(t *testing.T) {
 func TestChargePointErrorCode_String_ResetFailure(t *testing.T) {
 	t.Parallel()
 
-	got := ErrCodeResetFailure.String()
+	got := ChargePointErrorCodeResetFailure.String()
 	if got != errCodeResetFailureStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -378,7 +378,7 @@ func TestChargePointErrorCode_String_ResetFailure(t *testing.T) {
 func TestChargePointErrorCode_String_UnderVoltage(t *testing.T) {
 	t.Parallel()
 
-	got := ErrCodeUnderVoltage.String()
+	got := ChargePointErrorCodeUnderVoltage.String()
 	if got != errCodeUnderVoltageStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -392,7 +392,7 @@ func TestChargePointErrorCode_String_UnderVoltage(t *testing.T) {
 func TestChargePointErrorCode_String_WeakSignal(t *testing.T) {
 	t.Parallel()
 
-	got := ErrCodeWeakSignal.String()
+	got := ChargePointErrorCodeWeakSignal.String()
 	if got != errCodeWeakSignalStr {
 		t.Errorf(
 			ErrorMethodMismatch,

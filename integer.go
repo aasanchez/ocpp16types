@@ -38,7 +38,7 @@ type Integer struct {
 func NewInteger(value int) (Integer, error) {
 	if value < integerMin || value > integerMax {
 		return Integer{}, fmt.Errorf(
-			"NewInteger: "+ErrorFieldFormat,
+			"NewInteger: "+errorFieldFormat,
 			"value",
 			fmt.Errorf(
 				"%w: %d out of range (0-%d)",

@@ -14,7 +14,7 @@ const (
 func TestChargingProfilePurposeType_IsValid_CPMaxProfile(t *testing.T) {
 	t.Parallel()
 
-	if !ChargePointMaxProfile.IsValid() {
+	if !ChargingProfilePurposeChargePointMaxProfile.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "ChargePointMaxProfile")
 	}
 }
@@ -22,7 +22,7 @@ func TestChargingProfilePurposeType_IsValid_CPMaxProfile(t *testing.T) {
 func TestChargingProfilePurposeType_IsValid_TxDefaultProfile(t *testing.T) {
 	t.Parallel()
 
-	if !TxDefaultProfile.IsValid() {
+	if !ChargingProfilePurposeTxDefaultProfile.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "TxDefaultProfile")
 	}
 }
@@ -30,7 +30,7 @@ func TestChargingProfilePurposeType_IsValid_TxDefaultProfile(t *testing.T) {
 func TestChargingProfilePurposeType_IsValid_TxProfile(t *testing.T) {
 	t.Parallel()
 
-	if !TxProfile.IsValid() {
+	if !ChargingProfilePurposeTxProfile.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "TxProfile")
 	}
 }
@@ -68,7 +68,7 @@ func TestChargingProfilePurposeType_IsValid_Lowercase(t *testing.T) {
 func TestChargingProfilePurposeType_String_ChargePointMaxProfile(t *testing.T) {
 	t.Parallel()
 
-	got := ChargePointMaxProfile.String()
+	got := ChargingProfilePurposeChargePointMaxProfile.String()
 	if got != purposeChargePointMaxProfileStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -82,7 +82,7 @@ func TestChargingProfilePurposeType_String_ChargePointMaxProfile(t *testing.T) {
 func TestChargingProfilePurposeType_String_TxDefaultProfile(t *testing.T) {
 	t.Parallel()
 
-	got := TxDefaultProfile.String()
+	got := ChargingProfilePurposeTxDefaultProfile.String()
 	if got != purposeTxDefaultProfileStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -96,7 +96,7 @@ func TestChargingProfilePurposeType_String_TxDefaultProfile(t *testing.T) {
 func TestChargingProfilePurposeType_String_TxProfile(t *testing.T) {
 	t.Parallel()
 
-	got := TxProfile.String()
+	got := ChargingProfilePurposeTxProfile.String()
 	if got != purposeTxProfileStr {
 		t.Errorf(
 			ErrorMethodMismatch,
