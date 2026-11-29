@@ -24,8 +24,8 @@ more closely, and many of them break code written for v0.1.0.
    `UpdateStatusAccepted` for `Accepted`.
 4. Update the code that reads `Integer.Value()`,
    `ChargingSchedulePeriod.Limit()`, `ChargingSchedule.MinChargingRate()`,
-   `ChargingSchedule.ChargingRateUnit()` and `SampledValue.Value()`. Their
-   return types changed (see "Changed signatures").
+   `ChargingSchedule.ChargingRateUnit()`, `SampledValue.Value()` and
+   `IdToken.Value()`. Their return types changed (see "Changed signatures").
 5. Check errors with `errors.Is` and `errors.As` (or `ValidationErrors`), not
    with the error text. The text has a new format.
 6. Build each class from validated values: build every field with its own
@@ -86,6 +86,10 @@ The new names use the spelling of the spec.
 - `ChargingSchedule.ChargingRateUnit()` returns `ChargingRateUnitType`, not
   `ChargingRateUnit`.
 - `SampledValue.Value()` returns `string`, not `CiString500Type`.
+- `IdToken.Value()` returns `string`, not `CiString20Type` (7.28). `Value()`
+  on a type that holds one value now always returns a plain Go value.
+  `NewIdToken` still takes a `CiString20Type`, the field type that section
+  7.28 defines.
 - Every class constructor takes a struct of validated values:
   `NewAuthorizationData(AuthorizationDataFields)` (7.1),
   `NewChargingProfile(ChargingProfileFields)` (7.8),
