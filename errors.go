@@ -23,9 +23,10 @@ var (
 	// is too long (sections 7.15 to 7.19) or a value that is not in an
 	// enumeration. It is also the sentinel error for a package limit: a
 	// value that the spec allows but that the package cannot hold or
-	// convert. There are four: a leap second and a fraction finer than a
-	// nanosecond in [NewDateTime], an int outside the signed 32-bit range
-	// in [NewInteger], and a value that [Decimal.Float64] cannot convert.
+	// convert. There are five: a leap second, a fraction finer than a
+	// nanosecond and a year outside 0000 to 9999 in UTC in [NewDateTime],
+	// an int outside the signed 32-bit range in [NewInteger], and a value
+	// that [Decimal.Float64] cannot convert.
 	// For a package limit, [ValidationError] Section is empty and Rule
 	// starts with "package limit: ". The godoc of each constructor lists
 	// the rules it checks and the spec section of each rule. Use

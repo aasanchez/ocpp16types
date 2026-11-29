@@ -30,6 +30,11 @@ links the pull request.
   `transactionId` to `chargingProfilePurpose` and `recurrencyKind` to
   `chargingProfileKind` (section 7.8, errata v4.0 item 3.56) run only when
   the purpose or kind holds a value of its enumeration. ([#70])
+- `NewDateTime` reports a year outside 0000 to 9999 in UTC as a package
+  limit: its `Rule` starts with "package limit: " and its `Section` is
+  empty. RFC 3339 allows values such as "0000-01-01T00:00:00+01:00"; only
+  the UTC form that `DateTime` stores cannot be written with a four-digit
+  year. The `Rule` no longer holds the year that was found. ([#71])
 
 ## [1.0.0](https://github.com/aasanchez/ocpp16types/compare/v0.1.0...v1.0.0) (2026-11-29)
 
@@ -414,3 +419,4 @@ First tagged release.
 [#68]: https://github.com/aasanchez/ocpp16types/pull/68
 [#69]: https://github.com/aasanchez/ocpp16types/pull/69
 [#70]: https://github.com/aasanchez/ocpp16types/pull/70
+[#71]: https://github.com/aasanchez/ocpp16types/pull/71
