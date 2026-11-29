@@ -14,7 +14,7 @@ var _ fmt.Stringer = ChargingProfileStatus("")
 // Spec: OCPP 1.6 Edition 2, section 7.11 ChargingProfileStatus.
 type ChargingProfileStatus string
 
-// ChargingProfileStatus values, as defined in OCPP 1.6 Edition 2, section
+// [ChargingProfileStatus] values, as defined in OCPP 1.6 Edition 2, section
 // 7.11.
 const (
 	// ChargingProfileStatusAccepted is "Accepted": "Request has been
@@ -28,7 +28,7 @@ const (
 	ChargingProfileStatusNotSupported ChargingProfileStatus = "NotSupported"
 )
 
-// IsValid reports whether the value is one of the ChargingProfileStatus
+// IsValid reports whether the value is one of the [ChargingProfileStatus]
 // values in OCPP 1.6 Edition 2, section 7.11.
 func (c ChargingProfileStatus) IsValid() bool {
 	switch c {
@@ -46,15 +46,15 @@ func (c ChargingProfileStatus) String() string {
 	return string(c)
 }
 
-// ParseChargingProfileStatus returns the ChargingProfileStatus whose value is
+// ParseChargingProfileStatus returns the [ChargingProfileStatus] whose value is
 // exactly input, as spelled in OCPP 1.6 Edition 2, section 7.11. The match is
 // case-sensitive and input is not trimmed. For example,
 // ParseChargingProfileStatus("Accepted") returns ChargingProfileStatusAccepted,
 // but ParseChargingProfileStatus("accepted") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     ChargingProfileStatus values of section 7.11.
 func ParseChargingProfileStatus(input string) (ChargingProfileStatus, error) {
 	return parseEnum[ChargingProfileStatus](input, "ChargingProfileStatus", "7.11")

@@ -7,15 +7,15 @@ import (
 // Compile-time interface verification.
 var _ fmt.Stringer = (*KeyValue)(nil)
 
-// KeyValueFields holds the validated fields of a KeyValue (section 7.29).
-// Build Key and Value with NewCiString50Type and NewCiString500Type.
+// KeyValueFields holds the validated fields of a [KeyValue] (section 7.29).
+// Build Key and Value with [NewCiString50Type] and [NewCiString500Type].
 type KeyValueFields struct {
-	// Key is key, CiString50Type, 1..1. Spec: "Required." It can be empty.
+	// Key is key, [CiString50Type], 1..1. Spec: "Required." It can be empty.
 	Key CiString50Type
 	// Readonly is readonly, boolean, 1..1. Spec: "Required. False if the
 	// value can be set with the ChangeConfiguration message."
 	Readonly bool
-	// Value is value, CiString500Type, 0..1. Spec: "Optional. If key is
+	// Value is value, [CiString500Type], 0..1. Spec: "Optional. If key is
 	// known but not set, this field may be absent." Set it to nil to leave
 	// the field absent.
 	Value *CiString500Type
@@ -24,8 +24,8 @@ type KeyValueFields struct {
 // KeyValue is the OCPP 1.6 class KeyValue: "Contains information about a
 // specific configuration key. It is returned in GetConfiguration.conf."
 //
-// Fields: key (CiString50Type, 1..1), readonly (boolean, 1..1) and value
-// (CiString500Type, 0..1).
+// Fields: key ([CiString50Type], 1..1), readonly (boolean, 1..1) and value
+// ([CiString500Type], 0..1).
 //
 // Do not compare two KeyValue values with ==. KeyValue keeps each optional
 // field as a pointer to a private copy, so == compares the pointers: two
@@ -40,7 +40,7 @@ type KeyValue struct {
 	value    *CiString500Type
 }
 
-// NewKeyValue creates a new KeyValue from validated fields (section 7.29).
+// NewKeyValue creates a new [KeyValue] from validated fields (section 7.29).
 // Section 7.29 states no rule that links the fields, and the CiString
 // constructors already check Key and Value, so this constructor cannot
 // fail.
@@ -64,11 +64,11 @@ func (k KeyValue) Readonly() bool {
 }
 
 // Value returns a copy of the spec field value (section 7.29), not the whole
-// KeyValue, or nil if the field is absent. Spec: "If key is known but not
+// [KeyValue], or nil if the field is absent. Spec: "If key is known but not
 // set, this field may be absent."
 //
 // Value is the accessor of the field named value, like Key and Readonly for
-// the other fields. It returns the field in its spec type, *CiString500Type.
+// the other fields. It returns the field in its spec type, [*CiString500Type].
 // Call Value on the result to get the Go string.
 func (k KeyValue) Value() *CiString500Type {
 	if k.value == nil {
@@ -80,7 +80,7 @@ func (k KeyValue) Value() *CiString500Type {
 	return &copiedValue
 }
 
-// String returns a text form of the KeyValue for debugging. It lists
+// String returns a text form of the [KeyValue] for debugging. It lists
 // each field that is set, in spec order, under its spec field name.
 // For example:
 //

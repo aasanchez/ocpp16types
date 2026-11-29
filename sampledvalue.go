@@ -8,9 +8,9 @@ import (
 // Compile-time interface verification.
 var _ fmt.Stringer = (*SampledValue)(nil)
 
-// SampledValueFields holds the validated fields of a SampledValue
-// (section 7.43). NewSampledValue checks them. Use Parse<Enum> functions,
-// such as ParseMeasurand, to build the enumeration fields from text. Set an
+// SampledValueFields holds the validated fields of a [SampledValue]
+// (section 7.43). [NewSampledValue] checks them. Use Parse<Enum> functions,
+// such as [ParseMeasurand], to build the enumeration fields from text. Set an
 // optional field to nil to leave it absent.
 type SampledValueFields struct {
 	// Value is value, String, 1..1. Spec: "Required. Value as a 'Raw'
@@ -23,11 +23,11 @@ type SampledValueFields struct {
 	// printable ASCII allowed.", so every character must be in the range
 	// 32-126.
 	Value string
-	// Context is context, ReadingContext, 0..1 (section 7.35). Spec:
+	// Context is context, [ReadingContext], 0..1 (section 7.35). Spec:
 	// "Optional. Type of detail value: start, end or sample. Default =
 	// 'Sample.Periodic'"
 	Context *ReadingContext
-	// Format is format, ValueFormat, 0..1 (section 7.49). Spec: "Optional.
+	// Format is format, [ValueFormat], 0..1 (section 7.49). Spec: "Optional.
 	// Raw or signed data. Default = 'Raw'"
 	Format *ValueFormat
 	// Measurand is measurand, Measurand, 0..1 (section 7.31). Spec:
@@ -40,7 +40,7 @@ type SampledValueFields struct {
 	// Location is location, Location, 0..1 (section 7.30). Spec: "Optional.
 	// Location of measurement. Default='Outlet'"
 	Location *Location
-	// Unit is unit, UnitOfMeasure, 0..1 (section 7.45). Spec: "Optional.
+	// Unit is unit, [UnitOfMeasure], 0..1 (section 7.45). Spec: "Optional.
 	// Unit of the value. Default = 'Wh' if the (default) measurand is an
 	// 'Energy' type."
 	Unit *UnitOfMeasure
@@ -50,9 +50,9 @@ type SampledValueFields struct {
 // section 7.43: "Single sampled value in MeterValues. Each value can be
 // accompanied by optional fields."
 //
-// Fields: value (String, 1..1), context (ReadingContext, 0..1), format
-// (ValueFormat, 0..1), measurand (Measurand, 0..1), phase (Phase, 0..1),
-// location (Location, 0..1) and unit (UnitOfMeasure, 0..1). An absent
+// Fields: value (String, 1..1), context ([ReadingContext], 0..1), format
+// ([ValueFormat], 0..1), measurand ([Measurand], 0..1), phase ([Phase], 0..1),
+// location ([Location], 0..1) and unit ([UnitOfMeasure], 0..1). An absent
 // optional field is nil; this type does not fill in the spec defaults.
 //
 // The value field has the field type String. Section 2.2 defines String as
@@ -76,7 +76,7 @@ type SampledValue struct {
 }
 
 // Value returns the spec field value (section 7.43), not the whole
-// SampledValue. Spec: "Value as a 'Raw' (decimal) number or 'SignedData'."
+// [SampledValue]. Spec: "Value as a 'Raw' (decimal) number or 'SignedData'."
 // It can be an empty string, because the spec sets no minimum length.
 //
 // Value is the accessor of the field named value, like Context and Unit for
@@ -161,7 +161,7 @@ func (s SampledValue) Unit() *UnitOfMeasure {
 	return &copiedUnit
 }
 
-// String returns a text form of the SampledValue for debugging. It lists
+// String returns a text form of the [SampledValue] for debugging. It lists
 // each field that is set, in spec order, under its spec field name.
 // For example:
 //
@@ -200,19 +200,19 @@ func (s SampledValue) String() string {
 	return result
 }
 
-// NewSampledValue creates a new SampledValue from validated fields.
+// NewSampledValue creates a new [SampledValue] from validated fields.
 //
-// It returns an error that joins one *ValidationError for each rule that
-// fails (see ValidationErrors). Each one wraps ErrInvalidValue unless stated
+// It returns an error that joins one [*ValidationError] for each rule that fails
+// (see [ValidationErrors]). Each one wraps [ErrInvalidValue] unless stated
 // otherwise. The rules:
 //   - Value contains only printable ASCII characters (32-126), because its
 //     field type is String (sections 2.2 and 7.43). A value with any other
 //     character, such as "°" or a control character, fails. An empty Value
 //     is valid.
 //   - Each optional field that is set holds a value of its enumeration:
-//     Context (7.35), Format (7.49), Measurand (7.31), Phase (7.34),
-//     Location (7.30) and Unit (7.45). A field that points to an empty
-//     string wraps ErrEmptyValue.
+//     Context (7.35), Format (7.49), [Measurand] (7.31), [Phase] (7.34),
+//     [Location] (7.30) and Unit (7.45). A field that points to an empty
+//     string wraps [ErrEmptyValue].
 //
 // Size: Value is a String, and the spec states no maximum length for it
 // (sections 2.2 and 7.43), so NewSampledValue accepts a Value of any

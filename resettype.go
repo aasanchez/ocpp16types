@@ -14,7 +14,7 @@ var _ fmt.Stringer = ResetType("")
 // Spec: OCPP 1.6 Edition 2, section 7.42 ResetType.
 type ResetType string
 
-// ResetType values, as defined in OCPP 1.6 Edition 2, section 7.42.
+// [ResetType] values, as defined in OCPP 1.6 Edition 2, section 7.42.
 const (
 	// ResetTypeHard is "Hard": "Restart (all) the hardware, the Charge
 	// Point is not required to gracefully stop ongoing transaction. If
@@ -32,7 +32,7 @@ const (
 	ResetTypeSoft ResetType = "Soft"
 )
 
-// IsValid reports whether the value is one of the ResetType values in OCPP
+// IsValid reports whether the value is one of the [ResetType] values in OCPP
 // 1.6 Edition 2, section 7.42.
 func (r ResetType) IsValid() bool {
 	switch r {
@@ -48,14 +48,14 @@ func (r ResetType) String() string {
 	return string(r)
 }
 
-// ParseResetType returns the ResetType whose value is exactly input, as spelled
-// in OCPP 1.6 Edition 2, section 7.42. The match is case-sensitive and
+// ParseResetType returns the [ResetType] whose value is exactly input, as
+// spelled in OCPP 1.6 Edition 2, section 7.42. The match is case-sensitive and
 // input is not trimmed. For example, ParseResetType("Hard") returns
 // ResetTypeHard, but ParseResetType("hard") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     ResetType values of section 7.42.
 func ParseResetType(input string) (ResetType, error) {
 	return parseEnum[ResetType](input, "ResetType", "7.42")

@@ -70,7 +70,7 @@ type DateTime struct {
 	value time.Time
 }
 
-// NewDateTime creates a DateTime from an RFC 3339 string, the ISO 8601
+// NewDateTime creates a [DateTime] from an RFC 3339 string, the ISO 8601
 // profile that OCPP 1.6 implementations use (section 3.15). The official
 // OCPP 1.6 JSON schemas use the same profile for every dateTime field
 // (format "date-time"). Section 3.15 says receivers "must be able to handle
@@ -92,12 +92,12 @@ type DateTime struct {
 //   - A fraction can have more than 9 digits only when the extra digits are
 //     zeros. They are insignificant (section 3.15), so the value does not
 //     change. A non-zero digit after the 9th (finer than a nanosecond, the
-//     resolution of time.Time) is rejected, so NewDateTime never rounds or
+//     resolution of [time.Time]) is rejected, so NewDateTime never rounds or
 //     cuts a value.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if value is empty.
-//   - ErrInvalidValue if value does not have the shape above, if a
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if value is empty.
+//   - [ErrInvalidValue] if value does not have the shape above, if a
 //     field is out of range (for example month 13, February 30, hour 24 or
 //     an offset outside -23:59 to +23:59), if the fraction is finer than a
 //     nanosecond, or if the value in UTC falls outside the years 0000 to
@@ -137,7 +137,7 @@ func NewDateTime(value string) (DateTime, error) {
 	return newDateTimeUTC(value, timestamp.UTC())
 }
 
-// newDateTimeUTC checks the year of a UTC value and returns the DateTime.
+// newDateTimeUTC checks the year of a UTC value and returns the [DateTime].
 // input is the value that the caller gave, for the error.
 func newDateTimeUTC(input string, utc time.Time) (DateTime, error) {
 	if year := utc.Year(); year < minDateTimeYear || year > maxDateTimeYear {
@@ -166,7 +166,7 @@ type dateTimeParts struct {
 	normalized string
 }
 
-// splitDateTime checks the exact RFC 3339 shape of input, which time.Parse
+// splitDateTime checks the exact RFC 3339 shape of input, which [time.Parse]
 // does not do (it accepts a one-digit hour and a comma before the
 // fraction). It checks the offset range and the fraction length, and it
 // prepares the input for time.Parse. time.Parse checks the range of the
@@ -283,7 +283,7 @@ func isDigit(b byte) bool {
 }
 
 // validateOffset checks the hour and minute of a numeric offset. The input
-// must already have the RFC 3339 shape. time.Parse accepts offset hours up
+// must already have the RFC 3339 shape. [time.Parse] accepts offset hours up
 // to 24 and offset minutes up to 99, but RFC 3339 allows 00-23 and 00-59.
 func validateOffset(input string) error {
 	if strings.HasSuffix(input, "Z") || strings.HasSuffix(input, "z") {
@@ -309,12 +309,12 @@ func validateOffset(input string) error {
 	return nil
 }
 
-// Value returns the point in time as a time.Time in UTC.
+// Value returns the point in time as a [time.Time] in UTC.
 func (d DateTime) Value() time.Time {
 	return d.value
 }
 
-// String implements fmt.Stringer. It returns the value in UTC in RFC 3339
+// String implements [fmt.Stringer]. It returns the value in UTC in RFC 3339
 // notation, with fractional seconds only when they are significant
 // (section 3.15: senders MAY omit insignificant fractions of seconds).
 func (d DateTime) String() string {

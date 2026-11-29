@@ -15,7 +15,7 @@ var _ fmt.Stringer = Phase("")
 // Spec: OCPP 1.6 Edition 2, section 7.34 Phase.
 type Phase string
 
-// Phase values, as defined in OCPP 1.6 Edition 2, section 7.34.
+// [Phase] values, as defined in OCPP 1.6 Edition 2, section 7.34.
 const (
 	// PhaseL1 is "L1": "Measured on L1"
 	PhaseL1 Phase = "L1"
@@ -42,7 +42,7 @@ const (
 	PhaseL3L1 Phase = "L3-L1"
 )
 
-// IsValid reports whether the value is one of the Phase values in OCPP 1.6
+// IsValid reports whether the value is one of the [Phase] values in OCPP 1.6
 // Edition 2, section 7.34.
 func (p Phase) IsValid() bool {
 	switch p {
@@ -67,14 +67,14 @@ func (p Phase) String() string {
 	return string(p)
 }
 
-// ParsePhase returns the Phase whose value is exactly input, as spelled
+// ParsePhase returns the [Phase] whose value is exactly input, as spelled
 // in OCPP 1.6 Edition 2, section 7.34. The match is case-sensitive and
 // input is not trimmed. For example, ParsePhase("L1") returns
 // PhaseL1, but ParsePhase("l1") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the Phase
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the Phase
 //     values of section 7.34.
 func ParsePhase(input string) (Phase, error) {
 	return parseEnum[Phase](input, "Phase", "7.34")

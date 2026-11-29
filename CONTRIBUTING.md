@@ -151,6 +151,15 @@ the OCPP 1.6 Edition 2 section it implements and uses the spec's own words.
 Quote the spec text in double quotes, so a reader can tell spec text from our
 text.
 
+- Copy the spec text exactly, with its spelling, spacing and punctuation,
+  even where it looks wrong (for example `delivery . (Inoperative).` in 7.7
+  and `Default profile *that` in 7.10). The spec wins over our taste.
+- Write the spec's own quotation marks (“Raw”) as single quotes ('Raw')
+  inside a quote, so the quote keeps one pair of double quotes.
+- Write a doc link (`[Name]`, `[Type.Method]`, `[errors.Is]`) at the first
+  mention of an exported name in each comment, but not inside quoted spec
+  text. `godoc_links_test.go` checks that every link resolves.
+
 - Type: one sentence that quotes the spec description, the list of fields
   with their type and cardinality (for classes), and a last line
   `// Spec: OCPP 1.6 Edition 2, section 7.N Name.` Add the errata item when
@@ -158,8 +167,8 @@ text.
   `section 7.15 CiString20Type, as corrected by errata v4.0 item 3.58`.
 - Enumeration value: `// NameValue is "Value": "<spec description>"`.
 - Constructor (`New*` and `Parse*`): use one layout. First the purpose.
-  Then the errors: a sentence that starts `It returns a *ValidationError`
-  (or `It returns an error that joins one *ValidationError` when the
+  Then the errors: a sentence that starts `It returns a [*ValidationError]`
+  (or `It returns an error that joins one [*ValidationError]` when the
   constructor reports every failing rule), followed by a bullet list of the
   rules it checks. Each rule cites its section. The sentence names the
   sentinel error (`ErrInvalidValue` or `ErrEmptyValue`), or each rule names

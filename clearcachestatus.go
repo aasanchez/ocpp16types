@@ -14,7 +14,7 @@ var _ fmt.Stringer = ClearCacheStatus("")
 // Spec: OCPP 1.6 Edition 2, section 7.20 ClearCacheStatus.
 type ClearCacheStatus string
 
-// ClearCacheStatus values, as defined in OCPP 1.6 Edition 2, section 7.20.
+// [ClearCacheStatus] values, as defined in OCPP 1.6 Edition 2, section 7.20.
 const (
 	// ClearCacheStatusAccepted is "Accepted": "Command has been
 	// executed."
@@ -24,7 +24,7 @@ const (
 	ClearCacheStatusRejected ClearCacheStatus = "Rejected"
 )
 
-// IsValid reports whether the value is one of the ClearCacheStatus values in
+// IsValid reports whether the value is one of the [ClearCacheStatus] values in
 // OCPP 1.6 Edition 2, section 7.20.
 func (c ClearCacheStatus) IsValid() bool {
 	switch c {
@@ -41,15 +41,15 @@ func (c ClearCacheStatus) String() string {
 	return string(c)
 }
 
-// ParseClearCacheStatus returns the ClearCacheStatus whose value is exactly
+// ParseClearCacheStatus returns the [ClearCacheStatus] whose value is exactly
 // input, as spelled in OCPP 1.6 Edition 2, section 7.20. The match is
 // case-sensitive and input is not trimmed. For example,
 // ParseClearCacheStatus("Accepted") returns ClearCacheStatusAccepted, but
 // ParseClearCacheStatus("accepted") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     ClearCacheStatus values of section 7.20.
 func ParseClearCacheStatus(input string) (ClearCacheStatus, error) {
 	return parseEnum[ClearCacheStatus](input, "ClearCacheStatus", "7.20")

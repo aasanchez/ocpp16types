@@ -8,10 +8,10 @@ import (
 var _ fmt.Stringer = (*AuthorizationData)(nil)
 
 // AuthorizationDataFields holds the validated fields of an
-// AuthorizationData (section 7.1). Build IdTag with NewIdToken and
-// IdTagInfo with NewIdTagInfo; NewAuthorizationData checks them.
+// [AuthorizationData] (section 7.1). Build IdTag with [NewIdToken] and
+// [IdTagInfo] with [NewIdTagInfo]; [NewAuthorizationData] checks them.
 type AuthorizationDataFields struct {
-	// IdTag is idTag, IdToken, 1..1. Spec: "Required. The identifier to
+	// IdTag is idTag, [IdToken], 1..1. Spec: "Required. The identifier to
 	// which this authorization applies."
 	IdTag IdToken
 	// IdTagInfo is idTagInfo, IdTagInfo, 0..1. Spec: "Optional. (Required
@@ -24,7 +24,7 @@ type AuthorizationDataFields struct {
 // AuthorizationData is the OCPP 1.6 class AuthorizationData: "Elements that
 // constitute an entry of a Local Authorization List update."
 //
-// Fields: idTag (IdToken, 1..1) and idTagInfo (IdTagInfo, 0..1).
+// Fields: idTag ([IdToken], 1..1) and idTagInfo ([IdTagInfo], 0..1).
 //
 // For a Differential update the spec says: "If this element is present, then
 // this entry SHALL be added or updated in the Local Authorization List. If
@@ -64,7 +64,7 @@ func (a AuthorizationData) IdTagInfo() *IdTagInfo {
 	return &copiedIdTagInfo
 }
 
-// String returns a text form of the AuthorizationData for debugging. It lists
+// String returns a text form of the [AuthorizationData] for debugging. It lists
 // each field that is set, in spec order, under its spec field name.
 // For example:
 //
@@ -83,17 +83,17 @@ func (a AuthorizationData) String() string {
 	return result
 }
 
-// NewAuthorizationData creates a new AuthorizationData from validated
+// NewAuthorizationData creates a new [AuthorizationData] from validated
 // fields.
 //
-// It returns a *ValidationError for the field "idTagInfo.status" if
-// IdTagInfo is set and:
+// It returns a [*ValidationError] for the field "idTagInfo.status" if
+// [IdTagInfo] is set and:
 //   - its status is empty, as in the zero value IdTagInfo{}. The spec marks
-//     status as "Required" (section 7.27). The error wraps ErrEmptyValue.
-//   - its status is not one of the AuthorizationStatus values
-//     (section 7.2). The error wraps ErrInvalidValue.
+//     status as "Required" (section 7.27). The error wraps [ErrEmptyValue].
+//   - its status is not one of the [AuthorizationStatus] values
+//     (section 7.2). The error wraps [ErrInvalidValue].
 //
-// An IdTagInfo from NewIdTagInfo always passes. A nil IdTagInfo is valid,
+// An IdTagInfo from [NewIdTagInfo] always passes. A nil IdTagInfo is valid,
 // because idTagInfo is optional (0..1, section 7.1).
 func NewAuthorizationData(
 	fields AuthorizationDataFields,

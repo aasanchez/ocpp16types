@@ -17,7 +17,7 @@ var _ fmt.Stringer = UpdateStatus("")
 // Spec: OCPP 1.6 Edition 2, section 7.47 UpdateStatus.
 type UpdateStatus string
 
-// UpdateStatus values, as defined in OCPP 1.6 Edition 2, section 7.47.
+// [UpdateStatus] values, as defined in OCPP 1.6 Edition 2, section 7.47.
 const (
 	// UpdateStatusAccepted is "Accepted": "Local Authorization List
 	// successfully updated."
@@ -34,7 +34,7 @@ const (
 	UpdateStatusVersionMismatch UpdateStatus = "VersionMismatch"
 )
 
-// IsValid reports whether the value is one of the UpdateStatus values in OCPP
+// IsValid reports whether the value is one of the [UpdateStatus] values in OCPP
 // 1.6 Edition 2, section 7.47.
 func (u UpdateStatus) IsValid() bool {
 	switch u {
@@ -53,14 +53,14 @@ func (u UpdateStatus) String() string {
 	return string(u)
 }
 
-// ParseUpdateStatus returns the UpdateStatus whose value is exactly input, as
+// ParseUpdateStatus returns the [UpdateStatus] whose value is exactly input, as
 // spelled in OCPP 1.6 Edition 2, section 7.47. The match is case-sensitive and
 // input is not trimmed. For example, ParseUpdateStatus("Accepted") returns
 // UpdateStatusAccepted, but ParseUpdateStatus("accepted") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     UpdateStatus values of section 7.47.
 func ParseUpdateStatus(input string) (UpdateStatus, error) {
 	return parseEnum[UpdateStatus](input, "UpdateStatus", "7.47")

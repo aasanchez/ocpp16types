@@ -38,8 +38,8 @@ type ciString struct {
 // newCiString creates a new ciString with the given maximum length
 // constraint. ciStringType is the spec name of the type, for example
 // "CiString20Type", and section is the section that defines it. It returns
-// a *ValidationError for each rule the input breaks: longer than maxLen,
-// non-printable ASCII characters, or both (joined with errors.Join). An
+// a [*ValidationError] for each rule the input breaks: longer than maxLen,
+// non-printable ASCII characters, or both (joined with [errors.Join]). An
 // empty input is valid: errata 3.58 to 3.62 define each CiString length as
 // "a maximum length, not a required length".
 func newCiString(
@@ -85,7 +85,7 @@ func (c ciString) val() string {
 
 // equal reports whether c and other hold the same value, ignoring case.
 // Section 2.2 defines CiString as "Case Insensitive String". The constructors
-// accept only printable ASCII, so strings.EqualFold folds only the letters
+// accept only printable ASCII, so [strings.EqualFold] folds only the letters
 // A-Z and a-z here.
 func (c ciString) equal(other ciString) bool {
 	return strings.EqualFold(c.value, other.value)
@@ -104,11 +104,11 @@ type CiString20Type struct {
 	value ciString
 }
 
-// NewCiString20Type creates a new CiString20Type from a string value. The
+// NewCiString20Type creates a new [CiString20Type] from a string value. The
 // value can be empty.
 //
-// It returns an error that joins one *ValidationError for each rule that
-// fails (see ValidationErrors). Each one wraps ErrInvalidValue. The rules:
+// It returns an error that joins one [*ValidationError] for each rule that
+// fails (see [ValidationErrors]). Each one wraps [ErrInvalidValue]. The rules:
 //   - At most 20 characters (section 7.15, errata v4.0 item 3.58).
 //   - Only printable ASCII, characters 32 to 126 (section 2.2).
 func NewCiString20Type(value string) (CiString20Type, error) {
@@ -117,17 +117,17 @@ func NewCiString20Type(value string) (CiString20Type, error) {
 	return CiString20Type{value: cs}, err
 }
 
-// Value returns the underlying string value of the CiString20Type.
+// Value returns the underlying string value of the [CiString20Type].
 func (c CiString20Type) Value() string {
 	return c.value.val()
 }
 
-// String implements the fmt.Stringer interface, returning the string value.
+// String implements the [fmt.Stringer] interface, returning the string value.
 func (c CiString20Type) String() string {
 	return c.value.val()
 }
 
-// Equal reports whether c and other are the same CiString20Type, ignoring
+// Equal reports whether c and other are the same [CiString20Type], ignoring
 // case. A CiString is a "Case Insensitive String" (section 2.2) and section
 // 7.15 defines CiString20Type as "a case insensitive string", so "abc"
 // and "ABC" are equal. Value and String keep the case as received. The ==
@@ -149,11 +149,11 @@ type CiString25Type struct {
 	value ciString
 }
 
-// NewCiString25Type creates a new CiString25Type from a string value. The
+// NewCiString25Type creates a new [CiString25Type] from a string value. The
 // value can be empty.
 //
-// It returns an error that joins one *ValidationError for each rule that
-// fails (see ValidationErrors). Each one wraps ErrInvalidValue. The rules:
+// It returns an error that joins one [*ValidationError] for each rule that
+// fails (see [ValidationErrors]). Each one wraps [ErrInvalidValue]. The rules:
 //   - At most 25 characters (section 7.16, errata v4.0 item 3.59).
 //   - Only printable ASCII, characters 32 to 126 (section 2.2).
 func NewCiString25Type(value string) (CiString25Type, error) {
@@ -162,17 +162,17 @@ func NewCiString25Type(value string) (CiString25Type, error) {
 	return CiString25Type{value: cs}, err
 }
 
-// Value returns the underlying string value of the CiString25Type.
+// Value returns the underlying string value of the [CiString25Type].
 func (c CiString25Type) Value() string {
 	return c.value.val()
 }
 
-// String implements the fmt.Stringer interface, returning the string value.
+// String implements the [fmt.Stringer] interface, returning the string value.
 func (c CiString25Type) String() string {
 	return c.value.val()
 }
 
-// Equal reports whether c and other are the same CiString25Type, ignoring
+// Equal reports whether c and other are the same [CiString25Type], ignoring
 // case. A CiString is a "Case Insensitive String" (section 2.2) and section
 // 7.16 defines CiString25Type as "a case insensitive string", so "abc"
 // and "ABC" are equal. Value and String keep the case as received. The ==
@@ -194,11 +194,11 @@ type CiString50Type struct {
 	value ciString
 }
 
-// NewCiString50Type creates a new CiString50Type from a string value. The
+// NewCiString50Type creates a new [CiString50Type] from a string value. The
 // value can be empty.
 //
-// It returns an error that joins one *ValidationError for each rule that
-// fails (see ValidationErrors). Each one wraps ErrInvalidValue. The rules:
+// It returns an error that joins one [*ValidationError] for each rule that
+// fails (see [ValidationErrors]). Each one wraps [ErrInvalidValue]. The rules:
 //   - At most 50 characters (section 7.17, errata v4.0 item 3.60).
 //   - Only printable ASCII, characters 32 to 126 (section 2.2).
 func NewCiString50Type(value string) (CiString50Type, error) {
@@ -207,17 +207,17 @@ func NewCiString50Type(value string) (CiString50Type, error) {
 	return CiString50Type{value: cs}, err
 }
 
-// Value returns the underlying string value of the CiString50Type.
+// Value returns the underlying string value of the [CiString50Type].
 func (c CiString50Type) Value() string {
 	return c.value.val()
 }
 
-// String implements the fmt.Stringer interface, returning the string value.
+// String implements the [fmt.Stringer] interface, returning the string value.
 func (c CiString50Type) String() string {
 	return c.value.val()
 }
 
-// Equal reports whether c and other are the same CiString50Type, ignoring
+// Equal reports whether c and other are the same [CiString50Type], ignoring
 // case. A CiString is a "Case Insensitive String" (section 2.2) and section
 // 7.17 defines CiString50Type as "a case insensitive string", so "abc"
 // and "ABC" are equal. Value and String keep the case as received. The ==
@@ -239,11 +239,11 @@ type CiString255Type struct {
 	value ciString
 }
 
-// NewCiString255Type creates a new CiString255Type from a string value. The
+// NewCiString255Type creates a new [CiString255Type] from a string value. The
 // value can be empty.
 //
-// It returns an error that joins one *ValidationError for each rule that
-// fails (see ValidationErrors). Each one wraps ErrInvalidValue. The rules:
+// It returns an error that joins one [*ValidationError] for each rule that
+// fails (see [ValidationErrors]). Each one wraps [ErrInvalidValue]. The rules:
 //   - At most 255 characters (section 7.18, errata v4.0 item 3.61).
 //   - Only printable ASCII, characters 32 to 126 (section 2.2).
 func NewCiString255Type(value string) (CiString255Type, error) {
@@ -252,17 +252,17 @@ func NewCiString255Type(value string) (CiString255Type, error) {
 	return CiString255Type{value: cs}, err
 }
 
-// Value returns the underlying string value of the CiString255Type.
+// Value returns the underlying string value of the [CiString255Type].
 func (c CiString255Type) Value() string {
 	return c.value.val()
 }
 
-// String implements the fmt.Stringer interface, returning the string value.
+// String implements the [fmt.Stringer] interface, returning the string value.
 func (c CiString255Type) String() string {
 	return c.value.val()
 }
 
-// Equal reports whether c and other are the same CiString255Type, ignoring
+// Equal reports whether c and other are the same [CiString255Type], ignoring
 // case. A CiString is a "Case Insensitive String" (section 2.2) and section
 // 7.18 defines CiString255Type as "a case insensitive string", so "abc"
 // and "ABC" are equal. Value and String keep the case as received. The ==
@@ -284,11 +284,11 @@ type CiString500Type struct {
 	value ciString
 }
 
-// NewCiString500Type creates a new CiString500Type from a string value. The
+// NewCiString500Type creates a new [CiString500Type] from a string value. The
 // value can be empty.
 //
-// It returns an error that joins one *ValidationError for each rule that
-// fails (see ValidationErrors). Each one wraps ErrInvalidValue. The rules:
+// It returns an error that joins one [*ValidationError] for each rule that
+// fails (see [ValidationErrors]). Each one wraps [ErrInvalidValue]. The rules:
 //   - At most 500 characters (section 7.19, errata v4.0 item 3.62).
 //   - Only printable ASCII, characters 32 to 126 (section 2.2).
 func NewCiString500Type(value string) (CiString500Type, error) {
@@ -297,17 +297,17 @@ func NewCiString500Type(value string) (CiString500Type, error) {
 	return CiString500Type{value: cis}, err
 }
 
-// Value returns the underlying string value of the CiString500Type.
+// Value returns the underlying string value of the [CiString500Type].
 func (c CiString500Type) Value() string {
 	return c.value.val()
 }
 
-// String implements the fmt.Stringer interface, returning the string value.
+// String implements the [fmt.Stringer] interface, returning the string value.
 func (c CiString500Type) String() string {
 	return c.value.val()
 }
 
-// Equal reports whether c and other are the same CiString500Type, ignoring
+// Equal reports whether c and other are the same [CiString500Type], ignoring
 // case. A CiString is a "Case Insensitive String" (section 2.2) and section
 // 7.19 defines CiString500Type as "a case insensitive string", so "abc"
 // and "ABC" are equal. Value and String keep the case as received. The ==

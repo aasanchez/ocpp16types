@@ -15,7 +15,7 @@ var _ fmt.Stringer = ChargingProfilePurposeType("")
 // Spec: OCPP 1.6 Edition 2, section 7.10 ChargingProfilePurposeType.
 type ChargingProfilePurposeType string
 
-// ChargingProfilePurposeType values, as defined in OCPP 1.6 Edition 2,
+// [ChargingProfilePurposeType] values, as defined in OCPP 1.6 Edition 2,
 // section 7.10.
 const (
 	// ChargingProfilePurposeTypeChargePointMaxProfile is
@@ -23,7 +23,7 @@ const (
 	// current available for an entire Charge Point."
 	ChargingProfilePurposeTypeChargePointMaxProfile ChargingProfilePurposeType = "ChargePointMaxProfile"
 	// ChargingProfilePurposeTypeTxDefaultProfile is "TxDefaultProfile":
-	// "Default profile that can be configured in the Charge Point. When
+	// "Default profile *that can be configured in the Charge Point. When
 	// a new transaction is started, this profile SHALL be used, unless
 	// it was a transaction that was started by a
 	// RemoteStartTransaction.req with a ChargeProfile that is accepted
@@ -38,7 +38,7 @@ const (
 	ChargingProfilePurposeTypeTxProfile ChargingProfilePurposeType = "TxProfile"
 )
 
-// IsValid reports whether the value is one of the ChargingProfilePurposeType
+// IsValid reports whether the value is one of the [ChargingProfilePurposeType]
 // values in OCPP 1.6 Edition 2, section 7.10.
 func (c ChargingProfilePurposeType) IsValid() bool {
 	switch c {
@@ -56,16 +56,16 @@ func (c ChargingProfilePurposeType) String() string {
 	return string(c)
 }
 
-// ParseChargingProfilePurposeType returns the ChargingProfilePurposeType whose
+// ParseChargingProfilePurposeType returns the [ChargingProfilePurposeType] whose
 // value is exactly input, as spelled in OCPP 1.6 Edition 2, section 7.10. The
 // match is case-sensitive and input is not trimmed. For example,
 // ParseChargingProfilePurposeType("ChargePointMaxProfile") returns
 // ChargingProfilePurposeTypeChargePointMaxProfile, but
 // ParseChargingProfilePurposeType("chargepointmaxprofile") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     ChargingProfilePurposeType values of section 7.10.
 func ParseChargingProfilePurposeType(input string) (ChargingProfilePurposeType, error) {
 	return parseEnum[ChargingProfilePurposeType](input, "ChargingProfilePurposeType", "7.10")

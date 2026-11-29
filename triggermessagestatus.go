@@ -14,7 +14,7 @@ var _ fmt.Stringer = TriggerMessageStatus("")
 // Spec: OCPP 1.6 Edition 2, section 7.44 TriggerMessageStatus.
 type TriggerMessageStatus string
 
-// TriggerMessageStatus values, as defined in OCPP 1.6 Edition 2, section
+// [TriggerMessageStatus] values, as defined in OCPP 1.6 Edition 2, section
 // 7.44.
 const (
 	// TriggerMessageStatusAccepted is "Accepted": "Requested
@@ -29,7 +29,7 @@ const (
 	TriggerMessageStatusNotImplemented TriggerMessageStatus = "NotImplemented"
 )
 
-// IsValid reports whether the value is one of the TriggerMessageStatus values
+// IsValid reports whether the value is one of the [TriggerMessageStatus] values
 // in OCPP 1.6 Edition 2, section 7.44.
 func (t TriggerMessageStatus) IsValid() bool {
 	switch t {
@@ -47,15 +47,15 @@ func (t TriggerMessageStatus) String() string {
 	return string(t)
 }
 
-// ParseTriggerMessageStatus returns the TriggerMessageStatus whose value is
+// ParseTriggerMessageStatus returns the [TriggerMessageStatus] whose value is
 // exactly input, as spelled in OCPP 1.6 Edition 2, section 7.44. The match is
 // case-sensitive and input is not trimmed. For example,
 // ParseTriggerMessageStatus("Accepted") returns TriggerMessageStatusAccepted,
 // but ParseTriggerMessageStatus("accepted") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     TriggerMessageStatus values of section 7.44.
 func ParseTriggerMessageStatus(input string) (TriggerMessageStatus, error) {
 	return parseEnum[TriggerMessageStatus](input, "TriggerMessageStatus", "7.44")

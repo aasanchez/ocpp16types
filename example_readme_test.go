@@ -1,7 +1,8 @@
 package ocpp16types_test
 
-// The examples in this file mirror the code blocks in README.md.
-// If you change one, change the other, so the README always compiles.
+// The examples in this file mirror the code blocks in README.md, and show
+// on pkg.go.dev as package examples named by task. If you change one,
+// change the other, so the README always compiles.
 
 import (
 	"errors"
@@ -11,8 +12,8 @@ import (
 	types "github.com/aasanchez/ocpp16types"
 )
 
-// Example_readmeCiString mirrors the README section "Creating a CiString".
-func Example_readmeCiString() {
+// Example_createCiString mirrors the README section "Creating a CiString".
+func Example_createCiString() {
 	cistr, err := types.NewCiString20Type("ABC123")
 	if err != nil {
 		fmt.Println(err)
@@ -31,9 +32,9 @@ func Example_readmeCiString() {
 	// 0 <nil>
 }
 
-// Example_readmeCiStringEqual mirrors the README section
+// Example_compareCiStrings mirrors the README section
 // "Comparing CiStrings".
-func Example_readmeCiStringEqual() {
+func Example_compareCiStrings() {
 	upper, err := types.NewCiString20Type("RFID-ABC123")
 	if err != nil {
 		fmt.Println(err)
@@ -61,9 +62,9 @@ func Example_readmeCiStringEqual() {
 	// true
 }
 
-// Example_readmeEnumeration mirrors the README section
+// Example_parseEnumeration mirrors the README section
 // "Working with Enumerations".
-func Example_readmeEnumeration() {
+func Example_parseEnumeration() {
 	status := types.AuthorizationStatusAccepted
 	fmt.Println(status.IsValid())
 	fmt.Println(status.String())
@@ -82,9 +83,9 @@ func Example_readmeEnumeration() {
 	// true
 }
 
-// Example_readmeIdTagInfo mirrors the README section
+// Example_buildIdTagInfo mirrors the README section
 // "Building an IdTagInfo with Optional Fields".
-func Example_readmeIdTagInfo() {
+func Example_buildIdTagInfo() {
 	dt, err := types.NewDateTime("2026-12-31T23:59:59Z")
 	if err != nil {
 		fmt.Println(err)
@@ -117,9 +118,9 @@ func Example_readmeIdTagInfo() {
 	// IdTagInfo{expiryDate: 2026-12-31T23:59:59Z, parentIdTag: ParentTag001, status: Accepted}
 }
 
-// Example_readmeOptionalField mirrors the README section
+// Example_readOptionalField mirrors the README section
 // "Reading Optional Fields".
-func Example_readmeOptionalField() {
+func Example_readOptionalField() {
 	info, err := types.NewIdTagInfo(types.IdTagInfoFields{
 		Status: types.AuthorizationStatusAccepted,
 	})
@@ -140,9 +141,9 @@ func Example_readmeOptionalField() {
 	// no end date
 }
 
-// Example_readmeChargingRate mirrors the README section
+// Example_chargingRateFraction mirrors the README section
 // "Charging Rates with One Fraction Digit".
-func Example_readmeChargingRate() {
+func Example_chargingRateFraction() {
 	for _, text := range []string{"8.1", "8.15"} {
 		limit, err := types.NewDecimal(text)
 		if err != nil {
@@ -170,9 +171,9 @@ func Example_readmeChargingRate() {
 	// limit: invalid value (4 bytes): Accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
 }
 
-// Example_readmeErrors mirrors the README section
+// Example_checkSentinelErrors mirrors the README section
 // "Error Handling with Sentinel Errors".
-func Example_readmeErrors() {
+func Example_checkSentinelErrors() {
 	_, err := types.ParseChargePointStatus("")
 	if errors.Is(err, types.ErrEmptyValue) {
 		fmt.Println("empty input")
@@ -207,9 +208,9 @@ func authorizeReq(input authorizeReqInput) (authorizeReqMessage, error) {
 	return authorizeReqMessage{IdTag: types.NewIdToken(str)}, nil
 }
 
-// Example_readmeAuthorizeReq mirrors the README section
+// Example_authorizeReq mirrors the README section
 // "Example: Authorize.req".
-func Example_readmeAuthorizeReq() {
+func Example_authorizeReq() {
 	msg, err := authorizeReq(authorizeReqInput{IdTag: "RFID-TAG-123"})
 	if err != nil {
 		fmt.Println(err)
@@ -275,9 +276,9 @@ func authorizeConf(input authorizeConfInput) (authorizeConfMessage, error) {
 	return authorizeConfMessage{IdTagInfo: info}, nil
 }
 
-// Example_readmeAuthorizeConf mirrors the README section
+// Example_authorizeConf mirrors the README section
 // "Example: Authorize.conf".
-func Example_readmeAuthorizeConf() {
+func Example_authorizeConf() {
 	expiry := "2026-12-31T23:59:59Z"
 	parent := "ParentTag001"
 
@@ -311,8 +312,8 @@ type bootNotificationReqMessage struct {
 	MeterSerialNumber       *types.CiString25Type // optional
 }
 
-// Example_readmeBootNotificationReq shows that the README struct compiles.
-func Example_readmeBootNotificationReq() {
+// Example_bootNotificationReq shows that the README struct compiles.
+func Example_bootNotificationReq() {
 	vendor, err := types.NewCiString20Type("VendorX")
 	if err != nil {
 		fmt.Println(err)

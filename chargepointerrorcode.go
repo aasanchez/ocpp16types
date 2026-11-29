@@ -14,7 +14,7 @@ var _ fmt.Stringer = ChargePointErrorCode("")
 // Spec: OCPP 1.6 Edition 2, section 7.6 ChargePointErrorCode.
 type ChargePointErrorCode string
 
-// ChargePointErrorCode values, as defined in OCPP 1.6 Edition 2, section 7.6.
+// [ChargePointErrorCode] values, as defined in OCPP 1.6 Edition 2, section 7.6.
 const (
 	// ChargePointErrorCodeConnectorLockFailure is
 	// "ConnectorLockFailure": "Failure to lock or unlock connector."
@@ -70,7 +70,7 @@ const (
 	ChargePointErrorCodeWeakSignal ChargePointErrorCode = "WeakSignal"
 )
 
-// IsValid reports whether the value is one of the ChargePointErrorCode values
+// IsValid reports whether the value is one of the [ChargePointErrorCode] values
 // in OCPP 1.6 Edition 2, section 7.6.
 func (c ChargePointErrorCode) IsValid() bool {
 	switch c {
@@ -101,16 +101,16 @@ func (c ChargePointErrorCode) String() string {
 	return string(c)
 }
 
-// ParseChargePointErrorCode returns the ChargePointErrorCode whose value is
+// ParseChargePointErrorCode returns the [ChargePointErrorCode] whose value is
 // exactly input, as spelled in OCPP 1.6 Edition 2, section 7.6. The match is
 // case-sensitive and input is not trimmed. For example,
 // ParseChargePointErrorCode("ConnectorLockFailure") returns
 // ChargePointErrorCodeConnectorLockFailure, but
 // ParseChargePointErrorCode("connectorlockfailure") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     ChargePointErrorCode values of section 7.6.
 func ParseChargePointErrorCode(input string) (ChargePointErrorCode, error) {
 	return parseEnum[ChargePointErrorCode](input, "ChargePointErrorCode", "7.6")

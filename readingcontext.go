@@ -14,7 +14,7 @@ var _ fmt.Stringer = ReadingContext("")
 // Spec: OCPP 1.6 Edition 2, section 7.35 ReadingContext.
 type ReadingContext string
 
-// ReadingContext values, as defined in OCPP 1.6 Edition 2, section 7.35.
+// [ReadingContext] values, as defined in OCPP 1.6 Edition 2, section 7.35.
 const (
 	// ReadingContextInterruptionBegin is "Interruption.Begin": "Value
 	// taken at start of interruption."
@@ -41,7 +41,7 @@ const (
 	ReadingContextTrigger ReadingContext = "Trigger"
 )
 
-// IsValid reports whether the value is one of the ReadingContext values in
+// IsValid reports whether the value is one of the [ReadingContext] values in
 // OCPP 1.6 Edition 2, section 7.35.
 func (r ReadingContext) IsValid() bool {
 	switch r {
@@ -64,16 +64,16 @@ func (r ReadingContext) String() string {
 	return string(r)
 }
 
-// ParseReadingContext returns the ReadingContext whose value is exactly input,
+// ParseReadingContext returns the [ReadingContext] whose value is exactly input,
 // as spelled in OCPP 1.6 Edition 2, section 7.35. The match is case-sensitive
 // and input is not trimmed. For example,
 // ParseReadingContext("Interruption.Begin") returns
-// ReadingContextInterruptionBegin, but
-// ParseReadingContext("interruption.begin") returns an error.
+// ReadingContextInterruptionBegin, but ParseReadingContext("interruption.begin")
+// returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     ReadingContext values of section 7.35.
 func ParseReadingContext(input string) (ReadingContext, error) {
 	return parseEnum[ReadingContext](input, "ReadingContext", "7.35")

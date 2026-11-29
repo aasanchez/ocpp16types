@@ -15,7 +15,7 @@ var _ fmt.Stringer = ChargingRateUnitType("")
 // Spec: OCPP 1.6 Edition 2, section 7.12 ChargingRateUnitType.
 type ChargingRateUnitType string
 
-// ChargingRateUnitType values, as defined in OCPP 1.6 Edition 2, section
+// [ChargingRateUnitType] values, as defined in OCPP 1.6 Edition 2, section
 // 7.12.
 const (
 	// ChargingRateUnitTypeW is "W": "Watts (power). This is the TOTAL
@@ -34,7 +34,7 @@ const (
 	ChargingRateUnitTypeA ChargingRateUnitType = "A"
 )
 
-// IsValid reports whether the value is one of the ChargingRateUnitType values
+// IsValid reports whether the value is one of the [ChargingRateUnitType] values
 // in OCPP 1.6 Edition 2, section 7.12.
 func (c ChargingRateUnitType) IsValid() bool {
 	switch c {
@@ -51,15 +51,15 @@ func (c ChargingRateUnitType) String() string {
 	return string(c)
 }
 
-// ParseChargingRateUnitType returns the ChargingRateUnitType whose value is
+// ParseChargingRateUnitType returns the [ChargingRateUnitType] whose value is
 // exactly input, as spelled in OCPP 1.6 Edition 2, section 7.12. The match is
 // case-sensitive and input is not trimmed. For example,
 // ParseChargingRateUnitType("W") returns ChargingRateUnitTypeW, but
 // ParseChargingRateUnitType("w") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     ChargingRateUnitType values of section 7.12.
 func ParseChargingRateUnitType(input string) (ChargingRateUnitType, error) {
 	return parseEnum[ChargingRateUnitType](input, "ChargingRateUnitType", "7.12")

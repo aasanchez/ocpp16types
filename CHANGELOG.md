@@ -236,6 +236,30 @@ The new names use the spelling of the spec.
   seconds is cut to minutes and the point in time moves.
 - `./tests_fuzz` builds only with the `fuzz` tag, so it is no longer a
   package of the module.
+- Godoc uses doc links (`[Name]`, `[Type.Method]`, `[errors.Is]`), so
+  pkg.go.dev links each name to its declaration. `godoc_links_test.go`
+  checks that every link resolves.
+- doc.go has `# Heading` sections (Primitive types, Enumerations, Classes,
+  Names, Strings and case, Value methods, Comparing values, Errors, Zero
+  values, Size of input, Concurrency, Spec citations), so pkg.go.dev shows a
+  table of contents. A test checks that the headings exist.
+- doc.go and README no longer say that a nil error makes a value
+  "guaranteed to be spec-compliant" or that the package never "changes a
+  value". They say that a nil error means the value passed the chapter 7
+  rules that the package checks, and that `DateTime` and `Decimal` store a
+  canonical form of the input.
+- A package example (`Example`) shows the pattern of every type. The README
+  examples are renamed by task, for example `Example_createCiString` instead
+  of `Example_readmeCiString`.
+- The `ChargePointStatus` constants are in spec order: `SuspendedEVSE`
+  before `SuspendedEV` (7.7). The values did not change.
+- The godoc quotes of `ChargePointStatusFaulted` (7.7) and
+  `ChargingProfilePurposeTypeTxDefaultProfile` (7.10) now copy the spec
+  text exactly. CONTRIBUTING says how to quote: exact text, and the spec's
+  own quotation marks as single quotes.
+- `make lint` no longer runs staticcheck a second time: golangci-lint
+  already runs it. AGENTS.md and README no longer list it as a separate
+  tool.
 
 ## [0.1.0] - 2026-03-29
 

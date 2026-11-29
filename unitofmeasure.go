@@ -15,7 +15,7 @@ var _ fmt.Stringer = UnitOfMeasure("")
 // Spec: OCPP 1.6 Edition 2, section 7.45 UnitOfMeasure.
 type UnitOfMeasure string
 
-// UnitOfMeasure values, as defined in OCPP 1.6 Edition 2, section 7.45.
+// [UnitOfMeasure] values, as defined in OCPP 1.6 Edition 2, section 7.45.
 const (
 	// UnitOfMeasureWh is "Wh": "Watt-hours (energy). Default."
 	UnitOfMeasureWh UnitOfMeasure = "Wh"
@@ -51,7 +51,7 @@ const (
 	UnitOfMeasurePercent UnitOfMeasure = "Percent"
 )
 
-// IsValid reports whether the value is one of the UnitOfMeasure values in
+// IsValid reports whether the value is one of the [UnitOfMeasure] values in
 // OCPP 1.6 Edition 2, section 7.45.
 func (u UnitOfMeasure) IsValid() bool {
 	switch u {
@@ -82,14 +82,14 @@ func (u UnitOfMeasure) String() string {
 	return string(u)
 }
 
-// ParseUnitOfMeasure returns the UnitOfMeasure whose value is exactly input, as
-// spelled in OCPP 1.6 Edition 2, section 7.45. The match is case-sensitive and
-// input is not trimmed. For example, ParseUnitOfMeasure("Wh") returns
+// ParseUnitOfMeasure returns the [UnitOfMeasure] whose value is exactly input,
+// as spelled in OCPP 1.6 Edition 2, section 7.45. The match is case-sensitive
+// and input is not trimmed. For example, ParseUnitOfMeasure("Wh") returns
 // UnitOfMeasureWh, but ParseUnitOfMeasure("wh") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     UnitOfMeasure values of section 7.45.
 func ParseUnitOfMeasure(input string) (UnitOfMeasure, error) {
 	return parseEnum[UnitOfMeasure](input, "UnitOfMeasure", "7.45")

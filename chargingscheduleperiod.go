@@ -14,9 +14,9 @@ const (
 )
 
 // ChargingSchedulePeriodFields holds the validated fields of a
-// ChargingSchedulePeriod (section 7.14). Build each field with its own
-// constructor (NewInteger, NewDecimal); NewChargingSchedulePeriod checks the
-// rules that section 7.14 adds.
+// [ChargingSchedulePeriod] (section 7.14). Build each field with its own
+// constructor ([NewInteger], [NewDecimal]); [NewChargingSchedulePeriod] checks
+// the rules that section 7.14 adds.
 type ChargingSchedulePeriodFields struct {
 	// StartPeriod is startPeriod, integer, 1..1. Spec: "Required. Start of
 	// the period, in seconds from the start of schedule. The value of
@@ -27,7 +27,7 @@ type ChargingSchedulePeriodFields struct {
 	// example in Amperes or Watts. Accepts at most one digit fraction (e.g.
 	// 8.1)." The spec states no minimum value.
 	//
-	// Build it from the wire text with NewDecimal, which keeps every digit
+	// Build it from the wire text with [NewDecimal], which keeps every digit
 	// that was sent, so the rule is checked on the exact value.
 	Limit Decimal
 	// NumberPhases is numberPhases, integer, 0..1. Spec: "Optional. The
@@ -58,11 +58,11 @@ type ChargingSchedulePeriod struct {
 	numberPhases *Integer
 }
 
-// NewChargingSchedulePeriod creates a new ChargingSchedulePeriod from
+// NewChargingSchedulePeriod creates a new [ChargingSchedulePeriod] from
 // validated fields.
 //
-// It returns a *ValidationError for the field "limit" that wraps
-// ErrInvalidValue if:
+// It returns a [*ValidationError] for the field "limit" that wraps
+// [ErrInvalidValue] if:
 //   - Limit has more than one fraction digit. Section 7.14: "Accepts at
 //     most one digit fraction (e.g. 8.1)."
 //
@@ -81,7 +81,7 @@ func NewChargingSchedulePeriod(
 }
 
 // newChargingSchedulePeriod copies checked fields into a
-// ChargingSchedulePeriod.
+// [ChargingSchedulePeriod].
 func newChargingSchedulePeriod(
 	fields ChargingSchedulePeriodFields,
 ) ChargingSchedulePeriod {
@@ -95,7 +95,7 @@ func newChargingSchedulePeriod(
 // checkChargingRate checks a charging rate, the value of limit (7.14) or
 // minChargingRate (7.13). Both fields "Accepts at most one digit fraction
 // (e.g. 8.1)" and state no minimum value. section is the section of the
-// field. It returns a *ValidationError that wraps ErrInvalidValue if the
+// field. It returns a [*ValidationError] that wraps [ErrInvalidValue] if the
 // value has more than one fraction digit.
 func checkChargingRate(rate Decimal, section string) error {
 	if rate.FractionDigits() > maxRateFractionDigits {
@@ -139,7 +139,7 @@ func (c ChargingSchedulePeriod) NumberPhases() *Integer {
 	return &copiedNumberPhases
 }
 
-// String returns a text form of the ChargingSchedulePeriod for debugging. It
+// String returns a text form of the [ChargingSchedulePeriod] for debugging. It
 // lists each field that is set, in spec order, under its spec field name.
 // For example:
 //

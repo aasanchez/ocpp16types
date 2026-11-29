@@ -14,7 +14,7 @@ var _ fmt.Stringer = FirmwareStatus("")
 // Spec: OCPP 1.6 Edition 2, section 7.25 FirmwareStatus.
 type FirmwareStatus string
 
-// FirmwareStatus values, as defined in OCPP 1.6 Edition 2, section 7.25.
+// [FirmwareStatus] values, as defined in OCPP 1.6 Edition 2, section 7.25.
 const (
 	// FirmwareStatusDownloaded is "Downloaded": "New firmware has been
 	// downloaded by Charge Point."
@@ -41,7 +41,7 @@ const (
 	FirmwareStatusInstalled FirmwareStatus = "Installed"
 )
 
-// IsValid reports whether the value is one of the FirmwareStatus values in
+// IsValid reports whether the value is one of the [FirmwareStatus] values in
 // OCPP 1.6 Edition 2, section 7.25.
 func (f FirmwareStatus) IsValid() bool {
 	switch f {
@@ -63,15 +63,15 @@ func (f FirmwareStatus) String() string {
 	return string(f)
 }
 
-// ParseFirmwareStatus returns the FirmwareStatus whose value is exactly input,
+// ParseFirmwareStatus returns the [FirmwareStatus] whose value is exactly input,
 // as spelled in OCPP 1.6 Edition 2, section 7.25. The match is case-sensitive
 // and input is not trimmed. For example, ParseFirmwareStatus("Downloaded")
 // returns FirmwareStatusDownloaded, but ParseFirmwareStatus("downloaded")
 // returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     FirmwareStatus values of section 7.25.
 func ParseFirmwareStatus(input string) (FirmwareStatus, error) {
 	return parseEnum[FirmwareStatus](input, "FirmwareStatus", "7.25")

@@ -1,15 +1,15 @@
 package ocpp16types
 
 // requiredEnum checks a required enumeration field of a class. It returns a
-// *ValidationError that wraps ErrEmptyValue when the field is empty, as in
+// [*ValidationError] that wraps [ErrEmptyValue] when the field is empty, as in
 // the zero value of the class. It returns a *ValidationError that wraps
-// ErrInvalidValue when the field holds a string that is not a value of the
+// [ErrInvalidValue] when the field holds a string that is not a value of the
 // enumeration. It returns nil when the field holds a value of the
 // enumeration.
 //
 // The rule and section are those of the class field, for example
-// "Required" and "7.27" for status of IdTagInfo. enumSection is the section
-// of the enumeration, for example "7.2" for AuthorizationStatus.
+// "Required" and "7.27" for status of [IdTagInfo]. enumSection is the section
+// of the enumeration, for example "7.2" for [AuthorizationStatus].
 func requiredEnum[E enumeration](
 	field, ocppType string,
 	value E,

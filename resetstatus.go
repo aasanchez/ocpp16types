@@ -13,7 +13,7 @@ var _ fmt.Stringer = ResetStatus("")
 // Spec: OCPP 1.6 Edition 2, section 7.41 ResetStatus.
 type ResetStatus string
 
-// ResetStatus values, as defined in OCPP 1.6 Edition 2, section 7.41.
+// [ResetStatus] values, as defined in OCPP 1.6 Edition 2, section 7.41.
 const (
 	// ResetStatusAccepted is "Accepted": "Command will be executed."
 	ResetStatusAccepted ResetStatus = "Accepted"
@@ -21,7 +21,7 @@ const (
 	ResetStatusRejected ResetStatus = "Rejected"
 )
 
-// IsValid reports whether the value is one of the ResetStatus values in OCPP
+// IsValid reports whether the value is one of the [ResetStatus] values in OCPP
 // 1.6 Edition 2, section 7.41.
 func (r ResetStatus) IsValid() bool {
 	switch r {
@@ -38,14 +38,14 @@ func (r ResetStatus) String() string {
 	return string(r)
 }
 
-// ParseResetStatus returns the ResetStatus whose value is exactly input, as
+// ParseResetStatus returns the [ResetStatus] whose value is exactly input, as
 // spelled in OCPP 1.6 Edition 2, section 7.41. The match is case-sensitive and
 // input is not trimmed. For example, ParseResetStatus("Accepted") returns
 // ResetStatusAccepted, but ParseResetStatus("accepted") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     ResetStatus values of section 7.41.
 func ParseResetStatus(input string) (ResetStatus, error) {
 	return parseEnum[ResetStatus](input, "ResetStatus", "7.41")

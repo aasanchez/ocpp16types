@@ -15,7 +15,7 @@ var _ fmt.Stringer = GetCompositeScheduleStatus("")
 // Spec: OCPP 1.6 Edition 2, section 7.26 GetCompositeScheduleStatus.
 type GetCompositeScheduleStatus string
 
-// GetCompositeScheduleStatus values, as defined in OCPP 1.6 Edition 2,
+// [GetCompositeScheduleStatus] values, as defined in OCPP 1.6 Edition 2,
 // section 7.26.
 const (
 	// GetCompositeScheduleStatusAccepted is "Accepted": "Request has
@@ -26,7 +26,7 @@ const (
 	GetCompositeScheduleStatusRejected GetCompositeScheduleStatus = "Rejected"
 )
 
-// IsValid reports whether the value is one of the GetCompositeScheduleStatus
+// IsValid reports whether the value is one of the [GetCompositeScheduleStatus]
 // values in OCPP 1.6 Edition 2, section 7.26.
 func (g GetCompositeScheduleStatus) IsValid() bool {
 	switch g {
@@ -43,16 +43,16 @@ func (g GetCompositeScheduleStatus) String() string {
 	return string(g)
 }
 
-// ParseGetCompositeScheduleStatus returns the GetCompositeScheduleStatus whose
+// ParseGetCompositeScheduleStatus returns the [GetCompositeScheduleStatus] whose
 // value is exactly input, as spelled in OCPP 1.6 Edition 2, section 7.26. The
 // match is case-sensitive and input is not trimmed. For example,
 // ParseGetCompositeScheduleStatus("Accepted") returns
 // GetCompositeScheduleStatusAccepted, but
 // ParseGetCompositeScheduleStatus("accepted") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     GetCompositeScheduleStatus values of section 7.26.
 func ParseGetCompositeScheduleStatus(input string) (GetCompositeScheduleStatus, error) {
 	return parseEnum[GetCompositeScheduleStatus](input, "GetCompositeScheduleStatus", "7.26")

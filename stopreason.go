@@ -14,7 +14,7 @@ var _ fmt.Stringer = Reason("")
 // Spec: OCPP 1.6 Edition 2, section 7.36 Reason.
 type Reason string
 
-// Reason values, as defined in OCPP 1.6 Edition 2, section 7.36.
+// [Reason] values, as defined in OCPP 1.6 Edition 2, section 7.36.
 const (
 	// ReasonDeAuthorized is "DeAuthorized": "The transaction was stopped
 	// because of the authorization status in a StartTransaction.conf"
@@ -52,7 +52,7 @@ const (
 	ReasonUnlockCommand Reason = "UnlockCommand"
 )
 
-// IsValid reports whether the value is one of the Reason values in OCPP 1.6
+// IsValid reports whether the value is one of the [Reason] values in OCPP 1.6
 // Edition 2, section 7.36.
 func (r Reason) IsValid() bool {
 	switch r {
@@ -78,14 +78,14 @@ func (r Reason) String() string {
 	return string(r)
 }
 
-// ParseReason returns the Reason whose value is exactly input, as spelled
+// ParseReason returns the [Reason] whose value is exactly input, as spelled
 // in OCPP 1.6 Edition 2, section 7.36. The match is case-sensitive and
 // input is not trimmed. For example, ParseReason("DeAuthorized") returns
 // ReasonDeAuthorized, but ParseReason("deauthorized") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the Reason
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//     -[ErrInvalidValue] if input is any other text that is not one of the Reason
 //     values of section 7.36.
 func ParseReason(input string) (Reason, error) {
 	return parseEnum[Reason](input, "Reason", "7.36")

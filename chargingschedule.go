@@ -31,9 +31,9 @@ const (
 		"elements (cardinality 1..*)"
 )
 
-// ChargingScheduleFields holds the validated fields of a ChargingSchedule
+// ChargingScheduleFields holds the validated fields of a [ChargingSchedule]
 // (section 7.13). Build each field with its own constructor;
-// NewChargingSchedule checks the rules that section 7.13 adds.
+// [NewChargingSchedule] checks the rules that section 7.13 adds.
 type ChargingScheduleFields struct {
 	// Duration is duration, integer, 0..1. Spec: "Optional. Duration of the
 	// charging schedule in seconds. If the duration is left empty, the last
@@ -44,7 +44,7 @@ type ChargingScheduleFields struct {
 	// Starting point of an absolute schedule. If absent the schedule will
 	// be relative to start of charging."
 	StartSchedule *DateTime
-	// ChargingRateUnit is chargingRateUnit, ChargingRateUnitType, 1..1
+	// ChargingRateUnit is chargingRateUnit, [ChargingRateUnitType], 1..1
 	// (section 7.12). Spec: "Required. The unit of measure Limit is
 	// expressed in."
 	ChargingRateUnit ChargingRateUnitType
@@ -59,7 +59,7 @@ type ChargingScheduleFields struct {
 	// measure is defined by the chargingRateUnit. [...] Accepts at most one
 	// digit fraction (e.g. 8.1)" The spec states no minimum value.
 	//
-	// Build it from the wire text with NewDecimal, which keeps every digit
+	// Build it from the wire text with [NewDecimal], which keeps every digit
 	// that was sent, so the rule is checked on the exact value.
 	MinChargingRate *Decimal
 }
@@ -69,8 +69,8 @@ type ChargingScheduleFields struct {
 // GetCompositeSchedule.conf and ChargingProfile."
 //
 // Fields: duration (integer, 0..1), startSchedule (dateTime, 0..1),
-// chargingRateUnit (ChargingRateUnitType, 1..1), chargingSchedulePeriod
-// (ChargingSchedulePeriod, 1..*) and minChargingRate (decimal, 0..1).
+// chargingRateUnit ([ChargingRateUnitType], 1..1), chargingSchedulePeriod
+// ([ChargingSchedulePeriod], 1..*) and minChargingRate (decimal, 0..1).
 //
 // Errata v4.0 item 3.57 adds to startSchedule: "When ChargingSchedule is
 // used as part of a GetCompositeSchedule.conf message, then this field must
@@ -89,15 +89,15 @@ type ChargingSchedule struct {
 	minChargingRate        *Decimal
 }
 
-// NewChargingSchedule creates a new ChargingSchedule from validated fields.
+// NewChargingSchedule creates a new [ChargingSchedule] from validated fields.
 //
-// It returns an error that joins one *ValidationError for each rule that
-// fails (see ValidationErrors). Each one wraps ErrInvalidValue unless the
+// It returns an error that joins one [*ValidationError] for each rule that
+// fails (see [ValidationErrors]). Each one wraps [ErrInvalidValue] unless the
 // rule says otherwise. The rules of section 7.13:
-//   - ChargingRateUnit is "Required" and is a ChargingRateUnitType value,
+//   - ChargingRateUnit is "Required" and is a [ChargingRateUnitType] value,
 //     "W" or "A" (sections 7.13 and 7.12). An empty unit wraps
-//     ErrEmptyValue.
-//   - ChargingSchedulePeriod has at least one entry, because its
+//     [ErrEmptyValue].
+//   - [ChargingSchedulePeriod] has at least one entry, because its
 //     cardinality is 1..* (section 7.13). An empty list wraps
 //     ErrEmptyValue.
 //   - The StartPeriod of the first period is 0. Section 7.13, as corrected
@@ -178,7 +178,7 @@ func checkChargingSchedule(fields ChargingScheduleFields) []error {
 	return errs
 }
 
-// newChargingSchedule copies checked fields into a ChargingSchedule.
+// newChargingSchedule copies checked fields into a [ChargingSchedule].
 func newChargingSchedule(fields ChargingScheduleFields) ChargingSchedule {
 	return ChargingSchedule{
 		duration:               copyPointer(fields.Duration),
@@ -189,13 +189,13 @@ func newChargingSchedule(fields ChargingScheduleFields) ChargingSchedule {
 	}
 }
 
-// validate reports whether the ChargingSchedule meets the rules of
-// section 7.13. It returns nil for every value from NewChargingSchedule.
+// validate reports whether the [ChargingSchedule] meets the rules of
+// section 7.13. It returns nil for every value from [NewChargingSchedule].
 //
 // The zero value ChargingSchedule{} does not pass. validate returns an
-// error that joins one *ValidationError for each rule that fails:
+// error that joins one [*ValidationError] for each rule that fails:
 //   - chargingRateUnit is "Required" (section 7.13). An empty unit wraps
-//     ErrEmptyValue.
+//     [ErrEmptyValue].
 //   - chargingSchedulePeriod has at least one entry, because its
 //     cardinality is 1..* (section 7.13). An empty list wraps
 //     ErrEmptyValue.
@@ -269,7 +269,7 @@ func (c ChargingSchedule) ChargingRateUnit() ChargingRateUnitType {
 // memory in proportion to the number of periods. Call it once and keep the
 // result. Do not call it for each index in a loop: that costs time in
 // proportion to the square of the number of periods. The copy keeps the
-// ChargingSchedule immutable: a change to the returned slice does not
+// [ChargingSchedule] immutable: a change to the returned slice does not
 // change the ChargingSchedule.
 func (c ChargingSchedule) ChargingSchedulePeriod() []ChargingSchedulePeriod {
 	if c.chargingSchedulePeriod == nil {
@@ -298,7 +298,7 @@ func (c ChargingSchedule) MinChargingRate() *Decimal {
 	return &copiedRate
 }
 
-// String returns a text form of the ChargingSchedule for debugging. It lists
+// String returns a text form of the [ChargingSchedule] for debugging. It lists
 // each field that is set, in spec order, under its spec field name.
 // Lists show only their length. For example:
 //

@@ -18,7 +18,7 @@ var _ fmt.Stringer = RemoteStartStopStatus("")
 // Spec: OCPP 1.6 Edition 2, section 7.39 RemoteStartStopStatus.
 type RemoteStartStopStatus string
 
-// RemoteStartStopStatus values, as defined in OCPP 1.6 Edition 2, section
+// [RemoteStartStopStatus] values, as defined in OCPP 1.6 Edition 2, section
 // 7.39.
 const (
 	// RemoteStartStopStatusAccepted is "Accepted": "Command will be
@@ -29,7 +29,7 @@ const (
 	RemoteStartStopStatusRejected RemoteStartStopStatus = "Rejected"
 )
 
-// IsValid reports whether the value is one of the RemoteStartStopStatus
+// IsValid reports whether the value is one of the [RemoteStartStopStatus]
 // values in OCPP 1.6 Edition 2, section 7.39.
 func (r RemoteStartStopStatus) IsValid() bool {
 	switch r {
@@ -46,15 +46,15 @@ func (r RemoteStartStopStatus) String() string {
 	return string(r)
 }
 
-// ParseRemoteStartStopStatus returns the RemoteStartStopStatus whose value is
+// ParseRemoteStartStopStatus returns the [RemoteStartStopStatus] whose value is
 // exactly input, as spelled in OCPP 1.6 Edition 2, section 7.39. The match is
 // case-sensitive and input is not trimmed. For example,
 // ParseRemoteStartStopStatus("Accepted") returns RemoteStartStopStatusAccepted,
 // but ParseRemoteStartStopStatus("accepted") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     RemoteStartStopStatus values of section 7.39.
 func ParseRemoteStartStopStatus(input string) (RemoteStartStopStatus, error) {
 	return parseEnum[RemoteStartStopStatus](input, "RemoteStartStopStatus", "7.39")
