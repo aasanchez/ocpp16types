@@ -91,6 +91,12 @@ The new names use the spelling of the spec.
   `stackLevel` >= 0 (7.8), are checked on the field.
 - **`DateTime` (3.15).** Accepts any time zone offset from -23:59 to +23:59
   and stores the value in UTC. v0.1.0 rejected every offset other than UTC.
+  The input must have the exact RFC 3339 shape
+  `YYYY-MM-DDThh:mm:ss[.fraction]` then `Z` or `±hh:mm`: v0.1.0 accepted a
+  one-digit field, such as `T1:30:00`, and a comma before the fraction. A
+  leap second (`23:59:60`, at 23:59 UTC on the last day of a month, RFC 3339
+  section 5.7) is accepted and stored as the next second. Fraction digits
+  after the 9th must be `0`; v0.1.0 cut them silently.
 - **CiString types (7.15 to 7.19, errata v4.0 items 3.58 to 3.62).** Accept an
   empty value. v0.1.0 returned `ErrEmptyValue`.
 - **`SampledValue.value` (7.43, 2.2).** Is a `String`, not a `CiString500Type`.
