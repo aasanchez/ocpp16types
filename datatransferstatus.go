@@ -48,3 +48,14 @@ func (d DataTransferStatus) IsValid() bool {
 func (d DataTransferStatus) String() string {
 	return string(d)
 }
+
+// ParseDataTransferStatus returns the DataTransferStatus whose value is exactly input, as spelled
+// in OCPP 1.6 Edition 2, section 7.23. The match is case-sensitive and
+// input is not trimmed. For example, ParseDataTransferStatus("Accepted") returns
+// DataTransferStatusAccepted, but ParseDataTransferStatus("accepted") returns an error.
+//
+// ParseDataTransferStatus returns an error that wraps ErrInvalidValue if input is not
+// one of the DataTransferStatus values. This includes an empty input.
+func ParseDataTransferStatus(input string) (DataTransferStatus, error) {
+	return parseEnum[DataTransferStatus](input, "DataTransferStatus", "7.23")
+}

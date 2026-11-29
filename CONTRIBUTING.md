@@ -26,6 +26,10 @@ When changing validation or type definitions, include:
 - Add public API tests in `tests/` subdirectory using `package ocpp16types_test`.
 - Add examples only when they improve discoverability.
 - Follow the constructor + validation pattern (`New*`).
+- Give every enumeration type an `IsValid` method, a `String` method and a
+  `Parse<Type>(input string)` function that calls `parseEnum` with the type
+  name and its spec section. Add the values to the table in `enum_test.go`
+  and the function to `tests_fuzz/fuzz_parseenum_test.go`.
 - Validate every `CiString` and `String` field with `isPrintableASCII`.
   Section 2.2 allows only printable ASCII (32-126) in both.
 

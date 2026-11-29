@@ -35,3 +35,14 @@ func (v ValueFormat) IsValid() bool {
 func (v ValueFormat) String() string {
 	return string(v)
 }
+
+// ParseValueFormat returns the ValueFormat whose value is exactly input, as spelled
+// in OCPP 1.6 Edition 2, section 7.49. The match is case-sensitive and
+// input is not trimmed. For example, ParseValueFormat("Raw") returns
+// ValueFormatRaw, but ParseValueFormat("raw") returns an error.
+//
+// ParseValueFormat returns an error that wraps ErrInvalidValue if input is not
+// one of the ValueFormat values. This includes an empty input.
+func ParseValueFormat(input string) (ValueFormat, error) {
+	return parseEnum[ValueFormat](input, "ValueFormat", "7.49")
+}

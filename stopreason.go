@@ -62,3 +62,14 @@ func (r Reason) IsValid() bool {
 func (r Reason) String() string {
 	return string(r)
 }
+
+// ParseReason returns the Reason whose value is exactly input, as spelled
+// in OCPP 1.6 Edition 2, section 7.36. The match is case-sensitive and
+// input is not trimmed. For example, ParseReason("DeAuthorized") returns
+// ReasonDeAuthorized, but ParseReason("deauthorized") returns an error.
+//
+// ParseReason returns an error that wraps ErrInvalidValue if input is not
+// one of the Reason values. This includes an empty input.
+func ParseReason(input string) (Reason, error) {
+	return parseEnum[Reason](input, "Reason", "7.36")
+}

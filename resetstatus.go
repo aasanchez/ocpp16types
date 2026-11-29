@@ -29,3 +29,14 @@ func (r ResetStatus) IsValid() bool {
 func (r ResetStatus) String() string {
 	return string(r)
 }
+
+// ParseResetStatus returns the ResetStatus whose value is exactly input, as spelled
+// in OCPP 1.6 Edition 2, section 7.41. The match is case-sensitive and
+// input is not trimmed. For example, ParseResetStatus("Accepted") returns
+// ResetStatusAccepted, but ParseResetStatus("accepted") returns an error.
+//
+// ParseResetStatus returns an error that wraps ErrInvalidValue if input is not
+// one of the ResetStatus values. This includes an empty input.
+func ParseResetStatus(input string) (ResetStatus, error) {
+	return parseEnum[ResetStatus](input, "ResetStatus", "7.41")
+}

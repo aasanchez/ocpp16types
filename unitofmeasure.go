@@ -76,3 +76,14 @@ func (u UnitOfMeasure) IsValid() bool {
 func (u UnitOfMeasure) String() string {
 	return string(u)
 }
+
+// ParseUnitOfMeasure returns the UnitOfMeasure whose value is exactly input, as spelled
+// in OCPP 1.6 Edition 2, section 7.45. The match is case-sensitive and
+// input is not trimmed. For example, ParseUnitOfMeasure("Wh") returns
+// UnitOfMeasureWh, but ParseUnitOfMeasure("wh") returns an error.
+//
+// ParseUnitOfMeasure returns an error that wraps ErrInvalidValue if input is not
+// one of the UnitOfMeasure values. This includes an empty input.
+func ParseUnitOfMeasure(input string) (UnitOfMeasure, error) {
+	return parseEnum[UnitOfMeasure](input, "UnitOfMeasure", "7.45")
+}

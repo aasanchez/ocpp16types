@@ -44,3 +44,14 @@ func (c ChargePointStatus) IsValid() bool {
 func (c ChargePointStatus) String() string {
 	return string(c)
 }
+
+// ParseChargePointStatus returns the ChargePointStatus whose value is exactly input, as spelled
+// in OCPP 1.6 Edition 2, section 7.7. The match is case-sensitive and
+// input is not trimmed. For example, ParseChargePointStatus("Available") returns
+// ChargePointStatusAvailable, but ParseChargePointStatus("available") returns an error.
+//
+// ParseChargePointStatus returns an error that wraps ErrInvalidValue if input is not
+// one of the ChargePointStatus values. This includes an empty input.
+func ParseChargePointStatus(input string) (ChargePointStatus, error) {
+	return parseEnum[ChargePointStatus](input, "ChargePointStatus", "7.7")
+}

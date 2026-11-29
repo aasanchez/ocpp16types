@@ -15,7 +15,11 @@
 //   - Integer: the OCPP integer type, stored as a signed int32
 //     (-2147483648 to 2147483647)
 //
-// Enumeration types (each has IsValid and String methods):
+// Enumeration types. Each type has IsValid and String methods and a
+// Parse<Type> function, for example ParseChargePointStatus. Parse<Type>
+// accepts only the exact, case-sensitive spelling of a value in its section
+// of chapter 7 and returns an error that wraps ErrInvalidValue for any other
+// input:
 //   - AuthorizationStatus, AvailabilityStatus, AvailabilityType
 //   - CancelReservationStatus, ChargePointErrorCode, ChargePointStatus
 //   - ChargingProfileKindType, ChargingProfilePurposeType

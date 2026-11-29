@@ -30,3 +30,14 @@ func (a AvailabilityType) IsValid() bool {
 func (a AvailabilityType) String() string {
 	return string(a)
 }
+
+// ParseAvailabilityType returns the AvailabilityType whose value is exactly input, as spelled
+// in OCPP 1.6 Edition 2, section 7.4. The match is case-sensitive and
+// input is not trimmed. For example, ParseAvailabilityType("Inoperative") returns
+// AvailabilityTypeInoperative, but ParseAvailabilityType("inoperative") returns an error.
+//
+// ParseAvailabilityType returns an error that wraps ErrInvalidValue if input is not
+// one of the AvailabilityType values. This includes an empty input.
+func ParseAvailabilityType(input string) (AvailabilityType, error) {
+	return parseEnum[AvailabilityType](input, "AvailabilityType", "7.4")
+}

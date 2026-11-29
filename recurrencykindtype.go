@@ -36,3 +36,14 @@ func (r RecurrencyKindType) IsValid() bool {
 func (r RecurrencyKindType) String() string {
 	return string(r)
 }
+
+// ParseRecurrencyKindType returns the RecurrencyKindType whose value is exactly input, as spelled
+// in OCPP 1.6 Edition 2, section 7.37. The match is case-sensitive and
+// input is not trimmed. For example, ParseRecurrencyKindType("Daily") returns
+// RecurrencyKindDaily, but ParseRecurrencyKindType("daily") returns an error.
+//
+// ParseRecurrencyKindType returns an error that wraps ErrInvalidValue if input is not
+// one of the RecurrencyKindType values. This includes an empty input.
+func ParseRecurrencyKindType(input string) (RecurrencyKindType, error) {
+	return parseEnum[RecurrencyKindType](input, "RecurrencyKindType", "7.37")
+}

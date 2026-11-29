@@ -35,3 +35,14 @@ func (u UnlockStatus) IsValid() bool {
 func (u UnlockStatus) String() string {
 	return string(u)
 }
+
+// ParseUnlockStatus returns the UnlockStatus whose value is exactly input, as spelled
+// in OCPP 1.6 Edition 2, section 7.46. The match is case-sensitive and
+// input is not trimmed. For example, ParseUnlockStatus("Unlocked") returns
+// UnlockStatusUnlocked, but ParseUnlockStatus("unlocked") returns an error.
+//
+// ParseUnlockStatus returns an error that wraps ErrInvalidValue if input is not
+// one of the UnlockStatus values. This includes an empty input.
+func ParseUnlockStatus(input string) (UnlockStatus, error) {
+	return parseEnum[UnlockStatus](input, "UnlockStatus", "7.46")
+}
