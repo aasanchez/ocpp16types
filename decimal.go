@@ -179,13 +179,24 @@ func (decimal Decimal) FractionDigits() int {
 
 // Float64 returns the float64 nearest to the value. A float64 cannot hold
 // every decimal value exactly, so use String when the exact value matters.
-// A value too large for float64 returns positive or negative infinity.
-func (decimal Decimal) Float64() float64 {
-	// The canonical text is always decimal notation, so the only possible
-	// error is a value out of the float64 range, which returns ±Inf.
-	value, _ := strconv.ParseFloat(decimal.String(), float64BitSize)
+//
+// Float64 never changes the value silently. It returns a *ValidationError
+// wrapping ErrInvalidValue when the value is outside the float64 range:
+// too large (the result would be positive or negative infinity) or so close
+// to zero that the result would be 0.
+func (decimal Decimal) Float64() (float64, error) {
+	value, err := strconv.ParseFloat(decimal.String(), float64BitSize)
+	if err != nil || (value == 0 && decimal.value != "") {
+		return 0, invalidValue(
+			"",
+			decimalType,
+			decimal.String(),
+			"the value is outside the float64 range",
+			"",
+		)
+	}
 
-	return value
+	return value, nil
 }
 
 // String implements the fmt.Stringer interface, returning the exact value

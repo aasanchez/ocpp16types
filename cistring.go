@@ -1,6 +1,7 @@
 package ocpp16types
 
 import (
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -37,8 +38,8 @@ type ciString struct {
 // newCiString creates a new ciString with the given maximum length constraint.
 // ciStringType is the spec name of the type, for example "CiString20Type",
 // and section is the section that defines it. It returns a
-// *ValidationError if the input exceeds maxLen or contains non-printable
-// ASCII characters. An empty input is valid: errata 3.58 to 3.62 define
+// *ValidationError for each rule the input breaks: longer than maxLen,
+// non-printable ASCII characters, or both (joined with errors.Join). An empty input is valid: errata 3.58 to 3.62 define
 // each CiString length as "a maximum length, not a required length".
 func newCiString(
 	input string,
@@ -46,25 +47,31 @@ func newCiString(
 	ciStringType string,
 	section string,
 ) (ciString, error) {
+	var errs []error
+
 	if len(input) > maxLen {
-		return ciString{}, invalidValue(
+		errs = append(errs, invalidValue(
 			"",
 			ciStringType,
 			input,
 			"a case insensitive string with a maximum length of "+
 				strconv.Itoa(maxLen)+" characters",
 			section,
-		)
+		))
 	}
 
 	if !isPrintableASCII(input) {
-		return ciString{}, invalidValue(
+		errs = append(errs, invalidValue(
 			"",
 			ciStringType,
 			input,
 			printableASCIIRule,
 			printableASCIISection,
-		)
+		))
+	}
+
+	if len(errs) > errCountZero {
+		return ciString{}, errors.Join(errs...)
 	}
 
 	return ciString{value: input}, nil

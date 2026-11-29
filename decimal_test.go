@@ -142,7 +142,7 @@ func TestNewDecimalFromFloat64_Valid(t *testing.T) {
 				t.Errorf(ErrorMethodMismatch, "Decimal.FractionDigits()", got, test.fractionDigits)
 			}
 
-			if got := decimal.Float64(); got != test.input {
+			if got := float64Of(t, decimal); got != test.input {
 				t.Errorf(ErrorMethodMismatch, "Decimal.Float64()", got, test.input)
 			}
 		})
@@ -199,7 +199,7 @@ func TestDecimal_ZeroValue(t *testing.T) {
 		t.Errorf(ErrorMethodMismatch, "Decimal{}.FractionDigits()", got, 0)
 	}
 
-	if got := decimal.Float64(); got != 0 {
+	if got := float64Of(t, decimal); got != 0 {
 		t.Errorf(ErrorMethodMismatch, "Decimal{}.Float64()", got, 0)
 	}
 
@@ -231,15 +231,44 @@ func TestDecimal_Equal(t *testing.T) {
 	}
 }
 
-func TestDecimal_Float64OutOfRange(t *testing.T) {
+func TestDecimal_Float64TooLarge(t *testing.T) {
 	t.Parallel()
 
-	decimal, err := NewDecimal("1" + strings.Repeat("0", testDecimalHugeZeros))
+	for _, text := range []string{
+		"1" + strings.Repeat("0", testDecimalHugeZeros),
+		"-1" + strings.Repeat("0", testDecimalHugeZeros),
+	} {
+		decimal, err := NewDecimal(text)
+		if err != nil {
+			t.Fatalf(errUnexpectedFmt, err)
+		}
+
+		got, err := decimal.Float64()
+		if !errors.Is(err, ErrInvalidValue) {
+			t.Errorf("Float64() error = %v, want %v", err, ErrInvalidValue)
+		}
+
+		if got != 0 {
+			t.Errorf(ErrorMethodMismatch, "Decimal.Float64()", got, 0)
+		}
+	}
+}
+
+func TestDecimal_Float64TooSmall(t *testing.T) {
+	t.Parallel()
+
+	decimal, err := NewDecimal("0." + strings.Repeat("0", testDecimalHugeZeros) + "1")
 	if err != nil {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	if got := decimal.Float64(); !math.IsInf(got, 1) {
-		t.Errorf(ErrorMethodMismatch, "Decimal.Float64()", got, math.Inf(1))
+	_, err = decimal.Float64()
+	if !errors.Is(err, ErrInvalidValue) {
+		t.Errorf("Float64() error = %v, want %v", err, ErrInvalidValue)
+	}
+
+	var validationErr *ValidationError
+	if !errors.As(err, &validationErr) || validationErr.Type != "decimal" {
+		t.Errorf("Float64() error = %v, want a *ValidationError for decimal", err)
 	}
 }

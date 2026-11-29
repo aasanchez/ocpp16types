@@ -74,7 +74,7 @@ func FuzzChargingSchedulePeriod(f *testing.F) {
 			t.Fatalf("accepted invalid Limit %f", limit)
 		}
 
-		if period.Limit().Float64() != limit {
+		if got, err := period.Limit().Float64(); err != nil || got != limit {
 			t.Fatalf(
 				"Limit() = %s, want %v",
 				period.Limit(), limit,

@@ -75,8 +75,13 @@ func FuzzDecimalFromFloat64(f *testing.F) {
 			return
 		}
 
-		if decimal.Float64() != value {
-			t.Fatalf("NewDecimalFromFloat64(%v).Float64() = %v", value, decimal.Float64())
+		got, err := decimal.Float64()
+		if err != nil {
+			t.Fatalf("NewDecimalFromFloat64(%v).Float64() error = %v", value, err)
+		}
+
+		if err == nil && got != value {
+			t.Fatalf("NewDecimalFromFloat64(%v).Float64() = %v", value, got)
 		}
 	})
 }

@@ -78,7 +78,12 @@
 // errors.AsType or errors.As to read one error, and ValidationErrors to read
 // every error that a constructor such as NewChargingProfile joins. The
 // package only reports errors: it never panics, logs, exits or changes a
-// value, so the application decides what to do.
+// value, so the application decides what to do. Two types store one
+// canonical form of the same value: DateTime stores the same point in time
+// in UTC, and Decimal stores the same number without a plus sign or
+// redundant zeros ("+08.10" becomes "8.1"). Decimal.Float64 returns an error
+// instead of a different number when the value is outside the float64
+// range.
 //
 // Spec citations: the godoc of every type, constructor and enumeration
 // value cites the OCPP 1.6 Edition 2 section it implements and quotes the
