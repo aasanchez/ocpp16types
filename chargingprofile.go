@@ -113,6 +113,10 @@ type ChargingProfile struct {
 //     "SHALL only be used when the field: recurrencyKind is set to:
 //     Recurring" (errata v4.0 item 3.56; the intended field is
 //     chargingProfileKind).
+//
+// Size: NewChargingProfile accepts a schedule with any number of periods
+// and reports one error for each rule that fails. Limit the size of
+// untrusted input before you call it; see NewChargingSchedule.
 func NewChargingProfile(input ChargingProfileInput) (ChargingProfile, error) {
 	var errs []error
 

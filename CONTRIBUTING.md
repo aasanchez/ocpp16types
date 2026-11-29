@@ -119,6 +119,16 @@ If your change touches pointers or slices:
 
 - Ensure constructors do not store caller-owned references.
 - Verify defensive copies in getters for pointer and slice fields.
+- A getter that returns a slice copies the whole list on each call. Say so in
+  its godoc: call it once and keep the result.
+
+### Size limits
+
+Do not add a size limit that chapter 7 does not state. Limits such as the
+configuration key `ChargingScheduleMaxPeriods` (9.4.3) are Charge Point
+settings, not type rules. A constructor that takes a list or a String with no
+maximum length says in its godoc that the caller must limit the size of
+untrusted input.
 
 ## Opt-in suites
 

@@ -88,6 +88,19 @@
 // instead of a different number when the value is outside the float64
 // range.
 //
+// Cost and size: the spec states no maximum length for the lists
+// chargingSchedulePeriod (7.13) and sampledValue (7.33), or for the String
+// SampledValue.value (7.43). The constructors accept input of any size,
+// check every entry and report one *ValidationError for each rule that
+// fails, so time, memory and the number of errors grow with the input. The
+// package adds no limit that the spec does not state: limits such as the
+// configuration key ChargingScheduleMaxPeriods (9.4.3) are Charge Point
+// settings, not rules of the types. Limit the size of untrusted input
+// before you call a constructor, for example in the transport layer. The
+// list getters ChargingSchedule.ChargingSchedulePeriod and
+// MeterValue.SampledValue return a new copy on each call, so call them once
+// and keep the result instead of calling them for each index in a loop.
+//
 // Spec citations: the godoc of every type, constructor and enumeration
 // value cites the OCPP 1.6 Edition 2 section it implements and quotes the
 // spec text in double quotes. Each type ends with a line such as

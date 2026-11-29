@@ -20,9 +20,13 @@ func ExampleNewMeterValue() {
 		return
 	}
 
+	// SampledValue copies the list on each call: call it once and keep the
+	// result.
+	sampledValues := mv.SampledValue()
+
 	fmt.Println(mv.Timestamp().String())
-	fmt.Println(len(mv.SampledValue()))
-	fmt.Println(mv.SampledValue()[0].Value())
+	fmt.Println(len(sampledValues))
+	fmt.Println(sampledValues[0].Value())
 	// Output:
 	// 2026-01-15T10:30:00Z
 	// 2

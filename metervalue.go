@@ -46,6 +46,13 @@ func (m MeterValue) Timestamp() DateTime {
 
 // SampledValue returns a copy of sampledValue (section 7.33): "One or more
 // measured values".
+//
+// Each call allocates and copies the whole list, so one call costs time and
+// memory in proportion to the number of sampled values. Call it once and
+// keep the result. Do not call it for each index in a loop: that costs time
+// in proportion to the square of the number of sampled values. The copy
+// keeps the MeterValue immutable: a change to the returned slice does not
+// change the MeterValue.
 func (m MeterValue) SampledValue() []SampledValue {
 	if m.sampledValue == nil {
 		return nil
@@ -86,6 +93,13 @@ type meterValueValidation struct {
 //     (section 7.33). An empty list wraps ErrEmptyValue.
 //   - Each entry is a valid SampledValue (section 7.43); see
 //     NewSampledValue.
+//
+// Size: section 7.33 states no maximum number of sampled values, so
+// NewMeterValue accepts a list of any length. It checks every entry and
+// reports one *ValidationError for each rule that fails, so time, memory
+// and the number of errors grow with the length of the list. Limit the
+// size of untrusted input before you call NewMeterValue, for example in the
+// transport layer.
 func NewMeterValue(input MeterValueInput) (MeterValue, error) {
 	validated, errs := validateMeterValueInput(input)
 	if errs != nil {
