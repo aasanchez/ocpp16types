@@ -37,7 +37,7 @@ type ChargingSchedulePeriod struct {
 
 // NewChargingSchedulePeriod creates a new ChargingSchedulePeriod from input.
 // Returns an error if:
-//   - StartPeriod is negative or exceeds 2147483647
+//   - StartPeriod is negative or exceeds 4294967295
 //   - Limit is negative
 //   - NumberPhases (if provided) is not between 1 and 3
 func NewChargingSchedulePeriod(
