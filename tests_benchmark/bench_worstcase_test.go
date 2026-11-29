@@ -22,7 +22,7 @@ func BenchmarkNewSampledValue_WorstCase_AllOptionals(
 	measurand := st.MeasurandEnergyActiveImportRegister.String()
 	phase := st.PhaseL1.String()
 	location := st.LocationOutlet.String()
-	unit := st.UnitWh.String()
+	unit := st.UnitOfMeasureWh.String()
 
 	input := st.SampledValueInput{
 		Value:     sampleValue,
@@ -74,7 +74,7 @@ func BenchmarkNewChargingProfile_WorstCase_AllOptionals(
 		ChargingProfileID:      profileID,
 		TransactionID:          &transactionID,
 		StackLevel:             stackLevelZero,
-		ChargingProfilePurpose: st.TxProfile.String(),
+		ChargingProfilePurpose: st.ChargingProfilePurposeTxProfile.String(),
 		ChargingProfileKind:    st.ChargingProfileKindRecurring.String(),
 		RecurrencyKind:         &recurrencyKind,
 		ValidFrom:              &validFrom,
@@ -99,7 +99,7 @@ func BenchmarkNewMeterValue_WorstCase_50Sampled(
 	measurand := st.MeasurandEnergyActiveImportRegister.String()
 	phase := st.PhaseL1.String()
 	location := st.LocationOutlet.String()
-	unit := st.UnitWh.String()
+	unit := st.UnitOfMeasureWh.String()
 
 	var samples []st.SampledValueInput
 	for range worstCaseSampledCount {

@@ -105,7 +105,7 @@ func validateMeterValueTimestamp(
 	if err != nil {
 		return DateTime{value: time.Time{}}, append(
 			errs,
-			fmt.Errorf(ErrorFieldFormat, "Timestamp", err),
+			fmt.Errorf(errorFieldFormat, "Timestamp", err),
 		)
 	}
 
@@ -119,7 +119,7 @@ func validateMeterValueSampledValues(
 	if len(sampledValues) == meterValueErrCountZero {
 		return nil, append(
 			errs,
-			fmt.Errorf(ErrorFieldFormat, "SampledValue", ErrEmptyValue),
+			fmt.Errorf(errorFieldFormat, "SampledValue", ErrEmptyValue),
 		)
 	}
 

@@ -5,20 +5,16 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = UpdateType("")
 
-// Full is the update type value for a full list replacement.
-const Full = "Full"
-
-// Differential is the update type value for a differential update.
-const Differential = "Differential"
-
 // UpdateType represents the type of update to apply to the local
 // authorization list.
 type UpdateType string
 
 // UpdateType enumeration values as defined in OCPP 1.6.
 const (
-	UpdateTypeFull         UpdateType = Full
-	UpdateTypeDifferential UpdateType = Differential
+	// UpdateTypeFull replaces the whole local authorization list.
+	UpdateTypeFull UpdateType = "Full"
+	// UpdateTypeDifferential applies changes to the local authorization list.
+	UpdateTypeDifferential UpdateType = "Differential"
 )
 
 // IsValid checks if the UpdateType value is valid per OCPP 1.6.

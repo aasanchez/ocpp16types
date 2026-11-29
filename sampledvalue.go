@@ -199,7 +199,7 @@ func validateSampledValueValue(
 	if err != nil {
 		return CiString500Type{value: ciString{value: ""}}, append(
 			errs,
-			fmt.Errorf(ErrorFieldFormat, "Value", err),
+			fmt.Errorf(errorFieldFormat, "Value", err),
 		)
 	}
 
@@ -218,7 +218,7 @@ func validateSampledValueContext(
 	if !readingCtx.IsValid() {
 		return nil, append(
 			errs,
-			fmt.Errorf(ErrorFieldFormat, "Context", ErrInvalidValue),
+			fmt.Errorf(errorFieldFormat, "Context", ErrInvalidValue),
 		)
 	}
 
@@ -237,7 +237,7 @@ func validateSampledValueFormat(
 	if !valueFormat.IsValid() {
 		return nil, append(
 			errs,
-			fmt.Errorf(ErrorFieldFormat, "Format", ErrInvalidValue),
+			fmt.Errorf(errorFieldFormat, "Format", ErrInvalidValue),
 		)
 	}
 
@@ -256,7 +256,7 @@ func validateSampledValueMeasurand(
 	if !measurandVal.IsValid() {
 		return nil, append(
 			errs,
-			fmt.Errorf(ErrorFieldFormat, "Measurand", ErrInvalidValue),
+			fmt.Errorf(errorFieldFormat, "Measurand", ErrInvalidValue),
 		)
 	}
 
@@ -275,7 +275,7 @@ func validateSampledValuePhase(
 	if !phaseVal.IsValid() {
 		return nil, append(
 			errs,
-			fmt.Errorf(ErrorFieldFormat, "Phase", ErrInvalidValue),
+			fmt.Errorf(errorFieldFormat, "Phase", ErrInvalidValue),
 		)
 	}
 
@@ -294,7 +294,7 @@ func validateSampledValueLocation(
 	if !locationVal.IsValid() {
 		return nil, append(
 			errs,
-			fmt.Errorf(ErrorFieldFormat, "Location", ErrInvalidValue),
+			fmt.Errorf(errorFieldFormat, "Location", ErrInvalidValue),
 		)
 	}
 
@@ -313,7 +313,7 @@ func validateSampledValueUnit(
 	if !unitOfMeasure.IsValid() {
 		return nil, append(
 			errs,
-			fmt.Errorf(ErrorFieldFormat, "Unit", ErrInvalidValue),
+			fmt.Errorf(errorFieldFormat, "Unit", ErrInvalidValue),
 		)
 	}
 

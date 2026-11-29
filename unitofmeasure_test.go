@@ -24,7 +24,7 @@ const (
 func TestUnitOfMeasure_IsValid_Wh(t *testing.T) {
 	t.Parallel()
 
-	if !UnitWh.IsValid() {
+	if !UnitOfMeasureWh.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "UnitOfMeasureWh")
 	}
 }
@@ -32,7 +32,7 @@ func TestUnitOfMeasure_IsValid_Wh(t *testing.T) {
 func TestUnitOfMeasure_IsValid_KWh(t *testing.T) {
 	t.Parallel()
 
-	if !UnitKWh.IsValid() {
+	if !UnitOfMeasureKWh.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "UnitOfMeasureKWh")
 	}
 }
@@ -40,7 +40,7 @@ func TestUnitOfMeasure_IsValid_KWh(t *testing.T) {
 func TestUnitOfMeasure_IsValid_W(t *testing.T) {
 	t.Parallel()
 
-	if !UnitW.IsValid() {
+	if !UnitOfMeasureW.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "UnitOfMeasureW")
 	}
 }
@@ -48,7 +48,7 @@ func TestUnitOfMeasure_IsValid_W(t *testing.T) {
 func TestUnitOfMeasure_IsValid_KW(t *testing.T) {
 	t.Parallel()
 
-	if !UnitKW.IsValid() {
+	if !UnitOfMeasureKW.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "UnitOfMeasureKW")
 	}
 }
@@ -56,7 +56,7 @@ func TestUnitOfMeasure_IsValid_KW(t *testing.T) {
 func TestUnitOfMeasure_IsValid_VA(t *testing.T) {
 	t.Parallel()
 
-	if !UnitVA.IsValid() {
+	if !UnitOfMeasureVA.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "UnitOfMeasureVA")
 	}
 }
@@ -64,7 +64,7 @@ func TestUnitOfMeasure_IsValid_VA(t *testing.T) {
 func TestUnitOfMeasure_IsValid_KVA(t *testing.T) {
 	t.Parallel()
 
-	if !UnitKVA.IsValid() {
+	if !UnitOfMeasureKVA.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "UnitOfMeasureKVA")
 	}
 }
@@ -72,7 +72,7 @@ func TestUnitOfMeasure_IsValid_KVA(t *testing.T) {
 func TestUnitOfMeasure_IsValid_VAR(t *testing.T) {
 	t.Parallel()
 
-	if !UnitVar.IsValid() {
+	if !UnitOfMeasureVar.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "UnitOfMeasureVAR")
 	}
 }
@@ -80,7 +80,7 @@ func TestUnitOfMeasure_IsValid_VAR(t *testing.T) {
 func TestUnitOfMeasure_IsValid_KVAR(t *testing.T) {
 	t.Parallel()
 
-	if !UnitKvar.IsValid() {
+	if !UnitOfMeasureKvar.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "UnitOfMeasureKVAR")
 	}
 }
@@ -88,7 +88,7 @@ func TestUnitOfMeasure_IsValid_KVAR(t *testing.T) {
 func TestUnitOfMeasure_IsValid_A(t *testing.T) {
 	t.Parallel()
 
-	if !UnitA.IsValid() {
+	if !UnitOfMeasureA.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "UnitOfMeasureA")
 	}
 }
@@ -96,7 +96,7 @@ func TestUnitOfMeasure_IsValid_A(t *testing.T) {
 func TestUnitOfMeasure_IsValid_V(t *testing.T) {
 	t.Parallel()
 
-	if !UnitV.IsValid() {
+	if !UnitOfMeasureV.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "UnitOfMeasureV")
 	}
 }
@@ -104,7 +104,7 @@ func TestUnitOfMeasure_IsValid_V(t *testing.T) {
 func TestUnitOfMeasure_IsValid_K(t *testing.T) {
 	t.Parallel()
 
-	if !UnitK.IsValid() {
+	if !UnitOfMeasureK.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "UnitOfMeasureK")
 	}
 }
@@ -112,7 +112,7 @@ func TestUnitOfMeasure_IsValid_K(t *testing.T) {
 func TestUnitOfMeasure_IsValid_Celsius(t *testing.T) {
 	t.Parallel()
 
-	if !UnitCelsius.IsValid() {
+	if !UnitOfMeasureCelsius.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "UnitOfMeasureCelsius")
 	}
 }
@@ -120,7 +120,7 @@ func TestUnitOfMeasure_IsValid_Celsius(t *testing.T) {
 func TestUnitOfMeasure_IsValid_Percent(t *testing.T) {
 	t.Parallel()
 
-	if !UnitPercent.IsValid() {
+	if !UnitOfMeasurePercent.IsValid() {
 		t.Errorf(ErrorIsValidFalse, "UnitPercent")
 	}
 }
@@ -155,7 +155,7 @@ func TestUnitOfMeasure_IsValid_Lowercase(t *testing.T) {
 func TestUnitOfMeasure_String_Wh(t *testing.T) {
 	t.Parallel()
 
-	got := UnitWh.String()
+	got := UnitOfMeasureWh.String()
 	if got != unitOfMeasureWhStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -169,7 +169,7 @@ func TestUnitOfMeasure_String_Wh(t *testing.T) {
 func TestUnitOfMeasure_String_KWh(t *testing.T) {
 	t.Parallel()
 
-	got := UnitKWh.String()
+	got := UnitOfMeasureKWh.String()
 	if got != unitOfMeasureKWhStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -183,7 +183,7 @@ func TestUnitOfMeasure_String_KWh(t *testing.T) {
 func TestUnitOfMeasure_String_W(t *testing.T) {
 	t.Parallel()
 
-	got := UnitW.String()
+	got := UnitOfMeasureW.String()
 	if got != unitOfMeasureWStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -197,7 +197,7 @@ func TestUnitOfMeasure_String_W(t *testing.T) {
 func TestUnitOfMeasure_String_KW(t *testing.T) {
 	t.Parallel()
 
-	got := UnitKW.String()
+	got := UnitOfMeasureKW.String()
 	if got != unitOfMeasureKWStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -211,7 +211,7 @@ func TestUnitOfMeasure_String_KW(t *testing.T) {
 func TestUnitOfMeasure_String_VA(t *testing.T) {
 	t.Parallel()
 
-	got := UnitVA.String()
+	got := UnitOfMeasureVA.String()
 	if got != unitOfMeasureVAStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -225,7 +225,7 @@ func TestUnitOfMeasure_String_VA(t *testing.T) {
 func TestUnitOfMeasure_String_KVA(t *testing.T) {
 	t.Parallel()
 
-	got := UnitKVA.String()
+	got := UnitOfMeasureKVA.String()
 	if got != unitOfMeasureKVAStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -239,7 +239,7 @@ func TestUnitOfMeasure_String_KVA(t *testing.T) {
 func TestUnitOfMeasure_String_VAR(t *testing.T) {
 	t.Parallel()
 
-	got := UnitVar.String()
+	got := UnitOfMeasureVar.String()
 	if got != unitOfMeasureVARStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -253,7 +253,7 @@ func TestUnitOfMeasure_String_VAR(t *testing.T) {
 func TestUnitOfMeasure_String_KVAR(t *testing.T) {
 	t.Parallel()
 
-	got := UnitKvar.String()
+	got := UnitOfMeasureKvar.String()
 	if got != unitOfMeasureKVARStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -267,7 +267,7 @@ func TestUnitOfMeasure_String_KVAR(t *testing.T) {
 func TestUnitOfMeasure_String_A(t *testing.T) {
 	t.Parallel()
 
-	got := UnitA.String()
+	got := UnitOfMeasureA.String()
 	if got != unitOfMeasureAStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -281,7 +281,7 @@ func TestUnitOfMeasure_String_A(t *testing.T) {
 func TestUnitOfMeasure_String_V(t *testing.T) {
 	t.Parallel()
 
-	got := UnitV.String()
+	got := UnitOfMeasureV.String()
 	if got != unitOfMeasureVStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -295,7 +295,7 @@ func TestUnitOfMeasure_String_V(t *testing.T) {
 func TestUnitOfMeasure_String_K(t *testing.T) {
 	t.Parallel()
 
-	got := UnitK.String()
+	got := UnitOfMeasureK.String()
 	if got != unitOfMeasureKStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -309,7 +309,7 @@ func TestUnitOfMeasure_String_K(t *testing.T) {
 func TestUnitOfMeasure_String_Celsius(t *testing.T) {
 	t.Parallel()
 
-	got := UnitCelsius.String()
+	got := UnitOfMeasureCelsius.String()
 	if got != unitOfMeasureCelsiusStr {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -323,7 +323,7 @@ func TestUnitOfMeasure_String_Celsius(t *testing.T) {
 func TestUnitOfMeasure_String_Percent(t *testing.T) {
 	t.Parallel()
 
-	got := UnitPercent.String()
+	got := UnitOfMeasurePercent.String()
 	if got != unitOfMeasurePercentStr {
 		t.Errorf(
 			ErrorMethodMismatch,
