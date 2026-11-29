@@ -25,7 +25,7 @@ func ExampleNewSampledValue() {
 		return
 	}
 
-	fmt.Println(sv.Value().Value())
+	fmt.Println(sv.Value())
 	fmt.Println(sv.Measurand().String())
 	fmt.Println(sv.Unit().String())
 	// Output:
@@ -44,7 +44,7 @@ func ExampleNewSampledValue_minimal() {
 		return
 	}
 
-	fmt.Println(sv.Value().Value())
+	fmt.Println(sv.Value())
 	fmt.Println(sv.Context() == nil)
 	// Output:
 	// 42

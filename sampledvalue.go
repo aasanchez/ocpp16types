@@ -3,6 +3,7 @@ package ocpp16types
 import (
 	"errors"
 	"fmt"
+	"unicode/utf8"
 )
 
 // Compile-time interface verification.
@@ -10,7 +11,10 @@ var _ fmt.Stringer = (*SampledValue)(nil)
 
 // SampledValueInput represents the raw input data for creating a SampledValue.
 type SampledValueInput struct {
-	// Required: The measurement value as a string.
+	// Required: The measurement value as a string. OCPP 1.6 defines it as a
+	// plain string with no length limit, so it can hold signed meter data
+	// when Format is SignedData. It must not be empty and must be valid
+	// UTF-8.
 	Value string
 	// Optional: The reading context.
 	Context *string
@@ -28,7 +32,7 @@ type SampledValueInput struct {
 
 // SampledValue represents a single sampled value as defined in OCPP 1.6.
 type SampledValue struct {
-	value     CiString500Type
+	value     string
 	context   *ReadingContext
 	format    *ValueFormat
 	measurand *Measurand
@@ -38,7 +42,7 @@ type SampledValue struct {
 }
 
 // Value returns the measurement value.
-func (s SampledValue) Value() CiString500Type {
+func (s SampledValue) Value() string {
 	return s.value
 }
 
@@ -111,7 +115,7 @@ func (s SampledValue) Unit() *UnitOfMeasure {
 // String implements the fmt.Stringer interface, returning a human-readable
 // representation of the SampledValue for debugging purposes.
 func (s SampledValue) String() string {
-	result := "SampledValue{Value: " + s.value.String()
+	result := "SampledValue{Value: " + s.value
 
 	if s.context != nil {
 		result += ", Context: " + s.context.String()
@@ -144,7 +148,7 @@ func (s SampledValue) String() string {
 
 // sampledValueValidation holds validated fields during construction.
 type sampledValueValidation struct {
-	value     CiString500Type
+	value     string
 	context   *ReadingContext
 	format    *ValueFormat
 	measurand *Measurand
@@ -194,16 +198,26 @@ func validateSampledValueInput(
 func validateSampledValueValue(
 	value string,
 	errs []error,
-) (CiString500Type, []error) {
-	ciValue, err := NewCiString500Type(value)
-	if err != nil {
-		return CiString500Type{value: ciString{value: ""}}, append(
+) (string, []error) {
+	if value == "" {
+		return "", append(
 			errs,
-			fmt.Errorf(errorFieldFormat, "Value", err),
+			fmt.Errorf(errorFieldFormat, "Value", ErrEmptyValue),
 		)
 	}
 
-	return ciValue, errs
+	if !utf8.ValidString(value) {
+		return "", append(
+			errs,
+			fmt.Errorf(
+				errorFieldFormat,
+				"Value",
+				fmt.Errorf("%w: not valid UTF-8", ErrInvalidValue),
+			),
+		)
+	}
+
+	return value, errs
 }
 
 func validateSampledValueContext(

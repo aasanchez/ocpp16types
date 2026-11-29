@@ -101,10 +101,10 @@ func FuzzSampledValue(f *testing.F) {
 			return
 		}
 
-		if sv.Value().Value() != value {
+		if sv.Value() != value {
 			t.Fatalf(
 				"Value = %q, want %q",
-				sv.Value().Value(), value,
+				sv.Value(), value,
 			)
 		}
 
