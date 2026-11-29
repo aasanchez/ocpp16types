@@ -76,7 +76,7 @@ func Example_readmeErrors() {
 		fmt.Println("empty input")
 	}
 
-	_, err = types.NewInteger(-1)
+	_, err = types.NewInteger(2147483648)
 	if errors.Is(err, types.ErrInvalidValue) {
 		fmt.Println("out-of-range value")
 	}
