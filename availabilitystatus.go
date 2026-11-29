@@ -14,7 +14,7 @@ var _ fmt.Stringer = AvailabilityStatus("")
 // Spec: OCPP 1.6 Edition 2, section 7.3 AvailabilityStatus.
 type AvailabilityStatus string
 
-// AvailabilityStatus values, as defined in OCPP 1.6 Edition 2, section 7.3.
+// [AvailabilityStatus] values, as defined in OCPP 1.6 Edition 2, section 7.3.
 const (
 	// AvailabilityStatusAccepted is "Accepted": "Request has been
 	// accepted and will be executed."
@@ -28,7 +28,7 @@ const (
 	AvailabilityStatusScheduled AvailabilityStatus = "Scheduled"
 )
 
-// IsValid reports whether the value is one of the AvailabilityStatus values
+// IsValid reports whether the value is one of the [AvailabilityStatus] values
 // in OCPP 1.6 Edition 2, section 7.3.
 func (a AvailabilityStatus) IsValid() bool {
 	switch a {
@@ -46,15 +46,15 @@ func (a AvailabilityStatus) String() string {
 	return string(a)
 }
 
-// ParseAvailabilityStatus returns the AvailabilityStatus whose value is exactly
-// input, as spelled in OCPP 1.6 Edition 2, section 7.3. The match is
+// ParseAvailabilityStatus returns the [AvailabilityStatus] whose value is
+// exactly input, as spelled in OCPP 1.6 Edition 2, section 7.3. The match is
 // case-sensitive and input is not trimmed. For example,
 // ParseAvailabilityStatus("Accepted") returns AvailabilityStatusAccepted, but
 // ParseAvailabilityStatus("accepted") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     AvailabilityStatus values of section 7.3.
 func ParseAvailabilityStatus(input string) (AvailabilityStatus, error) {
 	return parseEnum[AvailabilityStatus](input, "AvailabilityStatus", "7.3")

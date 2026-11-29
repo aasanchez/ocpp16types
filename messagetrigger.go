@@ -14,7 +14,7 @@ var _ fmt.Stringer = MessageTrigger("")
 // Spec: OCPP 1.6 Edition 2, section 7.32 MessageTrigger.
 type MessageTrigger string
 
-// MessageTrigger values, as defined in OCPP 1.6 Edition 2, section 7.32.
+// [MessageTrigger] values, as defined in OCPP 1.6 Edition 2, section 7.32.
 const (
 	// MessageTriggerBootNotification is "BootNotification": "To trigger
 	// a BootNotification request"
@@ -38,7 +38,7 @@ const (
 	MessageTriggerStatusNotification MessageTrigger = "StatusNotification"
 )
 
-// IsValid reports whether the value is one of the MessageTrigger values in
+// IsValid reports whether the value is one of the [MessageTrigger] values in
 // OCPP 1.6 Edition 2, section 7.32.
 func (m MessageTrigger) IsValid() bool {
 	switch m {
@@ -59,16 +59,15 @@ func (m MessageTrigger) String() string {
 	return string(m)
 }
 
-// ParseMessageTrigger returns the MessageTrigger whose value is exactly input,
+// ParseMessageTrigger returns the [MessageTrigger] whose value is exactly input,
 // as spelled in OCPP 1.6 Edition 2, section 7.32. The match is case-sensitive
-// and input is not trimmed. For example,
-// ParseMessageTrigger("BootNotification") returns
-// MessageTriggerBootNotification, but ParseMessageTrigger("bootnotification")
-// returns an error.
+// and input is not trimmed. For example, ParseMessageTrigger("BootNotification")
+// returns MessageTriggerBootNotification, but
+// ParseMessageTrigger("bootnotification") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     MessageTrigger values of section 7.32.
 func ParseMessageTrigger(input string) (MessageTrigger, error) {
 	return parseEnum[MessageTrigger](input, "MessageTrigger", "7.32")

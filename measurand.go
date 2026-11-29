@@ -25,7 +25,7 @@ var _ fmt.Stringer = Measurand("")
 // Spec: OCPP 1.6 Edition 2, section 7.31 Measurand.
 type Measurand string
 
-// Measurand values, as defined in OCPP 1.6 Edition 2, section 7.31.
+// [Measurand] values, as defined in OCPP 1.6 Edition 2, section 7.31.
 const (
 	// MeasurandCurrentExport is "Current.Export": "Instantaneous current
 	// flow from EV"
@@ -128,7 +128,7 @@ const (
 	MeasurandVoltage Measurand = "Voltage"
 )
 
-// IsValid reports whether the value is one of the Measurand values in OCPP
+// IsValid reports whether the value is one of the [Measurand] values in OCPP
 // 1.6 Edition 2, section 7.31.
 func (m Measurand) IsValid() bool {
 	switch m {
@@ -165,15 +165,14 @@ func (m Measurand) String() string {
 	return string(m)
 }
 
-// ParseMeasurand returns the Measurand whose value is exactly input, as spelled
-// in OCPP 1.6 Edition 2, section 7.31. The match is case-sensitive and input is
-// not trimmed. For example, ParseMeasurand("Current.Export") returns
-// MeasurandCurrentExport, but ParseMeasurand("current.export") returns an
-// error.
+// ParseMeasurand returns the [Measurand] whose value is exactly input, as
+// spelled in OCPP 1.6 Edition 2, section 7.31. The match is case-sensitive and
+// input is not trimmed. For example, ParseMeasurand("Current.Export") returns
+// MeasurandCurrentExport, but ParseMeasurand("current.export") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     Measurand values of section 7.31.
 func ParseMeasurand(input string) (Measurand, error) {
 	return parseEnum[Measurand](input, "Measurand", "7.31")

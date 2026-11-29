@@ -14,7 +14,7 @@ var _ fmt.Stringer = RegistrationStatus("")
 // Spec: OCPP 1.6 Edition 2, section 7.38 RegistrationStatus.
 type RegistrationStatus string
 
-// RegistrationStatus values, as defined in OCPP 1.6 Edition 2, section 7.38.
+// [RegistrationStatus] values, as defined in OCPP 1.6 Edition 2, section 7.38.
 const (
 	// RegistrationStatusAccepted is "Accepted": "Charge point is
 	// accepted by Central System."
@@ -29,7 +29,7 @@ const (
 	RegistrationStatusRejected RegistrationStatus = "Rejected"
 )
 
-// IsValid reports whether the value is one of the RegistrationStatus values
+// IsValid reports whether the value is one of the [RegistrationStatus] values
 // in OCPP 1.6 Edition 2, section 7.38.
 func (r RegistrationStatus) IsValid() bool {
 	switch r {
@@ -47,15 +47,15 @@ func (r RegistrationStatus) String() string {
 	return string(r)
 }
 
-// ParseRegistrationStatus returns the RegistrationStatus whose value is exactly
-// input, as spelled in OCPP 1.6 Edition 2, section 7.38. The match is
+// ParseRegistrationStatus returns the [RegistrationStatus] whose value is
+// exactly input, as spelled in OCPP 1.6 Edition 2, section 7.38. The match is
 // case-sensitive and input is not trimmed. For example,
 // ParseRegistrationStatus("Accepted") returns RegistrationStatusAccepted, but
 // ParseRegistrationStatus("accepted") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     RegistrationStatus values of section 7.38.
 func ParseRegistrationStatus(input string) (RegistrationStatus, error) {
 	return parseEnum[RegistrationStatus](input, "RegistrationStatus", "7.38")

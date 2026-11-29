@@ -30,8 +30,8 @@ const (
 
 // Decimal represents a value of the OCPP 1.6 field type "decimal".
 //
-// The spec uses decimal for the fields minChargingRate of ChargingSchedule
-// (section 7.13) and limit of ChargingSchedulePeriod (section 7.14). The
+// The spec uses decimal for the fields minChargingRate of [ChargingSchedule]
+// (section 7.13) and limit of [ChargingSchedulePeriod] (section 7.14). The
 // field type itself states no range and no precision. Rules such as
 // "Accepts at most one digit fraction (e.g. 8.1)" belong to the field, so
 // ChargingSchedule and ChargingSchedulePeriod check them, not Decimal.
@@ -50,7 +50,7 @@ type Decimal struct {
 	value string
 }
 
-// NewDecimal creates a Decimal from its text in decimal notation, for
+// NewDecimal creates a [Decimal] from its text in decimal notation, for
 // example "8.1", "-0.5" or "32". The text has an optional sign ("+" or
 // "-"), then digits with an optional decimal point. It must hold at least
 // one digit, before or after the point, so "5." and ".5" are valid, as in
@@ -61,9 +61,9 @@ type Decimal struct {
 // digit is lost. For a float64 that your application computed, format it
 // first, for example with strconv.FormatFloat(value, 'f', -1, 64).
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if the text is empty.
-//   - ErrInvalidValue if the text is not decimal notation, as described
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if the text is empty.
+//   - [ErrInvalidValue] if the text is not decimal notation, as described
 //     above.
 //
 // NewDecimal checks no range and no number of fraction digits, because the
@@ -87,7 +87,7 @@ func NewDecimal(value string) (Decimal, error) {
 	return decimal, nil
 }
 
-// parseDecimal reads decimal notation and returns the canonical Decimal.
+// parseDecimal reads decimal notation and returns the canonical [Decimal].
 // It reports false if the text is not decimal notation.
 func parseDecimal(text string) (Decimal, bool) {
 	negative := false
@@ -160,8 +160,8 @@ func (d Decimal) FractionDigits() int {
 // Float64 returns the float64 nearest to the value. A float64 cannot hold
 // every decimal value exactly, so use String when the exact value matters.
 //
-// Float64 never changes the value silently. It returns a *ValidationError
-// wrapping ErrInvalidValue when the value is outside the float64 range:
+// Float64 never changes the value silently. It returns a [*ValidationError]
+// wrapping [ErrInvalidValue] when the value is outside the float64 range:
 // too large (the result would be positive or negative infinity) or so close
 // to zero that the result would be 0.
 func (d Decimal) Float64() (float64, error) {
@@ -179,7 +179,7 @@ func (d Decimal) Float64() (float64, error) {
 	return value, nil
 }
 
-// String implements the fmt.Stringer interface, returning the exact value
+// String implements the [fmt.Stringer] interface, returning the exact value
 // in canonical decimal notation, for example "8.1", "-0.5" or "32".
 func (d Decimal) String() string {
 	if d.value == "" {

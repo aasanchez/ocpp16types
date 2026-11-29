@@ -14,7 +14,7 @@ var _ fmt.Stringer = UpdateType("")
 // Spec: OCPP 1.6 Edition 2, section 7.48 UpdateType.
 type UpdateType string
 
-// UpdateType values, as defined in OCPP 1.6 Edition 2, section 7.48.
+// [UpdateType] values, as defined in OCPP 1.6 Edition 2, section 7.48.
 const (
 	// UpdateTypeFull is "Full": "Indicates that the current Local
 	// Authorization List must be replaced by the values in this
@@ -26,7 +26,7 @@ const (
 	UpdateTypeDifferential UpdateType = "Differential"
 )
 
-// IsValid reports whether the value is one of the UpdateType values in OCPP
+// IsValid reports whether the value is one of the [UpdateType] values in OCPP
 // 1.6 Edition 2, section 7.48.
 func (u UpdateType) IsValid() bool {
 	switch u {
@@ -42,14 +42,14 @@ func (u UpdateType) String() string {
 	return string(u)
 }
 
-// ParseUpdateType returns the UpdateType whose value is exactly input, as
+// ParseUpdateType returns the [UpdateType] whose value is exactly input, as
 // spelled in OCPP 1.6 Edition 2, section 7.48. The match is case-sensitive and
 // input is not trimmed. For example, ParseUpdateType("Full") returns
 // UpdateTypeFull, but ParseUpdateType("full") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     UpdateType values of section 7.48.
 func ParseUpdateType(input string) (UpdateType, error) {
 	return parseEnum[UpdateType](input, "UpdateType", "7.48")

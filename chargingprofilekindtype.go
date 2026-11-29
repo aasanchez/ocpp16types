@@ -15,7 +15,7 @@ var _ fmt.Stringer = ChargingProfileKindType("")
 // Spec: OCPP 1.6 Edition 2, section 7.9 ChargingProfileKindType.
 type ChargingProfileKindType string
 
-// ChargingProfileKindType values, as defined in OCPP 1.6 Edition 2, section
+// [ChargingProfileKindType] values, as defined in OCPP 1.6 Edition 2, section
 // 7.9.
 const (
 	// ChargingProfileKindTypeAbsolute is "Absolute": "Schedule periods are
@@ -30,7 +30,7 @@ const (
 	ChargingProfileKindTypeRelative ChargingProfileKindType = "Relative"
 )
 
-// IsValid reports whether the value is one of the ChargingProfileKindType
+// IsValid reports whether the value is one of the [ChargingProfileKindType]
 // values in OCPP 1.6 Edition 2, section 7.9.
 func (c ChargingProfileKindType) IsValid() bool {
 	switch c {
@@ -48,16 +48,16 @@ func (c ChargingProfileKindType) String() string {
 	return string(c)
 }
 
-// ParseChargingProfileKindType returns the ChargingProfileKindType whose value
+// ParseChargingProfileKindType returns the [ChargingProfileKindType] whose value
 // is exactly input, as spelled in OCPP 1.6 Edition 2, section 7.9. The match is
 // case-sensitive and input is not trimmed. For example,
 // ParseChargingProfileKindType("Absolute") returns
-// ChargingProfileKindTypeAbsolute, but
-// ParseChargingProfileKindType("absolute") returns an error.
+// ChargingProfileKindTypeAbsolute, but ParseChargingProfileKindType("absolute")
+// returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     ChargingProfileKindType values of section 7.9.
 func ParseChargingProfileKindType(input string) (ChargingProfileKindType, error) {
 	return parseEnum[ChargingProfileKindType](input, "ChargingProfileKindType", "7.9")

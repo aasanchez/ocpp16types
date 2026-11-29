@@ -24,7 +24,7 @@ var _ fmt.Stringer = ChargePointStatus("")
 // Spec: OCPP 1.6 Edition 2, section 7.7 ChargePointStatus.
 type ChargePointStatus string
 
-// ChargePointStatus values, as defined in OCPP 1.6 Edition 2, section 7.7.
+// [ChargePointStatus] values, as defined in OCPP 1.6 Edition 2, section 7.7.
 const (
 	// ChargePointStatusAvailable is "Available": "When a Connector
 	// becomes available for a new user (Operative)"
@@ -38,6 +38,12 @@ const (
 	// ChargePointStatusCharging is "Charging": "When the contactor of a
 	// Connector closes, allowing the vehicle to charge (Operative)"
 	ChargePointStatusCharging ChargePointStatus = "Charging"
+	// ChargePointStatusSuspendedEVSE is "SuspendedEVSE": "When the EV is
+	// connected to the EVSE but the EVSE is not offering energy to the
+	// EV, e.g. due to a smart charging restriction, local supply power
+	// constraints, or as the result of StartTransaction.conf indicating
+	// that charging is not allowed etc. (Operative)"
+	ChargePointStatusSuspendedEVSE ChargePointStatus = "SuspendedEVSE"
 	// ChargePointStatusSuspendedEV is "SuspendedEV": "When the EV is
 	// connected to the EVSE and the EVSE is willing and ready to offer
 	// energy, but EV is not asking or taking energy. For example: A
@@ -47,12 +53,6 @@ const (
 	// This is the text of errata v4.0 item 3.55, which replaces the
 	// Edition 2 text.
 	ChargePointStatusSuspendedEV ChargePointStatus = "SuspendedEV"
-	// ChargePointStatusSuspendedEVSE is "SuspendedEVSE": "When the EV is
-	// connected to the EVSE but the EVSE is not offering energy to the
-	// EV, e.g. due to a smart charging restriction, local supply power
-	// constraints, or as the result of StartTransaction.conf indicating
-	// that charging is not allowed etc. (Operative)"
-	ChargePointStatusSuspendedEVSE ChargePointStatus = "SuspendedEVSE"
 	// ChargePointStatusFinishing is "Finishing": "When a Transaction has
 	// stopped at a Connector, but the Connector is not yet available for
 	// a new user, e.g. the cable has not been removed or the vehicle has
@@ -71,19 +71,19 @@ const (
 	ChargePointStatusUnavailable ChargePointStatus = "Unavailable"
 	// ChargePointStatusFaulted is "Faulted": "When a Charge Point or
 	// connector has reported an error and is not available for energy
-	// delivery. (Inoperative)."
+	// delivery . (Inoperative)."
 	ChargePointStatusFaulted ChargePointStatus = "Faulted"
 )
 
-// IsValid reports whether the value is one of the ChargePointStatus values in
+// IsValid reports whether the value is one of the [ChargePointStatus] values in
 // OCPP 1.6 Edition 2, section 7.7.
 func (c ChargePointStatus) IsValid() bool {
 	switch c {
 	case ChargePointStatusAvailable,
 		ChargePointStatusPreparing,
 		ChargePointStatusCharging,
-		ChargePointStatusSuspendedEV,
 		ChargePointStatusSuspendedEVSE,
+		ChargePointStatusSuspendedEV,
 		ChargePointStatusFinishing,
 		ChargePointStatusReserved,
 		ChargePointStatusUnavailable,
@@ -99,15 +99,15 @@ func (c ChargePointStatus) String() string {
 	return string(c)
 }
 
-// ParseChargePointStatus returns the ChargePointStatus whose value is exactly
+// ParseChargePointStatus returns the [ChargePointStatus] whose value is exactly
 // input, as spelled in OCPP 1.6 Edition 2, section 7.7. The match is
 // case-sensitive and input is not trimmed. For example,
 // ParseChargePointStatus("Available") returns ChargePointStatusAvailable, but
 // ParseChargePointStatus("available") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     ChargePointStatus values of section 7.7.
 func ParseChargePointStatus(input string) (ChargePointStatus, error) {
 	return parseEnum[ChargePointStatus](input, "ChargePointStatus", "7.7")

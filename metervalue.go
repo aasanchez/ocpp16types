@@ -17,9 +17,9 @@ const (
 		"(cardinality 1..*)"
 )
 
-// MeterValueFields holds the validated fields of a MeterValue
-// (section 7.33). Build each field with its own constructor (NewDateTime,
-// NewSampledValue); NewMeterValue checks the rule that section 7.33 adds.
+// MeterValueFields holds the validated fields of a [MeterValue]
+// (section 7.33). Build each field with its own constructor ([NewDateTime],
+// [NewSampledValue]); [NewMeterValue] checks the rule that section 7.33 adds.
 type MeterValueFields struct {
 	// Timestamp is timestamp, dateTime, 1..1. Spec: "Required. Timestamp
 	// for measured value(s)."
@@ -33,7 +33,7 @@ type MeterValueFields struct {
 // sampled values in MeterValues.req and StopTransaction.req. All sampled
 // values in a MeterValue are sampled at the same point in time."
 //
-// Fields: timestamp (dateTime, 1..1) and sampledValue (SampledValue, 1..*).
+// Fields: timestamp (dateTime, 1..1) and sampledValue ([SampledValue], 1..*).
 //
 // MeterValue holds a list (sampledValue), so == does not compile for it. To
 // compare two values, compare the accessors one by one.
@@ -57,7 +57,7 @@ func (m MeterValue) Timestamp() DateTime {
 // memory in proportion to the number of sampled values. Call it once and
 // keep the result. Do not call it for each index in a loop: that costs time
 // in proportion to the square of the number of sampled values. The copy
-// keeps the MeterValue immutable: a change to the returned slice does not
+// keeps the [MeterValue] immutable: a change to the returned slice does not
 // change the MeterValue.
 func (m MeterValue) SampledValue() []SampledValue {
 	if m.sampledValue == nil {
@@ -70,13 +70,13 @@ func (m MeterValue) SampledValue() []SampledValue {
 	return copiedValues
 }
 
-// validate reports whether the MeterValue meets the rules of section 7.33.
-// It returns nil for every value from NewMeterValue.
+// validate reports whether the [MeterValue] meets the rules of section 7.33.
+// It returns nil for every value from [NewMeterValue].
 //
 // The zero value MeterValue{} does not pass: it has no sampledValue, and
 // the cardinality of sampledValue is 1..* (section 7.33). For the zero
-// value, validate returns a *ValidationError for sampledValue that wraps
-// ErrEmptyValue. NewMeterValue calls validate on the value it builds.
+// value, validate returns a [*ValidationError] for sampledValue that wraps
+// [ErrEmptyValue]. NewMeterValue calls validate on the value it builds.
 // validate never panics.
 //
 // The timestamp of the zero value is 0001-01-01T00:00:00Z. That is a valid
@@ -94,7 +94,7 @@ func (m MeterValue) validate() error {
 	return nil
 }
 
-// String returns a text form of the MeterValue for debugging. It lists
+// String returns a text form of the [MeterValue] for debugging. It lists
 // each field that is set, in spec order, under its spec field name.
 // Lists show only their length. For example:
 //
@@ -109,11 +109,11 @@ func (m MeterValue) String() string {
 	return result
 }
 
-// NewMeterValue creates a new MeterValue from validated fields.
+// NewMeterValue creates a new [MeterValue] from validated fields.
 //
-// It returns a *ValidationError for the field "sampledValue" that wraps
-// ErrEmptyValue if:
-//   - SampledValue is empty, because its cardinality is 1..*
+// It returns a [*ValidationError] for the field "sampledValue" that wraps
+// [ErrEmptyValue] if:
+//   - [SampledValue] is empty, because its cardinality is 1..*
 //     (section 7.33).
 //
 // Size: section 7.33 states no maximum number of sampled values, so
@@ -130,7 +130,7 @@ func NewMeterValue(fields MeterValueFields) (MeterValue, error) {
 	return meterValue, nil
 }
 
-// newMeterValue copies checked fields into a MeterValue.
+// newMeterValue copies checked fields into a [MeterValue].
 func newMeterValue(fields MeterValueFields) MeterValue {
 	return MeterValue{
 		timestamp:    fields.Timestamp,

@@ -71,12 +71,11 @@ release-check: ## List exported API changes since the latest release and suggest
 	@$(GORELEASE)
 
 ##@ Code Style and Static Analysis
-lint: ## Run static analysis, vetting, and linting using golangci-lint and other tools.
+lint: ## Run golangci-lint (it includes staticcheck) and go vet.
 	@mkdir -p reports
 	@golangci-lint cache clean || true
 	@golangci-lint --config golangci.yml run ./... 2>&1 | tee reports/golangci-lint.txt
 	@go vet ./... > reports/govet.json 2>&1
-	@staticcheck ./... > reports/staticcheck 2>&1
 
 format: ## Format Go code to maintain consistent styling across the codebase.
 	@rg --files -g '*.go' | xargs gci write

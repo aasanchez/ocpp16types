@@ -7,24 +7,24 @@ import (
 // Compile-time interface verification.
 var _ fmt.Stringer = (*IdTagInfo)(nil)
 
-// idTagInfoStatusRule is the Rule of the *ValidationError for an IdTagInfo
+// idTagInfoStatusRule is the Rule of the [*ValidationError] for an [IdTagInfo]
 // without status (section 7.27).
 const idTagInfoStatusRule = "Required. This contains whether the idTag " +
 	"has been accepted or not by the Central System."
 
-// IdTagInfoFields holds the validated fields of an IdTagInfo
-// (section 7.27). Build each field with its own constructor (NewDateTime,
-// NewIdToken, ParseAuthorizationStatus); NewIdTagInfo checks them.
+// IdTagInfoFields holds the validated fields of an [IdTagInfo]
+// (section 7.27). Build each field with its own constructor ([NewDateTime],
+// [NewIdToken], [ParseAuthorizationStatus]); [NewIdTagInfo] checks them.
 type IdTagInfoFields struct {
 	// ExpiryDate is expiryDate, dateTime, 0..1. Spec: "Optional. This
 	// contains the date at which idTag should be removed from the
 	// Authorization Cache." Set it to nil to leave the field absent.
 	ExpiryDate *DateTime
-	// ParentIdTag is parentIdTag, IdToken, 0..1. Spec: "Optional. This
+	// ParentIdTag is parentIdTag, [IdToken], 0..1. Spec: "Optional. This
 	// contains the parent-identifier." Set it to nil to leave the field
 	// absent.
 	ParentIdTag *IdToken
-	// Status is status, AuthorizationStatus, 1..1 (section 7.2). Spec:
+	// Status is status, [AuthorizationStatus], 1..1 (section 7.2). Spec:
 	// "Required. This contains whether the idTag has been accepted or not
 	// by the Central System."
 	Status AuthorizationStatus
@@ -35,8 +35,8 @@ type IdTagInfoFields struct {
 // Transaction and Stop Transaction responses. If expiryDate is not given, the
 // status has no end date."
 //
-// Fields: expiryDate (dateTime, 0..1), parentIdTag (IdToken, 0..1) and
-// status (AuthorizationStatus, 1..1).
+// Fields: expiryDate (dateTime, 0..1), parentIdTag ([IdToken], 0..1) and
+// status ([AuthorizationStatus], 1..1).
 //
 // The Go name follows the spec spelling (IdTagInfo, not IDTagInfo). See
 // CONTRIBUTING.md, "Naming".
@@ -54,13 +54,13 @@ type IdTagInfo struct {
 	parentIdTag *IdToken  // Optional
 }
 
-// NewIdTagInfo creates a new IdTagInfo from validated fields.
+// NewIdTagInfo creates a new [IdTagInfo] from validated fields.
 //
-// It returns a *ValidationError for the field "status" if:
+// It returns a [*ValidationError] for the field "status" if:
 //   - Status is empty. The spec marks status as "Required" (section 7.27).
-//     The error wraps ErrEmptyValue.
-//   - Status is not one of the AuthorizationStatus values (section 7.2).
-//     The error wraps ErrInvalidValue.
+//     The error wraps [ErrEmptyValue].
+//   - Status is not one of the [AuthorizationStatus] values (section 7.2).
+//     The error wraps [ErrInvalidValue].
 func NewIdTagInfo(fields IdTagInfoFields) (IdTagInfo, error) {
 	info := newIdTagInfo(fields)
 
@@ -72,7 +72,7 @@ func NewIdTagInfo(fields IdTagInfoFields) (IdTagInfo, error) {
 	return info, nil
 }
 
-// newIdTagInfo copies checked fields into an IdTagInfo.
+// newIdTagInfo copies checked fields into an [IdTagInfo].
 func newIdTagInfo(fields IdTagInfoFields) IdTagInfo {
 	return IdTagInfo{
 		status:      fields.Status,
@@ -81,12 +81,12 @@ func newIdTagInfo(fields IdTagInfoFields) IdTagInfo {
 	}
 }
 
-// validate reports whether the IdTagInfo meets the rules of section 7.27.
-// It returns nil for every value from NewIdTagInfo.
+// validate reports whether the [IdTagInfo] meets the rules of section 7.27.
+// It returns nil for every value from [NewIdTagInfo].
 //
 // The zero value IdTagInfo{} does not pass: it has no status, and the spec
 // marks status as "Required" (section 7.27). For the zero value, validate
-// returns a *ValidationError for status that wraps ErrEmptyValue. A
+// returns a [*ValidationError] for status that wraps [ErrEmptyValue]. A
 // constructor that takes an IdTagInfo calls validate to reject the zero
 // value. validate never panics.
 func (i IdTagInfo) validate() error {
@@ -132,7 +132,7 @@ func (i IdTagInfo) ParentIdTag() *IdToken {
 	return &copiedParentIdTag
 }
 
-// String returns a text form of the IdTagInfo for debugging. It lists
+// String returns a text form of the [IdTagInfo] for debugging. It lists
 // each field that is set, in spec order, under its spec field name.
 // For example:
 //

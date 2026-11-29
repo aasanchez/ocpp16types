@@ -11,39 +11,39 @@ var (
 	// spec does not allow an empty value. For example, an empty dateTime
 	// (section 3.15), an empty decimal, the empty string given to a
 	// Parse<Enum> function, or a required class field that is not set,
-	// such as the status of IdTagInfo (section 7.27). Every constructor and
+	// such as the status of [IdTagInfo] (section 7.27). Every constructor and
 	// Parse function follows this rule: an empty input that is not allowed
-	// wraps ErrEmptyValue, never ErrInvalidValue. A CiString can be empty
+	// wraps ErrEmptyValue, never [ErrInvalidValue]. A CiString can be empty
 	// (sections 7.15 to 7.19), so NewCiString20Type("") returns no error.
-	// Use errors.Is to check for it.
+	// Use [errors.Is] to check for it.
 	ErrEmptyValue = errors.New("value cannot be empty")
 
 	// ErrInvalidValue is the sentinel error for a value that is not empty
 	// and breaks a rule of the OCPP 1.6 spec, for example a CiString that
 	// is too long (sections 7.15 to 7.19) or a value that is not in an
 	// enumeration. The godoc of each constructor lists the rules it checks
-	// and the spec section of each rule. Use errors.Is to check for it.
+	// and the spec section of each rule. Use [errors.Is] to check for it.
 	ErrInvalidValue = errors.New("invalid value")
 )
 
-// specName is the name of the specification that ValidationError cites.
+// specName is the name of the specification that [ValidationError] cites.
 const specName = "OCPP 1.6 section "
 
 // ValidationError describes one value that breaks a rule of the OCPP 1.6
 // specification. Every constructor in this package returns its validation
 // failures as *ValidationError values.
 //
-// A *ValidationError wraps ErrInvalidValue or ErrEmptyValue, so errors.Is
-// still works. Use errors.AsType (or errors.As) to read the field, the OCPP
+// A *ValidationError wraps [ErrInvalidValue] or [ErrEmptyValue], so [errors.Is]
+// still works. Use [errors.AsType] (or [errors.As]) to read the field, the OCPP
 // type, the rejected value, the rule and the spec section:
 //
 //	if validationErr, ok := errors.AsType[*ValidationError](err); ok {
 //		fmt.Println(validationErr.Field, validationErr.Section)
 //	}
 //
-// A constructor that checks many fields, such as NewChargingProfile, can
+// A constructor that checks many fields, such as [NewChargingProfile], can
 // return one error that joins several *ValidationError values.
-// errors.AsType returns the first one. ValidationErrors returns all of them.
+// errors.AsType returns the first one. [ValidationErrors] returns all of them.
 //
 // ValidationError is not an OCPP 1.6 type: the spec defines no error type.
 // Its Section field holds the section of the rule that failed.
@@ -52,7 +52,7 @@ type ValidationError struct {
 	// that the constructor builds. For example,
 	// "chargingSchedule.chargingSchedulePeriod[0].limit". Field is empty
 	// when the constructor builds one value and not a class, for example
-	// NewInteger or NewCiString20Type.
+	// [NewInteger] or [NewCiString20Type].
 	Field string
 	// Type is the OCPP type of the field, as the spec names it. For example
 	// "CiString20Type", "integer", "decimal", "dateTime" or
@@ -73,7 +73,7 @@ type ValidationError struct {
 	// for example "7.14". It is empty when the rule comes from another
 	// source, such as RFC 3339; Rule then names that source.
 	Section string
-	// Err is ErrInvalidValue or ErrEmptyValue.
+	// Err is [ErrInvalidValue] or [ErrEmptyValue].
 	Err error
 }
 
@@ -140,14 +140,14 @@ func countOf(n int, noun string) string {
 	return strconv.Itoa(n) + " " + noun + "s"
 }
 
-// Unwrap returns Err, so that errors.Is(err, ErrInvalidValue) and
-// errors.Is(err, ErrEmptyValue) work.
+// Unwrap returns Err, so that errors.Is(err, [ErrInvalidValue]) and
+// errors.Is(err, [ErrEmptyValue]) work.
 func (e *ValidationError) Unwrap() error {
 	return e.Err
 }
 
-// ValidationErrors returns every *ValidationError in err, in order. It looks
-// through errors joined with errors.Join and errors wrapped with
+// ValidationErrors returns every [*ValidationError] in err, in order. It looks
+// through errors joined with [errors.Join] and errors wrapped with
 // fmt.Errorf. It returns nil if err holds no *ValidationError.
 func ValidationErrors(err error) []*ValidationError {
 	var found []*ValidationError
@@ -159,7 +159,7 @@ func ValidationErrors(err error) []*ValidationError {
 	return found
 }
 
-// walkValidationErrors calls visit for every *ValidationError in the tree
+// walkValidationErrors calls visit for every [*ValidationError] in the tree
 // of err. It does not look inside a *ValidationError.
 func walkValidationErrors(err error, visit func(*ValidationError)) {
 	if err == nil {
@@ -180,7 +180,7 @@ func walkValidationErrors(err error, visit func(*ValidationError)) {
 }
 
 // inField adds field to the front of the Field path of every
-// *ValidationError in err, and returns err. A constructor uses it when a
+// [*ValidationError] in err, and returns err. A constructor uses it when a
 // field of its class fails, so that the error names the full path, for
 // example "chargingSchedulePeriod[0].limit". It returns nil if err is nil.
 func inField(field string, err error) error {
@@ -198,7 +198,7 @@ func inField(field string, err error) error {
 	return err
 }
 
-// invalidValue returns a *ValidationError that wraps ErrInvalidValue.
+// invalidValue returns a [*ValidationError] that wraps [ErrInvalidValue].
 func invalidValue(
 	field, ocppType, value, rule, section string,
 ) *ValidationError {
@@ -212,7 +212,7 @@ func invalidValue(
 	}
 }
 
-// emptyValue returns a *ValidationError that wraps ErrEmptyValue.
+// emptyValue returns a [*ValidationError] that wraps [ErrEmptyValue].
 func emptyValue(field, ocppType, rule, section string) *ValidationError {
 	return &ValidationError{
 		Field:   field,
@@ -224,7 +224,7 @@ func emptyValue(field, ocppType, rule, section string) *ValidationError {
 	}
 }
 
-// emptyEnum returns a *ValidationError that wraps ErrEmptyValue for an
+// emptyEnum returns a [*ValidationError] that wraps [ErrEmptyValue] for an
 // empty value of the enumeration ocppType, defined in the given spec
 // section. The empty string is not a value of any enumeration.
 func emptyEnum(field, ocppType, section string) *ValidationError {
@@ -242,7 +242,7 @@ func enumRule(ocppType string) string {
 	return "not a value of the " + ocppType + " enumeration"
 }
 
-// invalidEnum returns a *ValidationError for a value that is not one of the
+// invalidEnum returns a [*ValidationError] for a value that is not one of the
 // values of the enumeration ocppType, defined in the given spec section.
 func invalidEnum(field, ocppType, value, section string) *ValidationError {
 	return invalidValue(field, ocppType, value, enumRule(ocppType), section)

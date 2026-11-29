@@ -14,7 +14,7 @@ var _ fmt.Stringer = DiagnosticsStatus("")
 // Spec: OCPP 1.6 Edition 2, section 7.24 DiagnosticsStatus.
 type DiagnosticsStatus string
 
-// DiagnosticsStatus values, as defined in OCPP 1.6 Edition 2, section 7.24.
+// [DiagnosticsStatus] values, as defined in OCPP 1.6 Edition 2, section 7.24.
 const (
 	// DiagnosticsStatusIdle is "Idle": "Charge Point is not performing
 	// diagnostics related tasks. Status Idle SHALL only be used as in a
@@ -32,7 +32,7 @@ const (
 	DiagnosticsStatusUploading DiagnosticsStatus = "Uploading"
 )
 
-// IsValid reports whether the value is one of the DiagnosticsStatus values in
+// IsValid reports whether the value is one of the [DiagnosticsStatus] values in
 // OCPP 1.6 Edition 2, section 7.24.
 func (d DiagnosticsStatus) IsValid() bool {
 	switch d {
@@ -51,15 +51,15 @@ func (d DiagnosticsStatus) String() string {
 	return string(d)
 }
 
-// ParseDiagnosticsStatus returns the DiagnosticsStatus whose value is exactly
+// ParseDiagnosticsStatus returns the [DiagnosticsStatus] whose value is exactly
 // input, as spelled in OCPP 1.6 Edition 2, section 7.24. The match is
 // case-sensitive and input is not trimmed. For example,
 // ParseDiagnosticsStatus("Idle") returns DiagnosticsStatusIdle, but
 // ParseDiagnosticsStatus("idle") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     DiagnosticsStatus values of section 7.24.
 func ParseDiagnosticsStatus(input string) (DiagnosticsStatus, error) {
 	return parseEnum[DiagnosticsStatus](input, "DiagnosticsStatus", "7.24")

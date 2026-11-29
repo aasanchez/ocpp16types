@@ -36,7 +36,7 @@ const (
 //
 // Integer itself allows negative values. A field with a stricter rule in
 // the specification checks that rule where the field is built. For example,
-// NewChargingProfile rejects a negative stackLevel, because 7.8 defines
+// [NewChargingProfile] rejects a negative stackLevel, because 7.8 defines
 // stackLevel as "integer >=0".
 //
 // Two Integer values are equal with == when they hold the same number.
@@ -48,11 +48,11 @@ type Integer struct {
 	value int32
 }
 
-// NewInteger creates a new Integer from an int. Chapter 7 states no range
+// NewInteger creates a new [Integer] from an int. Chapter 7 states no range
 // for integer (see sections 7.8, 7.13 and 7.14), so the only check is the
 // int32 size of the WSDL xs:int.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if:
+// It returns a [*ValidationError] that wraps [ErrInvalidValue] if:
 //   - the value is outside the signed 32-bit range (-2147483648 to
 //     2147483647) of the WSDL xs:int.
 //
@@ -72,12 +72,12 @@ func NewInteger(value int) (Integer, error) {
 	return Integer{value: int32(value)}, nil
 }
 
-// Value returns the underlying int32 value of the Integer.
+// Value returns the underlying int32 value of the [Integer].
 func (i Integer) Value() int32 {
 	return i.value
 }
 
-// String implements the fmt.Stringer interface, returning the decimal string
+// String implements the [fmt.Stringer] interface, returning the decimal string
 // representation of the integer value.
 func (i Integer) String() string {
 	return strconv.FormatInt(int64(i.value), decimalBase)

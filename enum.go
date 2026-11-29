@@ -11,8 +11,8 @@ type enumeration interface {
 // parseEnum converts input to the enumeration type T. It accepts input only
 // if it is exactly one of the values of T: the match is case-sensitive and
 // input is not trimmed. typeName and section name the type and its section
-// of OCPP 1.6 Edition 2. It returns a *ValidationError that wraps
-// ErrEmptyValue if input is empty, and one that wraps ErrInvalidValue if
+// of OCPP 1.6 Edition 2. It returns a [*ValidationError] that wraps
+// [ErrEmptyValue] if input is empty, and one that wraps [ErrInvalidValue] if
 // input is any other text that is not a value of T.
 func parseEnum[T enumeration](input, typeName, section string) (T, error) {
 	if input == "" {
@@ -29,8 +29,8 @@ func parseEnum[T enumeration](input, typeName, section string) (T, error) {
 
 // checkOptionalEnum checks an optional enumeration field of a class. It
 // returns nil when value is nil or holds a value of T. Otherwise it returns
-// a *ValidationError for field that wraps ErrEmptyValue if value points to
-// an empty string, and one that wraps ErrInvalidValue if value points to
+// a [*ValidationError] for field that wraps [ErrEmptyValue] if value points to
+// an empty string, and one that wraps [ErrInvalidValue] if value points to
 // any other text that is not a value of T.
 func checkOptionalEnum[T enumeration](
 	field string,

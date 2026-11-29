@@ -24,10 +24,10 @@ const (
 	chargingProfileKindRule = "Required. Indicates the kind of schedule."
 )
 
-// ChargingProfileFields holds the validated fields of a ChargingProfile
+// ChargingProfileFields holds the validated fields of a [ChargingProfile]
 // (section 7.8). Build each field with its own constructor (for example
-// NewInteger, NewDateTime, ParseChargingProfilePurposeType and
-// NewChargingSchedule); NewChargingProfile checks the rules that section 7.8
+// [NewInteger], [NewDateTime], [ParseChargingProfilePurposeType] and
+// [NewChargingSchedule]); [NewChargingProfile] checks the rules that section 7.8
 // adds.
 type ChargingProfileFields struct {
 	// ChargingProfileId is chargingProfileId, integer, 1..1. Spec:
@@ -42,13 +42,13 @@ type ChargingProfileFields struct {
 	// precedence over lower values. Lowest level is 0."
 	StackLevel Integer
 	// ChargingProfilePurpose is chargingProfilePurpose,
-	// ChargingProfilePurposeType, 1..1 (section 7.10). Spec: "Required.
+	// [ChargingProfilePurposeType], 1..1 (section 7.10). Spec: "Required.
 	// Defines the purpose of the schedule transferred by this message."
 	ChargingProfilePurpose ChargingProfilePurposeType
-	// ChargingProfileKind is chargingProfileKind, ChargingProfileKindType,
+	// ChargingProfileKind is chargingProfileKind, [ChargingProfileKindType],
 	// 1..1 (section 7.9). Spec: "Required. Indicates the kind of schedule."
 	ChargingProfileKind ChargingProfileKindType
-	// RecurrencyKind is recurrencyKind, RecurrencyKindType, 0..1
+	// RecurrencyKind is recurrencyKind, [RecurrencyKindType], 0..1
 	// (section 7.37). Spec, as corrected by errata v4.0 item 3.56:
 	// "Optional. Indicates the start point of a recurrence. SHALL only be
 	// used when the field: recurrencyKind is set to: Recurring." The errata
@@ -76,10 +76,10 @@ type ChargingProfileFields struct {
 //
 // Fields: chargingProfileId (integer, 1..1), transactionId (integer, 0..1),
 // stackLevel (integer >= 0, 1..1), chargingProfilePurpose
-// (ChargingProfilePurposeType, 1..1), chargingProfileKind
-// (ChargingProfileKindType, 1..1), recurrencyKind (RecurrencyKindType,
+// ([ChargingProfilePurposeType], 1..1), chargingProfileKind
+// ([ChargingProfileKindType], 1..1), recurrencyKind ([RecurrencyKindType],
 // 0..1), validFrom (dateTime, 0..1), validTo (dateTime, 0..1) and
-// chargingSchedule (ChargingSchedule, 1..1).
+// chargingSchedule ([ChargingSchedule], 1..1).
 //
 // ChargingProfile holds a list (chargingSchedule.chargingSchedulePeriod), so
 // == does not compile for it. To compare two values, compare the accessors one
@@ -99,24 +99,24 @@ type ChargingProfile struct {
 	chargingSchedule       ChargingSchedule
 }
 
-// NewChargingProfile creates a new ChargingProfile from validated fields.
+// NewChargingProfile creates a new [ChargingProfile] from validated fields.
 //
-// It returns an error that joins one *ValidationError for each rule that
-// fails (see ValidationErrors). Each one wraps ErrInvalidValue unless the
+// It returns an error that joins one [*ValidationError] for each rule that
+// fails (see [ValidationErrors]). Each one wraps [ErrInvalidValue] unless the
 // rule says otherwise. The rules of section 7.8:
 //   - StackLevel is "integer >=0": a negative value fails.
 //   - ChargingProfilePurpose is "Required" and is a
-//     ChargingProfilePurposeType value (section 7.10). An empty purpose
-//     wraps ErrEmptyValue.
-//   - ChargingProfileKind is "Required" and is a ChargingProfileKindType
+//     [ChargingProfilePurposeType] value (section 7.10). An empty purpose
+//     wraps [ErrEmptyValue].
+//   - ChargingProfileKind is "Required" and is a [ChargingProfileKindType]
 //     value (section 7.9). An empty kind wraps ErrEmptyValue.
-//   - RecurrencyKind, when set, is a RecurrencyKindType value
+//   - RecurrencyKind, when set, is a [RecurrencyKindType] value
 //     (section 7.37). A RecurrencyKind that points to an empty string
 //     wraps ErrEmptyValue.
-//   - ChargingSchedule is "Required" (1..1). The zero value
+//   - [ChargingSchedule] is "Required" (1..1). The zero value
 //     ChargingSchedule{} fails with errors that wrap ErrEmptyValue, with
 //     a Field that starts with "chargingSchedule.". A schedule from
-//     NewChargingSchedule always passes.
+//     [NewChargingSchedule] always passes.
 //   - TransactionId is set only when ChargingProfilePurpose is TxProfile:
 //     "Only valid if ChargingProfilePurpose is set to TxProfile".
 //   - RecurrencyKind is set only when ChargingProfileKind is Recurring.
@@ -195,7 +195,7 @@ func checkChargingProfile(fields ChargingProfileFields) []error {
 }
 
 // checkChargingProfileEnums checks that the enumeration fields of a
-// ChargingProfile hold values of their enumerations (sections 7.10, 7.9
+// [ChargingProfile] hold values of their enumerations (sections 7.10, 7.9
 // and 7.37).
 func checkChargingProfileEnums(fields ChargingProfileFields) []error {
 	var errs []error
@@ -232,7 +232,7 @@ func checkChargingProfileEnums(fields ChargingProfileFields) []error {
 	return errs
 }
 
-// newChargingProfile copies checked fields into a ChargingProfile.
+// newChargingProfile copies checked fields into a [ChargingProfile].
 func newChargingProfile(fields ChargingProfileFields) ChargingProfile {
 	return ChargingProfile{
 		chargingProfileId:      fields.ChargingProfileId,
@@ -247,17 +247,17 @@ func newChargingProfile(fields ChargingProfileFields) ChargingProfile {
 	}
 }
 
-// validate reports whether the ChargingProfile meets the rules of
-// section 7.8. It returns nil for every value from NewChargingProfile.
+// validate reports whether the [ChargingProfile] meets the rules of
+// section 7.8. It returns nil for every value from [NewChargingProfile].
 //
 // The zero value ChargingProfile{} does not pass. validate returns an
-// error that joins one *ValidationError for each rule that fails:
+// error that joins one [*ValidationError] for each rule that fails:
 //   - chargingProfilePurpose is "Required" (section 7.8). An empty purpose
-//     wraps ErrEmptyValue.
+//     wraps [ErrEmptyValue].
 //   - chargingProfileKind is "Required" (section 7.8). An empty kind wraps
 //     ErrEmptyValue.
 //   - chargingSchedule is "Required" (section 7.8) and must pass the
-//     checks of ChargingSchedule (section 7.13). The Field of these errors
+//     checks of [ChargingSchedule] (section 7.13). The Field of these errors
 //     starts with "chargingSchedule.", for example
 //     "chargingSchedule.chargingRateUnit".
 //
@@ -381,7 +381,7 @@ func (c ChargingProfile) ChargingSchedule() ChargingSchedule {
 	return c.chargingSchedule
 }
 
-// String returns a text form of the ChargingProfile for debugging. It lists
+// String returns a text form of the [ChargingProfile] for debugging. It lists
 // each field that is set, in spec order, under its spec field name.
 // For example:
 //

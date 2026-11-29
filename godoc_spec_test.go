@@ -187,7 +187,7 @@ func isConstructorName(name string) bool {
 // every New* and Parse* function that returns an error. See doc.go,
 // "Errors".
 var errorsLead = regexp.MustCompile(
-	`(?m)^It returns (a \*ValidationError|an error that joins one \*ValidationError)`,
+	`(?m)^It returns (a \[\*ValidationError\]|an error that joins one \[\*ValidationError\])`,
 )
 
 // returnsError reports whether the last result of fn is of type error.
@@ -228,7 +228,7 @@ func TestGodoc_ConstructorsDocumentErrors(t *testing.T) {
 				t.Errorf(
 					"%s: godoc has no sentence %q",
 					fn.Name.Name,
-					"It returns a *ValidationError ...",
+					"It returns a [*ValidationError] ...",
 				)
 
 				continue

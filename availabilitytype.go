@@ -14,7 +14,7 @@ var _ fmt.Stringer = AvailabilityType("")
 // Spec: OCPP 1.6 Edition 2, section 7.4 AvailabilityType.
 type AvailabilityType string
 
-// AvailabilityType values, as defined in OCPP 1.6 Edition 2, section 7.4.
+// [AvailabilityType] values, as defined in OCPP 1.6 Edition 2, section 7.4.
 const (
 	// AvailabilityTypeInoperative is "Inoperative": "Charge point is not
 	// available for charging."
@@ -24,7 +24,7 @@ const (
 	AvailabilityTypeOperative AvailabilityType = "Operative"
 )
 
-// IsValid reports whether the value is one of the AvailabilityType values in
+// IsValid reports whether the value is one of the [AvailabilityType] values in
 // OCPP 1.6 Edition 2, section 7.4.
 func (a AvailabilityType) IsValid() bool {
 	switch a {
@@ -41,15 +41,15 @@ func (a AvailabilityType) String() string {
 	return string(a)
 }
 
-// ParseAvailabilityType returns the AvailabilityType whose value is exactly
+// ParseAvailabilityType returns the [AvailabilityType] whose value is exactly
 // input, as spelled in OCPP 1.6 Edition 2, section 7.4. The match is
 // case-sensitive and input is not trimmed. For example,
 // ParseAvailabilityType("Inoperative") returns AvailabilityTypeInoperative, but
 // ParseAvailabilityType("inoperative") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     AvailabilityType values of section 7.4.
 func ParseAvailabilityType(input string) (AvailabilityType, error) {
 	return parseEnum[AvailabilityType](input, "AvailabilityType", "7.4")

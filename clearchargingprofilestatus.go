@@ -15,7 +15,7 @@ var _ fmt.Stringer = ClearChargingProfileStatus("")
 // Spec: OCPP 1.6 Edition 2, section 7.21 ClearChargingProfileStatus.
 type ClearChargingProfileStatus string
 
-// ClearChargingProfileStatus values, as defined in OCPP 1.6 Edition 2,
+// [ClearChargingProfileStatus] values, as defined in OCPP 1.6 Edition 2,
 // section 7.21.
 const (
 	// ClearChargingProfileStatusAccepted is "Accepted": "Request has
@@ -26,7 +26,7 @@ const (
 	ClearChargingProfileStatusUnknown ClearChargingProfileStatus = "Unknown"
 )
 
-// IsValid reports whether the value is one of the ClearChargingProfileStatus
+// IsValid reports whether the value is one of the [ClearChargingProfileStatus]
 // values in OCPP 1.6 Edition 2, section 7.21.
 func (c ClearChargingProfileStatus) IsValid() bool {
 	switch c {
@@ -43,16 +43,16 @@ func (c ClearChargingProfileStatus) String() string {
 	return string(c)
 }
 
-// ParseClearChargingProfileStatus returns the ClearChargingProfileStatus whose
+// ParseClearChargingProfileStatus returns the [ClearChargingProfileStatus] whose
 // value is exactly input, as spelled in OCPP 1.6 Edition 2, section 7.21. The
 // match is case-sensitive and input is not trimmed. For example,
 // ParseClearChargingProfileStatus("Accepted") returns
 // ClearChargingProfileStatusAccepted, but
 // ParseClearChargingProfileStatus("accepted") returns an error.
 //
-// It returns a *ValidationError that wraps:
-//   - ErrEmptyValue if input is empty.
-//   - ErrInvalidValue if input is any other text that is not one of the
+// It returns a [*ValidationError] that wraps:
+//   - [ErrEmptyValue] if input is empty.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
 //     ClearChargingProfileStatus values of section 7.21.
 func ParseClearChargingProfileStatus(input string) (ClearChargingProfileStatus, error) {
 	return parseEnum[ClearChargingProfileStatus](input, "ClearChargingProfileStatus", "7.21")
