@@ -68,8 +68,8 @@ func (i IdTagInfo) ExpiryDate() *DateTime {
 	return &copiedExpiryDate
 }
 
-// ParentIdTag returns a defensive copy of parentIdTag (OCPP 1.6, 7.27), or nil
-// if not set. The spec says: "This contains the parent-identifier."
+// ParentIdTag returns a copy of parentIdTag (section 7.27), or nil if the
+// field is absent. Spec: "This contains the parent-identifier."
 func (i IdTagInfo) ParentIdTag() *IdToken {
 	if i.parentIdTag == nil {
 		return nil

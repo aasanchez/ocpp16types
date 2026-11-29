@@ -43,8 +43,8 @@ func (v ValueFormat) String() string {
 	return string(v)
 }
 
-// ParseValueFormat returns the ValueFormat whose value is exactly input, as spelled
-// in OCPP 1.6 Edition 2, section 7.49. The match is case-sensitive and
+// ParseValueFormat returns the ValueFormat whose value is exactly input, as
+// spelled in OCPP 1.6 Edition 2, section 7.49. The match is case-sensitive and
 // input is not trimmed. For example, ParseValueFormat("Raw") returns
 // ValueFormatRaw, but ParseValueFormat("raw") returns an error.
 //

@@ -11,10 +11,9 @@ var _ fmt.Stringer = (*SampledValue)(nil)
 // SampledValueInput holds the raw fields of a SampledValue (section 7.43).
 // NewSampledValue validates them.
 type SampledValueInput struct {
-	// Required: The measurement value (OCPP 1.6 section 7.43, field type
-	// String, cardinality 1..1). The spec says: "Value as a 'Raw' (decimal)
-	// number or 'SignedData'. Field Type is 'string' to allow for digitally
-	// signed data readings."
+	// Value is value, String, 1..1 (section 7.43). Spec: "Required. Value
+	// as a 'Raw' (decimal) number or 'SignedData'. Field Type is 'string' to
+	// allow for digitally signed data readings."
 	//
 	// Section 7.43 sets no minimum or maximum length, so an empty string is
 	// a valid value. "Required" means the field must be present; Go always
@@ -183,17 +182,6 @@ func (s SampledValue) String() string {
 	return result
 }
 
-// sampledValueValidation holds validated fields during construction.
-type sampledValueValidation struct {
-	value     string
-	context   *ReadingContext
-	format    *ValueFormat
-	measurand *Measurand
-	phase     *Phase
-	location  *Location
-	unit      *UnitOfMeasure
-}
-
 // NewSampledValue creates a new SampledValue from the given input.
 //
 // It checks every field and returns an error that joins one
@@ -212,168 +200,99 @@ type sampledValueValidation struct {
 // length. Limit the size of untrusted input before you call
 // NewSampledValue, for example in the transport layer.
 func NewSampledValue(input SampledValueInput) (SampledValue, error) {
-	validated, errs := validateSampledValueInput(input)
-	if errs != nil {
+	var errs []error
+
+	if !isPrintableASCII(input.Value) {
+		errs = append(errs, invalidValue(
+			"value",
+			"String",
+			input.Value,
+			printableASCIIRule,
+			printableASCIISection,
+		))
+	}
+
+	var context *ReadingContext
+
+	if input.Context != nil {
+		value, err := parseEnum[ReadingContext](
+			*input.Context,
+			"ReadingContext",
+			"7.35",
+		)
+		if err != nil {
+			errs = append(errs, inField("context", err))
+		} else {
+			context = &value
+		}
+	}
+
+	var format *ValueFormat
+
+	if input.Format != nil {
+		value, err := parseEnum[ValueFormat](*input.Format, "ValueFormat", "7.49")
+		if err != nil {
+			errs = append(errs, inField("format", err))
+		} else {
+			format = &value
+		}
+	}
+
+	var measurand *Measurand
+
+	if input.Measurand != nil {
+		value, err := parseEnum[Measurand](*input.Measurand, "Measurand", "7.31")
+		if err != nil {
+			errs = append(errs, inField("measurand", err))
+		} else {
+			measurand = &value
+		}
+	}
+
+	var phase *Phase
+
+	if input.Phase != nil {
+		value, err := parseEnum[Phase](*input.Phase, "Phase", "7.34")
+		if err != nil {
+			errs = append(errs, inField("phase", err))
+		} else {
+			phase = &value
+		}
+	}
+
+	var location *Location
+
+	if input.Location != nil {
+		value, err := parseEnum[Location](*input.Location, "Location", "7.30")
+		if err != nil {
+			errs = append(errs, inField("location", err))
+		} else {
+			location = &value
+		}
+	}
+
+	var unit *UnitOfMeasure
+
+	if input.Unit != nil {
+		value, err := parseEnum[UnitOfMeasure](*input.Unit, "UnitOfMeasure", "7.45")
+		if err != nil {
+			errs = append(errs, inField("unit", err))
+		} else {
+			unit = &value
+		}
+	}
+
+	if len(errs) > errCountZero {
 		return SampledValue{}, errors.Join(errs...)
 	}
 
-	return SampledValue(validated), nil
-}
-
-func validateSampledValueInput(
-	input SampledValueInput,
-) (sampledValueValidation, []error) {
-	var errs []error
-
-	var validated sampledValueValidation
-
-	validated.value, errs = validateSampledValueValue(input.Value, errs)
-	validated.context, errs = validateSampledValueContext(input.Context, errs)
-	validated.format, errs = validateSampledValueFormat(input.Format, errs)
-	validated.measurand, errs = validateSampledValueMeasurand(
-		input.Measurand,
-		errs,
-	)
-	validated.phase, errs = validateSampledValuePhase(input.Phase, errs)
-	validated.location, errs = validateSampledValueLocation(
-		input.Location,
-		errs,
-	)
-	validated.unit, errs = validateSampledValueUnit(input.Unit, errs)
-
-	return validated, errs
-}
-
-func validateSampledValueValue(
-	value string,
-	errs []error,
-) (string, []error) {
-	if !isPrintableASCII(value) {
-		return "", append(
-			errs,
-			invalidValue(
-				"value",
-				"String",
-				value,
-				printableASCIIRule,
-				printableASCIISection,
-			),
-		)
-	}
-
-	return value, errs
-}
-
-func validateSampledValueContext(
-	context *string,
-	errs []error,
-) (*ReadingContext, []error) {
-	if context == nil {
-		return nil, errs
-	}
-
-	readingCtx := ReadingContext(*context)
-	if !readingCtx.IsValid() {
-		return nil, append(
-			errs,
-			invalidEnum("context", "ReadingContext", *context, "7.35"),
-		)
-	}
-
-	return &readingCtx, errs
-}
-
-func validateSampledValueFormat(
-	format *string,
-	errs []error,
-) (*ValueFormat, []error) {
-	if format == nil {
-		return nil, errs
-	}
-
-	valueFormat := ValueFormat(*format)
-	if !valueFormat.IsValid() {
-		return nil, append(
-			errs,
-			invalidEnum("format", "ValueFormat", *format, "7.49"),
-		)
-	}
-
-	return &valueFormat, errs
-}
-
-func validateSampledValueMeasurand(
-	measurand *string,
-	errs []error,
-) (*Measurand, []error) {
-	if measurand == nil {
-		return nil, errs
-	}
-
-	measurandVal := Measurand(*measurand)
-	if !measurandVal.IsValid() {
-		return nil, append(
-			errs,
-			invalidEnum("measurand", "Measurand", *measurand, "7.31"),
-		)
-	}
-
-	return &measurandVal, errs
-}
-
-func validateSampledValuePhase(
-	phase *string,
-	errs []error,
-) (*Phase, []error) {
-	if phase == nil {
-		return nil, errs
-	}
-
-	phaseVal := Phase(*phase)
-	if !phaseVal.IsValid() {
-		return nil, append(
-			errs,
-			invalidEnum("phase", "Phase", *phase, "7.34"),
-		)
-	}
-
-	return &phaseVal, errs
-}
-
-func validateSampledValueLocation(
-	location *string,
-	errs []error,
-) (*Location, []error) {
-	if location == nil {
-		return nil, errs
-	}
-
-	locationVal := Location(*location)
-	if !locationVal.IsValid() {
-		return nil, append(
-			errs,
-			invalidEnum("location", "Location", *location, "7.30"),
-		)
-	}
-
-	return &locationVal, errs
-}
-
-func validateSampledValueUnit(
-	unit *string,
-	errs []error,
-) (*UnitOfMeasure, []error) {
-	if unit == nil {
-		return nil, errs
-	}
-
-	unitOfMeasure := UnitOfMeasure(*unit)
-	if !unitOfMeasure.IsValid() {
-		return nil, append(
-			errs,
-			invalidEnum("unit", "UnitOfMeasure", *unit, "7.45"),
-		)
-	}
-
-	return &unitOfMeasure, errs
+	return SampledValue{
+		value:     input.Value,
+		context:   context,
+		format:    format,
+		measurand: measurand,
+		phase:     phase,
+		location:  location,
+		unit:      unit,
+	}, nil
 }

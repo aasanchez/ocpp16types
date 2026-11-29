@@ -53,8 +53,8 @@ func (u UpdateStatus) String() string {
 	return string(u)
 }
 
-// ParseUpdateStatus returns the UpdateStatus whose value is exactly input, as spelled
-// in OCPP 1.6 Edition 2, section 7.47. The match is case-sensitive and
+// ParseUpdateStatus returns the UpdateStatus whose value is exactly input, as
+// spelled in OCPP 1.6 Edition 2, section 7.47. The match is case-sensitive and
 // input is not trimmed. For example, ParseUpdateStatus("Accepted") returns
 // UpdateStatusAccepted, but ParseUpdateStatus("accepted") returns an error.
 //

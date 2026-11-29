@@ -54,13 +54,15 @@ func (a AuthorizationStatus) String() string {
 	return string(a)
 }
 
-// ParseAuthorizationStatus returns the AuthorizationStatus whose value is exactly input, as spelled
-// in OCPP 1.6 Edition 2, section 7.2. The match is case-sensitive and
-// input is not trimmed. For example, ParseAuthorizationStatus("Accepted") returns
-// AuthorizationStatusAccepted, but ParseAuthorizationStatus("accepted") returns an error.
+// ParseAuthorizationStatus returns the AuthorizationStatus whose value is
+// exactly input, as spelled in OCPP 1.6 Edition 2, section 7.2. The match is
+// case-sensitive and input is not trimmed. For example,
+// ParseAuthorizationStatus("Accepted") returns AuthorizationStatusAccepted, but
+// ParseAuthorizationStatus("accepted") returns an error.
 //
-// ParseAuthorizationStatus returns a *ValidationError that wraps ErrInvalidValue if
-// input is not one of the AuthorizationStatus values. This includes an empty input.
+// ParseAuthorizationStatus returns a *ValidationError that wraps
+// ErrInvalidValue if input is not one of the AuthorizationStatus values. This
+// includes an empty input.
 func ParseAuthorizationStatus(input string) (AuthorizationStatus, error) {
 	return parseEnum[AuthorizationStatus](input, "AuthorizationStatus", "7.2")
 }

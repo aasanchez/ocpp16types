@@ -38,8 +38,8 @@ func (r ResetStatus) String() string {
 	return string(r)
 }
 
-// ParseResetStatus returns the ResetStatus whose value is exactly input, as spelled
-// in OCPP 1.6 Edition 2, section 7.41. The match is case-sensitive and
+// ParseResetStatus returns the ResetStatus whose value is exactly input, as
+// spelled in OCPP 1.6 Edition 2, section 7.41. The match is case-sensitive and
 // input is not trimmed. For example, ParseResetStatus("Accepted") returns
 // ResetStatusAccepted, but ParseResetStatus("accepted") returns an error.
 //

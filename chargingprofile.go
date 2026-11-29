@@ -40,11 +40,12 @@ type ChargingProfileInput struct {
 	// 1..1 (section 7.9). Spec: "Required. Indicates the kind of schedule."
 	ChargingProfileKind string
 	// RecurrencyKind is recurrencyKind, RecurrencyKindType, 0..1
-	// (section 7.37). Spec: "Optional. Indicates the start point of a
-	// recurrence. SHALL only be used when [chargingProfileKind] is set to:
-	// Recurring." (errata v4.0 item 3.56). The constructor returns an error
-	// for any other kind. A Recurring profile without RecurrencyKind is
-	// valid.
+	// (section 7.37). Spec, as corrected by errata v4.0 item 3.56:
+	// "Optional. Indicates the start point of a recurrence. SHALL only be
+	// used when the field: recurrencyKind is set to: Recurring." The errata
+	// text names recurrencyKind; the intended field is chargingProfileKind.
+	// The constructor returns an error for any other kind. A Recurring
+	// profile without RecurrencyKind is valid.
 	RecurrencyKind *string
 	// ValidFrom is validFrom, dateTime, 0..1, as an RFC 3339 string
 	// (section 3.15). Spec: "Optional. Point in time at which the profile
@@ -109,10 +110,10 @@ type ChargingProfile struct {
 //     NewChargingSchedule.
 //   - TransactionId is set only when ChargingProfilePurpose is TxProfile:
 //     "Only valid if ChargingProfilePurpose is set to TxProfile".
-//   - RecurrencyKind is set only when ChargingProfileKind is Recurring:
-//     "SHALL only be used when the field: recurrencyKind is set to:
-//     Recurring" (errata v4.0 item 3.56; the intended field is
-//     chargingProfileKind).
+//   - RecurrencyKind is set only when ChargingProfileKind is Recurring.
+//     Errata v4.0 item 3.56: "SHALL only be used when the field:
+//     recurrencyKind is set to: Recurring." The errata text names
+//     recurrencyKind; the intended field is chargingProfileKind.
 //
 // Size: NewChargingProfile accepts a schedule with any number of periods
 // and reports one error for each rule that fails. Limit the size of
@@ -217,9 +218,10 @@ func NewChargingProfile(input ChargingProfileInput) (ChargingProfile, error) {
 // that link fields of a charging profile:
 //   - transactionId is "Only valid if ChargingProfilePurpose is set to
 //     TxProfile".
-//   - recurrencyKind "SHALL only be used" when chargingProfileKind is
-//     Recurring (errata 3.56). The errata text names the field
-//     recurrencyKind twice; the intended field is chargingProfileKind.
+//   - recurrencyKind is set only when chargingProfileKind is Recurring.
+//     Errata v4.0 item 3.56: "SHALL only be used when the field:
+//     recurrencyKind is set to: Recurring." The errata text names
+//     recurrencyKind; the intended field is chargingProfileKind.
 //
 // The spec does not require recurrencyKind for a Recurring profile, so a
 // Recurring profile without recurrencyKind is valid.
@@ -253,7 +255,7 @@ func validateChargingProfileRules(input ChargingProfileInput) []error {
 	return errs
 }
 
-// validateChargingProfileId validates chargingProfileId (OCPP 1.6, 7.8).
+// validateChargingProfileId validates chargingProfileId (section 7.8).
 func validateChargingProfileId(id int) (Integer, error) {
 	profileId, err := NewInteger(id)
 	if err != nil {
@@ -315,14 +317,14 @@ func validateChargingProfileKind(kind string) (ChargingProfileKindType, error) {
 	return kindType, nil
 }
 
-// ChargingProfileId returns chargingProfileId (OCPP 1.6, 7.8): "Unique
+// ChargingProfileId returns chargingProfileId (section 7.8): "Unique
 // identifier for this profile."
 func (c ChargingProfile) ChargingProfileId() Integer {
 	return c.chargingProfileId
 }
 
-// TransactionId returns transactionId (OCPP 1.6, 7.8), or nil if not set.
-// The spec says: "Only valid if ChargingProfilePurpose is set to TxProfile,
+// TransactionId returns transactionId (section 7.8), or nil if the field is
+// absent. Spec: "Only valid if ChargingProfilePurpose is set to TxProfile,
 // the transactionId MAY be used to match the profile to a specific
 // transaction."
 func (c ChargingProfile) TransactionId() *Integer {
