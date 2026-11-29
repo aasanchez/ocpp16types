@@ -7,7 +7,7 @@ import (
 )
 
 const (
-	testProfileID       = 1
+	testProfileId       = 1
 	testStackLevel      = 0
 	testInvalidNegative = -1
 	testPurpose         = "TxDefaultProfile"
@@ -16,12 +16,12 @@ const (
 	testRecurrency      = "Daily"
 	testValidFromStr    = "2024-01-01T00:00:00Z"
 	testValidToStr      = "2024-12-31T23:59:59Z"
-	testTxID            = 42
-	testTxIDValid       = 100
-	testLargeTxID       = 1000000000
+	testTxId            = 42
+	testTxIdValid       = 100
+	testLargeTxId       = 1000000000
 	testStackOverflow   = math.MaxInt32 + 1
 	testBogus           = "Bogus"
-	testTransactionID   = "TransactionID"
+	testTransactionId   = "TransactionId"
 )
 
 func validScheduleInput() ChargingScheduleInput {
@@ -43,14 +43,14 @@ func validScheduleInput() ChargingScheduleInput {
 func TestNewChargingProfile_AllValid(t *testing.T) {
 	t.Parallel()
 
-	txID := testTxID
+	txId := testTxId
 	recurrKind := testRecurrency
 	validFrom := testValidFromStr
 	validTo := testValidToStr
 
 	input := ChargingProfileInput{
-		ChargingProfileID:      testProfileID,
-		TransactionID:          &txID,
+		ChargingProfileId:      testProfileId,
+		TransactionId:          &txId,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurposeTx,
 		ChargingProfileKind:    testKind,
@@ -65,20 +65,20 @@ func TestNewChargingProfile_AllValid(t *testing.T) {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	if profile.ChargingProfileID().Value() !=
-		uint32(testProfileID) {
+	if profile.ChargingProfileId().Value() !=
+		uint32(testProfileId) {
 		t.Errorf(
 			ErrorMethodMismatch,
-			"ChargingProfileID",
-			profile.ChargingProfileID().Value(),
-			testProfileID,
+			"ChargingProfileId",
+			profile.ChargingProfileId().Value(),
+			testProfileId,
 		)
 	}
 
-	if profile.TransactionID() == nil {
+	if profile.TransactionId() == nil {
 		t.Errorf(
 			ErrorWantNonNil,
-			testTransactionID,
+			testTransactionId,
 		)
 	}
 
@@ -99,8 +99,8 @@ func TestNewChargingProfile_RequiredOnly(t *testing.T) {
 	t.Parallel()
 
 	input := ChargingProfileInput{
-		ChargingProfileID:      testProfileID,
-		TransactionID:          nil,
+		ChargingProfileId:      testProfileId,
+		TransactionId:          nil,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurpose,
 		ChargingProfileKind:    testKind,
@@ -115,10 +115,10 @@ func TestNewChargingProfile_RequiredOnly(t *testing.T) {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	if profile.TransactionID() != nil {
+	if profile.TransactionId() != nil {
 		t.Errorf(
-			"TransactionID() = %v, want nil",
-			profile.TransactionID(),
+			"TransactionId() = %v, want nil",
+			profile.TransactionId(),
 		)
 	}
 
@@ -144,12 +144,12 @@ func TestNewChargingProfile_RequiredOnly(t *testing.T) {
 	}
 }
 
-func TestNewChargingProfile_InvalidProfileID(t *testing.T) {
+func TestNewChargingProfile_InvalidProfileId(t *testing.T) {
 	t.Parallel()
 
 	input := ChargingProfileInput{
-		ChargingProfileID:      testInvalidNegative,
-		TransactionID:          nil,
+		ChargingProfileId:      testInvalidNegative,
+		TransactionId:          nil,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurpose,
 		ChargingProfileKind:    testKind,
@@ -161,7 +161,7 @@ func TestNewChargingProfile_InvalidProfileID(t *testing.T) {
 
 	_, err := NewChargingProfile(input)
 	if err == nil {
-		t.Fatalf(ErrorWantNil, "invalid ChargingProfileID")
+		t.Fatalf(ErrorWantNil, "invalid ChargingProfileId")
 	}
 }
 
@@ -169,8 +169,8 @@ func TestNewChargingProfile_InvalidStackLevel(t *testing.T) {
 	t.Parallel()
 
 	input := ChargingProfileInput{
-		ChargingProfileID:      testProfileID,
-		TransactionID:          nil,
+		ChargingProfileId:      testProfileId,
+		TransactionId:          nil,
 		StackLevel:             testInvalidNegative,
 		ChargingProfilePurpose: testPurpose,
 		ChargingProfileKind:    testKind,
@@ -190,8 +190,8 @@ func TestNewChargingProfile_InvalidPurpose(t *testing.T) {
 	t.Parallel()
 
 	input := ChargingProfileInput{
-		ChargingProfileID:      testProfileID,
-		TransactionID:          nil,
+		ChargingProfileId:      testProfileId,
+		TransactionId:          nil,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testBogus,
 		ChargingProfileKind:    testKind,
@@ -211,8 +211,8 @@ func TestNewChargingProfile_InvalidKind(t *testing.T) {
 	t.Parallel()
 
 	input := ChargingProfileInput{
-		ChargingProfileID:      testProfileID,
-		TransactionID:          nil,
+		ChargingProfileId:      testProfileId,
+		TransactionId:          nil,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurpose,
 		ChargingProfileKind:    testBogus,
@@ -235,8 +235,8 @@ func TestNewChargingProfile_InvalidRecurrencyKind(
 
 	recurrKind := testBogus
 	input := ChargingProfileInput{
-		ChargingProfileID:      testProfileID,
-		TransactionID:          nil,
+		ChargingProfileId:      testProfileId,
+		TransactionId:          nil,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurpose,
 		ChargingProfileKind:    testKind,
@@ -257,8 +257,8 @@ func TestNewChargingProfile_InvalidValidFrom(t *testing.T) {
 
 	validFrom := testNotADate
 	input := ChargingProfileInput{
-		ChargingProfileID:      testProfileID,
-		TransactionID:          nil,
+		ChargingProfileId:      testProfileId,
+		TransactionId:          nil,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurpose,
 		ChargingProfileKind:    testKind,
@@ -279,8 +279,8 @@ func TestNewChargingProfile_InvalidValidTo(t *testing.T) {
 
 	validTo := testNotADate
 	input := ChargingProfileInput{
-		ChargingProfileID:      testProfileID,
-		TransactionID:          nil,
+		ChargingProfileId:      testProfileId,
+		TransactionId:          nil,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurpose,
 		ChargingProfileKind:    testKind,
@@ -300,8 +300,8 @@ func TestNewChargingProfile_InvalidSchedule(t *testing.T) {
 	t.Parallel()
 
 	input := ChargingProfileInput{
-		ChargingProfileID:      testProfileID,
-		TransactionID:          nil,
+		ChargingProfileId:      testProfileId,
+		TransactionId:          nil,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurpose,
 		ChargingProfileKind:    testKind,
@@ -323,15 +323,15 @@ func TestNewChargingProfile_InvalidSchedule(t *testing.T) {
 	}
 }
 
-func TestNewChargingProfile_ValidTransactionID(
+func TestNewChargingProfile_ValidTransactionId(
 	t *testing.T,
 ) {
 	t.Parallel()
 
-	txID := testTxIDValid
+	txId := testTxIdValid
 	input := ChargingProfileInput{
-		ChargingProfileID:      testProfileID,
-		TransactionID:          &txID,
+		ChargingProfileId:      testProfileId,
+		TransactionId:          &txId,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurposeTx,
 		ChargingProfileKind:    testKind,
@@ -346,33 +346,33 @@ func TestNewChargingProfile_ValidTransactionID(
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	if profile.TransactionID() == nil {
+	if profile.TransactionId() == nil {
 		t.Fatalf(
 			ErrorWantNonNil,
-			testTransactionID,
+			testTransactionId,
 		)
 	}
 
-	if profile.TransactionID().Value() !=
-		uint32(txID) {
+	if profile.TransactionId().Value() !=
+		uint32(txId) {
 		t.Errorf(
 			ErrorMethodMismatch,
-			testTransactionID,
-			profile.TransactionID().Value(),
-			txID,
+			testTransactionId,
+			profile.TransactionId().Value(),
+			txId,
 		)
 	}
 }
 
-func TestNewChargingProfile_InvalidTransactionID(
+func TestNewChargingProfile_InvalidTransactionId(
 	t *testing.T,
 ) {
 	t.Parallel()
 
-	txID := testInvalidNegative
+	txId := testInvalidNegative
 	input := ChargingProfileInput{
-		ChargingProfileID:      testProfileID,
-		TransactionID:          &txID,
+		ChargingProfileId:      testProfileId,
+		TransactionId:          &txId,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurposeTx,
 		ChargingProfileKind:    testKind,
@@ -384,7 +384,7 @@ func TestNewChargingProfile_InvalidTransactionID(
 
 	_, err := NewChargingProfile(input)
 	if err == nil {
-		t.Fatalf(ErrorWantNil, "invalid TransactionID")
+		t.Fatalf(ErrorWantNil, "invalid TransactionId")
 	}
 }
 
@@ -394,8 +394,8 @@ func TestNewChargingProfile_StackLevelOverflow(
 	t.Parallel()
 
 	input := ChargingProfileInput{
-		ChargingProfileID:      testProfileID,
-		TransactionID:          nil,
+		ChargingProfileId:      testProfileId,
+		TransactionId:          nil,
 		StackLevel:             testStackOverflow,
 		ChargingProfilePurpose: testPurpose,
 		ChargingProfileKind:    testKind,
@@ -417,8 +417,8 @@ func TestNewChargingProfile_InvalidSchedulePeriod(
 	t.Parallel()
 
 	input := ChargingProfileInput{
-		ChargingProfileID:      testProfileID,
-		TransactionID:          nil,
+		ChargingProfileId:      testProfileId,
+		TransactionId:          nil,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurpose,
 		ChargingProfileKind:    testKind,
@@ -453,8 +453,8 @@ func TestChargingProfile_String_RequiredOnly(t *testing.T) {
 	t.Parallel()
 
 	input := ChargingProfileInput{
-		ChargingProfileID:      testProfileID,
-		TransactionID:          nil,
+		ChargingProfileId:      testProfileId,
+		TransactionId:          nil,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurpose,
 		ChargingProfileKind:    testKind,
@@ -483,14 +483,14 @@ func TestChargingProfile_String_RequiredOnly(t *testing.T) {
 func TestChargingProfile_String_AllOptionals(t *testing.T) {
 	t.Parallel()
 
-	txID := testTxID
+	txId := testTxId
 	recurrKind := testRecurrency
 	validFrom := testValidFromStr
 	validTo := testValidToStr
 
 	input := ChargingProfileInput{
-		ChargingProfileID:      testProfileID,
-		TransactionID:          &txID,
+		ChargingProfileId:      testProfileId,
+		TransactionId:          &txId,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurposeTx,
 		ChargingProfileKind:    testKind,
@@ -519,14 +519,14 @@ func TestChargingProfile_String_AllOptionals(t *testing.T) {
 func TestChargingProfile_Getters(t *testing.T) {
 	t.Parallel()
 
-	txID := testTxID
+	txId := testTxId
 	recurrKind := testRecurrency
 	validFrom := testValidFromStr
 	validTo := testValidToStr
 
 	input := ChargingProfileInput{
-		ChargingProfileID:      testProfileID,
-		TransactionID:          &txID,
+		ChargingProfileId:      testProfileId,
+		TransactionId:          &txId,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurposeTx,
 		ChargingProfileKind:    testKind,
@@ -574,14 +574,14 @@ func TestChargingProfile_Getters(t *testing.T) {
 	_ = profile.ChargingSchedule()
 }
 
-func TestNewChargingProfile_LargeIDs(t *testing.T) {
+func TestNewChargingProfile_LargeIds(t *testing.T) {
 	t.Parallel()
 
-	txID := testLargeTxID
+	txId := testLargeTxId
 
 	input := ChargingProfileInput{
-		ChargingProfileID:      testLargeTxID,
-		TransactionID:          &txID,
+		ChargingProfileId:      testLargeTxId,
+		TransactionId:          &txId,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurposeTx,
 		ChargingProfileKind:    testKind,
@@ -596,16 +596,16 @@ func TestNewChargingProfile_LargeIDs(t *testing.T) {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	if got := profile.ChargingProfileID().Value(); got != testLargeTxID {
-		t.Errorf(ErrorMethodMismatch, "ChargingProfileID", got, testLargeTxID)
+	if got := profile.ChargingProfileId().Value(); got != testLargeTxId {
+		t.Errorf(ErrorMethodMismatch, "ChargingProfileId", got, testLargeTxId)
 	}
 
-	if got := profile.TransactionID().Value(); got != testLargeTxID {
-		t.Errorf(ErrorMethodMismatch, testTransactionID, got, testLargeTxID)
+	if got := profile.TransactionId().Value(); got != testLargeTxId {
+		t.Errorf(ErrorMethodMismatch, testTransactionId, got, testLargeTxId)
 	}
 }
 
-func TestNewChargingProfile_TransactionIDNeedsTxProfile(t *testing.T) {
+func TestNewChargingProfile_TransactionIdNeedsTxProfile(t *testing.T) {
 	t.Parallel()
 
 	purposes := []string{"ChargePointMaxProfile", "TxDefaultProfile"}
@@ -614,11 +614,11 @@ func TestNewChargingProfile_TransactionIDNeedsTxProfile(t *testing.T) {
 		t.Run(purpose, func(t *testing.T) {
 			t.Parallel()
 
-			txID := testTxID
+			txId := testTxId
 
 			_, err := NewChargingProfile(ChargingProfileInput{
-				ChargingProfileID:      testProfileID,
-				TransactionID:          &txID,
+				ChargingProfileId:      testProfileId,
+				TransactionId:          &txId,
 				StackLevel:             testStackLevel,
 				ChargingProfilePurpose: purpose,
 				ChargingProfileKind:    testKind,
@@ -628,20 +628,20 @@ func TestNewChargingProfile_TransactionIDNeedsTxProfile(t *testing.T) {
 				ChargingSchedule:       validScheduleInput(),
 			})
 			if !errors.Is(err, ErrInvalidValue) {
-				t.Errorf("NewChargingProfile(TransactionID, %s) error = %v, want ErrInvalidValue", purpose, err)
+				t.Errorf("NewChargingProfile(TransactionId, %s) error = %v, want ErrInvalidValue", purpose, err)
 			}
 		})
 	}
 }
 
-func TestNewChargingProfile_TxProfileWithoutTransactionID(t *testing.T) {
+func TestNewChargingProfile_TxProfileWithoutTransactionId(t *testing.T) {
 	t.Parallel()
 
 	// RemoteStartTransaction sends a TxProfile before the transaction
-	// exists, so TransactionID stays optional for TxProfile.
+	// exists, so TransactionId stays optional for TxProfile.
 	_, err := NewChargingProfile(ChargingProfileInput{
-		ChargingProfileID:      testProfileID,
-		TransactionID:          nil,
+		ChargingProfileId:      testProfileId,
+		TransactionId:          nil,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurposeTx,
 		ChargingProfileKind:    testKind,
@@ -651,7 +651,7 @@ func TestNewChargingProfile_TxProfileWithoutTransactionID(t *testing.T) {
 		ChargingSchedule:       validScheduleInput(),
 	})
 	if err != nil {
-		t.Errorf("NewChargingProfile(TxProfile, no TransactionID) error = %v, want nil", err)
+		t.Errorf("NewChargingProfile(TxProfile, no TransactionId) error = %v, want nil", err)
 	}
 }
 
@@ -659,8 +659,8 @@ func TestNewChargingProfile_RecurringNeedsRecurrencyKind(t *testing.T) {
 	t.Parallel()
 
 	_, err := NewChargingProfile(ChargingProfileInput{
-		ChargingProfileID:      testProfileID,
-		TransactionID:          nil,
+		ChargingProfileId:      testProfileId,
+		TransactionId:          nil,
 		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: testPurpose,
 		ChargingProfileKind:    "Recurring",

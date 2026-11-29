@@ -195,22 +195,22 @@ func BenchmarkDateTimeString(b *testing.B) {
 	}
 }
 
-func BenchmarkNewIDToken(b *testing.B) {
+func BenchmarkNewIdToken(b *testing.B) {
 	b.ReportAllocs()
 
 	ci, _ := st.NewCiString20Type(ciStringSample)
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_ = st.NewIDToken(ci)
+		_ = st.NewIdToken(ci)
 	}
 }
 
-func BenchmarkNewIDTagInfo(b *testing.B) {
+func BenchmarkNewIdTagInfo(b *testing.B) {
 	b.ReportAllocs()
 
 	for i := 0; i < b.N; i++ {
-		if _, err := st.NewIDTagInfo(
+		if _, err := st.NewIdTagInfo(
 			st.AuthorizationStatusAccepted,
 		); err != nil {
 			b.Fatal(err)
@@ -218,16 +218,16 @@ func BenchmarkNewIDTagInfo(b *testing.B) {
 	}
 }
 
-func BenchmarkIDTagInfoBuilderChain(b *testing.B) {
+func BenchmarkIdTagInfoBuilderChain(b *testing.B) {
 	b.ReportAllocs()
 
 	expiry, _ := st.NewDateTime(sampleTimestamp)
 	ci, _ := st.NewCiString20Type("PARENT-1")
-	parent := st.NewIDToken(ci)
+	parent := st.NewIdToken(ci)
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		info, err := st.NewIDTagInfo(
+		info, err := st.NewIdTagInfo(
 			st.AuthorizationStatusAccepted,
 		)
 		if err != nil {
@@ -236,7 +236,7 @@ func BenchmarkIDTagInfoBuilderChain(b *testing.B) {
 
 		info = info.
 			WithExpiryDate(expiry).
-			WithParentIDTag(parent)
+			WithParentIdTag(parent)
 		_ = info
 	}
 }

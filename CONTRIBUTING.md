@@ -27,6 +27,30 @@ When changing validation or type definitions, include:
 - Add examples only when they improve discoverability.
 - Follow the constructor + validation pattern (`New*`).
 
+### Naming
+
+Go names use the spelling of the OCPP 1.6 Edition 2 spec. The spec is the
+source of every name, so a developer who reads the spec finds the same name in
+the code.
+
+- Type names copy the spec type name: `IdToken` (7.28), `IdTagInfo` (7.27),
+  `ChargingProfile` (7.8).
+- Accessors, `With*` methods and `*Input` fields copy the spec field name with
+  the first letter in upper case: `idTag` becomes `IdTag`, `parentIdTag`
+  becomes `ParentIdTag` and `WithParentIdTag`, `transactionId` becomes
+  `TransactionId`, `chargingProfileId` becomes `ChargingProfileId`.
+- Enumeration constants use the spelling of the spec value:
+  `DataTransferStatusUnknownMessageId` for `UnknownMessageId` (7.23).
+- Do not change `Id` to `ID`, even though Go style
+  ([Initialisms](https://go.dev/wiki/CodeReviewComments#initialisms)) asks for
+  it. Do not add aliases with the Go spelling.
+
+`golangci.yml` tells the revive `var-naming` rule not to check the `ID`
+initialism, so the linter accepts the spec spelling. The rule still checks all
+other initialisms. Write initialisms that the spec does not name, such as
+`RFID` in test data, in the Go style. (The staticcheck check `ST1003` is off by
+default in golangci-lint.)
+
 ### Concurrency / immutability
 
 If your change touches pointers or slices:

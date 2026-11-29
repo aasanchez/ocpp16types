@@ -20,10 +20,10 @@ const (
 // automatically.
 type ChargingProfileInput struct {
 	// Required: Unique identifier of this profile
-	ChargingProfileID int
+	ChargingProfileId int
 	// Optional: Only valid if ChargingProfilePurpose is TxProfile. The
 	// constructor returns an error for any other purpose.
-	TransactionID *int
+	TransactionId *int
 	// Required: Value determining level in hierarchy stack of profiles
 	StackLevel int
 	// Required: Defines the purpose of the schedule
@@ -44,8 +44,8 @@ type ChargingProfileInput struct {
 
 // ChargingProfile represents a charging profile as defined in OCPP 1.6.
 type ChargingProfile struct {
-	chargingProfileID      Integer
-	transactionID          *Integer
+	chargingProfileId      Integer
+	transactionId          *Integer
 	stackLevel             Integer
 	chargingProfilePurpose ChargingProfilePurposeType
 	chargingProfileKind    ChargingProfileKindType
@@ -57,8 +57,8 @@ type ChargingProfile struct {
 
 // NewChargingProfile creates a new ChargingProfile from input.
 // Returns an error if:
-//   - ChargingProfileID is negative or exceeds 2147483647
-//   - TransactionID (if provided) is negative or exceeds 2147483647
+//   - ChargingProfileId is negative or exceeds 2147483647
+//   - TransactionId (if provided) is negative or exceeds 2147483647
 //   - StackLevel is negative or exceeds 2147483647
 //   - ChargingProfilePurpose is not a valid value
 //   - ChargingProfileKind is not a valid value
@@ -66,24 +66,24 @@ type ChargingProfile struct {
 //   - ValidFrom (if provided) is not a valid RFC3339 timestamp
 //   - ValidTo (if provided) is not a valid RFC3339 timestamp
 //   - ChargingSchedule is invalid
-//   - TransactionID is provided and ChargingProfilePurpose is not TxProfile
+//   - TransactionId is provided and ChargingProfilePurpose is not TxProfile
 //   - ChargingProfileKind is Recurring and RecurrencyKind is not provided
 func NewChargingProfile(input ChargingProfileInput) (ChargingProfile, error) {
 	var errs []error
 
-	chargingProfileID, err := validateChargingProfileID(input.ChargingProfileID)
+	chargingProfileId, err := validateChargingProfileId(input.ChargingProfileId)
 	if err != nil {
 		errs = append(errs, err)
 	}
 
-	var transactionID *Integer
+	var transactionId *Integer
 
-	if input.TransactionID != nil {
-		txID, err := NewInteger(*input.TransactionID)
+	if input.TransactionId != nil {
+		txId, err := NewInteger(*input.TransactionId)
 		if err != nil {
-			errs = append(errs, fmt.Errorf("transactionID: %w", err))
+			errs = append(errs, fmt.Errorf("transactionId: %w", err))
 		} else {
-			transactionID = &txID
+			transactionId = &txId
 		}
 	}
 
@@ -147,8 +147,8 @@ func NewChargingProfile(input ChargingProfileInput) (ChargingProfile, error) {
 	}
 
 	return ChargingProfile{
-		chargingProfileID:      chargingProfileID,
-		transactionID:          transactionID,
+		chargingProfileId:      chargingProfileId,
+		transactionId:          transactionId,
 		stackLevel:             stackLevel,
 		chargingProfilePurpose: purpose,
 		chargingProfileKind:    kind,
@@ -167,10 +167,10 @@ func NewChargingProfile(input ChargingProfileInput) (ChargingProfile, error) {
 func validateChargingProfileRules(input ChargingProfileInput) []error {
 	var errs []error
 
-	if input.TransactionID != nil &&
+	if input.TransactionId != nil &&
 		ChargingProfilePurposeType(input.ChargingProfilePurpose) != ChargingProfilePurposeTxProfile {
 		errs = append(errs, fmt.Errorf(
-			"transactionID: %w: only allowed when chargingProfilePurpose is %s",
+			"transactionId: %w: only allowed when chargingProfilePurpose is %s",
 			ErrInvalidValue,
 			ChargingProfilePurposeTxProfile,
 		))
@@ -189,14 +189,14 @@ func validateChargingProfileRules(input ChargingProfileInput) []error {
 	return errs
 }
 
-// validateChargingProfileID validates the charging profile ID.
-func validateChargingProfileID(id int) (Integer, error) {
-	profileID, err := NewInteger(id)
+// validateChargingProfileId validates chargingProfileId (OCPP 1.6, 7.8).
+func validateChargingProfileId(id int) (Integer, error) {
+	profileId, err := NewInteger(id)
 	if err != nil {
-		return Integer{}, fmt.Errorf("chargingProfileID: %w", err)
+		return Integer{}, fmt.Errorf("chargingProfileId: %w", err)
 	}
 
-	return profileID, nil
+	return profileId, nil
 }
 
 // validateStackLevel validates the stack level.
@@ -235,20 +235,24 @@ func validateChargingProfileKind(kind string) (ChargingProfileKindType, error) {
 	return kindType, nil
 }
 
-// ChargingProfileID returns the unique identifier of this profile.
-func (c ChargingProfile) ChargingProfileID() Integer {
-	return c.chargingProfileID
+// ChargingProfileId returns chargingProfileId (OCPP 1.6, 7.8): "Unique
+// identifier for this profile."
+func (c ChargingProfile) ChargingProfileId() Integer {
+	return c.chargingProfileId
 }
 
-// TransactionID returns the transaction ID, or nil if not specified.
-func (c ChargingProfile) TransactionID() *Integer {
-	if c.transactionID == nil {
+// TransactionId returns transactionId (OCPP 1.6, 7.8), or nil if not set.
+// The spec says: "Only valid if ChargingProfilePurpose is set to TxProfile,
+// the transactionId MAY be used to match the profile to a specific
+// transaction."
+func (c ChargingProfile) TransactionId() *Integer {
+	if c.transactionId == nil {
 		return nil
 	}
 
-	copiedTransactionID := *c.transactionID
+	copiedTransactionId := *c.transactionId
 
-	return &copiedTransactionID
+	return &copiedTransactionId
 }
 
 // StackLevel returns the stack level of this profile.
@@ -307,13 +311,13 @@ func (c ChargingProfile) ChargingSchedule() ChargingSchedule {
 // String implements the fmt.Stringer interface, returning a human-readable
 // representation of the ChargingProfile for debugging purposes.
 func (c ChargingProfile) String() string {
-	result := "ChargingProfile{Id: " + c.chargingProfileID.String()
+	result := "ChargingProfile{Id: " + c.chargingProfileId.String()
 	result += ", Purpose: " + c.chargingProfilePurpose.String()
 	result += ", Kind: " + c.chargingProfileKind.String()
 	result += ", StackLevel: " + c.stackLevel.String()
 
-	if c.transactionID != nil {
-		result += ", TransactionId: " + c.transactionID.String()
+	if c.transactionId != nil {
+		result += ", TransactionId: " + c.transactionId.String()
 	}
 
 	if c.recurrencyKind != nil {

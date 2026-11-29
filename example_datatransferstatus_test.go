@@ -17,7 +17,7 @@ func ExampleDataTransferStatus_IsValid() {
 }
 
 func ExampleDataTransferStatus_String() {
-	status := st.DataTransferStatusUnknownVendorID
+	status := st.DataTransferStatusUnknownVendorId
 	fmt.Println(status.String())
 	// Output:
 	// UnknownVendorId

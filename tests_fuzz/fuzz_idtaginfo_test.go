@@ -8,7 +8,7 @@ import (
 	st "github.com/aasanchez/ocpp16types"
 )
 
-func FuzzIDTagInfo(f *testing.F) {
+func FuzzIdTagInfo(f *testing.F) {
 	f.Add("Accepted", false, "", false, "")
 	f.Add("Blocked", false, "", false, "")
 	f.Add("Expired", false, "", false, "")
@@ -42,7 +42,7 @@ func FuzzIDTagInfo(f *testing.F) {
 
 		status := st.AuthorizationStatus(statusStr)
 
-		info, err := st.NewIDTagInfo(status)
+		info, err := st.NewIdTagInfo(status)
 		if err != nil {
 			if !isExpectedError(err) {
 				t.Fatalf(
@@ -51,7 +51,7 @@ func FuzzIDTagInfo(f *testing.F) {
 				)
 			}
 
-			var zero st.IDTagInfo
+			var zero st.IdTagInfo
 			if info != zero {
 				t.Fatal(
 					"expected zero value on error",
@@ -83,11 +83,11 @@ func FuzzIDTagInfo(f *testing.F) {
 		if hasParent {
 			cs, csErr := st.NewCiString20Type(parent)
 			if csErr == nil {
-				tok := st.NewIDToken(cs)
-				info = info.WithParentIDTag(tok)
-				if info.ParentIDTag() == nil {
+				tok := st.NewIdToken(cs)
+				info = info.WithParentIdTag(tok)
+				if info.ParentIdTag() == nil {
 					t.Fatal(
-						"ParentIDTag nil after set",
+						"ParentIdTag nil after set",
 					)
 				}
 			}

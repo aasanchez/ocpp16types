@@ -25,6 +25,7 @@ go get github.com/aasanchez/ocpp16types
 - **Immutability.** All struct fields are unexported and accessed via value receivers. Constructors defensively copy pointers and slices.
 - **Thread safety.** Value receivers and immutable fields make all types safe for concurrent use without synchronization.
 - **Sentinel errors with context.** All validation failures wrap `ErrInvalidValue` or `ErrEmptyValue`, enabling `errors.Is()` checks while carrying rich diagnostic messages.
+- **Spec spelling for names.** Go names use the spelling of the OCPP 1.6 spec, even where Go style would write `ID`. For example: `IdToken` (7.28), `IdTagInfo` (7.27), `IdTag()`, `ParentIdTag()`, `TransactionId()` and `ChargingProfileId()`. A name you read in the spec is the name you type in Go. See [CONTRIBUTING.md](CONTRIBUTING.md#naming).
 - **`fmt.Stringer` everywhere.** Every public type implements `fmt.Stringer` via compile-time interface assertions.
 
 ## Type Inventory
@@ -88,8 +89,8 @@ All enumerations expose an `IsValid() bool` method and a `String() string` metho
 
 | Type | Description | Pattern |
 |------|-------------|---------|
-| `IDToken` | Identifier token wrapping `CiString20Type` | Constructor |
-| `IDTagInfo` | Authorization info (status + optional expiry/parent) | Constructor + builder (`WithExpiryDate`, `WithParentIDTag`) |
+| `IdToken` | Identifier token wrapping `CiString20Type` | Constructor |
+| `IdTagInfo` | Authorization info (status + optional expiry/parent) | Constructor + builder (`WithExpiryDate`, `WithParentIdTag`) |
 | `SampledValue` | Single meter value sample with optional context metadata (7.43). `value` is a `String` with no length limit and may be empty. | Constructor |
 | `MeterValue` | Timestamped meter reading containing sampled values | Constructor |
 | `ChargingSchedulePeriod` | Single period within a charging schedule | Constructor |
@@ -126,7 +127,7 @@ fmt.Println(status.IsValid()) // true
 fmt.Println(status.String())  // "Accepted"
 ```
 
-### Building an IDTagInfo with Optional Fields
+### Building an IdTagInfo with Optional Fields
 
 ```go
 dt, err := types.NewDateTime("2026-12-31T23:59:59Z")
@@ -139,17 +140,17 @@ if err != nil {
     log.Fatal(err)
 }
 
-info, err := types.NewIDTagInfo(types.AuthorizationStatusAccepted)
+info, err := types.NewIdTagInfo(types.AuthorizationStatusAccepted)
 if err != nil {
     log.Fatal(err)
 }
 
 info = info.
     WithExpiryDate(dt).
-    WithParentIDTag(types.NewIDToken(parentStr))
+    WithParentIdTag(types.NewIdToken(parentStr))
 
 fmt.Println(info)
-// IDTagInfo{Status: Accepted, ExpiryDate: 2026-12-31T23:59:59Z, ParentIDTag: ParentTag001}
+// IdTagInfo{Status: Accepted, ExpiryDate: 2026-12-31T23:59:59Z, ParentIdTag: ParentTag001}
 ```
 
 ### Error Handling with Sentinel Errors
@@ -175,21 +176,21 @@ import types "github.com/aasanchez/ocpp16types"
 
 // ReqInput is the raw input for an Authorize.req message.
 type ReqInput struct {
-    IDTag string
+    IdTag string
 }
 
 // ReqMessage represents an OCPP 1.6 Authorize.req message.
 type ReqMessage struct {
-    IDTag types.IDToken
+    IdTag types.IdToken
 }
 
 func Req(input ReqInput) (ReqMessage, error) {
-    str, err := types.NewCiString20Type(input.IDTag)
+    str, err := types.NewCiString20Type(input.IdTag)
     if err != nil {
         return ReqMessage{}, fmt.Errorf("idTag: %w", err)
     }
 
-    return ReqMessage{IDTag: types.NewIDToken(str)}, nil
+    return ReqMessage{IdTag: types.NewIdToken(str)}, nil
 }
 ```
 
@@ -204,17 +205,17 @@ import types "github.com/aasanchez/ocpp16types"
 type ConfInput struct {
     Status      string
     ExpiryDate  *string // optional
-    ParentIDTag *string // optional
+    ParentIdTag *string // optional
 }
 
 // ConfMessage represents an OCPP 1.6 Authorize.conf message.
 type ConfMessage struct {
-    IDTagInfo types.IDTagInfo
+    IdTagInfo types.IdTagInfo
 }
 
 func Conf(input ConfInput) (ConfMessage, error) {
     // Validate status (required)
-    info, err := types.NewIDTagInfo(
+    info, err := types.NewIdTagInfo(
         types.AuthorizationStatus(input.Status),
     )
     if err != nil {
@@ -231,16 +232,16 @@ func Conf(input ConfInput) (ConfMessage, error) {
         info = info.WithExpiryDate(expiryDate)
     }
 
-    if input.ParentIDTag != nil {
-        ciStr, err := types.NewCiString20Type(*input.ParentIDTag)
+    if input.ParentIdTag != nil {
+        ciStr, err := types.NewCiString20Type(*input.ParentIdTag)
         if err != nil {
             return ConfMessage{}, fmt.Errorf("parentIdTag: %w", err)
         }
 
-        info = info.WithParentIDTag(types.NewIDToken(ciStr))
+        info = info.WithParentIdTag(types.NewIdToken(ciStr))
     }
 
-    return ConfMessage{IDTagInfo: info}, nil
+    return ConfMessage{IdTagInfo: info}, nil
 }
 ```
 

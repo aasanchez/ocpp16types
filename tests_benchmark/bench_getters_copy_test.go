@@ -18,7 +18,7 @@ var (
 func buildChargingProfile(b *testing.B) st.ChargingProfile {
 	b.Helper()
 
-	transactionID := profileID
+	transactionId := profileId
 	recurrencyKind := st.RecurrencyKindDaily.String()
 	validFrom := sampleTimestamp
 	validTo := "2025-01-02T16:00:00Z"
@@ -40,8 +40,8 @@ func buildChargingProfile(b *testing.B) st.ChargingProfile {
 	}
 
 	profile, err := st.NewChargingProfile(st.ChargingProfileInput{
-		ChargingProfileID:      profileID,
-		TransactionID:          &transactionID,
+		ChargingProfileId:      profileId,
+		TransactionId:          &transactionId,
 		StackLevel:             stackLevelZero,
 		ChargingProfilePurpose: st.ChargingProfilePurposeTxProfile.String(),
 		ChargingProfileKind:    st.ChargingProfileKindRecurring.String(),
@@ -57,7 +57,7 @@ func buildChargingProfile(b *testing.B) st.ChargingProfile {
 	return profile
 }
 
-func BenchmarkChargingProfileTransactionIDGetter_Copy(
+func BenchmarkChargingProfileTransactionIdGetter_Copy(
 	b *testing.B,
 ) {
 	b.ReportAllocs()
@@ -66,7 +66,7 @@ func BenchmarkChargingProfileTransactionIDGetter_Copy(
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		sinkInteger = profile.TransactionID()
+		sinkInteger = profile.TransactionId()
 	}
 }
 

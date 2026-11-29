@@ -14,8 +14,8 @@ func TestNewAuthorizationData_ValidNoInfo(t *testing.T) {
 	t.Parallel()
 
 	input := AuthorizationDataInput{
-		IDTag:     testToken123,
-		IDTagInfo: nil,
+		IdTag:     testToken123,
+		IdTagInfo: nil,
 	}
 
 	authData, err := NewAuthorizationData(input)
@@ -23,19 +23,19 @@ func TestNewAuthorizationData_ValidNoInfo(t *testing.T) {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	if authData.IDTag().String() != testToken123 {
+	if authData.IdTag().String() != testToken123 {
 		t.Errorf(
 			ErrorMethodMismatch,
-			"AuthorizationData.IDTag()",
-			authData.IDTag().String(),
+			"AuthorizationData.IdTag()",
+			authData.IdTag().String(),
 			testToken123,
 		)
 	}
 
-	if authData.IDTagInfo() != nil {
+	if authData.IdTagInfo() != nil {
 		t.Errorf(
-			"AuthorizationData.IDTagInfo() = %v, want nil",
-			authData.IDTagInfo(),
+			"AuthorizationData.IdTagInfo() = %v, want nil",
+			authData.IdTagInfo(),
 		)
 	}
 }
@@ -47,11 +47,11 @@ func TestNewAuthorizationData_ValidWithInfo(t *testing.T) {
 	parent := "PARENT-TAG"
 
 	input := AuthorizationDataInput{
-		IDTag: "TOKEN456",
-		IDTagInfo: &IDTagInfoInput{
+		IdTag: "TOKEN456",
+		IdTagInfo: &IdTagInfoInput{
 			Status:      testStatusAcc,
 			ExpiryDate:  &expiry,
-			ParentIDTag: &parent,
+			ParentIdTag: &parent,
 		},
 	}
 
@@ -60,39 +60,39 @@ func TestNewAuthorizationData_ValidWithInfo(t *testing.T) {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	if authData.IDTagInfo() == nil {
-		t.Fatalf(ErrorWantNonNil, "IDTagInfo")
+	if authData.IdTagInfo() == nil {
+		t.Fatalf(ErrorWantNonNil, "IdTagInfo")
 	}
 
-	if authData.IDTagInfo().Status() != AuthorizationStatusAccepted {
+	if authData.IdTagInfo().Status() != AuthorizationStatusAccepted {
 		t.Errorf(
 			ErrorMethodMismatch,
-			"IDTagInfo().Status()",
-			authData.IDTagInfo().Status(),
+			"IdTagInfo().Status()",
+			authData.IdTagInfo().Status(),
 			AuthorizationStatusAccepted,
 		)
 	}
 
-	if authData.IDTagInfo().ExpiryDate() == nil {
+	if authData.IdTagInfo().ExpiryDate() == nil {
 		t.Errorf(ErrorWantNonNil, "ExpiryDate")
 	}
 
-	if authData.IDTagInfo().ParentIDTag() == nil {
-		t.Errorf(ErrorWantNonNil, "ParentIDTag")
+	if authData.IdTagInfo().ParentIdTag() == nil {
+		t.Errorf(ErrorWantNonNil, "ParentIdTag")
 	}
 }
 
-func TestNewAuthorizationData_EmptyIDTag(t *testing.T) {
+func TestNewAuthorizationData_EmptyIdTag(t *testing.T) {
 	t.Parallel()
 
 	input := AuthorizationDataInput{
-		IDTag:     "",
-		IDTagInfo: nil,
+		IdTag:     "",
+		IdTagInfo: nil,
 	}
 
 	_, err := NewAuthorizationData(input)
 	if err == nil {
-		t.Fatalf(ErrorWantNil, "empty IDTag")
+		t.Fatalf(ErrorWantNil, "empty IdTag")
 	}
 }
 
@@ -100,17 +100,17 @@ func TestNewAuthorizationData_InvalidStatus(t *testing.T) {
 	t.Parallel()
 
 	input := AuthorizationDataInput{
-		IDTag: "TOKEN789",
-		IDTagInfo: &IDTagInfoInput{
+		IdTag: "TOKEN789",
+		IdTagInfo: &IdTagInfoInput{
 			Status:      "Bogus",
 			ExpiryDate:  nil,
-			ParentIDTag: nil,
+			ParentIdTag: nil,
 		},
 	}
 
 	_, err := NewAuthorizationData(input)
 	if err == nil {
-		t.Fatalf(ErrorWantNil, "invalid IDTagInfo status")
+		t.Fatalf(ErrorWantNil, "invalid IdTagInfo status")
 	}
 }
 
@@ -123,11 +123,11 @@ func TestNewAuthorizationData_WithExpiryAndParent(
 	parent := "PARENT01"
 
 	input := AuthorizationDataInput{
-		IDTag: "CHILD01",
-		IDTagInfo: &IDTagInfoInput{
+		IdTag: "CHILD01",
+		IdTagInfo: &IdTagInfoInput{
 			Status:      testStatusAcc,
 			ExpiryDate:  &expiry,
-			ParentIDTag: &parent,
+			ParentIdTag: &parent,
 		},
 	}
 
@@ -136,44 +136,44 @@ func TestNewAuthorizationData_WithExpiryAndParent(
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	if authData.IDTagInfo().ExpiryDate() == nil {
+	if authData.IdTagInfo().ExpiryDate() == nil {
 		t.Errorf(ErrorWantNonNil, "ExpiryDate")
 	}
 
-	if authData.IDTagInfo().ParentIDTag() == nil {
-		t.Errorf(ErrorWantNonNil, "ParentIDTag")
+	if authData.IdTagInfo().ParentIdTag() == nil {
+		t.Errorf(ErrorWantNonNil, "ParentIdTag")
 	}
 }
 
-func TestBuildIDTagInfo_InvalidExpiryDate(t *testing.T) {
+func TestBuildIdTagInfo_InvalidExpiryDate(t *testing.T) {
 	t.Parallel()
 
 	badDate := testNotADate
-	input := IDTagInfoInput{
+	input := IdTagInfoInput{
 		Status:      testStatusAcc,
 		ExpiryDate:  &badDate,
-		ParentIDTag: nil,
+		ParentIdTag: nil,
 	}
 
-	_, err := buildIDTagInfo(input)
+	_, err := buildIdTagInfo(input)
 	if err == nil {
 		t.Fatalf(ErrorWantNil, "invalid ExpiryDate")
 	}
 }
 
-func TestBuildIDTagInfo_InvalidParentIDTag(t *testing.T) {
+func TestBuildIdTagInfo_InvalidParentIdTag(t *testing.T) {
 	t.Parallel()
 
 	badParent := ""
-	input := IDTagInfoInput{
+	input := IdTagInfoInput{
 		Status:      testStatusAcc,
 		ExpiryDate:  nil,
-		ParentIDTag: &badParent,
+		ParentIdTag: &badParent,
 	}
 
-	_, err := buildIDTagInfo(input)
+	_, err := buildIdTagInfo(input)
 	if err == nil {
-		t.Fatalf(ErrorWantNil, "invalid ParentIDTag")
+		t.Fatalf(ErrorWantNil, "invalid ParentIdTag")
 	}
 }
 
@@ -181,8 +181,8 @@ func TestAuthorizationData_String_NoInfo(t *testing.T) {
 	t.Parallel()
 
 	input := AuthorizationDataInput{
-		IDTag:     testToken123,
-		IDTagInfo: nil,
+		IdTag:     testToken123,
+		IdTagInfo: nil,
 	}
 
 	authData, err := NewAuthorizationData(input)
@@ -190,7 +190,7 @@ func TestAuthorizationData_String_NoInfo(t *testing.T) {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	expected := "AuthorizationData{IDTag: TOKEN123}"
+	expected := "AuthorizationData{IdTag: TOKEN123}"
 	if authData.String() != expected {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -205,11 +205,11 @@ func TestAuthorizationData_String_WithInfo(t *testing.T) {
 	t.Parallel()
 
 	input := AuthorizationDataInput{
-		IDTag: testToken123,
-		IDTagInfo: &IDTagInfoInput{
+		IdTag: testToken123,
+		IdTagInfo: &IdTagInfoInput{
 			Status:      testStatusAcc,
 			ExpiryDate:  nil,
-			ParentIDTag: nil,
+			ParentIdTag: nil,
 		},
 	}
 
@@ -219,12 +219,12 @@ func TestAuthorizationData_String_WithInfo(t *testing.T) {
 	}
 
 	got := authData.String()
-	if got != "AuthorizationData{IDTag: TOKEN123, IDTagInfo: IDTagInfo{Status: Accepted}}" {
+	if got != "AuthorizationData{IdTag: TOKEN123, IdTagInfo: IdTagInfo{Status: Accepted}}" {
 		t.Errorf(
 			ErrorMethodMismatch,
 			"AuthorizationData.String()",
 			got,
-			"AuthorizationData{IDTag: TOKEN123, IDTagInfo: IDTagInfo{Status: Accepted}}",
+			"AuthorizationData{IdTag: TOKEN123, IdTagInfo: IdTagInfo{Status: Accepted}}",
 		)
 	}
 }

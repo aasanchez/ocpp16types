@@ -60,11 +60,11 @@ func FuzzAuthorizationData(f *testing.F) {
 		}
 
 		input := st.AuthorizationDataInput{
-			IDTag: idTag,
+			IdTag: idTag,
 		}
 
 		if hasInfo {
-			info := &st.IDTagInfoInput{
+			info := &st.IdTagInfoInput{
 				Status: status,
 			}
 
@@ -73,10 +73,10 @@ func FuzzAuthorizationData(f *testing.F) {
 			}
 
 			if hasParent {
-				info.ParentIDTag = &parent
+				info.ParentIdTag = &parent
 			}
 
-			input.IDTagInfo = info
+			input.IdTagInfo = info
 		}
 
 		ad, err := st.NewAuthorizationData(input)
@@ -98,30 +98,30 @@ func FuzzAuthorizationData(f *testing.F) {
 			return
 		}
 
-		if ad.IDTag().String() != idTag {
+		if ad.IdTag().String() != idTag {
 			t.Fatalf(
 				"IdTag = %q, want %q",
-				ad.IDTag().String(), idTag,
+				ad.IdTag().String(), idTag,
 			)
 		}
 
 		if hasInfo {
-			if ad.IDTagInfo() == nil {
-				t.Fatal("IDTagInfo nil")
+			if ad.IdTagInfo() == nil {
+				t.Fatal("IdTagInfo nil")
 			}
 
-			if !ad.IDTagInfo().Status().IsValid() {
+			if !ad.IdTagInfo().Status().IsValid() {
 				t.Fatal("Status invalid")
 			}
 
 			if hasExpiry &&
-				ad.IDTagInfo().ExpiryDate() == nil {
+				ad.IdTagInfo().ExpiryDate() == nil {
 				t.Fatal("ExpiryDate nil")
 			}
 
 			if hasParent &&
-				ad.IDTagInfo().ParentIDTag() == nil {
-				t.Fatal("ParentIDTag nil")
+				ad.IdTagInfo().ParentIdTag() == nil {
+				t.Fatal("ParentIdTag nil")
 			}
 		}
 	})

@@ -50,8 +50,8 @@ func FuzzChargingProfile(f *testing.F) {
 
 	f.Fuzz(func(
 		t *testing.T,
-		profileID int,
-		hasTxID bool, txID int,
+		profileId int,
+		hasTxId bool, txId int,
 		stackLevel int,
 		purpose string, kind string,
 		hasRecurr bool, recurr string,
@@ -85,7 +85,7 @@ func FuzzChargingProfile(f *testing.F) {
 		}
 
 		input := st.ChargingProfileInput{
-			ChargingProfileID:      profileID,
+			ChargingProfileId:      profileId,
 			StackLevel:             stackLevel,
 			ChargingProfilePurpose: purpose,
 			ChargingProfileKind:    kind,
@@ -100,8 +100,8 @@ func FuzzChargingProfile(f *testing.F) {
 			},
 		}
 
-		if hasTxID {
-			input.TransactionID = &txID
+		if hasTxId {
+			input.TransactionId = &txId
 		}
 
 		if hasRecurr {
@@ -135,11 +135,11 @@ func FuzzChargingProfile(f *testing.F) {
 			return
 		}
 
-		pid := int(cp.ChargingProfileID().Value())
-		if pid != profileID {
+		pid := int(cp.ChargingProfileId().Value())
+		if pid != profileId {
 			t.Fatalf(
 				"ProfileId = %d, want %d",
-				pid, profileID,
+				pid, profileId,
 			)
 		}
 
@@ -159,16 +159,16 @@ func FuzzChargingProfile(f *testing.F) {
 			t.Fatal("Kind invalid")
 		}
 
-		if hasTxID && purpose != "TxProfile" {
-			t.Fatalf("accepted TransactionID with purpose %q", purpose)
+		if hasTxId && purpose != "TxProfile" {
+			t.Fatalf("accepted TransactionId with purpose %q", purpose)
 		}
 
 		if kind == "Recurring" && !hasRecurr {
 			t.Fatal("accepted Recurring profile without RecurrencyKind")
 		}
 
-		if hasTxID && cp.TransactionID() == nil {
-			t.Fatal("TransactionID nil")
+		if hasTxId && cp.TransactionId() == nil {
+			t.Fatal("TransactionId nil")
 		}
 
 		if hasRecurr && cp.RecurrencyKind() == nil {

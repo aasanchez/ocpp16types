@@ -17,17 +17,17 @@ const (
 	// DataTransferStatusRejected means the message has been accepted but the
 	// contained request is rejected.
 	DataTransferStatusRejected DataTransferStatus = "Rejected"
-	// DataTransferStatusUnknownMessageID means the message could not be
+	// DataTransferStatusUnknownMessageId means the message could not be
 	// interpreted due to unknown messageId string.
-	DataTransferStatusUnknownMessageID DataTransferStatus = "UnknownMessageId"
-	// DataTransferStatusUnknownVendorID means the message could not be
+	DataTransferStatusUnknownMessageId DataTransferStatus = "UnknownMessageId"
+	// DataTransferStatusUnknownVendorId means the message could not be
 	// interpreted due to unknown vendorId string.
 	//
 	// The wire value is "UnknownVendorId", as defined in section 7.23 and in
 	// the official DataTransferResponse JSON schema. The prose of section 4.3
 	// writes 'UnknownVendor'; the enumeration in section 7.23 is the
 	// definition of the value.
-	DataTransferStatusUnknownVendorID DataTransferStatus = "UnknownVendorId"
+	DataTransferStatusUnknownVendorId DataTransferStatus = "UnknownVendorId"
 )
 
 // IsValid reports whether d is one of the values defined in OCPP 1.6
@@ -36,8 +36,8 @@ func (d DataTransferStatus) IsValid() bool {
 	switch d {
 	case DataTransferStatusAccepted,
 		DataTransferStatusRejected,
-		DataTransferStatusUnknownMessageID,
-		DataTransferStatusUnknownVendorID:
+		DataTransferStatusUnknownMessageId,
+		DataTransferStatusUnknownVendorId:
 		return true
 	default:
 		return false
