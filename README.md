@@ -115,7 +115,7 @@ Each enumeration also has a `Parse<Type>(string)` function, for example `ParseCh
 | `MeterValue` | 7.33 | Timestamped meter reading containing sampled values | `NewMeterValue(MeterValueFields)` |
 | `ChargingSchedulePeriod` | 7.14 | Single period within a charging schedule; `limit` accepts at most one digit fraction (7.14) | `NewChargingSchedulePeriod(...Fields)` |
 | `ChargingSchedule` | 7.13 | Full schedule with rate unit and periods. The first period SHALL start at 0, and `minChargingRate` accepts at most one digit fraction (section 7.13) | `NewChargingSchedule(...Fields)` |
-| `ChargingProfile` | 7.8 | Complete charging profile with nested schedule. Checks the linked-field rules of section 7.8: `transactionId` only with `TxProfile`, `recurrencyKind` only with `Recurring` (errata 3.56) | `NewChargingProfile(...Fields)` |
+| `ChargingProfile` | 7.8 | Complete charging profile with nested schedule. Checks the linked-field rules of section 7.8: `transactionId` only with `TxProfile`, `recurrencyKind` only with `Recurring` (errata 3.56). These two rules run only when the purpose or the kind holds a value of its enumeration, and not for an empty `recurrencyKind`: an empty or unknown value gets one error only | `NewChargingProfile(...Fields)` |
 | `AuthorizationData` | 7.1 | Authorization cache/list entry | `NewAuthorizationData(...Fields)` |
 | `KeyValue` | 7.29 | Configuration key–value pair | `NewKeyValue(KeyValueFields)` |
 

@@ -83,6 +83,9 @@
 //   - [ChargingProfile] (section 7.8): a charging profile with its
 //     schedule. transactionId is only valid with TxProfile, and
 //     recurrencyKind only with Recurring (section 7.8, errata 3.56).
+//     These two rules run only when the purpose or the kind holds a value
+//     of its enumeration, and not for an empty recurrencyKind: an empty
+//     or unknown value gets its own error only.
 //
 // Each class has one constructor, New<Class>(<Class>Fields), for example
 // [NewChargingProfile] with [ChargingProfileFields]. The fields are values
