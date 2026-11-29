@@ -87,7 +87,7 @@ func ExampleNewChargingProfile_recurrencyKindOnlyWithRecurring() {
 	})
 	fmt.Println(err)
 	// Output:
-	// recurrencyKind: invalid value (5 bytes): SHALL only be used when chargingProfileKind is Recurring (errata 3.56) (RecurrencyKindType, OCPP 1.6 section 7.8)
+	// recurrencyKind: invalid value (5 bytes): SHALL only be used when the field: recurrencyKind is set to: Recurring. [errata v4.0 item 3.56; the field meant is chargingProfileKind] (RecurrencyKindType, OCPP 1.6 section 7.8)
 }
 
 // ExampleNewChargingProfile_zeroSchedule shows that a ChargingSchedule that
@@ -103,5 +103,5 @@ func ExampleNewChargingProfile_zeroSchedule() {
 	fmt.Println(err)
 	// Output:
 	// chargingSchedule.chargingRateUnit: value cannot be empty: the unit of measure Limit is expressed in (ChargingRateUnitType, OCPP 1.6 section 7.13)
-	// chargingSchedule.chargingSchedulePeriod: value cannot be empty: list of ChargingSchedulePeriod elements (cardinality 1..*) (ChargingSchedulePeriod, OCPP 1.6 section 7.13)
+	// chargingSchedule.chargingSchedulePeriod: value cannot be empty: list of ChargingSchedulePeriod elements defining maximum power or current usage over time. [cardinality 1..*] (ChargingSchedulePeriod, OCPP 1.6 section 7.13)
 }

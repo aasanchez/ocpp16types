@@ -4,9 +4,17 @@ package testsfuzz
 
 import (
 	"math"
+	"strconv"
 	"testing"
 
 	st "github.com/aasanchez/ocpp16types"
+)
+
+const int64Bits = 64
+
+var (
+	integerOverflow  int64 = math.MaxInt32 + 1
+	integerUnderflow int64 = math.MinInt32 - 1
 )
 
 func FuzzInteger(f *testing.F) {
@@ -17,9 +25,15 @@ func FuzzInteger(f *testing.F) {
 	f.Add(65536)
 	f.Add(86400)
 	f.Add(math.MaxInt32)
-	f.Add(math.MaxInt32 + 1)
 	f.Add(math.MinInt32)
-	f.Add(math.MinInt32 - 1)
+
+	// An int outside the signed 32-bit range exists only where int has
+	// 64 bits. The conversions take variables, so the file also compiles
+	// for the 32-bit GOARCH values.
+	if strconv.IntSize == int64Bits {
+		f.Add(int(integerOverflow))
+		f.Add(int(integerUnderflow))
+	}
 	f.Add(-100)
 
 	f.Fuzz(func(t *testing.T, i int) {

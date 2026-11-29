@@ -271,14 +271,14 @@ Every constructor returns its validation failures as `*ValidationError`. Each on
 | `Field` | Path to the field, in spec spelling. Empty for a single value, such as `NewInteger`. | `chargingSchedulePeriod[0].startPeriod` |
 | `Type` | OCPP type of the field | `decimal` |
 | `Value` | Rejected value as text, exactly as received. Not part of the error text (see below). | `8.15` |
-| `Rule` | Rule that the value breaks, in the spec wording where the spec states it | `Accepts at most one digit fraction (e.g. 8.1)` |
+| `Rule` | Rule that the value breaks: the exact spec text where the spec states it, then any package note in square brackets, as in `<spec text> [errata v4.0 item 4.17]`. A package limit starts with `package limit: `. | `Accepts at most one digit fraction (e.g. 8.1).` |
 | `Section` | Section of OCPP 1.6 Edition 2 that states the rule. Empty for a package limit, such as a leap second, which `time.Time` cannot hold. | `7.14` |
 | `Err` | `ErrEmptyValue` or `ErrInvalidValue` (see the rule below) | `ErrInvalidValue` |
 
 One rule decides which sentinel error wraps the failure:
 
 - `ErrEmptyValue`: the input is empty and the spec does not allow an empty value. Examples: `NewDateTime("")`, `NewDecimal("")`, `ParseChargePointStatus("")`, and a required class field that is not set, such as the `status` of `IdTagInfo` (7.27).
-- `ErrInvalidValue`: any other input that breaks a rule of the spec.
+- `ErrInvalidValue`: any other input that breaks a rule of the spec, or a package limit. A package limit is a value that the spec allows but that the package cannot hold or convert: a leap second or a fraction finer than a nanosecond in `NewDateTime`, an `int` outside the signed 32-bit range in `NewInteger`, and a value that `Decimal.Float64` cannot convert. Its `Section` is empty and its `Rule` starts with `package limit: `.
 
 A CiString can be empty (7.15 to 7.19), so `NewCiString20Type("")` returns no error.
 
@@ -301,7 +301,7 @@ if errors.Is(err, types.ErrInvalidValue) {
 }
 ```
 
-The error text (`err.Error()`) never includes the rejected value. It gives the length of the value in bytes, the rule and the section, for example `idTag: invalid value (23 bytes): a case insensitive string with a maximum length of 20 characters (CiString20Type, OCPP 1.6 section 7.15)`. The rule follows the Go convention for error strings: the error text leaves out a leading `Required.` or `Optional.` and the final period of the spec sentence, and starts in lower case, so `Accepts at most one digit fraction (e.g. 8.1)` prints as `accepts at most one digit fraction (e.g. 8.1)`. `validationErr.Rule` keeps the exact spec text. The value can be an idTag, which is an RFID token, or an input of any size, so the package keeps it out of your logs by default. Read `validationErr.Value` only where your application decides it is safe to show or log it.
+The error text (`err.Error()`) never includes the rejected value. It gives the length of the value in bytes, the rule and the section, for example `idTag: invalid value (23 bytes): a case insensitive string with a maximum length of 20 characters (CiString20Type, OCPP 1.6 section 7.15)`. The rule follows the Go convention for error strings: the error text leaves out a leading `Required.` or `Optional.` and the final period of the spec sentence, and starts in lower case, so `Accepts at most one digit fraction (e.g. 8.1).` prints as `accepts at most one digit fraction (e.g. 8.1)`. `validationErr.Rule` keeps the exact spec text. The value can be an idTag, which is an RFID token, or an input of any size, so the package keeps it out of your logs by default. Read `validationErr.Value` only where your application decides it is safe to show or log it.
 
 A constructor that checks many rules, such as `NewChargingProfile`, joins one error for each rule that fails. `types.ValidationErrors(err)` returns all of them, in order.
 
@@ -455,7 +455,7 @@ GitHub Actions runs these workflows:
 
 CI tests with two Go versions: `oldstable` (the `go.mod` minimum) and `stable`. Each job runs:
 
-1. `go vet`, with the `fuzz` and `bench` build tags, so the fuzz and benchmark packages compile on every run
+1. `go vet`, with the `fuzz` and `bench` build tags, so the fuzz and benchmark packages compile on every run, then the same `go vet` with `GOARCH=386`, so the tests also compile where `int` has 32 bits
 2. `golangci-lint` (revive, staticcheck, gofmt, goimports), on `stable` only
 3. Unit tests and example tests, with coverage and the race detector, in one `go test` run
 4. API change report, on `stable` only: on a pull request, `make api-diff` against the base branch, then `make release-check` against the latest release. The lists go to the job summary. An incompatible change adds a warning but does not fail the job, because breaking changes are allowed before v1.0.0.

@@ -20,7 +20,7 @@ const (
 	// firstStartPeriodRule is the Rule of the *ValidationError for a first
 	// ChargingSchedulePeriod that does not start at 0.
 	firstStartPeriodRule = "The startPeriod of the first " +
-		"ChargingSchedulePeriod SHALL always be 0 (errata v4.0 4.17)"
+		"ChargingSchedulePeriod SHALL always be 0. [errata v4.0 item 4.17]"
 	// chargingRateUnitRule is the Rule of the *ValidationError for a
 	// ChargingSchedule without chargingRateUnit (section 7.13).
 	chargingRateUnitRule = "Required. The unit of measure Limit is " +
@@ -28,7 +28,8 @@ const (
 	// schedulePeriodRequiredRule is the Rule of the *ValidationError for a
 	// ChargingSchedule without chargingSchedulePeriod (section 7.13).
 	schedulePeriodRequiredRule = "Required. List of ChargingSchedulePeriod " +
-		"elements (cardinality 1..*)"
+		"elements defining maximum power or current usage over time. " +
+		"[cardinality 1..*]"
 )
 
 // ChargingScheduleFields holds the validated fields of a [ChargingSchedule]

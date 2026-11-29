@@ -1,7 +1,6 @@
 package ocpp16types
 
 import (
-	"errors"
 	"math"
 	"testing"
 )
@@ -14,8 +13,6 @@ const (
 	testIntDaySeconds   = 86400
 	testIntMax          = math.MaxInt32
 	testIntMin          = math.MinInt32
-	testIntOverflow     = math.MaxInt32 + 1
-	testIntUnderflow    = math.MinInt32 - 1
 	errValueMismatchInt = "value mismatch: want %d, got %d"
 )
 
@@ -43,34 +40,6 @@ func TestNewInteger_Valid(t *testing.T) {
 
 			if int(intVal.Value()) != input {
 				t.Errorf(errValueMismatchInt, input, intVal.Value())
-			}
-		})
-	}
-}
-
-func TestNewInteger_OutOfRange(t *testing.T) {
-	t.Parallel()
-
-	inputs := map[string]int{
-		"overflow":  testIntOverflow,
-		"underflow": testIntUnderflow,
-	}
-
-	for name, input := range inputs {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
-			intVal, err := NewInteger(input)
-			if err == nil {
-				t.Fatalf("NewInteger(%d) should return error, got nil", input)
-			}
-
-			if !errors.Is(err, ErrInvalidValue) {
-				t.Errorf("expected ErrInvalidValue, got: %v", err)
-			}
-
-			if intVal != (Integer{}) {
-				t.Errorf("expected zero Integer on error, got %v", intVal)
 			}
 		})
 	}

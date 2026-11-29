@@ -21,8 +21,15 @@ var (
 	// ErrInvalidValue is the sentinel error for a value that is not empty
 	// and breaks a rule of the OCPP 1.6 spec, for example a CiString that
 	// is too long (sections 7.15 to 7.19) or a value that is not in an
-	// enumeration. The godoc of each constructor lists the rules it checks
-	// and the spec section of each rule. Use [errors.Is] to check for it.
+	// enumeration. It is also the sentinel error for a package limit: a
+	// value that the spec allows but that the package cannot hold or
+	// convert. There are four: a leap second and a fraction finer than a
+	// nanosecond in [NewDateTime], an int outside the signed 32-bit range
+	// in [NewInteger], and a value that [Decimal.Float64] cannot convert.
+	// For a package limit, [ValidationError] Section is empty and Rule
+	// starts with "package limit: ". The godoc of each constructor lists
+	// the rules it checks and the spec section of each rule. Use
+	// [errors.Is] to check for it.
 	ErrInvalidValue = errors.New("invalid value")
 )
 
@@ -30,8 +37,9 @@ var (
 const specName = "OCPP 1.6 section "
 
 // ValidationError describes one value that breaks a rule of the OCPP 1.6
-// specification. Every constructor in this package returns its validation
-// failures as *ValidationError values.
+// specification, or a package limit (see [ErrInvalidValue]). Every
+// constructor in this package returns its validation failures as
+// *ValidationError values.
 //
 // A *ValidationError wraps [ErrInvalidValue] or [ErrEmptyValue], so [errors.Is]
 // still works. Use [errors.AsType] (or [errors.As]) to read the field, the OCPP
@@ -68,12 +76,21 @@ type ValidationError struct {
 	Value string
 	// Rule is the rule that the value breaks. Where the spec states the
 	// rule, Rule is the exact spec text, with its capital letters and final
-	// period. Error prints a shorter form (see [ValidationError.Error]).
+	// period: a sentence of the spec, or the type in a spec table, such as
+	// "integer >=0" (section 7.8). Where the package adds a note, such as
+	// the errata item or the cardinality of a table, the note follows the
+	// spec text in square brackets. For example: "The startPeriod of the
+	// first ChargingSchedulePeriod SHALL always be 0. [errata v4.0 item
+	// 4.17]" and "Required. One or more measured values [cardinality 1..*]". For a package limit, Rule
+	// starts with "package limit: " and names the limit. For a rule that
+	// the package states in its own words, such as the RFC 3339 profile of
+	// dateTime (section 3.15), Rule says where the rule comes from. Error
+	// prints a shorter form (see [ValidationError.Error]).
 	Rule string
 	// Section is the section of OCPP 1.6 Edition 2 that states the rule,
 	// for example "7.14". It is empty for a package limit that no section
 	// states, such as a leap second, which time.Time cannot hold; Rule then
-	// says "package limit" or names the limit.
+	// starts with "package limit: ".
 	Section string
 	// Err is [ErrInvalidValue] or [ErrEmptyValue].
 	Err error

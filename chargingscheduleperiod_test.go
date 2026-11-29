@@ -97,7 +97,7 @@ func TestNewChargingSchedulePeriod_TextKeepsDigits(t *testing.T) {
 		Field:   "limit",
 		Type:    decimalType,
 		Value:   text,
-		Rule:    "Accepts at most one digit fraction (e.g. 8.1)",
+		Rule:    "Accepts at most one digit fraction (e.g. 8.1).",
 		Section: "7.14",
 		Err:     ErrInvalidValue,
 	})
@@ -115,7 +115,7 @@ func TestNewChargingSchedulePeriod_TwoFractionDigits(t *testing.T) {
 		Field:   "limit",
 		Type:    decimalType,
 		Value:   "8.15",
-		Rule:    "Accepts at most one digit fraction (e.g. 8.1)",
+		Rule:    "Accepts at most one digit fraction (e.g. 8.1).",
 		Section: "7.14",
 		Err:     ErrInvalidValue,
 	})

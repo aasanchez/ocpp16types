@@ -168,7 +168,7 @@
 // # Errors
 //
 // A constructor returns an error only when the spec gives it a rule to
-// check. [NewIdToken] (section 7.28) and [NewKeyValue] (section 7.29) take
+// check, or when the value hits a package limit (see [ErrInvalidValue]). [NewIdToken] (section 7.28) and [NewKeyValue] (section 7.29) take
 // values that are already checked and add no rule of their own, so they
 // return no error. Every other New<Type> function and every Parse<Type>
 // function returns an error, and its godoc lists the errors in one layout:
@@ -183,7 +183,10 @@
 // (Rule) and the spec section (Section), and wraps [ErrInvalidValue] or
 // [ErrEmptyValue], so [errors.Is] works. One rule decides which: an empty
 // input where the spec does not allow an empty value wraps ErrEmptyValue,
-// and any other wrong input wraps ErrInvalidValue. This holds for every
+// and any other wrong input wraps ErrInvalidValue. A package limit, a
+// value that the spec allows but that the package cannot hold, such as a
+// leap second, also wraps ErrInvalidValue: its Section is empty and its
+// Rule starts with "package limit: ". This holds for every
 // constructor and Parse function, for example NewDateTime(""),
 // NewDecimal(""), ParseChargePointStatus("") and a required class field
 // that is not set. A CiString can be empty, so NewCiString20Type("")
@@ -195,7 +198,8 @@
 // error strings: it starts in lower case and has no final period. It drops
 // a leading "Required." or "Optional." from the rule, because the error
 // already says the value is empty or invalid. ValidationError.Rule keeps
-// the exact spec text. The error text never includes the rejected value,
+// the exact spec text, with any package note after it in square brackets,
+// as in "<spec text> [errata v4.0 item 4.17]". The error text never includes the rejected value,
 // only its length in bytes: the value can be an idTag (an RFID
 // token) or an input of any size, and the application decides whether to
 // show or log ValidationError.Value.

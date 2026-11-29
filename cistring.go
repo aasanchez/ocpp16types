@@ -59,8 +59,8 @@ func newCiString(
 			"",
 			ciStringType,
 			input,
-			"a case insensitive string with a maximum length of "+
-				strconv.Itoa(maxLen)+" characters",
+			"A case insensitive string with a maximum length of "+
+				strconv.Itoa(maxLen)+" characters.",
 			section,
 		))
 	}

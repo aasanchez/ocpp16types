@@ -35,7 +35,7 @@ func ExampleValidationError() {
 	// Field:   limit
 	// Type:    decimal
 	// Value:   8.15
-	// Rule:    Accepts at most one digit fraction (e.g. 8.1)
+	// Rule:    Accepts at most one digit fraction (e.g. 8.1).
 	// Section: 7.14
 	// true
 }

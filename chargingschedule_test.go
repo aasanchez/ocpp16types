@@ -169,7 +169,7 @@ func TestNewChargingSchedule_NoPeriods(t *testing.T) {
 		Field:   "chargingSchedulePeriod",
 		Type:    "ChargingSchedulePeriod",
 		Value:   "",
-		Rule:    "Required. List of ChargingSchedulePeriod elements (cardinality 1..*)",
+		Rule:    "Required. List of ChargingSchedulePeriod elements defining maximum power or current usage over time. [cardinality 1..*]",
 		Section: "7.13",
 		Err:     ErrEmptyValue,
 	})

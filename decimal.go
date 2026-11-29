@@ -171,7 +171,7 @@ func (d Decimal) Float64() (float64, error) {
 			"",
 			decimalType,
 			d.String(),
-			"the value is outside the float64 range",
+			"package limit: the value is outside the float64 range",
 			"",
 		)
 	}

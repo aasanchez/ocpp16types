@@ -162,7 +162,7 @@ func checkChargingProfile(fields ChargingProfileFields) []error {
 			"stackLevel",
 			integerType,
 			fields.StackLevel.String(),
-			"integer >= 0",
+			"integer >=0",
 			chargingProfileSection,
 		))
 	}
@@ -191,8 +191,9 @@ func checkChargingProfile(fields ChargingProfileFields) []error {
 			"recurrencyKind",
 			"RecurrencyKindType",
 			string(*fields.RecurrencyKind),
-			"SHALL only be used when chargingProfileKind is Recurring "+
-				"(errata 3.56)",
+			"SHALL only be used when the field: recurrencyKind is set to: "+
+				"Recurring. [errata v4.0 item 3.56; the field meant is "+
+				"chargingProfileKind]",
 			chargingProfileSection,
 		))
 	}

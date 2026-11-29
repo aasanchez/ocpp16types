@@ -193,6 +193,19 @@ The new names use the spelling of the spec.
   `Section` is 3.15. Before, some of these errors had no section and others
   quoted the ISO 8601 sentence. A leap second and a fraction finer than a
   nanosecond stay package limits with no section.
+- **`Rule` text.** `ValidationError.Rule` is the exact spec text, with any
+  package note after it in square brackets. Seven Rules changed:
+  the CiString length rule (7.15 to 7.19) now starts with a capital letter
+  and ends with a period, the `stackLevel` rule is `integer >=0` (7.8), the
+  `limit` rule ends with a period (7.14), and the `recurrencyKind` (errata
+  v4.0 item 3.56), first `startPeriod` (errata v4.0 item 4.17),
+  `chargingSchedulePeriod` (7.13) and `sampledValue` (7.33) rules put their
+  note in square brackets, such as `[cardinality 1..*]`.
+- **Package limits.** The four errors for a value that the spec allows but
+  the package cannot hold (a leap second, a fraction finer than a
+  nanosecond, an `int` outside the signed 32-bit range, and a value that
+  `Decimal.Float64` cannot convert) have a `Rule` that starts with
+  "package limit: " and an empty `Section`.
 
 ### Added
 
@@ -288,6 +301,12 @@ The new names use the spelling of the spec.
 - `make lint` no longer runs staticcheck a second time: golangci-lint
   already runs it. AGENTS.md and README no longer list it as a separate
   tool.
+- The godoc of `ErrInvalidValue`, `ValidationError` and doc.go, and the
+  README, say that `ErrInvalidValue` also covers the four package limits.
+- The tests compile and pass where `int` has 32 bits (`GOARCH=386`, `arm`,
+  `mips`, `mipsle`). The test cases for an `int` outside the signed 32-bit
+  range build only where `int` has 64 bits. CI and `make lint` run `go vet`
+  with `GOARCH=386`.
 
 ## [0.1.0] - 2026-03-29
 

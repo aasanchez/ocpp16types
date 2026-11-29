@@ -3,7 +3,6 @@
 package benchmark
 
 import (
-	"math"
 	"strconv"
 	"testing"
 
@@ -13,12 +12,10 @@ import (
 // Benchmarks are opt-in; run with `make test-bench`.
 
 const (
-	integerRange     = 1 << 20
-	outOfRangeBase   = math.MaxInt32 + 1
-	outOfRangeModulo = 10
-	integerSample    = 12345
-	ciStringSample   = "RFID-ABC123"
-	sampleTimestamp  = "2025-01-02T15:00:00Z"
+	integerRange    = 1 << 20
+	integerSample   = 12345
+	ciStringSample  = "RFID-ABC123"
+	sampleTimestamp = "2025-01-02T15:00:00Z"
 )
 
 func BenchmarkNewCiString20Type(b *testing.B) {
@@ -140,14 +137,6 @@ func BenchmarkNewInteger(b *testing.B) {
 		if _, err := st.NewInteger(i % integerRange); err != nil {
 			b.Fatal(err)
 		}
-	}
-}
-
-func BenchmarkNewInteger_OutOfRange(b *testing.B) {
-	b.ReportAllocs()
-
-	for i := 0; i < b.N; i++ {
-		_, _ = st.NewInteger(outOfRangeBase + (i % outOfRangeModulo))
 	}
 }
 

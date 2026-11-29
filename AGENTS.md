@@ -35,7 +35,7 @@ errata v4.0. It holds nothing else:
 | `make test-race` | All tests with the race detector |
 | `make test-fuzz` | Fuzzers in `./tests_fuzz` (build tag `fuzz`) |
 | `make test-bench` | Benchmarks in `./tests_benchmark` (build tag `bench`) |
-| `make lint` | golangci-lint (with staticcheck) and go vet |
+| `make lint` | golangci-lint (with staticcheck), go vet, and go vet with `GOARCH=386` |
 | `make format` | Format the code |
 | `make api-diff` | Exported API changes compared with `origin/master` |
 

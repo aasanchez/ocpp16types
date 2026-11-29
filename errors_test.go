@@ -114,7 +114,7 @@ func TestValidationError_Error(t *testing.T) {
 				Field:   "idTag",
 				Type:    "CiString20Type",
 				Value:   "04A1B2C3D4E5F6A7B8C9D0",
-				Rule:    "a case insensitive string with a maximum length of 20 characters",
+				Rule:    "A case insensitive string with a maximum length of 20 characters.",
 				Section: "7.15",
 				Err:     ErrInvalidValue,
 			},
@@ -295,4 +295,46 @@ func TestErrorRule(t *testing.T) {
 			t.Errorf("errorRule(%q) = %q, want %q", tc.rule, got, tc.want)
 		}
 	}
+}
+
+// checkPackageLimit fails the test unless err holds one [*ValidationError]
+// that wraps ErrInvalidValue, has no Section and has a Rule that starts
+// with "package limit: ", the form that the ErrInvalidValue godoc states.
+func checkPackageLimit(t *testing.T, name string, err error) {
+	t.Helper()
+
+	errs := ValidationErrors(err)
+	if len(errs) != 1 {
+		t.Fatalf("%s: got %d validation errors, want 1: %v", name, len(errs), err)
+	}
+
+	if !errors.Is(errs[0], ErrInvalidValue) {
+		t.Errorf("%s: error = %v, want %v", name, errs[0], ErrInvalidValue)
+	}
+
+	if errs[0].Section != "" {
+		t.Errorf("%s: Section = %q, want empty", name, errs[0].Section)
+	}
+
+	if !strings.HasPrefix(errs[0].Rule, "package limit: ") {
+		t.Errorf("%s: Rule = %q, want the prefix %q", name, errs[0].Rule, "package limit: ")
+	}
+}
+
+func TestValidationError_PackageLimits(t *testing.T) {
+	t.Parallel()
+
+	_, err := NewDateTime("2016-12-31T23:59:60Z")
+	checkPackageLimit(t, "leap second", err)
+
+	_, err = NewDateTime("2024-01-15T10:30:00.0000000001Z")
+	checkPackageLimit(t, "fraction finer than a nanosecond", err)
+
+	huge, err := NewDecimal("1" + strings.Repeat("0", testDecimalHugeZeros))
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	_, err = huge.Float64()
+	checkPackageLimit(t, "Decimal.Float64 out of range", err)
 }

@@ -7,7 +7,6 @@ package ocpp16types_test
 import (
 	"errors"
 	"fmt"
-	"math"
 
 	types "github.com/aasanchez/ocpp16types"
 )
@@ -179,13 +178,13 @@ func Example_checkSentinelErrors() {
 		fmt.Println("empty input")
 	}
 
-	_, err = types.NewInteger(math.MaxInt32 + 1)
+	_, err = types.ParseChargePointStatus("Busy")
 	if errors.Is(err, types.ErrInvalidValue) {
-		fmt.Println("out-of-range value")
+		fmt.Println("invalid value")
 	}
 	// Output:
 	// empty input
-	// out-of-range value
+	// invalid value
 }
 
 // authorizeReqInput is the raw input for an Authorize.req message.

@@ -234,8 +234,8 @@ func splitDateTime(input string) (dateTimeParts, error) {
 				"",
 				dateTimeType,
 				input,
-				"time.Time holds nanoseconds: a fraction digit after the "+
-					"9th must be 0",
+				"package limit: time.Time holds nanoseconds, so a "+
+					"fraction digit after the 9th must be 0",
 				"",
 			)
 		}

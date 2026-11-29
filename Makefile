@@ -76,6 +76,7 @@ lint: ## Run golangci-lint (it includes staticcheck) and go vet.
 	@golangci-lint cache clean || true
 	@golangci-lint --config golangci.yml run ./... 2>&1 | tee reports/golangci-lint.txt
 	@go vet ./... > reports/govet.json 2>&1
+	@GOARCH=386 go vet -tags=fuzz,bench ./... >> reports/govet.json 2>&1
 
 format: ## Format Go code to maintain consistent styling across the codebase.
 	@rg --files -g '*.go' | xargs gci write
