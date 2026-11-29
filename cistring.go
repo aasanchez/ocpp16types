@@ -147,6 +147,8 @@ func (c CiString20Type) String() string {
 // 7.15 defines CiString20Type as "a case insensitive string", so "abc"
 // and "ABC" are equal. Value and String keep the case as received. The ==
 // operator compares case-sensitively; use Equal to compare as the spec does.
+// A map key compares the same way as ==, so for a key that ignores case use
+// strings.ToLower(c.String()).
 func (c CiString20Type) Equal(other CiString20Type) bool {
 	return c.value.equal(other.value)
 }
@@ -192,6 +194,8 @@ func (c CiString25Type) String() string {
 // 7.16 defines CiString25Type as "a case insensitive string", so "abc"
 // and "ABC" are equal. Value and String keep the case as received. The ==
 // operator compares case-sensitively; use Equal to compare as the spec does.
+// A map key compares the same way as ==, so for a key that ignores case use
+// strings.ToLower(c.String()).
 func (c CiString25Type) Equal(other CiString25Type) bool {
 	return c.value.equal(other.value)
 }
@@ -237,6 +241,8 @@ func (c CiString50Type) String() string {
 // 7.17 defines CiString50Type as "a case insensitive string", so "abc"
 // and "ABC" are equal. Value and String keep the case as received. The ==
 // operator compares case-sensitively; use Equal to compare as the spec does.
+// A map key compares the same way as ==, so for a key that ignores case use
+// strings.ToLower(c.String()).
 func (c CiString50Type) Equal(other CiString50Type) bool {
 	return c.value.equal(other.value)
 }
@@ -282,6 +288,8 @@ func (c CiString255Type) String() string {
 // 7.18 defines CiString255Type as "a case insensitive string", so "abc"
 // and "ABC" are equal. Value and String keep the case as received. The ==
 // operator compares case-sensitively; use Equal to compare as the spec does.
+// A map key compares the same way as ==, so for a key that ignores case use
+// strings.ToLower(c.String()).
 func (c CiString255Type) Equal(other CiString255Type) bool {
 	return c.value.equal(other.value)
 }
@@ -327,6 +335,8 @@ func (c CiString500Type) String() string {
 // 7.19 defines CiString500Type as "a case insensitive string", so "abc"
 // and "ABC" are equal. Value and String keep the case as received. The ==
 // operator compares case-sensitively; use Equal to compare as the spec does.
+// A map key compares the same way as ==, so for a key that ignores case use
+// strings.ToLower(c.String()).
 func (c CiString500Type) Equal(other CiString500Type) bool {
 	return c.value.equal(other.value)
 }
