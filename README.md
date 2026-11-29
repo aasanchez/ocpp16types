@@ -55,6 +55,7 @@ needs a new major version.
 | `CiString50Type` | 7.17 | Case-insensitive string; compare with `Equal` | Printable ASCII, max 50 chars, can be empty |
 | `CiString255Type` | 7.18 | Case-insensitive string; compare with `Equal` | Printable ASCII, max 255 chars, can be empty |
 | `CiString500Type` | 7.19 | Case-insensitive string; compare with `Equal` | Printable ASCII, max 500 chars, can be empty |
+| `IdToken` | 7.28 | Identifier for authorization, such as an RFID token. Section 7.28 labels it "Type", not "Class": it holds one `CiString20Type`. Build it with `NewIdToken(CiString20Type)`; compare with `Equal` (case-insensitive, 7.28) | Same as `CiString20Type`; `NewIdToken` adds no rule |
 | `DateTime` | 3.14, 3.15 | RFC 3339 timestamp, the ISO 8601 profile of the official JSON schemas (package policy: section 3.15 names no profile); from a `time.Time` use `NewDateTime(t.UTC().Format(time.RFC3339Nano))`; without `UTC()`, an offset with seconds (old local mean times) is cut to minutes and the point in time moves. A year before 0000 or after 9999 in UTC is rejected (package limit: `String` writes a four-digit year) | Exact shape `YYYY-MM-DDThh:mm:ss[.fraction]` then `Z` or `±hh:mm`, every field with its full digits, dot before the fraction. `t` and `z` can be lower case (RFC 3339 section 5.6). Any time zone offset (3.15); stored and printed in UTC. A leap second (`23:59:60` in UTC) is rejected: `time.Time` cannot hold it (package limit, not a spec rule, with an empty `Section`). Second 60 at any other UTC time, such as `2016-12-31T23:59:60+01:00` (22:59:60 UTC), is out of range (section 3.15). An input with any field out of range always gets the section 3.15 error, before a package limit is checked. Fraction digits after the 9th must be `0` |
 | `Decimal` | 7.13, 7.14 (field type) | Exact base-10 number for the field type `decimal` (`limit`, `minChargingRate`) | Decimal notation, no NaN or infinity; no precision rule of its own. `Float64` returns an error when the value is outside the float64 range |
 | `Integer` | 7.8, 7.13, 7.14 (field type) | OCPP `integer`, signed 32-bit (`int32`) | -2147483648 to 2147483647. Field rules such as `stackLevel` >= 0 (7.8) are checked on the field. |
@@ -105,11 +106,10 @@ Every constant is the full type name followed by the spec value, for example `Ch
 
 Each enumeration also has a `Parse<Type>(string)` function, for example `ParseChargePointStatus`. It accepts only the exact spelling of a value in the spec section of the type. The match is case-sensitive and the input is not trimmed, so `"Accepted"` is an `AuthorizationStatus` and `"accepted"` or `" Accepted"` is not. Any other input returns a `*ValidationError` that names the type and its section. The empty string wraps `ErrEmptyValue`; any other text that is not a value wraps `ErrInvalidValue`.
 
-### Composite Types
+### Classes
 
 | Type | Section | Description | Pattern |
 |------|---------|-------------|---------|
-| `IdToken` | 7.28 | Identifier token wrapping `CiString20Type`; compare with `Equal` (case-insensitive, 7.28) | `NewIdToken(CiString20Type)` |
 | `IdTagInfo` | 7.27 | Authorization info (status + optional expiry/parent) | `NewIdTagInfo(IdTagInfoFields)` |
 | `SampledValue` | 7.43 | Single meter value sample with optional context metadata (7.43). `value` is a `String`: printable ASCII only (2.2), no length limit, and may be empty. | `NewSampledValue(SampledValueFields)` |
 | `MeterValue` | 7.33 | Timestamped meter reading containing sampled values | `NewMeterValue(MeterValueFields)` |
