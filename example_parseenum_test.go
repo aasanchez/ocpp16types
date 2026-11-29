@@ -4,17 +4,17 @@ import (
 	"errors"
 	"fmt"
 
-	st "github.com/aasanchez/ocpp16types"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 // ExampleParseAuthorizationStatus shows that the match is exact: the spec
 // spelling "Accepted" (section 7.2) is accepted, "accepted" is not.
 func ExampleParseAuthorizationStatus() {
-	status, err := st.ParseAuthorizationStatus("Accepted")
-	fmt.Println(status == st.AuthorizationStatusAccepted, err)
+	status, err := types.ParseAuthorizationStatus("Accepted")
+	fmt.Println(status == types.AuthorizationStatusAccepted, err)
 
-	_, err = st.ParseAuthorizationStatus("accepted")
-	fmt.Println(errors.Is(err, st.ErrInvalidValue))
+	_, err = types.ParseAuthorizationStatus("accepted")
+	fmt.Println(errors.Is(err, types.ErrInvalidValue))
 	fmt.Println(err)
 	// Output:
 	// true <nil>
@@ -25,8 +25,8 @@ func ExampleParseAuthorizationStatus() {
 // ExampleParseMeasurand parses a Measurand that a Charge Point sends in a
 // SampledValue (section 7.31).
 func ExampleParseMeasurand() {
-	measurand, err := st.ParseMeasurand("Energy.Active.Import.Register")
-	fmt.Println(measurand == st.MeasurandEnergyActiveImportRegister, err)
+	measurand, err := types.ParseMeasurand("Energy.Active.Import.Register")
+	fmt.Println(measurand == types.MeasurandEnergyActiveImportRegister, err)
 	// Output:
 	// true <nil>
 }
@@ -34,11 +34,11 @@ func ExampleParseMeasurand() {
 // ExampleParseUnitOfMeasure shows why the match is case-sensitive: in
 // section 7.45, "kWh" is a unit and "KWH" is not.
 func ExampleParseUnitOfMeasure() {
-	unit, err := st.ParseUnitOfMeasure("kWh")
+	unit, err := types.ParseUnitOfMeasure("kWh")
 	fmt.Println(unit, err)
 
-	_, err = st.ParseUnitOfMeasure("KWH")
-	fmt.Println(errors.Is(err, st.ErrInvalidValue))
+	_, err = types.ParseUnitOfMeasure("KWH")
+	fmt.Println(errors.Is(err, types.ErrInvalidValue))
 	// Output:
 	// kWh <nil>
 	// true
@@ -47,11 +47,11 @@ func ExampleParseUnitOfMeasure() {
 // ExampleParseChargePointStatus shows that Parse does not trim spaces, and
 // that an empty input wraps ErrEmptyValue, not ErrInvalidValue.
 func ExampleParseChargePointStatus() {
-	_, err := st.ParseChargePointStatus(" Available")
-	fmt.Println(errors.Is(err, st.ErrInvalidValue))
+	_, err := types.ParseChargePointStatus(" Available")
+	fmt.Println(errors.Is(err, types.ErrInvalidValue))
 
-	_, err = st.ParseChargePointStatus("")
-	fmt.Println(errors.Is(err, st.ErrEmptyValue))
+	_, err = types.ParseChargePointStatus("")
+	fmt.Println(errors.Is(err, types.ErrEmptyValue))
 	fmt.Println(err)
 	// Output:
 	// true

@@ -3,21 +3,21 @@ package ocpp16types_test
 import (
 	"fmt"
 
-	st "github.com/aasanchez/ocpp16types"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 // ExampleNewAuthorizationData builds an entry of the Local Authorization
 // List from an IdToken and an IdTagInfo that are already validated.
 func ExampleNewAuthorizationData() {
-	ciString, err := st.NewCiString20Type("RFID-ABC123")
+	ciString, err := types.NewCiString20Type("RFID-ABC123")
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	info, err := st.NewIdTagInfo(st.IdTagInfoFields{
-		Status: st.AuthorizationStatusAccepted,
+	info, err := types.NewIdTagInfo(types.IdTagInfoFields{
+		Status: types.AuthorizationStatusAccepted,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -25,8 +25,8 @@ func ExampleNewAuthorizationData() {
 		return
 	}
 
-	entry, err := st.NewAuthorizationData(st.AuthorizationDataFields{
-		IdTag:     st.NewIdToken(ciString),
+	entry, err := types.NewAuthorizationData(types.AuthorizationDataFields{
+		IdTag:     types.NewIdToken(ciString),
 		IdTagInfo: &info,
 	})
 	if err != nil {
@@ -44,15 +44,15 @@ func ExampleNewAuthorizationData() {
 // In a Differential update it deletes the idTag from the Local
 // Authorization List (section 7.1).
 func ExampleNewAuthorizationData_deleteEntry() {
-	ciString, err := st.NewCiString20Type("RFID-OLD")
+	ciString, err := types.NewCiString20Type("RFID-OLD")
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	entry, err := st.NewAuthorizationData(st.AuthorizationDataFields{
-		IdTag: st.NewIdToken(ciString),
+	entry, err := types.NewAuthorizationData(types.AuthorizationDataFields{
+		IdTag: types.NewIdToken(ciString),
 	})
 	if err != nil {
 		fmt.Println(err)

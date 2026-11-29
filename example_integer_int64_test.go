@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"math"
 
-	st "github.com/aasanchez/ocpp16types"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 // An int outside the signed 32-bit range exists only where int has 64
@@ -15,7 +15,7 @@ import (
 // ExampleNewInteger_invalid shows the error for a value that does not fit in
 // a signed 32-bit integer.
 func ExampleNewInteger_invalid() {
-	_, err := st.NewInteger(math.MaxInt32 + 1)
+	_, err := types.NewInteger(math.MaxInt32 + 1)
 	if err != nil {
 		fmt.Println(err)
 

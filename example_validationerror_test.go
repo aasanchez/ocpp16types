@@ -4,25 +4,25 @@ import (
 	"errors"
 	"fmt"
 
-	st "github.com/aasanchez/ocpp16types"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 // ExampleValidationError shows how to use errors.AsType to read the field, the OCPP type, the
 // rejected value, the rule and the spec section of a validation error.
 func ExampleValidationError() {
-	limit, err := st.NewDecimal("8.15")
+	limit, err := types.NewDecimal("8.15")
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	_, err = st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodFields{
-		StartPeriod: st.Integer{},
+	_, err = types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodFields{
+		StartPeriod: types.Integer{},
 		Limit:       limit,
 	})
 
-	if validationErr, ok := errors.AsType[*st.ValidationError](err); ok {
+	if validationErr, ok := errors.AsType[*types.ValidationError](err); ok {
 		fmt.Println("Field:  ", validationErr.Field)
 		fmt.Println("Type:   ", validationErr.Type)
 		fmt.Println("Value:  ", validationErr.Value)
@@ -30,7 +30,7 @@ func ExampleValidationError() {
 		fmt.Println("Section:", validationErr.Section)
 	}
 
-	fmt.Println(errors.Is(err, st.ErrInvalidValue))
+	fmt.Println(errors.Is(err, types.ErrInvalidValue))
 	// Output:
 	// Field:   limit
 	// Type:    decimal
@@ -43,30 +43,30 @@ func ExampleValidationError() {
 // ExampleValidationErrors shows how to list every rule that a ChargingProfile
 // breaks. NewChargingProfile checks all its rules and joins the errors.
 func ExampleValidationErrors() {
-	stackLevel, err := st.NewInteger(-1)
+	stackLevel, err := types.NewInteger(-1)
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	transactionId, err := st.NewInteger(42)
+	transactionId, err := types.NewInteger(42)
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	_, err = st.NewChargingProfile(st.ChargingProfileFields{
-		ChargingProfileId:      st.Integer{},
+	_, err = types.NewChargingProfile(types.ChargingProfileFields{
+		ChargingProfileId:      types.Integer{},
 		TransactionId:          &transactionId,
 		StackLevel:             stackLevel,
-		ChargingProfilePurpose: st.ChargingProfilePurposeTypeTxDefaultProfile,
-		ChargingProfileKind:    st.ChargingProfileKindType("Bogus"),
-		ChargingSchedule:       st.ChargingSchedule{},
+		ChargingProfilePurpose: types.ChargingProfilePurposeTypeTxDefaultProfile,
+		ChargingProfileKind:    types.ChargingProfileKindType("Bogus"),
+		ChargingSchedule:       types.ChargingSchedule{},
 	})
 
-	for _, validationErr := range st.ValidationErrors(err) {
+	for _, validationErr := range types.ValidationErrors(err) {
 		fmt.Printf("%s (section %s)\n", validationErr.Field, validationErr.Section)
 	}
 	// Output:

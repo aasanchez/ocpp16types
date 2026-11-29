@@ -3,14 +3,14 @@ package ocpp16types_test
 import (
 	"fmt"
 
-	st "github.com/aasanchez/ocpp16types"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 func ExampleChargingRateUnitType_IsValid() {
-	fmt.Println(st.ChargingRateUnitTypeW.IsValid())
-	fmt.Println(st.ChargingRateUnitTypeA.IsValid())
+	fmt.Println(types.ChargingRateUnitTypeW.IsValid())
+	fmt.Println(types.ChargingRateUnitTypeA.IsValid())
 	// Values are case sensitive: "w" is not a ChargingRateUnitType.
-	fmt.Println(st.ChargingRateUnitType("w").IsValid())
+	fmt.Println(types.ChargingRateUnitType("w").IsValid())
 	// Output:
 	// true
 	// true
@@ -18,8 +18,8 @@ func ExampleChargingRateUnitType_IsValid() {
 }
 
 func ExampleChargingRateUnitType_String() {
-	fmt.Println(st.ChargingRateUnitTypeW.String())
-	fmt.Println(st.ChargingRateUnitTypeA.String())
+	fmt.Println(types.ChargingRateUnitTypeW.String())
+	fmt.Println(types.ChargingRateUnitTypeA.String())
 	// Output:
 	// W
 	// A

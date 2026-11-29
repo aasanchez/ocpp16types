@@ -25,6 +25,10 @@ When changing validation or type definitions, include:
 
 - Add public API tests in `tests/` subdirectory using `package ocpp16types_test`.
 - Add examples only when they improve discoverability.
+- An example imports the package as `types`, as the README does:
+  `types "github.com/aasanchez/ocpp16types"`. It builds every value inline,
+  with no helper or constant of its file, so pkg.go.dev shows all of its
+  code.
 - Follow the constructor + validation pattern (`New*`).
 - Give every class one constructor, `New<Class>(<Class>Fields)`. Its fields
   are validated values (for example `Integer`, `DateTime`, `Decimal`, an

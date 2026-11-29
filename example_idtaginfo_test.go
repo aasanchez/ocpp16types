@@ -3,12 +3,12 @@ package ocpp16types_test
 import (
 	"fmt"
 
-	st "github.com/aasanchez/ocpp16types"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 func ExampleNewIdTagInfo() {
-	info, err := st.NewIdTagInfo(st.IdTagInfoFields{
-		Status: st.AuthorizationStatusAccepted,
+	info, err := types.NewIdTagInfo(types.IdTagInfoFields{
+		Status: types.AuthorizationStatusAccepted,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -22,8 +22,8 @@ func ExampleNewIdTagInfo() {
 }
 
 func ExampleNewIdTagInfo_invalid() {
-	_, err := st.NewIdTagInfo(st.IdTagInfoFields{
-		Status: st.AuthorizationStatus("Bogus"),
+	_, err := types.NewIdTagInfo(types.IdTagInfoFields{
+		Status: types.AuthorizationStatus("Bogus"),
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -38,15 +38,15 @@ func ExampleNewIdTagInfo_invalid() {
 // accessor returns nil when the field is absent, so check for nil before
 // you read the value.
 func ExampleIdTagInfo_ExpiryDate() {
-	expiry, err := st.NewDateTime("2026-12-31T23:59:59Z")
+	expiry, err := types.NewDateTime("2026-12-31T23:59:59Z")
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	withExpiry, err := st.NewIdTagInfo(st.IdTagInfoFields{
-		Status:     st.AuthorizationStatusAccepted,
+	withExpiry, err := types.NewIdTagInfo(types.IdTagInfoFields{
+		Status:     types.AuthorizationStatusAccepted,
 		ExpiryDate: &expiry,
 	})
 	if err != nil {
@@ -55,8 +55,8 @@ func ExampleIdTagInfo_ExpiryDate() {
 		return
 	}
 
-	withoutExpiry, err := st.NewIdTagInfo(st.IdTagInfoFields{
-		Status: st.AuthorizationStatusAccepted,
+	withoutExpiry, err := types.NewIdTagInfo(types.IdTagInfoFields{
+		Status: types.AuthorizationStatusAccepted,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -64,7 +64,7 @@ func ExampleIdTagInfo_ExpiryDate() {
 		return
 	}
 
-	for _, info := range []st.IdTagInfo{withExpiry, withoutExpiry} {
+	for _, info := range []types.IdTagInfo{withExpiry, withoutExpiry} {
 		if expiryDate := info.ExpiryDate(); expiryDate != nil {
 			fmt.Println("expires at", expiryDate.String())
 		} else {
