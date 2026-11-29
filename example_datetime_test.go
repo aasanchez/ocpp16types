@@ -72,3 +72,26 @@ func ExampleNewDateTime_leapSecond() {
 	// Output:
 	// true
 }
+
+// ExampleNewDateTime_rangeOrPackageLimit shows how to tell a value that
+// breaks section 3.15 from a value that only meets a package limit. Second
+// 60 is a leap second only at 23:59 UTC; at 22:59 UTC it is out of range.
+// A package limit has an empty Section.
+func ExampleNewDateTime_rangeOrPackageLimit() {
+	for _, input := range []string{
+		"2016-12-31T23:59:60Z",      // a leap second: package limit
+		"2016-12-31T23:59:60+01:00", // 22:59:60 UTC: out of range
+	} {
+		_, err := st.NewDateTime(input)
+
+		verr, ok := errors.AsType[*st.ValidationError](err)
+		if !ok {
+			continue
+		}
+
+		fmt.Printf("%s section=%q\n", input, verr.Section)
+	}
+	// Output:
+	// 2016-12-31T23:59:60Z section=""
+	// 2016-12-31T23:59:60+01:00 section="3.15"
+}

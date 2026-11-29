@@ -185,7 +185,7 @@
 // input where the spec does not allow an empty value wraps ErrEmptyValue,
 // and any other wrong input wraps ErrInvalidValue. A package limit, a
 // value that the spec allows but that the package cannot hold, such as a
-// leap second, also wraps ErrInvalidValue: its Section is empty and its
+// leap second (second 60 at 23:59 UTC), also wraps ErrInvalidValue: its Section is empty and its
 // Rule starts with "package limit: ". This holds for every
 // constructor and Parse function, for example NewDateTime(""),
 // NewDecimal(""), ParseChargePointStatus("") and a required class field
