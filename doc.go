@@ -6,7 +6,7 @@
 //     (CiString20Type, CiString25Type, CiString50Type,
 //     CiString255Type, CiString500Type)
 //   - DateTime: RFC3339-compliant timestamps that must already be UTC
-//   - Integer: validated non-negative int32 values (0–2147483647)
+//   - Integer: validated non-negative uint32 values (0–2147483647)
 //
 // Enumeration types:
 //   - AuthorizationStatus, ChargePointErrorCode, ChargePointStatus

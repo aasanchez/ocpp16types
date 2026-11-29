@@ -21,11 +21,16 @@ const (
 // Integer represents an OCPP 1.6 non-negative integer value.
 //
 // OCPP 1.6 fields of type integer, such as transactionId,
-// chargingProfileId, duration and startPeriod, are 32-bit signed integers.
-// Integer stores the value as int32 and accepts 0 to 2147483647, because
-// none of the fields that use it allow negative values.
+// chargingProfileId, duration and startPeriod, are read by most
+// implementations as 32-bit signed integers. None of the fields that use
+// Integer allow negative values. Integer stores the value as uint32, so it
+// can never be negative, and accepts 0 to 2147483647 so that every value
+// is also valid for peers that use a signed 32-bit integer.
+//
+// When subtracting two values, convert them to int64 first, because
+// uint32 subtraction wraps around instead of going below zero.
 type Integer struct {
-	value int32
+	value uint32
 }
 
 // NewInteger creates a new Integer from an int, validating range.
@@ -44,16 +49,16 @@ func NewInteger(value int) (Integer, error) {
 		)
 	}
 
-	return Integer{value: int32(value)}, nil
+	return Integer{value: uint32(value)}, nil
 }
 
-// Value returns the underlying int32 value of the Integer.
-func (integer Integer) Value() int32 {
+// Value returns the underlying uint32 value of the Integer.
+func (integer Integer) Value() uint32 {
 	return integer.value
 }
 
 // String implements the fmt.Stringer interface, returning the decimal string
 // representation of the integer value.
 func (integer Integer) String() string {
-	return strconv.FormatInt(int64(integer.value), decimalBase)
+	return strconv.FormatUint(uint64(integer.value), decimalBase)
 }
