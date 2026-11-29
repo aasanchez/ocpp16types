@@ -96,7 +96,7 @@ All enumerations expose an `IsValid() bool` method and a `String() string` metho
 | `MeterValue` | Timestamped meter reading containing sampled values | Constructor |
 | `ChargingSchedulePeriod` | Single period within a charging schedule; `limit` accepts at most one digit fraction (7.14) | Constructor |
 | `ChargingSchedule` | Full schedule with rate unit and periods. The first period SHALL start at 0, and `minChargingRate` accepts at most one digit fraction (section 7.13) | Constructor |
-| `ChargingProfile` | Complete charging profile with nested schedule | Input struct + constructor |
+| `ChargingProfile` | Complete charging profile with nested schedule. Checks the linked-field rules of section 7.8: `transactionId` only with `TxProfile`, `recurrencyKind` only with `Recurring` (errata 3.56) | Input struct + constructor |
 | `AuthorizationData` | Authorization cache/list entry | Constructor |
 | `KeyValue` | Configuration key–value pair | Constructor |
 

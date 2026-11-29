@@ -5,8 +5,11 @@ import "fmt"
 // Compile-time interface verification.
 var _ fmt.Stringer = RecurrencyKindType("")
 
-// RecurrencyKindType represents the kind of recurrency for a recurring
-// charging profile as defined in OCPP 1.6.
+// RecurrencyKindType is the "Type of recurrence of a charging profile, as
+// used in ChargingProfile" (OCPP 1.6 section 7.37).
+//
+// A ChargingProfile accepts recurrencyKind only when chargingProfileKind is
+// Recurring (section 7.8, errata 3.56).
 type RecurrencyKindType string
 
 // RecurrencyKindType enumeration values as defined in OCPP 1.6.
