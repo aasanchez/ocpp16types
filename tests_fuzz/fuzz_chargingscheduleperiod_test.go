@@ -19,6 +19,8 @@ func FuzzChargingSchedulePeriod(f *testing.F) {
 	f.Add(65536, 0.0, false, 0)
 	f.Add(math.MaxInt32+1, 0.0, false, 0)
 	f.Add(0, -1.0, false, 0)
+	f.Add(0, math.NaN(), false, 0)
+	f.Add(0, math.Inf(1), false, 0)
 
 	f.Fuzz(func(
 		t *testing.T,
@@ -61,6 +63,10 @@ func FuzzChargingSchedulePeriod(f *testing.F) {
 				"StartPeriod() = %d, want %d",
 				sp, startPeriod,
 			)
+		}
+
+		if math.IsNaN(limit) || math.IsInf(limit, 0) || limit < 0 {
+			t.Fatalf("accepted invalid Limit %f", limit)
 		}
 
 		if period.Limit() != limit {

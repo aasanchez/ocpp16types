@@ -1,6 +1,8 @@
 package ocpp16types
 
 import (
+	"errors"
+	"math"
 	"testing"
 )
 
@@ -198,5 +200,30 @@ func TestChargingSchedulePeriod_Getters(t *testing.T) {
 			csp.Limit(),
 			testLimitSecondary,
 		)
+	}
+}
+
+func TestNewChargingSchedulePeriod_NonFiniteLimit(t *testing.T) {
+	t.Parallel()
+
+	tests := map[string]float64{
+		"NaN":  math.NaN(),
+		"+Inf": math.Inf(1),
+		"-Inf": math.Inf(-1),
+	}
+
+	for name, limit := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			_, err := NewChargingSchedulePeriod(ChargingSchedulePeriodInput{
+				StartPeriod:  testStartPeriodZero,
+				Limit:        limit,
+				NumberPhases: nil,
+			})
+			if !errors.Is(err, ErrInvalidValue) {
+				t.Errorf("NewChargingSchedulePeriod(Limit=%s) error = %v, want ErrInvalidValue", name, err)
+			}
+		})
 	}
 }

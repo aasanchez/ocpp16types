@@ -1,6 +1,9 @@
 package ocpp16types
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+)
 
 // Compile-time interface verification.
 var _ fmt.Stringer = (*ChargingSchedulePeriod)(nil)
@@ -38,7 +41,7 @@ type ChargingSchedulePeriod struct {
 // NewChargingSchedulePeriod creates a new ChargingSchedulePeriod from input.
 // Returns an error if:
 //   - StartPeriod is negative or exceeds 2147483647
-//   - Limit is negative
+//   - Limit is negative, NaN or infinite
 //   - NumberPhases (if provided) is not between 1 and 3
 func NewChargingSchedulePeriod(
 	input ChargingSchedulePeriodInput,
@@ -48,7 +51,7 @@ func NewChargingSchedulePeriod(
 		return ChargingSchedulePeriod{}, fmt.Errorf("startPeriod: %w", err)
 	}
 
-	if input.Limit < limitZero {
+	if !isFiniteNonNegative(input.Limit) {
 		return ChargingSchedulePeriod{}, fmt.Errorf(
 			"limit: %w",
 			ErrInvalidValue,
@@ -72,6 +75,12 @@ func NewChargingSchedulePeriod(
 		limit:        input.Limit,
 		numberPhases: numberPhases,
 	}, nil
+}
+
+// isFiniteNonNegative reports whether value is a finite number of zero or
+// more. It returns false for NaN and for positive or negative infinity.
+func isFiniteNonNegative(value float64) bool {
+	return !math.IsNaN(value) && !math.IsInf(value, 0) && value >= limitZero
 }
 
 // StartPeriod returns the start period in seconds relative to schedule start.
