@@ -191,12 +191,12 @@ fmt.Println(info)
 
 ### Charging Rates with One Fraction Digit
 
-The fields `limit` (7.14) and `minChargingRate` (7.13) have the field type `decimal` and "Accept at most one digit fraction (e.g. 8.1)". They are stored as an exact `Decimal`, so 8.1 is exactly 8.1 and not a binary approximation:
+The fields `limit` (7.14) and `minChargingRate` (7.13) have the field type `decimal` and "Accept at most one digit fraction (e.g. 8.1)". The input fields `Limit` and `MinChargingRate` take the decimal text as it appears on the wire, for example `"8.1"`. The package checks the rule on that exact text and stores an exact `Decimal`, so 8.1 is exactly 8.1 and not a binary approximation. A `float64` cannot do this: the wire text `8.10000000000000001` becomes the float64 8.1 and would pass the rule. As text it keeps all 17 fraction digits and fails:
 
 ```go
 period, err := types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodInput{
     StartPeriod: 0,
-    Limit:       8.1,
+    Limit:       "8.1",
 })
 if err != nil {
     log.Fatal(err)
@@ -206,11 +206,13 @@ fmt.Println(period.Limit().String()) // "8.1"
 
 _, err = types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodInput{
     StartPeriod: 0,
-    Limit:       8.15,
+    Limit:       "8.10000000000000001",
 })
 fmt.Println(err)
-// limit: invalid value (4 bytes): Accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
+// limit: invalid value (19 bytes): Accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
 ```
+
+To set a rate from a `float64`, convert it first: `rate, err := types.NewDecimalFromFloat64(7.5)`, then pass `rate.String()`.
 
 ### Error Handling
 
@@ -228,7 +230,7 @@ Every constructor returns its validation failures as `*ValidationError`. Each on
 ```go
 _, err := types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodInput{
     StartPeriod: 0,
-    Limit:       8.15,
+    Limit:       "8.15",
 })
 
 // Read the details of the first error.

@@ -26,6 +26,10 @@ const (
 	shortestPrecision = -1
 	// decimalType is the spec name of the field type decimal.
 	decimalType = "decimal"
+	// decimalNotationRule is the Rule of the *ValidationError for text that
+	// is not decimal notation.
+	decimalNotationRule = "decimal notation: an optional sign, digits, " +
+		"and an optional decimal point followed by digits"
 )
 
 // Decimal represents a value of the OCPP 1.6 field type "decimal".
@@ -35,6 +39,9 @@ const (
 // field type itself states no range and no precision. Rules such as
 // "Accepts at most one digit fraction (e.g. 8.1)" belong to the field, so
 // ChargingSchedule and ChargingSchedulePeriod check them, not Decimal.
+// The input fields ChargingSchedulePeriodInput.Limit and
+// ChargingScheduleInput.MinChargingRate take the same text that NewDecimal
+// accepts, so those rules are checked on the exact text from the wire.
 //
 // Decimal stores the exact base-10 value, not a binary float64. So 8.1
 // stays 8.1, and the number of fraction digits is always exact. Decimal
@@ -67,8 +74,7 @@ func NewDecimal(value string) (Decimal, error) {
 			"",
 			decimalType,
 			value,
-			"decimal notation: an optional sign, digits, and an optional "+
-				"decimal point followed by digits",
+			decimalNotationRule,
 			"",
 		)
 	}

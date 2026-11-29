@@ -11,11 +11,11 @@ const (
 	testInvalidDuration = math.MaxInt32 + 1
 	testNegativeDur     = -1
 	testRateUnitW       = "W"
-	testLimitDefault    = 32.0
-	testLimitSecondary  = 16.0
+	testLimitDefault    = "32"
+	testLimitSecondary  = "16"
 	testDurationSeconds = 3600
-	testMinChargingRate = 6.0
-	testNegativeRate    = -1.0
+	testMinChargingRate = "6"
+	testNegativeRate    = "-1"
 	testStartPeriodSec  = 900
 	testExpectedPeriods = 2
 	testDaySeconds      = 86400
@@ -260,7 +260,7 @@ func TestNewChargingSchedule_NegativeMinChargingRate(
 	}
 
 	got := schedule.MinChargingRate()
-	if got == nil || float64Of(t, *got) != testNegativeRate {
+	if got == nil || got.String() != testNegativeRate {
 		t.Errorf(
 			"ChargingSchedule.MinChargingRate() = %v, want %v",
 			got,
@@ -450,13 +450,18 @@ func TestNewChargingSchedule_FullDay(t *testing.T) {
 	}
 }
 
-func TestNewChargingSchedule_NonFiniteMinChargingRate(t *testing.T) {
+// TestNewChargingSchedule_MinChargingRateNotDecimal checks that text which
+// is not decimal notation fails, with the field path and section 7.13.
+func TestNewChargingSchedule_MinChargingRateNotDecimal(t *testing.T) {
 	t.Parallel()
 
-	tests := map[string]float64{
-		"NaN":  math.NaN(),
-		"+Inf": math.Inf(1),
-		"-Inf": math.Inf(-1),
+	tests := map[string]string{
+		"empty":    "",
+		"NaN":      "NaN",
+		"Inf":      "Inf",
+		"exponent": "1e3",
+		"space":    " 8.1",
+		"comma":    "8,1",
 	}
 
 	for name, rate := range tests {
@@ -472,9 +477,14 @@ func TestNewChargingSchedule_NonFiniteMinChargingRate(t *testing.T) {
 				MinChargingRate: &rate,
 				StartSchedule:   nil,
 			})
-			if !errors.Is(err, ErrInvalidValue) {
-				t.Errorf("NewChargingSchedule(MinChargingRate=%s) error = %v, want ErrInvalidValue", name, err)
-			}
+			requireValidationError(t, err, ValidationError{
+				Field:   "minChargingRate",
+				Type:    "decimal",
+				Value:   rate,
+				Rule:    decimalNotationRule,
+				Section: "7.13",
+				Err:     ErrInvalidValue,
+			})
 		})
 	}
 }
@@ -624,12 +634,14 @@ func TestNewChargingSchedule_MinChargingRateFractionDigits(t *testing.T) {
 	t.Parallel()
 
 	tests := map[string]struct {
-		rate    float64
+		rate    string
 		wantErr bool
 	}{
-		"one fraction digit":  {rate: 8.1, wantErr: false},
-		"two fraction digits": {rate: 8.15, wantErr: true},
-		"float noise":         {rate: 0.30000000000000004, wantErr: true},
+		"one fraction digit":  {rate: "8.1", wantErr: false},
+		"trailing zeros":      {rate: "8.100", wantErr: false},
+		"two fraction digits": {rate: "8.15", wantErr: true},
+		"float noise":         {rate: "0.30000000000000004", wantErr: true},
+		"hidden digit":        {rate: "8.10000000000000001", wantErr: true},
 	}
 
 	for name, test := range tests {
@@ -650,7 +662,7 @@ func TestNewChargingSchedule_MinChargingRateFractionDigits(t *testing.T) {
 
 			if test.wantErr {
 				if !errors.Is(err, ErrInvalidValue) {
-					t.Errorf("NewChargingSchedule(MinChargingRate=%v) error = %v, want ErrInvalidValue", rate, err)
+					t.Errorf("NewChargingSchedule(MinChargingRate=%q) error = %v, want ErrInvalidValue", rate, err)
 				}
 
 				return

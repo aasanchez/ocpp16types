@@ -12,7 +12,7 @@ import (
 func ExampleValidationError() {
 	_, err := st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodInput{
 		StartPeriod:  0,
-		Limit:        8.15,
+		Limit:        "8.15",
 		NumberPhases: nil,
 	})
 
@@ -50,7 +50,7 @@ func ExampleValidationErrors() {
 			Duration:         nil,
 			ChargingRateUnit: "kW",
 			ChargingSchedulePeriod: []st.ChargingSchedulePeriodInput{
-				{StartPeriod: 0, Limit: 8.15, NumberPhases: nil},
+				{StartPeriod: 0, Limit: "8.15", NumberPhases: nil},
 			},
 			MinChargingRate: nil,
 			StartSchedule:   nil,

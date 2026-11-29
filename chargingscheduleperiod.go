@@ -26,7 +26,13 @@ type ChargingSchedulePeriodInput struct {
 	// during the schedule period, in the applicable chargingRateUnit, for
 	// example in Amperes or Watts. Accepts at most one digit fraction (e.g.
 	// 8.1)." The spec states no minimum value.
-	Limit float64
+	//
+	// Limit is the decimal text as it appears on the wire, for example
+	// "8.1" or "-0.5" (see NewDecimal). Text keeps the exact value, so the
+	// fraction-digit rule is checked on the digits that were sent, not on a
+	// rounded float64. To set it from a float64, use
+	// NewDecimalFromFloat64(f) and its String method.
+	Limit string
 	// NumberPhases is numberPhases, integer, 0..1. Spec: "Optional. The
 	// number of phases that can be used for charging. If a number of phases
 	// is needed, numberPhases=3 will be assumed unless another number is
@@ -56,15 +62,17 @@ type ChargingSchedulePeriod struct {
 // one wraps ErrInvalidValue unless stated otherwise. The rules:
 //   - StartPeriod is an integer (section 7.14): it must fit the Integer
 //     range (-2147483648 to 2147483647).
-//   - Limit is a decimal (section 7.14): NaN and infinite values fail.
+//   - Limit is a decimal (section 7.14): the text must be decimal notation
+//     (see NewDecimal). Empty text, exponents, NaN and infinity fail.
 //   - Limit has at most one fraction digit. Section 7.14: "Accepts at most
-//     one digit fraction (e.g. 8.1)."
+//     one digit fraction (e.g. 8.1)." The digits of the text are counted
+//     after trailing zeros are removed, so "8.10" passes and
+//     "8.10000000000000001" fails.
 //   - NumberPhases, when set, is an integer (section 7.14): it must fit the
 //     Integer range.
 //
 // OCPP 1.6 section 7.14 defines limit as a decimal and states no minimum
-// value, so a negative limit is accepted. NaN and infinite values are
-// rejected because they are not decimal numbers. Section 7.14 gives
+// value, so a negative limit is accepted. Section 7.14 gives
 // numberPhases no range, so this constructor does not limit it to 1 to 3.
 func NewChargingSchedulePeriod(
 	input ChargingSchedulePeriodInput,
@@ -103,16 +111,22 @@ func NewChargingSchedulePeriod(
 	}, nil
 }
 
-// newChargingRate converts a charging rate, the value of limit (7.14) or
-// minChargingRate (7.13), to a Decimal. Both fields "Accepts at most one
-// digit fraction (e.g. 8.1)" and state no minimum value. section is the
-// section of the field. It returns a *ValidationError that wraps
-// ErrInvalidValue if the value is NaN, infinite or has more than one
+// newChargingRate converts the text of a charging rate, the value of limit
+// (7.14) or minChargingRate (7.13), to a Decimal. Both fields "Accepts at
+// most one digit fraction (e.g. 8.1)" and state no minimum value. section
+// is the section of the field. It returns a *ValidationError that wraps
+// ErrInvalidValue if the text is not decimal notation or has more than one
 // fraction digit.
-func newChargingRate(value float64, section string) (Decimal, error) {
-	rate, err := NewDecimalFromFloat64(value)
-	if err != nil {
-		return Decimal{}, err
+func newChargingRate(value string, section string) (Decimal, error) {
+	rate, ok := parseDecimal(value)
+	if !ok {
+		return Decimal{}, invalidValue(
+			"",
+			decimalType,
+			value,
+			decimalNotationRule,
+			section,
+		)
 	}
 
 	if rate.FractionDigits() > maxRateFractionDigits {

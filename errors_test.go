@@ -249,7 +249,7 @@ func TestNewChargingProfile_ValidationErrorPaths(t *testing.T) {
 			Duration:         nil,
 			ChargingRateUnit: "kW",
 			ChargingSchedulePeriod: []ChargingSchedulePeriodInput{
-				{StartPeriod: 0, Limit: 8.15, NumberPhases: nil},
+				{StartPeriod: 0, Limit: "8.15", NumberPhases: nil},
 			},
 			MinChargingRate: nil,
 			StartSchedule:   nil,
@@ -296,7 +296,7 @@ func TestNewChargingSchedulePeriod_ReportsEveryField(t *testing.T) {
 	numberPhases := integerMax + 1
 	_, err := NewChargingSchedulePeriod(ChargingSchedulePeriodInput{
 		StartPeriod:  integerMin - 1,
-		Limit:        8.15,
+		Limit:        "8.15",
 		NumberPhases: &numberPhases,
 	})
 

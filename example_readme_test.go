@@ -120,7 +120,7 @@ func Example_readmeIdTagInfo() {
 func Example_readmeChargingRate() {
 	period, err := types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodInput{
 		StartPeriod: 0,
-		Limit:       8.1,
+		Limit:       "8.1",
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -132,12 +132,12 @@ func Example_readmeChargingRate() {
 
 	_, err = types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodInput{
 		StartPeriod: 0,
-		Limit:       8.15,
+		Limit:       "8.10000000000000001",
 	})
 	fmt.Println(err)
 	// Output:
 	// 8.1
-	// limit: invalid value (4 bytes): Accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
+	// limit: invalid value (19 bytes): Accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
 }
 
 // Example_readmeErrors mirrors the README section

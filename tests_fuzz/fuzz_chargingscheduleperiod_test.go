@@ -10,30 +10,38 @@ import (
 )
 
 func FuzzChargingSchedulePeriod(f *testing.F) {
-	f.Add(0, 32.0, false, 0)
-	f.Add(0, 32.0, true, 1)
-	f.Add(0, 32.0, true, 3)
-	f.Add(0, 32.0, true, 0)
-	f.Add(0, 32.0, true, 4)
-	f.Add(0, 32.0, true, -1)
-	f.Add(0, 32.0, true, math.MaxInt32)
-	f.Add(-1, 0.0, false, 0)
-	f.Add(65536, 0.0, false, 0)
-	f.Add(math.MaxInt32+1, 0.0, false, 0)
-	f.Add(0, -1.0, false, 0)
-	f.Add(0, math.NaN(), false, 0)
-	f.Add(0, math.Inf(1), false, 0)
-	f.Add(0, 8.1, false, 0)
-	f.Add(0, 8.15, false, 0)
-	f.Add(0, 0.30000000000000004, false, 0)
+	f.Add(0, "32", false, 0)
+	f.Add(0, "32", true, 1)
+	f.Add(0, "32", true, 3)
+	f.Add(0, "32", true, 0)
+	f.Add(0, "32", true, 4)
+	f.Add(0, "32", true, -1)
+	f.Add(0, "32", true, math.MaxInt32)
+	f.Add(-1, "0", false, 0)
+	f.Add(65536, "0", false, 0)
+	f.Add(math.MaxInt32+1, "0", false, 0)
+	f.Add(0, "-1", false, 0)
+	f.Add(0, "NaN", false, 0)
+	f.Add(0, "Inf", false, 0)
+	f.Add(0, "8.1", false, 0)
+	f.Add(0, "8.15", false, 0)
+	f.Add(0, "0.30000000000000004", false, 0)
+	f.Add(0, "8.10000000000000001", false, 0)
+	f.Add(0, "8.10", false, 0)
+	f.Add(0, "1e3", false, 0)
+	f.Add(0, "", false, 0)
 
 	f.Fuzz(func(
 		t *testing.T,
 		startPeriod int,
-		limit float64,
+		limit string,
 		hasPhases bool,
 		phases int,
 	) {
+		if len(limit) > maxFuzzStringLen {
+			t.Skip("input too large")
+		}
+
 		input := st.ChargingSchedulePeriodInput{
 			StartPeriod: startPeriod,
 			Limit:       limit,
@@ -70,14 +78,15 @@ func FuzzChargingSchedulePeriod(f *testing.F) {
 			)
 		}
 
-		if math.IsNaN(limit) || math.IsInf(limit, 0) {
-			t.Fatalf("accepted invalid Limit %f", limit)
+		want, err := st.NewDecimal(limit)
+		if err != nil {
+			t.Fatalf("accepted Limit %q that is not decimal notation", limit)
 		}
 
-		if got, err := period.Limit().Float64(); err != nil || got != limit {
+		if period.Limit() != want {
 			t.Fatalf(
-				"Limit() = %s, want %v",
-				period.Limit(), limit,
+				"Limit() = %s, want %s",
+				period.Limit(), want,
 			)
 		}
 

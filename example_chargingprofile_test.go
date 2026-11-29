@@ -21,8 +21,8 @@ func ExampleNewChargingProfile() {
 		ChargingSchedule: st.ChargingScheduleInput{
 			ChargingRateUnit: "A",
 			ChargingSchedulePeriod: []st.ChargingSchedulePeriodInput{
-				{StartPeriod: 0, Limit: 32.0},
-				{StartPeriod: 28800, Limit: 16.0},
+				{StartPeriod: 0, Limit: "32"},
+				{StartPeriod: 28800, Limit: "16"},
 			},
 		},
 	})
@@ -55,7 +55,7 @@ func ExampleNewChargingProfile_txProfile() {
 		ChargingSchedule: st.ChargingScheduleInput{
 			ChargingRateUnit: "W",
 			ChargingSchedulePeriod: []st.ChargingSchedulePeriodInput{
-				{StartPeriod: 0, Limit: 11000.0},
+				{StartPeriod: 0, Limit: "11000"},
 			},
 		},
 	})
@@ -87,7 +87,7 @@ func ExampleNewChargingProfile_recurrencyKindOnlyWithRecurring() {
 		ChargingSchedule: st.ChargingScheduleInput{
 			ChargingRateUnit: "A",
 			ChargingSchedulePeriod: []st.ChargingSchedulePeriodInput{
-				{StartPeriod: 0, Limit: 32.0},
+				{StartPeriod: 0, Limit: "32"},
 			},
 		},
 	})

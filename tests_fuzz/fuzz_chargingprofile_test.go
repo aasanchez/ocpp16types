@@ -16,7 +16,7 @@ func FuzzChargingProfile(f *testing.F) {
 		"ChargePointMaxProfile", "Absolute",
 		false, "",
 		false, "", false, "",
-		"W", 0, 32.0,
+		"W", 0, "32.0",
 	)
 	f.Add(
 		100, true, 42, 1,
@@ -24,42 +24,42 @@ func FuzzChargingProfile(f *testing.F) {
 		true, "Daily",
 		true, "2024-01-15T10:30:00Z",
 		true, "2024-12-31T23:59:59Z",
-		"A", 0, 16.0,
+		"A", 0, "16.0",
 	)
 	f.Add(
 		-1, false, 0, -1,
 		"", "",
 		false, "",
 		false, "", false, "",
-		"", 0, 0.0,
+		"", 0, "0.0",
 	)
 	f.Add(
 		2, false, 0, 0,
 		"TxDefaultProfile", "Recurring",
 		false, "",
 		false, "", false, "",
-		"A", 0, 16.0,
+		"A", 0, "16.0",
 	)
 	f.Add(
 		3, false, 0, 0,
 		"TxDefaultProfile", "Absolute",
 		true, "Weekly",
 		false, "", false, "",
-		"A", 0, 16.0,
+		"A", 0, "16.0",
 	)
 	f.Add(
 		65536, true, 86400, 65536,
 		"TxProfile", "Absolute",
 		false, "",
 		false, "", false, "",
-		"W", 72000, 16.0,
+		"W", 72000, "16.0",
 	)
 	f.Add(
 		math.MaxInt32+1, true, math.MaxInt32+1, math.MaxInt32+1,
 		"bogus", "bogus",
 		true, "bogus",
 		true, "bad", true, "bad",
-		"X", -1, -1.0,
+		"X", -1, "-1.0",
 	)
 
 	f.Fuzz(func(
@@ -72,7 +72,7 @@ func FuzzChargingProfile(f *testing.F) {
 		hasValidFrom bool, validFrom string,
 		hasValidTo bool, validTo string,
 		rateUnit string,
-		startPeriod int, limit float64,
+		startPeriod int, limit string,
 	) {
 		if len(purpose) > maxFuzzStringLen {
 			t.Skip("input too large")
@@ -95,6 +95,10 @@ func FuzzChargingProfile(f *testing.F) {
 		}
 
 		if len(rateUnit) > maxFuzzStringLen {
+			t.Skip("input too large")
+		}
+
+		if len(limit) > maxFuzzStringLen {
 			t.Skip("input too large")
 		}
 

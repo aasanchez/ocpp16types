@@ -16,7 +16,7 @@ const (
 	testPhasesOverflow     = math.MaxInt32 + 1
 	testStartPeriod        = 60
 	testStartPeriodZero    = 0
-	testNegativeLimit      = -1.0
+	testNegativeLimit      = "-1"
 )
 
 func TestNewChargingSchedulePeriod_Valid(t *testing.T) {
@@ -160,7 +160,7 @@ func TestNewChargingSchedulePeriod_NegativeLimit(
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	if float64Of(t, csp.Limit()) != testNegativeLimit {
+	if csp.Limit().String() != testNegativeLimit {
 		t.Errorf(
 			ErrorMethodMismatch,
 			"ChargingSchedulePeriod.Limit()",
@@ -245,7 +245,7 @@ func TestChargingSchedulePeriod_Getters(t *testing.T) {
 		)
 	}
 
-	if float64Of(t, csp.Limit()) != testLimitSecondary {
+	if csp.Limit().String() != testLimitSecondary {
 		t.Errorf(
 			ErrorMethodMismatch,
 			"ChargingSchedulePeriod.Limit()",
@@ -255,13 +255,18 @@ func TestChargingSchedulePeriod_Getters(t *testing.T) {
 	}
 }
 
-func TestNewChargingSchedulePeriod_NonFiniteLimit(t *testing.T) {
+// TestNewChargingSchedulePeriod_LimitNotDecimal checks that text which is
+// not decimal notation fails, with the field path and section 7.14.
+func TestNewChargingSchedulePeriod_LimitNotDecimal(t *testing.T) {
 	t.Parallel()
 
-	tests := map[string]float64{
-		"NaN":  math.NaN(),
-		"+Inf": math.Inf(1),
-		"-Inf": math.Inf(-1),
+	tests := map[string]string{
+		"empty":    "",
+		"NaN":      "NaN",
+		"Inf":      "Inf",
+		"exponent": "1e3",
+		"space":    "8.1 ",
+		"comma":    "8,1",
 	}
 
 	for name, limit := range tests {
@@ -273,9 +278,14 @@ func TestNewChargingSchedulePeriod_NonFiniteLimit(t *testing.T) {
 				Limit:        limit,
 				NumberPhases: nil,
 			})
-			if !errors.Is(err, ErrInvalidValue) {
-				t.Errorf("NewChargingSchedulePeriod(Limit=%s) error = %v, want ErrInvalidValue", name, err)
-			}
+			requireValidationError(t, err, ValidationError{
+				Field:   "limit",
+				Type:    "decimal",
+				Value:   limit,
+				Rule:    decimalNotationRule,
+				Section: "7.14",
+				Err:     ErrInvalidValue,
+			})
 		})
 	}
 }
@@ -284,13 +294,15 @@ func TestNewChargingSchedulePeriod_LimitFractionDigits(t *testing.T) {
 	t.Parallel()
 
 	accepted := map[string]struct {
-		limit float64
+		limit string
 		want  string
 	}{
-		"no fraction":        {limit: 32, want: "32"},
-		"one fraction digit": {limit: 8.1, want: "8.1"},
-		"zero":               {limit: 0, want: "0"},
-		"large in watts":     {limit: 22000.5, want: "22000.5"},
+		"no fraction":        {limit: "32", want: "32"},
+		"one fraction digit": {limit: "8.1", want: "8.1"},
+		"zero":               {limit: "0", want: "0"},
+		"large in watts":     {limit: "22000.5", want: "22000.5"},
+		"trailing zeros":     {limit: "8.10", want: "8.1"},
+		"plus sign":          {limit: "+16.0", want: "16"},
 	}
 
 	for name, test := range accepted {
@@ -312,10 +324,13 @@ func TestNewChargingSchedulePeriod_LimitFractionDigits(t *testing.T) {
 		})
 	}
 
-	rejected := map[string]float64{
-		"two fraction digits":  8.15,
-		"many fraction digits": 0.30000000000000004,
-		"small fraction":       0.05,
+	rejected := map[string]string{
+		"two fraction digits":  "8.15",
+		"many fraction digits": "0.30000000000000004",
+		"small fraction":       "0.05",
+		// As a float64 this text reads as 8.1. As text it keeps its
+		// 17 fraction digits and fails.
+		"hidden digit": "8.10000000000000001",
 	}
 
 	for name, limit := range rejected {
@@ -328,7 +343,7 @@ func TestNewChargingSchedulePeriod_LimitFractionDigits(t *testing.T) {
 				NumberPhases: nil,
 			})
 			if !errors.Is(err, ErrInvalidValue) {
-				t.Errorf("NewChargingSchedulePeriod(Limit=%v) error = %v, want ErrInvalidValue", limit, err)
+				t.Errorf("NewChargingSchedulePeriod(Limit=%q) error = %v, want ErrInvalidValue", limit, err)
 			}
 		})
 	}
@@ -339,7 +354,7 @@ func TestNewChargingSchedulePeriod_LimitTwoFractionDigitsMessage(t *testing.T) {
 
 	_, err := NewChargingSchedulePeriod(ChargingSchedulePeriodInput{
 		StartPeriod:  testStartPeriodZero,
-		Limit:        8.15,
+		Limit:        "8.15",
 		NumberPhases: nil,
 	})
 

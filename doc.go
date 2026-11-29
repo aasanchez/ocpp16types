@@ -12,7 +12,10 @@
 //   - Decimal: exact base-10 numbers for the field type "decimal", used by
 //     limit (7.14) and minChargingRate (7.13). Those two fields accept at
 //     most one digit fraction (e.g. 8.1); ChargingSchedulePeriod and
-//     ChargingSchedule check that rule.
+//     ChargingSchedule check that rule. Their input fields Limit and
+//     MinChargingRate take the decimal text from the wire, such as "8.1",
+//     so the rule is checked on the exact digits, not on a rounded
+//     float64.
 //   - Integer: the OCPP integer type, stored as a signed int32
 //     (-2147483648 to 2147483647)
 //

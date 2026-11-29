@@ -10,14 +10,14 @@ import (
 func ExampleNewChargingSchedule() {
 	duration := 3600
 	startSchedule := "2026-06-01T08:00:00Z"
-	minRate := 6.0
+	minRate := "6"
 
 	schedule, err := st.NewChargingSchedule(st.ChargingScheduleInput{
 		Duration:         &duration,
 		ChargingRateUnit: st.ChargingRateUnitTypeA.String(),
 		ChargingSchedulePeriod: []st.ChargingSchedulePeriodInput{
-			{StartPeriod: 0, Limit: 32.0},
-			{StartPeriod: 1800, Limit: 16.0},
+			{StartPeriod: 0, Limit: "32"},
+			{StartPeriod: 1800, Limit: "16"},
 		},
 		MinChargingRate: &minRate,
 		StartSchedule:   &startSchedule,
@@ -41,7 +41,7 @@ func ExampleNewChargingSchedule_minimal() {
 	schedule, err := st.NewChargingSchedule(st.ChargingScheduleInput{
 		ChargingRateUnit: st.ChargingRateUnitTypeW.String(),
 		ChargingSchedulePeriod: []st.ChargingSchedulePeriodInput{
-			{StartPeriod: 0, Limit: 7400.0},
+			{StartPeriod: 0, Limit: "7400"},
 		},
 	})
 	if err != nil {
@@ -64,7 +64,7 @@ func ExampleNewChargingSchedule_firstStartPeriodNotZero() {
 	_, err := st.NewChargingSchedule(st.ChargingScheduleInput{
 		ChargingRateUnit: "A",
 		ChargingSchedulePeriod: []st.ChargingSchedulePeriodInput{
-			{StartPeriod: 600, Limit: 16.0},
+			{StartPeriod: 600, Limit: "16"},
 		},
 	})
 

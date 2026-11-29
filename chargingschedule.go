@@ -45,7 +45,12 @@ type ChargingScheduleInput struct {
 	// Minimum charging rate supported by the electric vehicle. The unit of
 	// measure is defined by the chargingRateUnit. [...] Accepts at most one
 	// digit fraction (e.g. 8.1)" The spec states no minimum value.
-	MinChargingRate *float64
+	//
+	// MinChargingRate is the decimal text as it appears on the wire, for
+	// example "6.5" (see NewDecimal), or nil when the field is absent. Text
+	// keeps the exact value, so the fraction-digit rule is checked on the
+	// digits that were sent, not on a rounded float64.
+	MinChargingRate *string
 	// StartSchedule is startSchedule, dateTime, 0..1, as an RFC 3339
 	// string (section 3.15). Spec: "Optional. Starting point of an absolute
 	// schedule. If absent the schedule will be relative to start of
@@ -92,14 +97,13 @@ type ChargingSchedule struct {
 //   - The StartPeriod of the first period is 0. Section 7.13, as corrected
 //     by errata v4.0 item 4.17: "The startPeriod of the first
 //     ChargingSchedulePeriod SHALL always be 0."
-//   - MinChargingRate, when set, is a decimal with at most one fraction
-//     digit. Section 7.13: "Accepts at most one digit fraction (e.g.
-//     8.1)." NaN and infinite values fail.
+//   - MinChargingRate, when set, is decimal text (see NewDecimal) with at
+//     most one fraction digit. Section 7.13: "Accepts at most one digit
+//     fraction (e.g. 8.1)." Empty text, exponents, NaN and infinity fail.
 //   - StartSchedule, when set, is a valid dateTime (section 3.15).
 //
 // OCPP 1.6 section 7.13 defines minChargingRate as a decimal and states no
-// minimum value, so a negative minChargingRate is accepted. NaN and infinite
-// values are rejected because they are not decimal numbers.
+// minimum value, so a negative minChargingRate is accepted.
 func NewChargingSchedule(
 	input ChargingScheduleInput,
 ) (ChargingSchedule, error) {

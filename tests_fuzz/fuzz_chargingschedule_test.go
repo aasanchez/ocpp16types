@@ -11,32 +11,32 @@ import (
 
 func FuzzChargingSchedule(f *testing.F) {
 	f.Add(
-		"W", 0, 32.0,
-		false, 0, false, 0.0,
+		"W", 0, "32.0",
+		false, 0, false, "0.0",
 		false, "",
 	)
 	f.Add(
-		"A", 100, 16.0,
-		true, 3600, true, 6.0,
+		"A", 100, "16.0",
+		true, 3600, true, "6.0",
 		true, "2024-01-15T10:30:00Z",
 	)
 	f.Add(
-		"", 0, -1.0,
-		false, 0, false, 0.0,
+		"", 0, "-1.0",
+		false, 0, false, "0.0",
 		false, "",
 	)
 	f.Add(
-		"X", -1, 0.0,
-		true, -1, true, -1.0,
+		"X", -1, "0.0",
+		true, -1, true, "-1.0",
 		true, "bad",
 	)
 
 	f.Fuzz(func(
 		t *testing.T,
 		rateUnit string,
-		startPeriod int, limit float64,
+		startPeriod int, limit string,
 		hasDuration bool, duration int,
-		hasMinRate bool, minRate float64,
+		hasMinRate bool, minRate string,
 		hasStartSched bool, startSched string,
 	) {
 		if len(rateUnit) > maxFuzzStringLen {
@@ -44,6 +44,10 @@ func FuzzChargingSchedule(f *testing.F) {
 		}
 
 		if len(startSched) > maxFuzzStringLen {
+			t.Skip("input too large")
+		}
+
+		if len(limit) > maxFuzzStringLen || len(minRate) > maxFuzzStringLen {
 			t.Skip("input too large")
 		}
 
