@@ -9,10 +9,6 @@ import (
 var _ fmt.Stringer = (*ChargingSchedulePeriod)(nil)
 
 const (
-	// minNumberPhases is the minimum valid number of phases for charging.
-	minNumberPhases = 1
-	// maxNumberPhases is the maximum valid number of phases for charging.
-	maxNumberPhases = 3
 	// limitZero is the minimum valid limit value.
 	limitZero = 0
 )
@@ -26,7 +22,11 @@ type ChargingSchedulePeriodInput struct {
 	// Required: Power limit during the schedule period (W or A depending on
 	// chargingRateUnit)
 	Limit float64
-	// Optional: Number of phases (1-3) to use for charging
+	// Optional. The number of phases that can be used for charging. If a
+	// number of phases is needed, numberPhases=3 will be assumed unless
+	// another number is given (OCPP 1.6 section 7.14). The spec states no
+	// range for this field, so any value that is a valid Integer is
+	// accepted. Use nil when the field is absent.
 	NumberPhases *int
 }
 
@@ -42,7 +42,10 @@ type ChargingSchedulePeriod struct {
 // Returns an error if:
 //   - StartPeriod is negative or exceeds 2147483647
 //   - Limit is negative, NaN or infinite
-//   - NumberPhases (if provided) is not between 1 and 3
+//   - NumberPhases (if provided) is not a valid Integer (see NewInteger)
+//
+// OCPP 1.6 section 7.14 gives numberPhases no range, so this constructor
+// does not limit it to 1 to 3.
 func NewChargingSchedulePeriod(
 	input ChargingSchedulePeriodInput,
 ) (ChargingSchedulePeriod, error) {
@@ -61,12 +64,11 @@ func NewChargingSchedulePeriod(
 	var numberPhases *Integer
 
 	if input.NumberPhases != nil {
-		if *input.NumberPhases < minNumberPhases || *input.NumberPhases > maxNumberPhases {
-			return ChargingSchedulePeriod{}, fmt.Errorf("numberPhases: %w", ErrInvalidValue)
+		np, err := NewInteger(*input.NumberPhases)
+		if err != nil {
+			return ChargingSchedulePeriod{}, fmt.Errorf("numberPhases: %w", err)
 		}
 
-		// NewInteger cannot fail here: values 1-3 are always in range
-		np, _ := NewInteger(*input.NumberPhases)
 		numberPhases = &np
 	}
 
@@ -93,8 +95,10 @@ func (c ChargingSchedulePeriod) Limit() float64 {
 	return c.limit
 }
 
-// NumberPhases returns the number of phases to use for charging, or nil if not
-// specified.
+// NumberPhases returns the number of phases that can be used for charging,
+// or nil if the field is absent. When it is absent and a number of phases is
+// needed, numberPhases=3 will be assumed (OCPP 1.6 sections 7.13 and 7.14).
+// This package does not fill in that default.
 func (c ChargingSchedulePeriod) NumberPhases() *Integer {
 	if c.numberPhases == nil {
 		return nil

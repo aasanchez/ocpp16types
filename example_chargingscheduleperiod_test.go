@@ -29,6 +29,9 @@ func ExampleNewChargingSchedulePeriod() {
 	// 3
 }
 
+// numberPhases is optional. When it is absent and a number of phases is
+// needed, numberPhases=3 will be assumed (OCPP 1.6 sections 7.13 and 7.14).
+// NumberPhases returns nil; the package does not fill in the default.
 func ExampleNewChargingSchedulePeriod_minimal() {
 	period, err := st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodInput{
 		StartPeriod: 900,

@@ -15,6 +15,8 @@ func FuzzChargingSchedulePeriod(f *testing.F) {
 	f.Add(0, 32.0, true, 3)
 	f.Add(0, 32.0, true, 0)
 	f.Add(0, 32.0, true, 4)
+	f.Add(0, 32.0, true, -1)
+	f.Add(0, 32.0, true, math.MaxInt32)
 	f.Add(-1, 0.0, false, 0)
 	f.Add(65536, 0.0, false, 0)
 	f.Add(math.MaxInt32+1, 0.0, false, 0)
@@ -76,8 +78,18 @@ func FuzzChargingSchedulePeriod(f *testing.F) {
 			)
 		}
 
+		// OCPP 1.6 section 7.14 states no range for numberPhases, so
+		// any accepted value must be returned unchanged.
 		np := period.NumberPhases()
-		if hasPhases && np != nil {
+		if hasPhases && np == nil {
+			t.Fatal("NumberPhases() = nil, want value")
+		}
+
+		if !hasPhases && np != nil {
+			t.Fatalf("NumberPhases() = %v, want nil", np)
+		}
+
+		if hasPhases {
 			got := int(np.Value())
 			if got != phases {
 				t.Fatalf(
