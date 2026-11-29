@@ -38,11 +38,13 @@ func TestIdToken_Value(t *testing.T) {
 	}
 
 	idToken := NewIdToken(token)
-	if idToken.Value() != testRFIDTag456 {
+	retrievedToken := idToken.Value()
+
+	if retrievedToken.Value() != testRFIDTag456 {
 		t.Errorf(
 			ErrorMethodMismatch,
-			"IdToken.Value()",
-			idToken.Value(),
+			"IdToken.Value().Value()",
+			retrievedToken.Value(),
 			testRFIDTag456,
 		)
 	}

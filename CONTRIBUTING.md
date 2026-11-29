@@ -63,11 +63,12 @@ the code.
   the first letter in upper case: `idTag` becomes `IdTag`, `parentIdTag`
   becomes `ParentIdTag`, `transactionId` becomes
   `TransactionId`, `chargingProfileId` becomes `ChargingProfileId`.
-- On a type that holds one value, such as a CiString type, `Integer`,
-  `DateTime` or `IdToken`, the method `Value()` returns that value as a plain
-  Go value (`string`, `int32`, `time.Time`). On a class, `Value()` exists only
-  for a spec field named `value` (`KeyValue`, `SampledValue`) and returns that
-  field, like every other accessor.
+- `Value()` returns the value in its spec type. A primitive spec type returns
+  a Go value: `string` for a CiString type, `int32` for `Integer`, `time.Time`
+  for `DateTime`. A type defined on another spec type returns that type, for
+  example `IdToken.Value()` returns `CiString20Type` (7.28). On a class,
+  `Value()` exists only for a spec field named `value` (`KeyValue`,
+  `SampledValue`) and returns that field, like every other accessor.
 - Enumeration constants use the spelling of the spec value:
   `DataTransferStatusUnknownMessageId` for `UnknownMessageId` (7.23).
 - Do not change `Id` to `ID`, even though Go style
