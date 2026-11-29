@@ -36,12 +36,8 @@ const (
 	// holds (nanoseconds).
 	maxFractionLength = 1 + 9
 	// leapSecond is second 60, which ISO 8601 and RFC 3339 allow for a
-	// leap second; lastSecond, lastMinute and lastHour are the last second
-	// of a UTC day.
+	// leap second. time.Time cannot hold it.
 	leapSecond = "60"
-	lastSecond = "59"
-	lastMinute = 59
-	lastHour   = 23
 )
 
 // DateTime is an OCPP 1.6 dateTime value: a point in time written in
@@ -84,11 +80,6 @@ type DateTime struct {
 //
 // NewDateTime stores one canonical form of the same point in time:
 //   - The value is converted to UTC.
-//   - A leap second, "23:59:60" (ISO 8601 and RFC 3339 allow it), is stored
-//     as the next second, 00:00:00 of the next day in UTC, because
-//     time.Time has no leap seconds. Unix time does the same. A leap second
-//     is accepted only at 23:59 UTC on the last day of a month (RFC 3339
-//     section 5.7).
 //   - A fraction can have more than 9 digits only when the extra digits are
 //     zeros. They are insignificant (section 3.15), so the value does not
 //     change. A non-zero digit after the 9th (finer than a nanosecond, the
@@ -99,10 +90,14 @@ type DateTime struct {
 //   - ErrEmptyValue if the input is empty.
 //   - ErrInvalidValue if the input does not have the shape above, if a
 //     field is out of range (for example month 13, February 30, hour 24 or
-//     an offset outside -23:59 to +23:59), if a leap second is not at
-//     23:59 UTC on the last day of a month, if the fraction is finer than a nanosecond, or if the
-//     value in UTC falls outside the years 0000 to 9999 (an RFC 3339 year
-//     has four digits, so String could not write it).
+//     an offset outside -23:59 to +23:59), if the fraction is finer than a
+//     nanosecond, or if the value in UTC falls outside the years 0000 to
+//     9999 (an RFC 3339 year has four digits, so String could not write
+//     it).
+//   - ErrInvalidValue for a leap second (second 60, as in
+//     "2016-12-31T23:59:60Z"). ISO 8601 and RFC 3339 allow it, but
+//     time.Time cannot hold it. This is a package limit, not a spec rule:
+//     the error has no spec section.
 func NewDateTime(input string) (DateTime, error) {
 	if input == "" {
 		return DateTime{}, emptyValue(
@@ -130,25 +125,7 @@ func NewDateTime(input string) (DateTime, error) {
 		)
 	}
 
-	utc := timestamp.UTC()
-
-	if parts.leapSecond {
-		if utc.Hour() != lastHour || utc.Minute() != lastMinute ||
-			utc.AddDate(0, 0, 1).Day() != 1 {
-			return DateTime{}, invalidValue(
-				"",
-				dateTimeType,
-				input,
-				"RFC 3339 leap second: second 60 is allowed only at "+
-					"23:59 UTC on the last day of a month",
-				"",
-			)
-		}
-
-		utc = utc.Add(time.Second)
-	}
-
-	return newDateTimeUTC(input, utc)
+	return newDateTimeUTC(input, timestamp.UTC())
 }
 
 // newDateTimeUTC checks the year of a UTC value and returns the DateTime.
@@ -175,12 +152,9 @@ func newDateTimeUTC(input string, utc time.Time) (DateTime, error) {
 
 // dateTimeParts is the result of splitDateTime.
 type dateTimeParts struct {
-	// normalized is the input with second 60 replaced by 59 and the
-	// insignificant fraction digits after the 9th removed, ready for
-	// time.Parse.
+	// normalized is the input with the insignificant fraction digits after
+	// the 9th removed, ready for time.Parse.
 	normalized string
-	// leapSecond is true when the input has second 60.
-	leapSecond bool
 }
 
 // splitDateTime checks the exact RFC 3339 shape of input, which time.Parse
@@ -205,14 +179,20 @@ func splitDateTime(input string) (dateTimeParts, error) {
 		return dateTimeParts{}, err
 	}
 
+	if input[secondsEnd-len(leapSecond):secondsEnd] == leapSecond {
+		return dateTimeParts{}, invalidValue(
+			"",
+			dateTimeType,
+			input,
+			"package limit: time.Time cannot hold a leap second "+
+				"(second 60)",
+			"",
+		)
+	}
+
 	head := input[:secondsEnd]
 	rest := input[secondsEnd:]
 	parts := dateTimeParts{}
-
-	if input[secondsEnd-2:secondsEnd] == leapSecond {
-		parts.leapSecond = true
-		head = input[:secondsEnd-2] + lastSecond
-	}
 
 	zone := rest[strings.IndexAny(rest, "Z+-"):]
 	fraction := strings.TrimSuffix(rest, zone)

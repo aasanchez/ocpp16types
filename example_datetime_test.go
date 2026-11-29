@@ -1,6 +1,7 @@
 package ocpp16types_test
 
 import (
+	"errors"
 	"fmt"
 
 	st "github.com/aasanchez/ocpp16types"
@@ -54,17 +55,11 @@ func ExampleNewDateTime_strict() {
 	// true
 }
 
-// ExampleNewDateTime_leapSecond shows that a leap second is stored as the
-// next second, because time.Time has no leap seconds.
+// ExampleNewDateTime_leapSecond shows that a leap second is rejected:
+// time.Time cannot hold second 60, so this is a package limit.
 func ExampleNewDateTime_leapSecond() {
-	dateTime, err := st.NewDateTime("2016-12-31T23:59:60Z")
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(dateTime.String())
+	_, err := st.NewDateTime("2016-12-31T23:59:60Z")
+	fmt.Println(errors.Is(err, st.ErrInvalidValue))
 	// Output:
-	// 2017-01-01T00:00:00Z
+	// true
 }
