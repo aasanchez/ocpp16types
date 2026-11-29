@@ -329,3 +329,26 @@ func TestGodoc_AccessorsFollowOnePattern(t *testing.T) {
 		}
 	}
 }
+
+// listItemWithoutSpace matches a godoc line that starts a list item with a
+// dash but no space after it, such as "//     -[ErrInvalidValue] ...".
+// go doc and pkg.go.dev do not read such a line as a list item: they join
+// it to the item above.
+var listItemWithoutSpace = regexp.MustCompile(`^\s*-[^\s-]`)
+
+// TestGodoc_ListItemsHaveASpace checks that every list item in a comment
+// has a space after its dash, so go doc shows it as its own item.
+func TestGodoc_ListItemsHaveASpace(t *testing.T) {
+	t.Parallel()
+
+	for _, file := range parsePackageFiles(t) {
+		for _, group := range file.Comments {
+			for _, comment := range group.List {
+				line := strings.TrimPrefix(comment.Text, "//")
+				if listItemWithoutSpace.MatchString(line) {
+					t.Errorf("list item without a space after the dash: %q", comment.Text)
+				}
+			}
+		}
+	}
+}
