@@ -32,3 +32,12 @@ func (idtoken IdToken) Value() CiString20Type {
 func (idtoken IdToken) String() string {
 	return idtoken.value.Value()
 }
+
+// Equal reports whether idtoken and other hold the same identifier, ignoring
+// case. Section 7.28 says an IdToken "is a case insensitive string", so
+// "ABC123" and "abc123" identify the same token. Use Equal, not ==, to
+// compare idTags, for example against the Local Authorization List or the
+// Authorization Cache.
+func (idtoken IdToken) Equal(other IdToken) bool {
+	return idtoken.value.Equal(other.value)
+}

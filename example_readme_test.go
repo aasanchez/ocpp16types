@@ -31,6 +31,36 @@ func Example_readmeCiString() {
 	// 0 <nil>
 }
 
+// Example_readmeCiStringEqual mirrors the README section
+// "Comparing CiStrings".
+func Example_readmeCiStringEqual() {
+	upper, err := types.NewCiString20Type("RFID-ABC123")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	lower, err := types.NewCiString20Type("rfid-abc123")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	fmt.Println(upper.Equal(lower))
+	fmt.Println(upper == lower)
+	fmt.Println(lower.Value())
+
+	// IdToken (7.28) "is a case insensitive string" too.
+	fmt.Println(types.NewIdToken(upper).Equal(types.NewIdToken(lower)))
+	// Output:
+	// true
+	// false
+	// rfid-abc123
+	// true
+}
+
 // Example_readmeEnumeration mirrors the README section
 // "Working with Enumerations".
 func Example_readmeEnumeration() {

@@ -22,6 +22,7 @@ go get github.com/aasanchez/ocpp16types
 ## Design Principles
 
 - **Printable ASCII strings (section 2.2).** The spec defines both `CiString` and `String` as "Only printable ASCII allowed". Every CiString type and every `String` field (`SampledValue.value`) rejects any character outside 32–126, including control characters and non-ASCII UTF-8.
+- **Case-insensitive comparison (sections 2.2 and 7.28).** A `CiString` is a "Case Insensitive String" and an `IdToken` "is a case insensitive string". Every CiString type and `IdToken` has an `Equal` method that ignores the case of the letters A–Z and a–z. `Value()` and `String()` keep the case as received. Use `Equal`, not `==`, to compare values: `==` is case-sensitive.
 - **Validation at construction time.** Every type is validated through a `New*` constructor. If the constructor returns without error, the value is guaranteed to be spec-compliant.
 - **Immutability.** All struct fields are unexported and accessed via value receivers. Constructors defensively copy pointers and slices.
 - **Thread safety.** Value receivers and immutable fields make all types safe for concurrent use without synchronization.
@@ -35,11 +36,11 @@ go get github.com/aasanchez/ocpp16types
 
 | Type | Description | Constraints |
 |------|-------------|-------------|
-| `CiString20Type` | Case-insensitive string | Printable ASCII, max 20 chars, can be empty |
-| `CiString25Type` | Case-insensitive string | Printable ASCII, max 25 chars, can be empty |
-| `CiString50Type` | Case-insensitive string | Printable ASCII, max 50 chars, can be empty |
-| `CiString255Type` | Case-insensitive string | Printable ASCII, max 255 chars, can be empty |
-| `CiString500Type` | Case-insensitive string | Printable ASCII, max 500 chars, can be empty |
+| `CiString20Type` | Case-insensitive string; compare with `Equal` | Printable ASCII, max 20 chars, can be empty |
+| `CiString25Type` | Case-insensitive string; compare with `Equal` | Printable ASCII, max 25 chars, can be empty |
+| `CiString50Type` | Case-insensitive string; compare with `Equal` | Printable ASCII, max 50 chars, can be empty |
+| `CiString255Type` | Case-insensitive string; compare with `Equal` | Printable ASCII, max 255 chars, can be empty |
+| `CiString500Type` | Case-insensitive string; compare with `Equal` | Printable ASCII, max 500 chars, can be empty |
 | `DateTime` | RFC 3339 timestamp | Any time zone offset (3.15); stored and printed in UTC |
 | `Decimal` | Exact base-10 number for the field type `decimal` (`limit`, `minChargingRate`) | Decimal notation, no NaN or infinity; no precision rule of its own |
 | `Integer` | OCPP `integer`, signed 32-bit (`int32`) | -2147483648 to 2147483647. Field rules such as `stackLevel` >= 0 (7.8) are checked on the field. |
@@ -90,7 +91,7 @@ All enumerations expose an `IsValid() bool` method and a `String() string` metho
 
 | Type | Description | Pattern |
 |------|-------------|---------|
-| `IdToken` | Identifier token wrapping `CiString20Type` | Constructor |
+| `IdToken` | Identifier token wrapping `CiString20Type`; compare with `Equal` (case-insensitive, 7.28) | Constructor |
 | `IdTagInfo` | Authorization info (status + optional expiry/parent) | Constructor + builder (`WithExpiryDate`, `WithParentIdTag`) |
 | `SampledValue` | Single meter value sample with optional context metadata (7.43). `value` is a `String`: printable ASCII only (2.2), no length limit, and may be empty. | Constructor |
 | `MeterValue` | Timestamped meter reading containing sampled values | Constructor |
@@ -123,6 +124,22 @@ fmt.Println(cistr.Value()) // "ABC123"
 // so an empty CiString is valid.
 empty, err := types.NewCiString20Type("")
 fmt.Println(len(empty.Value()), err) // 0 <nil>
+```
+
+### Comparing CiStrings
+
+A CiString is a "Case Insensitive String" (section 2.2). Compare with `Equal`, not `==`:
+
+```go
+upper, _ := types.NewCiString20Type("RFID-ABC123")
+lower, _ := types.NewCiString20Type("rfid-abc123")
+
+fmt.Println(upper.Equal(lower)) // true
+fmt.Println(upper == lower)     // false: == is case-sensitive
+fmt.Println(lower.Value())      // "rfid-abc123": the case is kept
+
+// IdToken (7.28) "is a case insensitive string" too.
+fmt.Println(types.NewIdToken(upper).Equal(types.NewIdToken(lower))) // true
 ```
 
 ### Working with Enumerations

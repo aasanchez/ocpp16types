@@ -19,3 +19,25 @@ func ExampleNewIdToken() {
 	// Output:
 	// RFID-TAG-123
 }
+
+func ExampleIdToken_Equal() {
+	// Section 7.28: an IdToken "is a case insensitive string". A Central
+	// System that looks up an idTag must match it in any case.
+	stored, err := st.NewCiString20Type("RFID-TAG-123")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	received, err := st.NewCiString20Type("rfid-tag-123")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	fmt.Println(st.NewIdToken(stored).Equal(st.NewIdToken(received)))
+	// Output:
+	// true
+}
