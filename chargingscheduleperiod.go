@@ -47,6 +47,12 @@ type ChargingSchedulePeriodFields struct {
 // Fields: startPeriod (integer, 1..1), limit (decimal, 1..1) and
 // numberPhases (integer, 0..1).
 //
+// Do not compare two ChargingSchedulePeriod values with ==.
+// ChargingSchedulePeriod keeps each optional field as a pointer to a private
+// copy, so == compares the pointers: two values with the same fields are not
+// == when an optional field is set. Compare the accessors one by one instead;
+// for an optional field, check for nil first, then compare the values.
+//
 // Spec: OCPP 1.6 Edition 2, section 7.14 ChargingSchedulePeriod.
 type ChargingSchedulePeriod struct {
 	startPeriod  Integer
@@ -57,9 +63,10 @@ type ChargingSchedulePeriod struct {
 // NewChargingSchedulePeriod creates a new ChargingSchedulePeriod from
 // validated fields.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if Limit has more
-// than one fraction digit. Section 7.14: "Accepts at most one digit fraction
-// (e.g. 8.1)."
+// It returns a *ValidationError for the field "limit" that wraps
+// ErrInvalidValue if:
+//   - Limit has more than one fraction digit. Section 7.14: "Accepts at
+//     most one digit fraction (e.g. 8.1)."
 //
 // OCPP 1.6 section 7.14 defines limit as a decimal and states no minimum
 // value, so a negative limit is accepted. Section 7.14 gives numberPhases no

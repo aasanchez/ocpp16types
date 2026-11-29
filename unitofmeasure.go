@@ -15,43 +15,40 @@ var _ fmt.Stringer = UnitOfMeasure("")
 // Spec: OCPP 1.6 Edition 2, section 7.45 UnitOfMeasure.
 type UnitOfMeasure string
 
-// Alias for shorter constant names within this package.
-type uom = UnitOfMeasure
-
 // UnitOfMeasure values, as defined in OCPP 1.6 Edition 2, section 7.45.
 const (
 	// UnitOfMeasureWh is "Wh": "Watt-hours (energy). Default."
-	UnitOfMeasureWh uom = "Wh"
+	UnitOfMeasureWh UnitOfMeasure = "Wh"
 	// UnitOfMeasureKWh is "kWh": "kiloWatt-hours (energy)."
-	UnitOfMeasureKWh uom = "kWh"
+	UnitOfMeasureKWh UnitOfMeasure = "kWh"
 	// UnitOfMeasureVarh is "varh": "Var-hours (reactive energy)."
-	UnitOfMeasureVarh uom = "varh"
+	UnitOfMeasureVarh UnitOfMeasure = "varh"
 	// UnitOfMeasureKvarh is "kvarh": "kilovar-hours (reactive energy)."
-	UnitOfMeasureKvarh uom = "kvarh"
+	UnitOfMeasureKvarh UnitOfMeasure = "kvarh"
 	// UnitOfMeasureW is "W": "Watts (power)."
-	UnitOfMeasureW uom = "W"
+	UnitOfMeasureW UnitOfMeasure = "W"
 	// UnitOfMeasureKW is "kW": "kilowatts (power)."
-	UnitOfMeasureKW uom = "kW"
+	UnitOfMeasureKW UnitOfMeasure = "kW"
 	// UnitOfMeasureVA is "VA": "VoltAmpere (apparent power)."
-	UnitOfMeasureVA uom = "VA"
+	UnitOfMeasureVA UnitOfMeasure = "VA"
 	// UnitOfMeasureKVA is "kVA": "kiloVolt Ampere (apparent power)."
-	UnitOfMeasureKVA uom = "kVA"
+	UnitOfMeasureKVA UnitOfMeasure = "kVA"
 	// UnitOfMeasureVar is "var": "Vars (reactive power)."
-	UnitOfMeasureVar uom = "var"
+	UnitOfMeasureVar UnitOfMeasure = "var"
 	// UnitOfMeasureKvar is "kvar": "kilovars (reactive power)."
-	UnitOfMeasureKvar uom = "kvar"
+	UnitOfMeasureKvar UnitOfMeasure = "kvar"
 	// UnitOfMeasureA is "A": "Amperes (current)."
-	UnitOfMeasureA uom = "A"
+	UnitOfMeasureA UnitOfMeasure = "A"
 	// UnitOfMeasureV is "V": "Voltage (r.m.s. AC)."
-	UnitOfMeasureV uom = "V"
+	UnitOfMeasureV UnitOfMeasure = "V"
 	// UnitOfMeasureCelsius is "Celsius": "Degrees (temperature)."
-	UnitOfMeasureCelsius uom = "Celsius"
+	UnitOfMeasureCelsius UnitOfMeasure = "Celsius"
 	// UnitOfMeasureFahrenheit is "Fahrenheit": "Degrees (temperature)."
-	UnitOfMeasureFahrenheit uom = "Fahrenheit"
+	UnitOfMeasureFahrenheit UnitOfMeasure = "Fahrenheit"
 	// UnitOfMeasureK is "K": "Degrees Kelvin (temperature)."
-	UnitOfMeasureK uom = "K"
+	UnitOfMeasureK UnitOfMeasure = "K"
 	// UnitOfMeasurePercent is "Percent": "Percentage."
-	UnitOfMeasurePercent uom = "Percent"
+	UnitOfMeasurePercent UnitOfMeasure = "Percent"
 )
 
 // IsValid reports whether the value is one of the UnitOfMeasure values in
@@ -90,8 +87,9 @@ func (u UnitOfMeasure) String() string {
 // input is not trimmed. For example, ParseUnitOfMeasure("Wh") returns
 // UnitOfMeasureWh, but ParseUnitOfMeasure("wh") returns an error.
 //
-// ParseUnitOfMeasure returns a *ValidationError that wraps ErrInvalidValue if
-// input is not one of the UnitOfMeasure values. This includes an empty input.
+// It returns a *ValidationError that wraps ErrInvalidValue if:
+//   - input is not one of the UnitOfMeasure values of section 7.45. This
+//     includes an empty input.
 func ParseUnitOfMeasure(input string) (UnitOfMeasure, error) {
 	return parseEnum[UnitOfMeasure](input, "UnitOfMeasure", "7.45")
 }

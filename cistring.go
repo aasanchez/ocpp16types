@@ -106,10 +106,10 @@ type CiString20Type struct {
 // NewCiString20Type creates a new CiString20Type from a string value. The
 // value can be empty.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if one of these
-// spec rules fails:
-//   - at most 20 characters (section 7.15, errata v4.0 item 3.58);
-//   - only printable ASCII, characters 32 to 126 (section 2.2).
+// It returns an error that joins one *ValidationError for each rule that
+// fails (see ValidationErrors). Each one wraps ErrInvalidValue. The rules:
+//   - At most 20 characters (section 7.15, errata v4.0 item 3.58).
+//   - Only printable ASCII, characters 32 to 126 (section 2.2).
 func NewCiString20Type(value string) (CiString20Type, error) {
 	cs, err := newCiString(value, CiString20Max, "CiString20Type", "7.15")
 
@@ -151,10 +151,10 @@ type CiString25Type struct {
 // NewCiString25Type creates a new CiString25Type from a string value. The
 // value can be empty.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if one of these
-// spec rules fails:
-//   - at most 25 characters (section 7.16, errata v4.0 item 3.59);
-//   - only printable ASCII, characters 32 to 126 (section 2.2).
+// It returns an error that joins one *ValidationError for each rule that
+// fails (see ValidationErrors). Each one wraps ErrInvalidValue. The rules:
+//   - At most 25 characters (section 7.16, errata v4.0 item 3.59).
+//   - Only printable ASCII, characters 32 to 126 (section 2.2).
 func NewCiString25Type(value string) (CiString25Type, error) {
 	cs, err := newCiString(value, CiString25Max, "CiString25Type", "7.16")
 
@@ -196,10 +196,10 @@ type CiString50Type struct {
 // NewCiString50Type creates a new CiString50Type from a string value. The
 // value can be empty.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if one of these
-// spec rules fails:
-//   - at most 50 characters (section 7.17, errata v4.0 item 3.60);
-//   - only printable ASCII, characters 32 to 126 (section 2.2).
+// It returns an error that joins one *ValidationError for each rule that
+// fails (see ValidationErrors). Each one wraps ErrInvalidValue. The rules:
+//   - At most 50 characters (section 7.17, errata v4.0 item 3.60).
+//   - Only printable ASCII, characters 32 to 126 (section 2.2).
 func NewCiString50Type(value string) (CiString50Type, error) {
 	cs, err := newCiString(value, CiString50Max, "CiString50Type", "7.17")
 
@@ -241,10 +241,10 @@ type CiString255Type struct {
 // NewCiString255Type creates a new CiString255Type from a string value. The
 // value can be empty.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if one of these
-// spec rules fails:
-//   - at most 255 characters (section 7.18, errata v4.0 item 3.61);
-//   - only printable ASCII, characters 32 to 126 (section 2.2).
+// It returns an error that joins one *ValidationError for each rule that
+// fails (see ValidationErrors). Each one wraps ErrInvalidValue. The rules:
+//   - At most 255 characters (section 7.18, errata v4.0 item 3.61).
+//   - Only printable ASCII, characters 32 to 126 (section 2.2).
 func NewCiString255Type(value string) (CiString255Type, error) {
 	cs, err := newCiString(value, CiString255Max, "CiString255Type", "7.18")
 
@@ -286,10 +286,10 @@ type CiString500Type struct {
 // NewCiString500Type creates a new CiString500Type from a string value. The
 // value can be empty.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if one of these
-// spec rules fails:
-//   - at most 500 characters (section 7.19, errata v4.0 item 3.62);
-//   - only printable ASCII, characters 32 to 126 (section 2.2).
+// It returns an error that joins one *ValidationError for each rule that
+// fails (see ValidationErrors). Each one wraps ErrInvalidValue. The rules:
+//   - At most 500 characters (section 7.19, errata v4.0 item 3.62).
+//   - Only printable ASCII, characters 32 to 126 (section 2.2).
 func NewCiString500Type(value string) (CiString500Type, error) {
 	cis, err := newCiString(value, CiString500Max, "CiString500Type", "7.19")
 

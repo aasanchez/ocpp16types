@@ -57,9 +57,9 @@ func (c ChargingRateUnitType) String() string {
 // ParseChargingRateUnitType("W") returns ChargingRateUnitTypeW, but
 // ParseChargingRateUnitType("w") returns an error.
 //
-// ParseChargingRateUnitType returns a *ValidationError that wraps
-// ErrInvalidValue if input is not one of the ChargingRateUnitType values. This
-// includes an empty input.
+// It returns a *ValidationError that wraps ErrInvalidValue if:
+//   - input is not one of the ChargingRateUnitType values of section 7.12.
+//     This includes an empty input.
 func ParseChargingRateUnitType(input string) (ChargingRateUnitType, error) {
 	return parseEnum[ChargingRateUnitType](input, "ChargingRateUnitType", "7.12")
 }

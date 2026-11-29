@@ -60,9 +60,9 @@ func (d DataTransferStatus) String() string {
 // ParseDataTransferStatus("Accepted") returns DataTransferStatusAccepted, but
 // ParseDataTransferStatus("accepted") returns an error.
 //
-// ParseDataTransferStatus returns a *ValidationError that wraps ErrInvalidValue
-// if input is not one of the DataTransferStatus values. This includes an empty
-// input.
+// It returns a *ValidationError that wraps ErrInvalidValue if:
+//   - input is not one of the DataTransferStatus values of section 7.23. This
+//     includes an empty input.
 func ParseDataTransferStatus(input string) (DataTransferStatus, error) {
 	return parseEnum[DataTransferStatus](input, "DataTransferStatus", "7.23")
 }

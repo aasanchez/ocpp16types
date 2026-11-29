@@ -15,34 +15,31 @@ var _ fmt.Stringer = Phase("")
 // Spec: OCPP 1.6 Edition 2, section 7.34 Phase.
 type Phase string
 
-// Alias for shorter constant names within this package.
-type ph = Phase
-
 // Phase values, as defined in OCPP 1.6 Edition 2, section 7.34.
 const (
 	// PhaseL1 is "L1": "Measured on L1"
-	PhaseL1 ph = "L1"
+	PhaseL1 Phase = "L1"
 	// PhaseL2 is "L2": "Measured on L2"
-	PhaseL2 ph = "L2"
+	PhaseL2 Phase = "L2"
 	// PhaseL3 is "L3": "Measured on L3"
-	PhaseL3 ph = "L3"
+	PhaseL3 Phase = "L3"
 	// PhaseN is "N": "Measured on Neutral"
-	PhaseN ph = "N"
+	PhaseN Phase = "N"
 	// PhaseL1N is "L1-N": "Measured on L1 with respect to Neutral
 	// conductor"
-	PhaseL1N ph = "L1-N"
+	PhaseL1N Phase = "L1-N"
 	// PhaseL2N is "L2-N": "Measured on L2 with respect to Neutral
 	// conductor"
-	PhaseL2N ph = "L2-N"
+	PhaseL2N Phase = "L2-N"
 	// PhaseL3N is "L3-N": "Measured on L3 with respect to Neutral
 	// conductor"
-	PhaseL3N ph = "L3-N"
+	PhaseL3N Phase = "L3-N"
 	// PhaseL1L2 is "L1-L2": "Measured between L1 and L2"
-	PhaseL1L2 ph = "L1-L2"
+	PhaseL1L2 Phase = "L1-L2"
 	// PhaseL2L3 is "L2-L3": "Measured between L2 and L3"
-	PhaseL2L3 ph = "L2-L3"
+	PhaseL2L3 Phase = "L2-L3"
 	// PhaseL3L1 is "L3-L1": "Measured between L3 and L1"
-	PhaseL3L1 ph = "L3-L1"
+	PhaseL3L1 Phase = "L3-L1"
 )
 
 // IsValid reports whether the value is one of the Phase values in OCPP 1.6
@@ -75,8 +72,9 @@ func (p Phase) String() string {
 // input is not trimmed. For example, ParsePhase("L1") returns
 // PhaseL1, but ParsePhase("l1") returns an error.
 //
-// ParsePhase returns a *ValidationError that wraps ErrInvalidValue if
-// input is not one of the Phase values. This includes an empty input.
+// It returns a *ValidationError that wraps ErrInvalidValue if:
+//   - input is not one of the Phase values of section 7.34. This includes an
+//     empty input.
 func ParsePhase(input string) (Phase, error) {
 	return parseEnum[Phase](input, "Phase", "7.34")
 }

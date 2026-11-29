@@ -35,6 +35,9 @@ type MeterValueFields struct {
 //
 // Fields: timestamp (dateTime, 1..1) and sampledValue (SampledValue, 1..*).
 //
+// MeterValue holds a list (sampledValue), so == does not compile for it. To
+// compare two values, compare the accessors one by one.
+//
 // Spec: OCPP 1.6 Edition 2, section 7.33 MeterValue.
 type MeterValue struct {
 	timestamp    DateTime
@@ -105,8 +108,10 @@ func (m MeterValue) String() string {
 
 // NewMeterValue creates a new MeterValue from validated fields.
 //
-// It returns a *ValidationError that wraps ErrEmptyValue if SampledValue
-// is empty, because its cardinality is 1..* (section 7.33).
+// It returns a *ValidationError for the field "sampledValue" that wraps
+// ErrEmptyValue if:
+//   - SampledValue is empty, because its cardinality is 1..*
+//     (section 7.33).
 //
 // Size: section 7.33 states no maximum number of sampled values, so
 // NewMeterValue accepts a list of any length. Limit the size of untrusted

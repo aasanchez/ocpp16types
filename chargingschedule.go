@@ -79,6 +79,9 @@ type ChargingScheduleFields struct {
 // be omitted." That rule depends on the message, so this type does not
 // check it.
 //
+// ChargingSchedule holds a list (chargingSchedulePeriod), so == does not
+// compile for it. To compare two values, compare the accessors one by one.
+//
 // Spec: OCPP 1.6 Edition 2, section 7.13 ChargingSchedule.
 type ChargingSchedule struct {
 	duration               *Integer
@@ -90,9 +93,9 @@ type ChargingSchedule struct {
 
 // NewChargingSchedule creates a new ChargingSchedule from validated fields.
 //
-// It checks the rules of section 7.13 and returns an error that joins one
-// *ValidationError for each rule that fails (see ValidationErrors). Each
-// one wraps ErrInvalidValue unless stated otherwise. The rules:
+// It returns an error that joins one *ValidationError for each rule that
+// fails (see ValidationErrors). Each one wraps ErrInvalidValue unless the
+// rule says otherwise. The rules of section 7.13:
 //   - ChargingRateUnit is "Required" and is a ChargingRateUnitType value,
 //     "W" or "A" (sections 7.13 and 7.12). An empty unit wraps
 //     ErrEmptyValue.

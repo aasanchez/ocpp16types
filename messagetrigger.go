@@ -14,31 +14,28 @@ var _ fmt.Stringer = MessageTrigger("")
 // Spec: OCPP 1.6 Edition 2, section 7.32 MessageTrigger.
 type MessageTrigger string
 
-// Alias for shorter constant names within this package.
-type mt = MessageTrigger
-
 // MessageTrigger values, as defined in OCPP 1.6 Edition 2, section 7.32.
 const (
 	// MessageTriggerBootNotification is "BootNotification": "To trigger
 	// a BootNotification request"
-	MessageTriggerBootNotification mt = "BootNotification"
+	MessageTriggerBootNotification MessageTrigger = "BootNotification"
 	// MessageTriggerDiagnosticsStatusNotification is
 	// "DiagnosticsStatusNotification": "To trigger a
 	// DiagnosticsStatusNotification request"
-	MessageTriggerDiagnosticsStatusNotification mt = "DiagnosticsStatusNotification"
+	MessageTriggerDiagnosticsStatusNotification MessageTrigger = "DiagnosticsStatusNotification"
 	// MessageTriggerFirmwareStatusNotification is
 	// "FirmwareStatusNotification": "To trigger a
 	// FirmwareStatusNotification request"
-	MessageTriggerFirmwareStatusNotification mt = "FirmwareStatusNotification"
+	MessageTriggerFirmwareStatusNotification MessageTrigger = "FirmwareStatusNotification"
 	// MessageTriggerHeartbeat is "Heartbeat": "To trigger a Heartbeat
 	// request"
-	MessageTriggerHeartbeat mt = "Heartbeat"
+	MessageTriggerHeartbeat MessageTrigger = "Heartbeat"
 	// MessageTriggerMeterValues is "MeterValues": "To trigger a
 	// MeterValues request"
-	MessageTriggerMeterValues mt = "MeterValues"
+	MessageTriggerMeterValues MessageTrigger = "MeterValues"
 	// MessageTriggerStatusNotification is "StatusNotification": "To
 	// trigger a StatusNotification request"
-	MessageTriggerStatusNotification mt = "StatusNotification"
+	MessageTriggerStatusNotification MessageTrigger = "StatusNotification"
 )
 
 // IsValid reports whether the value is one of the MessageTrigger values in
@@ -69,8 +66,9 @@ func (m MessageTrigger) String() string {
 // MessageTriggerBootNotification, but ParseMessageTrigger("bootnotification")
 // returns an error.
 //
-// ParseMessageTrigger returns a *ValidationError that wraps ErrInvalidValue if
-// input is not one of the MessageTrigger values. This includes an empty input.
+// It returns a *ValidationError that wraps ErrInvalidValue if:
+//   - input is not one of the MessageTrigger values of section 7.32. This
+//     includes an empty input.
 func ParseMessageTrigger(input string) (MessageTrigger, error) {
 	return parseEnum[MessageTrigger](input, "MessageTrigger", "7.32")
 }

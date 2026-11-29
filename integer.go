@@ -39,6 +39,8 @@ const (
 // NewChargingProfile rejects a negative stackLevel, because 7.8 defines
 // stackLevel as "integer >=0".
 //
+// Two Integer values are equal with == when they hold the same number.
+//
 // Spec: OCPP 1.6 Edition 2, chapter 7, field type integer (for example
 // sections 7.8, 7.13 and 7.14). Chapter 7 has no section of its own for
 // integer.
@@ -50,10 +52,12 @@ type Integer struct {
 // for integer (see sections 7.8, 7.13 and 7.14), so the only check is the
 // int32 size of the WSDL xs:int.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if the value is
-// outside the signed 32-bit range (-2147483648 to 2147483647). This prevents
-// a value of type int from wrapping around silently when it is stored as
-// int32.
+// It returns a *ValidationError that wraps ErrInvalidValue if:
+//   - the value is outside the signed 32-bit range (-2147483648 to
+//     2147483647) of the WSDL xs:int.
+//
+// The check prevents a value of type int from wrapping around silently
+// when it is stored as int32.
 func NewInteger(value int) (Integer, error) {
 	if value < integerMin || value > integerMax {
 		return Integer{}, invalidValue(

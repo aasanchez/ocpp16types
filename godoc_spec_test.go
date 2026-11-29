@@ -182,3 +182,65 @@ func isStringLiteral(expr ast.Expr) bool {
 func isConstructorName(name string) bool {
 	return strings.HasPrefix(name, "New") || strings.HasPrefix(name, "Parse")
 }
+
+// errorsLead is the sentence that starts the error list in the godoc of
+// every New* and Parse* function that returns an error. See doc.go,
+// "Errors".
+var errorsLead = regexp.MustCompile(
+	`(?m)^It returns (a \*ValidationError|an error that joins one \*ValidationError)`,
+)
+
+// returnsError reports whether the last result of fn is of type error.
+func returnsError(fn *ast.FuncDecl) bool {
+	results := fn.Type.Results
+	if results == nil || len(results.List) == 0 {
+		return false
+	}
+
+	ident, ok := results.List[len(results.List)-1].Type.(*ast.Ident)
+
+	return ok && ident.Name == "error"
+}
+
+func TestGodoc_ConstructorsDocumentErrors(t *testing.T) {
+	t.Parallel()
+
+	for _, file := range parsePackageFiles(t) {
+		for _, decl := range file.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Recv != nil || !isConstructorName(fn.Name.Name) {
+				continue
+			}
+
+			doc := fn.Doc.Text()
+
+			if !returnsError(fn) {
+				words := strings.Join(strings.Fields(doc), " ")
+				if !strings.Contains(words, "cannot fail") {
+					t.Errorf("%s: godoc does not say it cannot fail", fn.Name.Name)
+				}
+
+				continue
+			}
+
+			loc := errorsLead.FindStringIndex(doc)
+			if loc == nil {
+				t.Errorf(
+					"%s: godoc has no sentence %q",
+					fn.Name.Name,
+					"It returns a *ValidationError ...",
+				)
+
+				continue
+			}
+
+			if !strings.Contains(doc[loc[1]:], "\n  - ") {
+				t.Errorf(
+					"%s: godoc lists no rule after %q",
+					fn.Name.Name,
+					doc[loc[0]:loc[1]],
+				)
+			}
+		}
+	}
+}

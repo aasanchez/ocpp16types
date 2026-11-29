@@ -43,8 +43,9 @@ func (r ResetStatus) String() string {
 // input is not trimmed. For example, ParseResetStatus("Accepted") returns
 // ResetStatusAccepted, but ParseResetStatus("accepted") returns an error.
 //
-// ParseResetStatus returns a *ValidationError that wraps ErrInvalidValue if
-// input is not one of the ResetStatus values. This includes an empty input.
+// It returns a *ValidationError that wraps ErrInvalidValue if:
+//   - input is not one of the ResetStatus values of section 7.41. This
+//     includes an empty input.
 func ParseResetStatus(input string) (ResetStatus, error) {
 	return parseEnum[ResetStatus](input, "ResetStatus", "7.41")
 }

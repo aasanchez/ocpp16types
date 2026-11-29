@@ -57,9 +57,9 @@ func (c ConfigurationStatus) String() string {
 // ParseConfigurationStatus("Accepted") returns ConfigurationStatusAccepted, but
 // ParseConfigurationStatus("accepted") returns an error.
 //
-// ParseConfigurationStatus returns a *ValidationError that wraps
-// ErrInvalidValue if input is not one of the ConfigurationStatus values. This
-// includes an empty input.
+// It returns a *ValidationError that wraps ErrInvalidValue if:
+//   - input is not one of the ConfigurationStatus values of section 7.22. This
+//     includes an empty input.
 func ParseConfigurationStatus(input string) (ConfigurationStatus, error) {
 	return parseEnum[ConfigurationStatus](input, "ConfigurationStatus", "7.22")
 }

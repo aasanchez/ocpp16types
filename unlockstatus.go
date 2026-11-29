@@ -52,8 +52,9 @@ func (u UnlockStatus) String() string {
 // input is not trimmed. For example, ParseUnlockStatus("Unlocked") returns
 // UnlockStatusUnlocked, but ParseUnlockStatus("unlocked") returns an error.
 //
-// ParseUnlockStatus returns a *ValidationError that wraps ErrInvalidValue if
-// input is not one of the UnlockStatus values. This includes an empty input.
+// It returns a *ValidationError that wraps ErrInvalidValue if:
+//   - input is not one of the UnlockStatus values of section 7.46. This
+//     includes an empty input.
 func ParseUnlockStatus(input string) (UnlockStatus, error) {
 	return parseEnum[UnlockStatus](input, "UnlockStatus", "7.46")
 }

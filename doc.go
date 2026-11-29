@@ -19,11 +19,13 @@
 //   - Integer: the OCPP integer type, stored as a signed int32
 //     (-2147483648 to 2147483647)
 //
-// Enumeration types. Each type has IsValid and String methods and a
-// Parse<Type> function, for example ParseChargePointStatus. Parse<Type>
+// Enumeration types. All enumerations follow one pattern, so what is true
+// for one is true for all. Each is a string type with one typed constant
+// for each value of its section of chapter 7, an IsValid method, a String
+// method and a Parse<Type> function, for example ParseChargePointStatus.
+// The godoc of each constant quotes the spec text of its value. Parse<Type>
 // accepts only the exact, case-sensitive spelling of a value in its section
-// of chapter 7 and returns an error that wraps ErrInvalidValue for any other
-// input:
+// and returns an error that wraps ErrInvalidValue for any other input:
 //   - AuthorizationStatus, AvailabilityStatus, AvailabilityType
 //   - CancelReservationStatus, ChargePointErrorCode, ChargePointStatus
 //   - ChargingProfileKindType, ChargingProfilePurposeType
@@ -61,9 +63,14 @@
 // Decimal, an enumeration value or another class (a ChargingSchedule, a
 // []SampledValue, an IdTagInfo). Build each field with its own constructor,
 // then the class. The class constructor checks the rules that its section
-// adds and the enumeration fields. NewIdToken and NewKeyValue cannot fail,
-// because no rule links their fields. Converting wire data, such as JSON,
-// into these types is the work of the transport library (OCPP-J).
+// adds and the enumeration fields. Converting wire data, such as JSON, into
+// these types is the work of the transport library (OCPP-J).
+//
+// Optional fields: a field with cardinality 0..1 is a pointer in the
+// <Class>Fields struct, and its accessor returns a pointer to a copy. Set
+// the field to nil to leave it absent. The accessor returns nil when the
+// field is absent, so check for nil before you read the value, for example
+// "if expiry := info.ExpiryDate(); expiry != nil { ... }".
 //
 // Names follow the spelling of the OCPP 1.6 spec, not the Go initialism
 // style. For example, the spec type IdToken (7.28) is IdToken here, not
@@ -83,23 +90,47 @@
 // a-z, while == compares case-sensitively. For example, the idTags
 // "RFID-ABC123" and "rfid-abc123" are Equal.
 //
-// Errors: every constructor returns its validation failures as
+// Comparing values: == is correct for Integer, Decimal, DateTime and every
+// enumeration. Decimal and DateTime store one canonical form, so == is true
+// for the same number or the same point in time: "8.10" and "8.1" are ==,
+// and so are "2024-01-15T15:30:00+05:00" and "2024-01-15T10:30:00Z". On a
+// CiString type and IdToken, == compares case-sensitively, so use Equal. Do
+// not use == on a class. IdTagInfo, AuthorizationData, KeyValue,
+// SampledValue and ChargingSchedulePeriod keep each optional field as a
+// pointer to a private copy, so == compares the pointers: two values with
+// the same fields are not == when an optional field is set. MeterValue,
+// ChargingSchedule and ChargingProfile hold a list, so == does not compile
+// for them. To compare two values of a class, compare the accessors one by
+// one; for an optional field, check for nil first, then compare the values.
+// The package has no Equal method on classes, because the spec defines no
+// equality of classes.
+//
+// Errors: a constructor returns an error only when the spec gives it a rule
+// to check. NewIdToken (section 7.28) and NewKeyValue (section 7.29) take
+// values that are already checked and add no rule of their own, so they
+// return no error. Every other New<Type> function and every Parse<Type>
+// function returns an error, and its godoc lists the errors in one layout: a
+// sentence that starts "It returns", followed by a list of the rules it
+// checks, each with its spec section. The sentence names the sentinel error
+// that the errors wrap, or each rule names it when the rules differ. Notes,
+// such as the canonical form or the size of the input, follow the list.
+//
+// Every constructor that returns an error reports its validation failures as
 // *ValidationError. It names the field (Field), the OCPP type (Type), the
-// rejected value (Value), the rule (Rule) and the spec section (Section),
-// and wraps ErrInvalidValue or ErrEmptyValue, so errors.Is still works. Use
+// rejected value (Value), the rule (Rule) and the spec section (Section), and
+// wraps ErrInvalidValue or ErrEmptyValue, so errors.Is still works. Use
 // errors.AsType or errors.As to read one error, and ValidationErrors to read
 // every error that a constructor such as NewChargingProfile joins. The
 // package only reports errors: it never panics, logs, exits or changes a
-// value, so the application decides what to do. The error text
-// (Error) never includes the rejected value, only its length in bytes: the
-// value can be an idTag (an RFID token) or an input of any size, and the
-// application decides whether to show or log ValidationError.Value. Two types store one
-// canonical form of the same value: DateTime stores the same point in time
-// in UTC (fraction digits after the 9th must be zeros, so no value is
-// rounded), and Decimal stores the same number without a plus sign or
-// redundant zeros ("+08.10" becomes "8.1"). Decimal.Float64 returns an error
-// instead of a different number when the value is outside the float64
-// range.
+// value, so the application decides what to do. The error text (Error) never
+// includes the rejected value, only its length in bytes: the value can be an
+// idTag (an RFID token) or an input of any size, and the application decides
+// whether to show or log ValidationError.Value. Two types store one canonical
+// form of the same value: DateTime stores the same point in time in UTC
+// (fraction digits after the 9th must be zeros, so no value is rounded), and
+// Decimal stores the same number without a plus sign or redundant zeros
+// ("+08.10" becomes "8.1"). Decimal.Float64 returns an error instead of a
+// different number when the value is outside the float64 range.
 //
 // Cost and size: the spec states no maximum length for the lists
 // chargingSchedulePeriod (7.13) and sampledValue (7.33), or for the String

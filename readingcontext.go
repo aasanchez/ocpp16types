@@ -14,34 +14,31 @@ var _ fmt.Stringer = ReadingContext("")
 // Spec: OCPP 1.6 Edition 2, section 7.35 ReadingContext.
 type ReadingContext string
 
-// Alias for shorter constant names within this package.
-type rc = ReadingContext
-
 // ReadingContext values, as defined in OCPP 1.6 Edition 2, section 7.35.
 const (
 	// ReadingContextInterruptionBegin is "Interruption.Begin": "Value
 	// taken at start of interruption."
-	ReadingContextInterruptionBegin rc = "Interruption.Begin"
+	ReadingContextInterruptionBegin ReadingContext = "Interruption.Begin"
 	// ReadingContextInterruptionEnd is "Interruption.End": "Value taken
 	// when resuming after interruption."
-	ReadingContextInterruptionEnd rc = "Interruption.End"
+	ReadingContextInterruptionEnd ReadingContext = "Interruption.End"
 	// ReadingContextOther is "Other": "Value for any other situations."
-	ReadingContextOther rc = "Other"
+	ReadingContextOther ReadingContext = "Other"
 	// ReadingContextSampleClock is "Sample.Clock": "Value taken at clock
 	// aligned interval."
-	ReadingContextSampleClock rc = "Sample.Clock"
+	ReadingContextSampleClock ReadingContext = "Sample.Clock"
 	// ReadingContextSamplePeriodic is "Sample.Periodic": "Value taken as
 	// periodic sample relative to start time of transaction."
-	ReadingContextSamplePeriodic rc = "Sample.Periodic"
+	ReadingContextSamplePeriodic ReadingContext = "Sample.Periodic"
 	// ReadingContextTransactionBegin is "Transaction.Begin": "Value
 	// taken at start of transaction."
-	ReadingContextTransactionBegin rc = "Transaction.Begin"
+	ReadingContextTransactionBegin ReadingContext = "Transaction.Begin"
 	// ReadingContextTransactionEnd is "Transaction.End": "Value taken at
 	// end of transaction."
-	ReadingContextTransactionEnd rc = "Transaction.End"
+	ReadingContextTransactionEnd ReadingContext = "Transaction.End"
 	// ReadingContextTrigger is "Trigger": "Value taken in response to a
 	// TriggerMessage.req"
-	ReadingContextTrigger rc = "Trigger"
+	ReadingContextTrigger ReadingContext = "Trigger"
 )
 
 // IsValid reports whether the value is one of the ReadingContext values in
@@ -74,8 +71,9 @@ func (r ReadingContext) String() string {
 // ReadingContextInterruptionBegin, but
 // ParseReadingContext("interruption.begin") returns an error.
 //
-// ParseReadingContext returns a *ValidationError that wraps ErrInvalidValue if
-// input is not one of the ReadingContext values. This includes an empty input.
+// It returns a *ValidationError that wraps ErrInvalidValue if:
+//   - input is not one of the ReadingContext values of section 7.35. This
+//     includes an empty input.
 func ParseReadingContext(input string) (ReadingContext, error) {
 	return parseEnum[ReadingContext](input, "ReadingContext", "7.35")
 }
