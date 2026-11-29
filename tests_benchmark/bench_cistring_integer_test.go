@@ -3,6 +3,7 @@
 package benchmark
 
 import (
+	"math"
 	"strconv"
 	"testing"
 
@@ -12,8 +13,8 @@ import (
 // Benchmarks are opt-in; run with `make test-bench`.
 
 const (
-	maxUint16PlusOne = 65536
-	outOfRangeBase   = 70000
+	integerRange     = 1 << 20
+	outOfRangeBase   = math.MaxInt32 + 1
 	outOfRangeModulo = 10
 	integerSample    = 12345
 	ciStringSample   = "RFID-ABC123"
@@ -124,7 +125,7 @@ func BenchmarkNewInteger(b *testing.B) {
 	b.ReportAllocs()
 
 	for i := 0; i < b.N; i++ {
-		if _, err := st.NewInteger(i % maxUint16PlusOne); err != nil {
+		if _, err := st.NewInteger(i % integerRange); err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -163,7 +164,7 @@ func BenchmarkIntegerValue(b *testing.B) {
 func BenchmarkNewInteger_ParseStrings(b *testing.B) {
 	b.ReportAllocs()
 
-	inputs := []string{"0", "123", "65535", "99999", "-1"}
+	inputs := []string{"0", "123", "65535", "86400", "2147483647", "2147483648", "-1"}
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {

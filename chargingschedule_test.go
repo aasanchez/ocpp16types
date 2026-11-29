@@ -14,6 +14,8 @@ const (
 	testNegativeRate    = -1.0
 	testStartPeriodSec  = 900
 	testExpectedPeriods = 2
+	testDaySeconds      = 86400
+	testLateStartPeriod = 72000
 )
 
 func TestNewChargingSchedule_Valid(t *testing.T) {
@@ -380,5 +382,52 @@ func TestChargingSchedule_Getters(t *testing.T) {
 			len(periods),
 			testExpectedPeriods,
 		)
+	}
+}
+
+func TestNewChargingSchedule_FullDay(t *testing.T) {
+	t.Parallel()
+
+	duration := testDaySeconds
+
+	input := ChargingScheduleInput{
+		Duration:         &duration,
+		ChargingRateUnit: testRateUnitW,
+		ChargingSchedulePeriod: []ChargingSchedulePeriodInput{
+			{
+				StartPeriod:  testStartPeriodZero,
+				Limit:        testLimitDefault,
+				NumberPhases: nil,
+			},
+			{
+				StartPeriod:  testLateStartPeriod,
+				Limit:        testLimitSecondary,
+				NumberPhases: nil,
+			},
+		},
+		MinChargingRate: nil,
+		StartSchedule:   nil,
+	}
+
+	schedule, err := NewChargingSchedule(input)
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	if schedule.Duration() == nil {
+		t.Fatalf(ErrorWantNonNil, "ChargingSchedule.Duration()")
+	}
+
+	if got := schedule.Duration().Value(); got != testDaySeconds {
+		t.Errorf("Duration() = %d, want %d", got, testDaySeconds)
+	}
+
+	periods := schedule.ChargingSchedulePeriod()
+	if len(periods) != testExpectedPeriods {
+		t.Fatalf("len(periods) = %d, want %d", len(periods), testExpectedPeriods)
+	}
+
+	if got := periods[1].StartPeriod().Value(); got != testLateStartPeriod {
+		t.Errorf("StartPeriod() = %d, want %d", got, testLateStartPeriod)
 	}
 }

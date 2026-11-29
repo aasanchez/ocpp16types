@@ -1,6 +1,7 @@
 package ocpp16types
 
 import (
+	"math"
 	"testing"
 )
 
@@ -15,7 +16,8 @@ const (
 	testValidToStr      = "2024-12-31T23:59:59Z"
 	testTxID            = 42
 	testTxIDValid       = 100
-	testStackOverflow   = 70000
+	testLargeTxID       = 1000000000
+	testStackOverflow   = math.MaxInt32 + 1
 	testBogus           = "Bogus"
 	testTransactionID   = "TransactionID"
 )
@@ -62,7 +64,7 @@ func TestNewChargingProfile_AllValid(t *testing.T) {
 	}
 
 	if profile.ChargingProfileID().Value() !=
-		uint16(testProfileID) {
+		int32(testProfileID) {
 		t.Errorf(
 			ErrorMethodMismatch,
 			"ChargingProfileID",
@@ -350,7 +352,7 @@ func TestNewChargingProfile_ValidTransactionID(
 	}
 
 	if profile.TransactionID().Value() !=
-		uint16(txID) {
+		int32(txID) {
 		t.Errorf(
 			ErrorMethodMismatch,
 			testTransactionID,
@@ -538,7 +540,7 @@ func TestChargingProfile_Getters(t *testing.T) {
 	}
 
 	if profile.StackLevel().Value() !=
-		uint16(testStackLevel) {
+		int32(testStackLevel) {
 		t.Errorf(
 			ErrorMethodMismatch,
 			"StackLevel",
@@ -568,4 +570,35 @@ func TestChargingProfile_Getters(t *testing.T) {
 	}
 
 	_ = profile.ChargingSchedule()
+}
+
+func TestNewChargingProfile_LargeIDs(t *testing.T) {
+	t.Parallel()
+
+	txID := testLargeTxID
+
+	input := ChargingProfileInput{
+		ChargingProfileID:      testLargeTxID,
+		TransactionID:          &txID,
+		StackLevel:             testStackLevel,
+		ChargingProfilePurpose: testPurpose,
+		ChargingProfileKind:    testKind,
+		RecurrencyKind:         nil,
+		ValidFrom:              nil,
+		ValidTo:                nil,
+		ChargingSchedule:       validScheduleInput(),
+	}
+
+	profile, err := NewChargingProfile(input)
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	if got := profile.ChargingProfileID().Value(); got != testLargeTxID {
+		t.Errorf(ErrorMethodMismatch, "ChargingProfileID", got, testLargeTxID)
+	}
+
+	if got := profile.TransactionID().Value(); got != testLargeTxID {
+		t.Errorf(ErrorMethodMismatch, testTransactionID, got, testLargeTxID)
+	}
 }

@@ -37,7 +37,7 @@ type ChargingSchedulePeriod struct {
 
 // NewChargingSchedulePeriod creates a new ChargingSchedulePeriod from input.
 // Returns an error if:
-//   - StartPeriod is negative or exceeds uint16 max value (65535)
+//   - StartPeriod is negative or exceeds 2147483647
 //   - Limit is negative
 //   - NumberPhases (if provided) is not between 1 and 3
 func NewChargingSchedulePeriod(
@@ -62,7 +62,7 @@ func NewChargingSchedulePeriod(
 			return ChargingSchedulePeriod{}, fmt.Errorf("numberPhases: %w", ErrInvalidValue)
 		}
 
-		// NewInteger cannot fail here: values 1-3 are always valid for uint16
+		// NewInteger cannot fail here: values 1-3 are always in range
 		np, _ := NewInteger(*input.NumberPhases)
 		numberPhases = &np
 	}

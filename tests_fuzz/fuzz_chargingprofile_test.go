@@ -3,6 +3,7 @@
 package testsfuzz
 
 import (
+	"math"
 	"reflect"
 	"testing"
 
@@ -33,7 +34,14 @@ func FuzzChargingProfile(f *testing.F) {
 		"", 0, 0.0,
 	)
 	f.Add(
-		65536, true, 65536, 65536,
+		65536, true, 86400, 65536,
+		"TxProfile", "Absolute",
+		false, "",
+		false, "", false, "",
+		"W", 72000, 16.0,
+	)
+	f.Add(
+		math.MaxInt32+1, true, math.MaxInt32+1, math.MaxInt32+1,
 		"bogus", "bogus",
 		true, "bogus",
 		true, "bad", true, "bad",
