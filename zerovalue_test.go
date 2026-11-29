@@ -165,8 +165,8 @@ func TestValidate_ChargingProfileFromConstructor(t *testing.T) {
 	profile, err := NewChargingProfile(ChargingProfileFields{
 		ChargingProfileId:      mustInteger(t, 1),
 		StackLevel:             mustInteger(t, 0),
-		ChargingProfilePurpose: ChargingProfilePurposeTxDefaultProfile,
-		ChargingProfileKind:    ChargingProfileKindAbsolute,
+		ChargingProfilePurpose: ChargingProfilePurposeTypeTxDefaultProfile,
+		ChargingProfileKind:    ChargingProfileKindTypeAbsolute,
 		ChargingSchedule:       mustSchedule(t),
 	})
 	if err != nil {

@@ -101,7 +101,7 @@ func benchProfileFields(b *testing.B) st.ChargingProfileFields {
 	}
 
 	transactionId := mustInteger(b, 42)
-	recurrency := st.RecurrencyKindDaily
+	recurrency := st.RecurrencyKindTypeDaily
 	from := mustDateTime(b, sampleTimestamp)
 	to := mustDateTime(b, sampleTimestamp)
 
@@ -109,8 +109,8 @@ func benchProfileFields(b *testing.B) st.ChargingProfileFields {
 		ChargingProfileId:      mustInteger(b, 1),
 		TransactionId:          &transactionId,
 		StackLevel:             mustInteger(b, 0),
-		ChargingProfilePurpose: st.ChargingProfilePurposeTxProfile,
-		ChargingProfileKind:    st.ChargingProfileKindRecurring,
+		ChargingProfilePurpose: st.ChargingProfilePurposeTypeTxProfile,
+		ChargingProfileKind:    st.ChargingProfileKindTypeRecurring,
 		RecurrencyKind:         &recurrency,
 		ValidFrom:              &from,
 		ValidTo:                &to,

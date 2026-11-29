@@ -18,25 +18,25 @@ type ChargingProfileKindType string
 // ChargingProfileKindType values, as defined in OCPP 1.6 Edition 2, section
 // 7.9.
 const (
-	// ChargingProfileKindAbsolute is "Absolute": "Schedule periods are
+	// ChargingProfileKindTypeAbsolute is "Absolute": "Schedule periods are
 	// relative to a fixed point in time defined in the schedule."
-	ChargingProfileKindAbsolute ChargingProfileKindType = "Absolute"
-	// ChargingProfileKindRecurring is "Recurring": "The schedule
+	ChargingProfileKindTypeAbsolute ChargingProfileKindType = "Absolute"
+	// ChargingProfileKindTypeRecurring is "Recurring": "The schedule
 	// restarts periodically at the first schedule period."
-	ChargingProfileKindRecurring ChargingProfileKindType = "Recurring"
-	// ChargingProfileKindRelative is "Relative": "Schedule periods are
+	ChargingProfileKindTypeRecurring ChargingProfileKindType = "Recurring"
+	// ChargingProfileKindTypeRelative is "Relative": "Schedule periods are
 	// relative to a situation-specific start point (such as the start of
 	// a Transaction) that is determined by the charge point."
-	ChargingProfileKindRelative ChargingProfileKindType = "Relative"
+	ChargingProfileKindTypeRelative ChargingProfileKindType = "Relative"
 )
 
 // IsValid reports whether the value is one of the ChargingProfileKindType
 // values in OCPP 1.6 Edition 2, section 7.9.
 func (c ChargingProfileKindType) IsValid() bool {
 	switch c {
-	case ChargingProfileKindAbsolute,
-		ChargingProfileKindRecurring,
-		ChargingProfileKindRelative:
+	case ChargingProfileKindTypeAbsolute,
+		ChargingProfileKindTypeRecurring,
+		ChargingProfileKindTypeRelative:
 		return true
 	default:
 		return false
@@ -51,8 +51,9 @@ func (c ChargingProfileKindType) String() string {
 // ParseChargingProfileKindType returns the ChargingProfileKindType whose value
 // is exactly input, as spelled in OCPP 1.6 Edition 2, section 7.9. The match is
 // case-sensitive and input is not trimmed. For example,
-// ParseChargingProfileKindType("Absolute") returns ChargingProfileKindAbsolute,
-// but ParseChargingProfileKindType("absolute") returns an error.
+// ParseChargingProfileKindType("Absolute") returns
+// ChargingProfileKindTypeAbsolute, but
+// ParseChargingProfileKindType("absolute") returns an error.
 //
 // It returns a *ValidationError that wraps:
 //   - ErrEmptyValue if input is empty.

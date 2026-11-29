@@ -27,28 +27,28 @@ type IdToken struct {
 // cannot fail.
 //
 // Spec: OCPP 1.6 Edition 2, section 7.28 IdToken.
-func NewIdToken(ciString20Type CiString20Type) IdToken {
-	return IdToken{value: ciString20Type}
+func NewIdToken(value CiString20Type) IdToken {
+	return IdToken{value: value}
 }
 
 // Value returns the value of the IdToken in its spec type, CiString20Type
 // (section 7.28), with the case as received. Call Value on the result to get
 // the Go string. Compare two IdTokens with Equal, not ==: section 7.28 says
 // an IdToken "is a case insensitive string".
-func (idtoken IdToken) Value() CiString20Type {
-	return idtoken.value
+func (i IdToken) Value() CiString20Type {
+	return i.value
 }
 
 // String returns the string representation of the IdToken.
-func (idtoken IdToken) String() string {
-	return idtoken.value.Value()
+func (i IdToken) String() string {
+	return i.value.Value()
 }
 
-// Equal reports whether idtoken and other hold the same identifier, ignoring
+// Equal reports whether i and other hold the same identifier, ignoring
 // case. Section 7.28 says an IdToken "is a case insensitive string", so
 // "ABC123" and "abc123" identify the same token. Use Equal, not ==, to
 // compare idTags, for example against the Local Authorization List or the
 // Authorization Cache.
-func (idtoken IdToken) Equal(other IdToken) bool {
-	return idtoken.value.Equal(other.value)
+func (i IdToken) Equal(other IdToken) bool {
+	return i.value.Equal(other.value)
 }

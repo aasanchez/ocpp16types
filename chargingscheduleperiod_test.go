@@ -26,7 +26,7 @@ func TestNewChargingSchedulePeriod_Valid(t *testing.T) {
 		t,
 		"String()",
 		period.String(),
-		"ChargingSchedulePeriod{StartPeriod: 60, Limit: -8.1, NumberPhases: 3}",
+		"ChargingSchedulePeriod{startPeriod: 60, limit: -8.1, numberPhases: 3}",
 	)
 }
 
@@ -43,7 +43,7 @@ func TestNewChargingSchedulePeriod_NoNumberPhases(t *testing.T) {
 		t,
 		"String()",
 		period.String(),
-		"ChargingSchedulePeriod{StartPeriod: 0, Limit: 16}",
+		"ChargingSchedulePeriod{startPeriod: 0, limit: 16}",
 	)
 }
 

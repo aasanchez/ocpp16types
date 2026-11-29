@@ -177,8 +177,8 @@ func FuzzChargingProfile(f *testing.F) {
 		if stackLevel < 0 ||
 			!profile.ChargingProfilePurpose().IsValid() ||
 			!profile.ChargingProfileKind().IsValid() ||
-			(hasTransaction && profile.ChargingProfilePurpose() != st.ChargingProfilePurposeTxProfile) ||
-			(hasRecurrency && profile.ChargingProfileKind() != st.ChargingProfileKindRecurring) {
+			(hasTransaction && profile.ChargingProfilePurpose() != st.ChargingProfilePurposeTypeTxProfile) ||
+			(hasRecurrency && profile.ChargingProfileKind() != st.ChargingProfileKindTypeRecurring) {
 			t.Fatalf("invalid profile accepted: %v", profile)
 		}
 	})

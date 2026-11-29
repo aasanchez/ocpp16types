@@ -58,7 +58,7 @@ func ExampleNewChargingSchedule() {
 
 	fmt.Println(schedule)
 	// Output:
-	// ChargingSchedule{RateUnit: A, Periods: [2 items]}
+	// ChargingSchedule{chargingRateUnit: A, chargingSchedulePeriod: [2 items]}
 }
 
 // ExampleNewChargingSchedule_firstStartPeriodNotZero shows the rule of

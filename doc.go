@@ -25,7 +25,9 @@
 // method and a Parse<Type> function, for example ParseChargePointStatus.
 // The godoc of each constant quotes the spec text of its value. Parse<Type>
 // accepts only the exact, case-sensitive spelling of a value in its section
-// and returns an error that wraps ErrInvalidValue for any other input:
+// and returns an error that wraps ErrInvalidValue for any other input.
+// Each constant is the full type name followed by the spec value, for
+// example ChargingProfileKindTypeAbsolute and ChargingRateUnitTypeW:
 //   - AuthorizationStatus, AvailabilityStatus, AvailabilityType
 //   - CancelReservationStatus, ChargePointErrorCode, ChargePointStatus
 //   - ChargingProfileKindType, ChargingProfilePurposeType
@@ -57,6 +59,11 @@
 //   - ChargingProfile: complete charging profile with schedule and metadata;
 //     transactionId is only valid with TxProfile and recurrencyKind only
 //     with Recurring (section 7.8, errata 3.56)
+//
+// String on a class is for debugging. It lists each field that is set, in
+// spec order, under its spec field name, for example
+// ChargingSchedulePeriod{startPeriod: 0, limit: 16}. The format may change
+// between releases; do not parse it.
 //
 // Each class has one constructor, New<Class>(<Class>Fields). The fields are
 // values that are already validated, such as an Integer, a DateTime, a

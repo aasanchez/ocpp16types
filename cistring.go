@@ -78,16 +78,16 @@ func newCiString(
 }
 
 // val returns the underlying string value.
-func (cis ciString) val() string {
-	return cis.value
+func (c ciString) val() string {
+	return c.value
 }
 
-// equal reports whether cis and other hold the same value, ignoring case.
+// equal reports whether c and other hold the same value, ignoring case.
 // Section 2.2 defines CiString as "Case Insensitive String". The constructors
 // accept only printable ASCII, so strings.EqualFold folds only the letters
 // A-Z and a-z here.
-func (cis ciString) equal(other ciString) bool {
-	return strings.EqualFold(cis.value, other.value)
+func (c ciString) equal(other ciString) bool {
+	return strings.EqualFold(c.value, other.value)
 }
 
 // CiString20Type is "a case insensitive string with a maximum length of 20

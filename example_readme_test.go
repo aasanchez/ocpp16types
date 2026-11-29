@@ -114,7 +114,7 @@ func Example_readmeIdTagInfo() {
 
 	fmt.Println(info)
 	// Output:
-	// IdTagInfo{Status: Accepted, ExpiryDate: 2026-12-31T23:59:59Z, ParentIdTag: ParentTag001}
+	// IdTagInfo{expiryDate: 2026-12-31T23:59:59Z, parentIdTag: ParentTag001, status: Accepted}
 }
 
 // Example_readmeOptionalField mirrors the README section
@@ -294,7 +294,7 @@ func Example_readmeAuthorizeConf() {
 
 	fmt.Println(msg.IdTagInfo)
 	// Output:
-	// IdTagInfo{Status: Accepted, ExpiryDate: 2026-12-31T23:59:59Z, ParentIdTag: ParentTag001}
+	// IdTagInfo{expiryDate: 2026-12-31T23:59:59Z, parentIdTag: ParentTag001, status: Accepted}
 }
 
 // bootNotificationReqMessage mirrors the README section

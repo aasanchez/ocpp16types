@@ -299,26 +299,35 @@ func (c ChargingSchedule) MinChargingRate() *Decimal {
 	return &copiedRate
 }
 
-// String implements the fmt.Stringer interface, returning a human-readable
-// representation of the ChargingSchedule for debugging purposes.
+// String returns a text form of the ChargingSchedule for debugging. It lists
+// each field that is set, in spec order, under its spec field name.
+// Lists show only their length. For example:
+//
+//	ChargingSchedule{chargingRateUnit: W, chargingSchedulePeriod: [1 items]}
+//
+// The format may change between releases; do not parse it.
 func (c ChargingSchedule) String() string {
-	result := "ChargingSchedule{RateUnit: " + c.chargingRateUnit.String()
-
-	result += fmt.Sprintf(
-		", Periods: [%d items]",
-		len(c.chargingSchedulePeriod),
-	)
+	result := "ChargingSchedule{"
+	separator := ""
 
 	if c.duration != nil {
-		result += ", Duration: " + c.duration.String()
+		result += "duration: " + c.duration.String()
+		separator = ", "
 	}
 
 	if c.startSchedule != nil {
-		result += ", StartSchedule: " + c.startSchedule.String()
+		result += separator + "startSchedule: " + c.startSchedule.String()
+		separator = ", "
 	}
 
+	result += separator + "chargingRateUnit: " + c.chargingRateUnit.String()
+	result += fmt.Sprintf(
+		", chargingSchedulePeriod: [%d items]",
+		len(c.chargingSchedulePeriod),
+	)
+
 	if c.minChargingRate != nil {
-		result += ", MinChargingRate: " + c.minChargingRate.String()
+		result += ", minChargingRate: " + c.minChargingRate.String()
 	}
 
 	result += "}"

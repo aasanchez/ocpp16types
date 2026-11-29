@@ -64,13 +64,18 @@ func (a AuthorizationData) IdTagInfo() *IdTagInfo {
 	return &copiedIdTagInfo
 }
 
-// String implements the fmt.Stringer interface, returning a human-readable
-// representation of the AuthorizationData for debugging purposes.
+// String returns a text form of the AuthorizationData for debugging. It lists
+// each field that is set, in spec order, under its spec field name.
+// For example:
+//
+//	AuthorizationData{idTag: RFID-1, idTagInfo: IdTagInfo{status: Accepted}}
+//
+// The format may change between releases; do not parse it.
 func (a AuthorizationData) String() string {
-	result := "AuthorizationData{IdTag: " + a.idTag.String()
+	result := "AuthorizationData{idTag: " + a.idTag.String()
 
 	if a.idTagInfo != nil {
-		result += ", IdTagInfo: " + a.idTagInfo.String()
+		result += ", idTagInfo: " + a.idTagInfo.String()
 	}
 
 	result += "}"

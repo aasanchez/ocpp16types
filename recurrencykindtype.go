@@ -20,21 +20,21 @@ type RecurrencyKindType string
 
 // RecurrencyKindType values, as defined in OCPP 1.6 Edition 2, section 7.37.
 const (
-	// RecurrencyKindDaily is "Daily": "The schedule restarts every 24
+	// RecurrencyKindTypeDaily is "Daily": "The schedule restarts every 24
 	// hours, at the same time as in the startSchedule."
-	RecurrencyKindDaily RecurrencyKindType = "Daily"
-	// RecurrencyKindWeekly is "Weekly": "The schedule restarts every 7
+	RecurrencyKindTypeDaily RecurrencyKindType = "Daily"
+	// RecurrencyKindTypeWeekly is "Weekly": "The schedule restarts every 7
 	// days, at the same time and day-of-the-week as in the
 	// startSchedule."
-	RecurrencyKindWeekly RecurrencyKindType = "Weekly"
+	RecurrencyKindTypeWeekly RecurrencyKindType = "Weekly"
 )
 
 // IsValid reports whether the value is one of the RecurrencyKindType values
 // in OCPP 1.6 Edition 2, section 7.37.
 func (r RecurrencyKindType) IsValid() bool {
 	switch r {
-	case RecurrencyKindDaily,
-		RecurrencyKindWeekly:
+	case RecurrencyKindTypeDaily,
+		RecurrencyKindTypeWeekly:
 		return true
 	default:
 		return false
@@ -49,7 +49,7 @@ func (r RecurrencyKindType) String() string {
 // ParseRecurrencyKindType returns the RecurrencyKindType whose value is exactly
 // input, as spelled in OCPP 1.6 Edition 2, section 7.37. The match is
 // case-sensitive and input is not trimmed. For example,
-// ParseRecurrencyKindType("Daily") returns RecurrencyKindDaily, but
+// ParseRecurrencyKindType("Daily") returns RecurrencyKindTypeDaily, but
 // ParseRecurrencyKindType("daily") returns an error.
 //
 // It returns a *ValidationError that wraps:

@@ -94,13 +94,16 @@ func (m MeterValue) validate() error {
 	return nil
 }
 
-// String implements the fmt.Stringer interface, returning a human-readable
-// representation of the MeterValue for debugging purposes.
+// String returns a text form of the MeterValue for debugging. It lists
+// each field that is set, in spec order, under its spec field name.
+// Lists show only their length. For example:
+//
+//	MeterValue{timestamp: 2025-01-02T15:04:05Z, sampledValue: [1 items]}
+//
+// The format may change between releases; do not parse it.
 func (m MeterValue) String() string {
-	result := "MeterValue{Timestamp: " + m.timestamp.String()
-
-	result += fmt.Sprintf(", SampledValue: [%d items]", len(m.sampledValue))
-
+	result := "MeterValue{timestamp: " + m.timestamp.String()
+	result += fmt.Sprintf(", sampledValue: [%d items]", len(m.sampledValue))
 	result += "}"
 
 	return result

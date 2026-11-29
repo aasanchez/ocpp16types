@@ -34,7 +34,7 @@ func ExampleNewChargingSchedulePeriod() {
 
 	fmt.Println(period)
 	// Output:
-	// ChargingSchedulePeriod{StartPeriod: 0, Limit: 16.5, NumberPhases: 3}
+	// ChargingSchedulePeriod{startPeriod: 0, limit: 16.5, numberPhases: 3}
 }
 
 // ExampleNewChargingSchedulePeriod_oneFractionDigit shows the rule of
