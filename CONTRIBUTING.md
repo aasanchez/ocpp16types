@@ -200,7 +200,7 @@ untrusted input.
 This repo has opt-in suites that run weekly in CI and on demand locally:
 
 - Fuzz: `make test-fuzz` (`./tests_fuzz`, build tag `fuzz`)
-- Race: `make test-race` (build tag `race`)
+- Race: `make test-race` (the race detector, no build tag)
 - Benchmarks: `make test-bench` (`./tests_benchmark`, build tag `bench`)
 
 ## API changes
