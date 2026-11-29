@@ -11,10 +11,14 @@ var _ fmt.Stringer = (*SampledValue)(nil)
 
 // SampledValueInput represents the raw input data for creating a SampledValue.
 type SampledValueInput struct {
-	// Required: The measurement value as a string. OCPP 1.6 defines it as a
-	// plain string with no length limit, so it can hold signed meter data
-	// when Format is SignedData. It must not be empty and must be valid
-	// UTF-8.
+	// Required: The measurement value (OCPP 1.6 section 7.43, field type
+	// String, cardinality 1..1). The spec says: "Value as a 'Raw' (decimal)
+	// number or 'SignedData'. Field Type is 'string' to allow for digitally
+	// signed data readings."
+	//
+	// Section 7.43 sets no minimum or maximum length, so an empty string is
+	// a valid value. "Required" means the field must be present; Go always
+	// sets it. The value must be valid UTF-8.
 	Value string
 	// Optional: The reading context.
 	Context *string
@@ -41,7 +45,8 @@ type SampledValue struct {
 	unit      *UnitOfMeasure
 }
 
-// Value returns the measurement value.
+// Value returns the measurement value (OCPP 1.6 section 7.43). It can be
+// an empty string, because the spec sets no minimum length.
 func (s SampledValue) Value() string {
 	return s.value
 }
@@ -199,13 +204,6 @@ func validateSampledValueValue(
 	value string,
 	errs []error,
 ) (string, []error) {
-	if value == "" {
-		return "", append(
-			errs,
-			fmt.Errorf(errorFieldFormat, "Value", ErrEmptyValue),
-		)
-	}
-
 	if !utf8.ValidString(value) {
 		return "", append(
 			errs,

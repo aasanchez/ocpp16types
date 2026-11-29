@@ -51,8 +51,10 @@ func ExampleNewSampledValue_minimal() {
 	// true
 }
 
-func ExampleNewSampledValue_invalid() {
-	_, err := st.NewSampledValue(st.SampledValueInput{
+func ExampleNewSampledValue_emptyValue() {
+	// OCPP 1.6 section 7.43 sets no minimum length for value, so an empty
+	// string is valid.
+	sv, err := st.NewSampledValue(st.SampledValueInput{
 		Value: "",
 	})
 	if err != nil {
@@ -60,6 +62,21 @@ func ExampleNewSampledValue_invalid() {
 
 		return
 	}
+
+	fmt.Printf("%q\n", sv.Value())
 	// Output:
-	// NewSampledValue: Value: value cannot be empty
+	// ""
+}
+
+func ExampleNewSampledValue_invalid() {
+	_, err := st.NewSampledValue(st.SampledValueInput{
+		Value: "\xff",
+	})
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+	// Output:
+	// NewSampledValue: Value: invalid value: not valid UTF-8
 }
