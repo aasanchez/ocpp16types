@@ -26,7 +26,7 @@ func TestNewInteger(t *testing.T) {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	if intVal.Value() != int32(input) {
+	if intVal.Value() != uint32(input) {
 		t.Errorf(errValueMismatchInt, input, intVal.Value())
 	}
 }
@@ -41,7 +41,7 @@ func TestNewInteger_Zero(t *testing.T) {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	if intVal.Value() != int32(input) {
+	if intVal.Value() != uint32(input) {
 		t.Errorf(errValueMismatchInt, input, intVal.Value())
 	}
 }
@@ -56,7 +56,7 @@ func TestNewInteger_Max(t *testing.T) {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	if intVal.Value() != int32(input) {
+	if intVal.Value() != uint32(input) {
 		t.Errorf(errValueMismatchInt, input, intVal.Value())
 	}
 }

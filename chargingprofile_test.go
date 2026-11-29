@@ -64,7 +64,7 @@ func TestNewChargingProfile_AllValid(t *testing.T) {
 	}
 
 	if profile.ChargingProfileID().Value() !=
-		int32(testProfileID) {
+		uint32(testProfileID) {
 		t.Errorf(
 			ErrorMethodMismatch,
 			"ChargingProfileID",
@@ -352,7 +352,7 @@ func TestNewChargingProfile_ValidTransactionID(
 	}
 
 	if profile.TransactionID().Value() !=
-		int32(txID) {
+		uint32(txID) {
 		t.Errorf(
 			ErrorMethodMismatch,
 			testTransactionID,
@@ -540,7 +540,7 @@ func TestChargingProfile_Getters(t *testing.T) {
 	}
 
 	if profile.StackLevel().Value() !=
-		int32(testStackLevel) {
+		uint32(testStackLevel) {
 		t.Errorf(
 			ErrorMethodMismatch,
 			"StackLevel",
