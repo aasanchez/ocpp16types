@@ -10,6 +10,8 @@ import (
 // its spec type. A primitive spec type returns a Go value (string, int32,
 // time.Time). A type defined on another spec type returns that type.
 
+// ExampleCiString20Type_Value reads an idTag. The field type of IdToken,
+// and so of every idTag, is CiString20Type (section 7.28).
 func ExampleCiString20Type_Value() {
 	cistr, err := st.NewCiString20Type("RFID-Tag-123")
 	if err != nil {
@@ -24,8 +26,10 @@ func ExampleCiString20Type_Value() {
 	// string RFID-Tag-123
 }
 
+// ExampleCiString25Type_Value reads a serial number. chargePointSerialNumber
+// in BootNotification.req is a CiString25Type (section 6.3).
 func ExampleCiString25Type_Value() {
-	cistr, err := st.NewCiString25Type("ExampleVendor")
+	cistr, err := st.NewCiString25Type("CP-SN-00123456")
 	if err != nil {
 		fmt.Println(err)
 
@@ -35,9 +39,11 @@ func ExampleCiString25Type_Value() {
 	value := cistr.Value()
 	fmt.Printf("%T %s\n", value, value)
 	// Output:
-	// string ExampleVendor
+	// string CP-SN-00123456
 }
 
+// ExampleCiString50Type_Value reads a configuration key name. The key of a
+// KeyValue is a CiString50Type (section 7.29).
 func ExampleCiString50Type_Value() {
 	cistr, err := st.NewCiString50Type("HeartbeatInterval")
 	if err != nil {
@@ -52,8 +58,12 @@ func ExampleCiString50Type_Value() {
 	// string HeartbeatInterval
 }
 
+// ExampleCiString255Type_Value reads a vendorId. vendorId in
+// DataTransfer.req is a CiString255Type (section 6.15). A firmware or
+// diagnostics location is not a CiString: its type is anyURI (sections
+// 6.25 and 6.55).
 func ExampleCiString255Type_Value() {
-	cistr, err := st.NewCiString255Type("https://example.com/firmware.bin")
+	cistr, err := st.NewCiString255Type("com.example.vendor")
 	if err != nil {
 		fmt.Println(err)
 
@@ -63,9 +73,12 @@ func ExampleCiString255Type_Value() {
 	value := cistr.Value()
 	fmt.Printf("%T %s\n", value, value)
 	// Output:
-	// string https://example.com/firmware.bin
+	// string com.example.vendor
 }
 
+// ExampleCiString500Type_Value reads a configuration value, such as the
+// heartbeat interval in seconds. The value of a KeyValue is a
+// CiString500Type (section 7.29).
 func ExampleCiString500Type_Value() {
 	cistr, err := st.NewCiString500Type("300")
 	if err != nil {
