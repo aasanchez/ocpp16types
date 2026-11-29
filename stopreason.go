@@ -85,8 +85,8 @@ func (r Reason) String() string {
 //
 // It returns a [*ValidationError] that wraps:
 //   - [ErrEmptyValue] if input is empty.
-//     -[ErrInvalidValue] if input is any other text that is not one of the Reason
-//     values of section 7.36.
+//   - [ErrInvalidValue] if input is any other text that is not one of the
+//     Reason values of section 7.36.
 func ParseReason(input string) (Reason, error) {
 	return parseEnum[Reason](input, "Reason", "7.36")
 }
