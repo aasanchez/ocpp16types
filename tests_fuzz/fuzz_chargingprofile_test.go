@@ -41,7 +41,7 @@ func FuzzChargingProfile(f *testing.F) {
 		"W", 72000, 16.0,
 	)
 	f.Add(
-		math.MaxInt32+1, true, math.MaxInt32+1, math.MaxInt32+1,
+		math.MaxUint32+1, true, math.MaxUint32+1, math.MaxUint32+1,
 		"bogus", "bogus",
 		true, "bogus",
 		true, "bad", true, "bad",
