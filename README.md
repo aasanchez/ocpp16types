@@ -19,6 +19,10 @@ Strictly validated Go types for the **Open Charge Point Protocol (OCPP) 1.6** sp
 go get github.com/aasanchez/ocpp16types
 ```
 
+v1.0.0 is the first stable release. From v1, the exported API follows
+[Semantic Versioning](https://semver.org/): a change that breaks your code
+needs a new major version.
+
 ## Design Principles
 
 - **Printable ASCII strings (section 2.2).** The spec defines both `CiString` and `String` as "Only printable ASCII allowed". Every CiString type and every `String` field (`SampledValue.value`) rejects any character outside 32–126, including control characters and non-ASCII UTF-8. Section 2.2 is in chapter 2, which section 2.1 leaves out of the normative sections; the package checks the rule because section 2.2 is the only definition of `CiString` and `String`.
@@ -458,7 +462,7 @@ CI tests with two Go versions: `oldstable` (the `go.mod` minimum) and `stable`. 
 1. `go vet`, with the `fuzz` and `bench` build tags, so the fuzz and benchmark packages compile on every run, then the same `go vet` with `GOARCH=386`, so the tests also compile where `int` has 32 bits
 2. `golangci-lint` (revive, staticcheck, gofmt, goimports), on `stable` only
 3. Unit tests and example tests, with coverage and the race detector, in one `go test` run
-4. API change report, on `stable` only: on a pull request, `make api-diff` against the base branch, then `make release-check` against the latest release. The lists go to the job summary. An incompatible change adds a warning but does not fail the job, because breaking changes are allowed before v1.0.0.
+4. API change report, on `stable` only: on a pull request, `make api-diff` against the base branch, then `make release-check` against the latest release. The lists go to the job summary. An incompatible change adds a warning but does not fail the job. From v1.0.0, an incompatible change needs a new major version (`/v2` module path).
 5. Codecov upload, on `stable` only
 
 A new push to a pull request cancels the runs that are still in progress for the older commit. Runs on `master` are never cancelled.
@@ -500,7 +504,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on pull requests, OCPP com
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md) for the changes in each release, including
-the breaking changes since v0.1.0 and how to upgrade.
+the breaking changes from v0.1.0 to v1.0.0 and how to upgrade.
 
 ## License
 

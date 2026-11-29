@@ -65,8 +65,9 @@ jobs:
             -coverprofile=reports/coverage.out \
             -v ./...
 
-      # List the exported API changes. Before v1.0.0, breaking changes are
-      # allowed, so this step reports them and never fails the job. A pull
+      # List the exported API changes. This step reports them and never fails
+      # the job. From v1.0.0, an incompatible change needs a new major version
+      # (/v2 module path), so a reviewer must read the warning. A pull
       # request is compared with its base branch (make api-diff); master is
       # compared with the latest release (make release-check).
       - name: Report API changes
