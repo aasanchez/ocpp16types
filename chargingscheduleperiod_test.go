@@ -9,7 +9,9 @@ import (
 const (
 	testPhases             = 3
 	testInvalidStartPeriod = -1
-	testInvalidPhases      = 4
+	testPhasesZero         = 0
+	testPhasesAboveThree   = 4
+	testNegativePhases     = -1
 	testStartPeriod        = 60
 	testStartPeriodZero    = 0
 	testNegativeLimit      = -1.0
@@ -64,18 +66,54 @@ func TestNewChargingSchedulePeriod_InvalidStartPeriod(t *testing.T) {
 	}
 }
 
-func TestNewChargingSchedulePeriod_InvalidPhases(t *testing.T) {
+// OCPP 1.6 section 7.14 states no range for numberPhases, so values outside
+// 1 to 3 are accepted.
+func TestNewChargingSchedulePeriod_PhasesOutsideOneToThree(t *testing.T) {
+	t.Parallel()
+
+	for _, phases := range []int{testPhasesZero, testPhasesAboveThree} {
+		input := ChargingSchedulePeriodInput{
+			StartPeriod:  testStartPeriodZero,
+			Limit:        testLimitDefault,
+			NumberPhases: new(phases),
+		}
+
+		csp, err := NewChargingSchedulePeriod(input)
+		if err != nil {
+			t.Fatalf(errUnexpectedFmt, err)
+		}
+
+		if csp.NumberPhases() == nil {
+			t.Fatalf(ErrorWantNonNil, "ChargingSchedulePeriod.NumberPhases()")
+		}
+
+		if got := int(csp.NumberPhases().Value()); got != phases {
+			t.Errorf("ChargingSchedulePeriod.NumberPhases() = %d, want %d", got, phases)
+		}
+	}
+}
+
+// numberPhases is an integer field, so it is still checked by NewInteger.
+func TestNewChargingSchedulePeriod_PhasesInvalidInteger(t *testing.T) {
 	t.Parallel()
 
 	input := ChargingSchedulePeriodInput{
 		StartPeriod:  testStartPeriodZero,
 		Limit:        testLimitDefault,
-		NumberPhases: new(testInvalidPhases),
+		NumberPhases: new(testNegativePhases),
 	}
 
-	_, err := NewChargingSchedulePeriod(input)
+	csp, err := NewChargingSchedulePeriod(input)
 	if err == nil {
-		t.Fatalf(ErrorWantNil, "invalid NumberPhases")
+		t.Fatalf(ErrorWantNil, "negative NumberPhases")
+	}
+
+	if !errors.Is(err, ErrInvalidValue) {
+		t.Errorf("error = %v, want ErrInvalidValue", err)
+	}
+
+	if csp != (ChargingSchedulePeriod{}) {
+		t.Errorf("ChargingSchedulePeriod = %v, want zero value", csp)
 	}
 }
 
