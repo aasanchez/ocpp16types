@@ -87,9 +87,28 @@ func TestNewKeyValue_EmptyKey(t *testing.T) {
 		Value:    nil,
 	}
 
+	keyValue, err := NewKeyValue(input)
+	if err != nil {
+		t.Fatalf("NewKeyValue() error = %v, want nil for empty key", err)
+	}
+
+	if got := keyValue.Key().Value(); got != "" {
+		t.Errorf(ErrorMethodMismatch, "Key().Value()", got, "")
+	}
+}
+
+func TestNewKeyValue_InvalidKey(t *testing.T) {
+	t.Parallel()
+
+	input := KeyValueInput{
+		Key:      "\x01bad",
+		Readonly: false,
+		Value:    nil,
+	}
+
 	_, err := NewKeyValue(input)
 	if err == nil {
-		t.Fatalf(ErrorWantNil, "empty key")
+		t.Fatalf(ErrorWantNil, "invalid key")
 	}
 }
 

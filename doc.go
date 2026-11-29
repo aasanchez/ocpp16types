@@ -2,9 +2,10 @@
 // core data types with strict validation for EV charging systems.
 //
 // This package implements validated types for the OCPP 1.6 protocol including:
-//   - CiString types: case-insensitive strings with maximum length constraints
-//     (CiString20Type, CiString25Type, CiString50Type,
-//     CiString255Type, CiString500Type)
+//   - CiString types: case-insensitive strings of printable ASCII with a
+//     maximum length (CiString20Type, CiString25Type, CiString50Type,
+//     CiString255Type, CiString500Type). The length is a maximum, not a
+//     required length (errata 3.58 to 3.62), so an empty value is valid.
 //   - DateTime: RFC 3339 timestamps; any time zone offset is accepted
 //     (section 3.15) and the value is stored in UTC
 //   - Integer: validated non-negative uint32 values (0–2147483647)

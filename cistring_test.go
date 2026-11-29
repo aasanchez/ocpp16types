@@ -1,7 +1,6 @@
 package ocpp16types
 
 import (
-	"errors"
 	"strings"
 	"testing"
 )
@@ -31,8 +30,7 @@ const (
 	errMsgValueMismatch   = "value mismatch: want %q, got %q"
 	errMsgStringTooLong   = "expected error for string exceeding %d characters"
 	errMsgUnexpectedError = "unexpected error for a %d-character string: %v"
-	errMsgEmptyWantError  = "empty string should return error, got nil"
-	errMsgWantErrEmptyVal = "expected ErrEmptyValue, got: %v"
+	errMsgEmptyUnexpected = "empty string is a valid CiString, got error: %v"
 )
 
 // CiString20 Tests
@@ -55,13 +53,13 @@ func TestNewCiString20Type(t *testing.T) {
 func TestNewCiString20_Empty(t *testing.T) {
 	t.Parallel()
 
-	_, err := NewCiString20Type(emptyString)
-	if err == nil {
-		t.Fatal(errMsgEmptyWantError)
+	ciStr, err := NewCiString20Type(emptyString)
+	if err != nil {
+		t.Fatalf(errMsgEmptyUnexpected, err)
 	}
 
-	if !errors.Is(err, ErrEmptyValue) {
-		t.Errorf(errMsgWantErrEmptyVal, err)
+	if ciStr.Value() != emptyString {
+		t.Errorf(errMsgValueMismatch, emptyString, ciStr.Value())
 	}
 }
 
@@ -138,13 +136,13 @@ func TestNewCiString25Type(t *testing.T) {
 func TestNewCiString25_Empty(t *testing.T) {
 	t.Parallel()
 
-	_, err := NewCiString25Type(emptyString)
-	if err == nil {
-		t.Fatal(errMsgEmptyWantError)
+	ciStr, err := NewCiString25Type(emptyString)
+	if err != nil {
+		t.Fatalf(errMsgEmptyUnexpected, err)
 	}
 
-	if !errors.Is(err, ErrEmptyValue) {
-		t.Errorf(errMsgWantErrEmptyVal, err)
+	if ciStr.Value() != emptyString {
+		t.Errorf(errMsgValueMismatch, emptyString, ciStr.Value())
 	}
 }
 
@@ -209,13 +207,13 @@ func TestNewCiString50Type(t *testing.T) {
 func TestNewCiString50_Empty(t *testing.T) {
 	t.Parallel()
 
-	_, err := NewCiString50Type(emptyString)
-	if err == nil {
-		t.Fatal(errMsgEmptyWantError)
+	ciStr, err := NewCiString50Type(emptyString)
+	if err != nil {
+		t.Fatalf(errMsgEmptyUnexpected, err)
 	}
 
-	if !errors.Is(err, ErrEmptyValue) {
-		t.Errorf(errMsgWantErrEmptyVal, err)
+	if ciStr.Value() != emptyString {
+		t.Errorf(errMsgValueMismatch, emptyString, ciStr.Value())
 	}
 }
 
@@ -280,13 +278,13 @@ func TestNewCiString255Type(t *testing.T) {
 func TestNewCiString255_Empty(t *testing.T) {
 	t.Parallel()
 
-	_, err := NewCiString255Type(emptyString)
-	if err == nil {
-		t.Fatal(errMsgEmptyWantError)
+	ciStr, err := NewCiString255Type(emptyString)
+	if err != nil {
+		t.Fatalf(errMsgEmptyUnexpected, err)
 	}
 
-	if !errors.Is(err, ErrEmptyValue) {
-		t.Errorf(errMsgWantErrEmptyVal, err)
+	if ciStr.Value() != emptyString {
+		t.Errorf(errMsgValueMismatch, emptyString, ciStr.Value())
 	}
 }
 
@@ -351,13 +349,13 @@ func TestNewCiString500Type(t *testing.T) {
 func TestNewCiString500_Empty(t *testing.T) {
 	t.Parallel()
 
-	_, err := NewCiString500Type(emptyString)
-	if err == nil {
-		t.Fatal(errMsgEmptyWantError)
+	ciStr, err := NewCiString500Type(emptyString)
+	if err != nil {
+		t.Fatalf(errMsgEmptyUnexpected, err)
 	}
 
-	if !errors.Is(err, ErrEmptyValue) {
-		t.Errorf(errMsgWantErrEmptyVal, err)
+	if ciStr.Value() != emptyString {
+		t.Errorf(errMsgValueMismatch, emptyString, ciStr.Value())
 	}
 }
 
