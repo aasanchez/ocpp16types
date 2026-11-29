@@ -97,6 +97,31 @@ func TestNewChargingSchedule_Rules(t *testing.T) {
 	})
 }
 
+// TestNewChargingSchedule_MinChargingRateTextKeepsDigits checks that the
+// one-digit rule of section 7.13 sees every digit of the wire text.
+func TestNewChargingSchedule_MinChargingRateTextKeepsDigits(t *testing.T) {
+	t.Parallel()
+
+	const text = "6.10000000000000001"
+
+	rate := mustDecimal(t, text)
+
+	_, err := NewChargingSchedule(ChargingScheduleFields{
+		ChargingRateUnit:       ChargingRateUnitTypeW,
+		ChargingSchedulePeriod: []ChargingSchedulePeriod{mustPeriod(t, 0, "16")},
+		MinChargingRate:        &rate,
+	})
+
+	requireValidationError(t, err, ValidationError{
+		Field:   "minChargingRate",
+		Type:    decimalType,
+		Value:   text,
+		Rule:    "Accepts at most one digit fraction (e.g. 8.1)",
+		Section: "7.13",
+		Err:     ErrInvalidValue,
+	})
+}
+
 func TestNewChargingSchedule_FirstStartPeriod(t *testing.T) {
 	t.Parallel()
 

@@ -84,6 +84,12 @@ func NewDecimal(value string) (Decimal, error) {
 // digits than expected: the sum of the float64 values 0.1 and 0.2 becomes
 // 0.30000000000000004.
 //
+// Do not use it for a value that arrives as text, such as the limit
+// (7.14) or minChargingRate (7.13) of a message. Parsing that text to a
+// float64 first can drop digits: 8.10000000000000001 becomes 8.1, which
+// passes the rule "Accepts at most one digit fraction (e.g. 8.1)". Use
+// NewDecimal on the text instead.
+//
 // Returns a *ValidationError that wraps ErrInvalidValue if the value is NaN
 // or infinite, because these are not numbers.
 // Like NewDecimal, it checks no range and no number of fraction digits

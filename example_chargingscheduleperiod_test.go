@@ -58,3 +58,37 @@ func ExampleNewChargingSchedulePeriod_oneFractionDigit() {
 	// 8.10: <nil>
 	// 8.15: limit: invalid value (4 bytes): Accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
 }
+
+// ExampleNewChargingSchedulePeriod_wireText shows why limit should be built
+// from the wire text with NewDecimal. As a float64, 8.10000000000000001
+// rounds to 8.1 and passes the rule "Accepts at most one digit fraction
+// (e.g. 8.1)" (section 7.14). As text it keeps all its fraction digits and
+// fails.
+func ExampleNewChargingSchedulePeriod_wireText() {
+	const wireText = "8.10000000000000001"
+
+	exact, err := st.NewDecimal(wireText)
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	rounded, err := st.NewDecimalFromFloat64(8.10000000000000001)
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	for _, limit := range []st.Decimal{exact, rounded} {
+		_, err = st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodFields{
+			StartPeriod: st.Integer{},
+			Limit:       limit,
+		})
+		fmt.Printf("%s: %v\n", limit, err)
+	}
+	// Output:
+	// 8.10000000000000001: limit: invalid value (19 bytes): Accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
+	// 8.1: <nil>
+}
