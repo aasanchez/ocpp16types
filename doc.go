@@ -41,8 +41,8 @@
 // Composite types:
 //   - IdToken: wrapper around CiString20Type for identifier tokens; Equal
 //     compares two IdTokens ignoring case (section 7.28)
-//   - IdTagInfo: authorization information with builder
-//     pattern for optional fields
+//   - IdTagInfo: authorization information (status, optional expiryDate
+//     and parentIdTag)
 //   - SampledValue: single meter value sample with optional context metadata
 //     (section 7.43); value is a String with no length limit and may be empty,
 //     and accepts only printable ASCII (section 2.2)
@@ -55,6 +55,15 @@
 //   - ChargingProfile: complete charging profile with schedule and metadata;
 //     transactionId is only valid with TxProfile and recurrencyKind only
 //     with Recurring (section 7.8, errata 3.56)
+//
+// Each class has one constructor, New<Class>(<Class>Fields). The fields are
+// values that are already validated, such as an Integer, a DateTime, a
+// Decimal, an enumeration value or another class (a ChargingSchedule, a
+// []SampledValue, an IdTagInfo). Build each field with its own constructor,
+// then the class. The class constructor checks the rules that its section
+// adds and the enumeration fields. NewIdToken and NewKeyValue cannot fail,
+// because no rule links their fields. Converting wire data, such as JSON,
+// into these types is the work of the transport library (OCPP-J).
 //
 // Names follow the spelling of the OCPP 1.6 spec, not the Go initialism
 // style. For example, the spec type IdToken (7.28) is IdToken here, not

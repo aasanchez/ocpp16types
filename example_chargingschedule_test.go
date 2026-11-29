@@ -1,26 +1,54 @@
 package ocpp16types_test
 
 import (
-	"errors"
 	"fmt"
 
 	st "github.com/aasanchez/ocpp16types"
 )
 
+// newPeriod builds a ChargingSchedulePeriod for the examples.
+func newPeriod(start int, limit string) (st.ChargingSchedulePeriod, error) {
+	startPeriod, err := st.NewInteger(start)
+	if err != nil {
+		return st.ChargingSchedulePeriod{}, err
+	}
+
+	decimal, err := st.NewDecimal(limit)
+	if err != nil {
+		return st.ChargingSchedulePeriod{}, err
+	}
+
+	return st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodFields{
+		StartPeriod: startPeriod,
+		Limit:       decimal,
+	})
+}
+
 func ExampleNewChargingSchedule() {
-	duration := 3600
-	startSchedule := "2026-06-01T08:00:00Z"
-	minRate := 6.0
+	first, err := newPeriod(0, "32")
+	if err != nil {
+		fmt.Println(err)
 
-	schedule, err := st.NewChargingSchedule(st.ChargingScheduleInput{
-		Duration:         &duration,
-		ChargingRateUnit: st.ChargingRateUnitTypeA.String(),
-		ChargingSchedulePeriod: []st.ChargingSchedulePeriodInput{
-			{StartPeriod: 0, Limit: 32.0},
-			{StartPeriod: 1800, Limit: 16.0},
-		},
-		MinChargingRate: &minRate,
-		StartSchedule:   &startSchedule,
+		return
+	}
+
+	second, err := newPeriod(3600, "16")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	unit, err := st.ParseChargingRateUnitType("A")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	schedule, err := st.NewChargingSchedule(st.ChargingScheduleFields{
+		ChargingRateUnit:       unit,
+		ChargingSchedulePeriod: []st.ChargingSchedulePeriod{first, second},
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -28,49 +56,27 @@ func ExampleNewChargingSchedule() {
 		return
 	}
 
-	fmt.Println(schedule.ChargingRateUnit().String())
-	fmt.Println(len(schedule.ChargingSchedulePeriod()))
-	fmt.Println(schedule.Duration().String())
+	fmt.Println(schedule)
 	// Output:
-	// A
-	// 2
-	// 3600
+	// ChargingSchedule{RateUnit: A, Periods: [2 items]}
 }
 
-func ExampleNewChargingSchedule_minimal() {
-	schedule, err := st.NewChargingSchedule(st.ChargingScheduleInput{
-		ChargingRateUnit: st.ChargingRateUnitTypeW.String(),
-		ChargingSchedulePeriod: []st.ChargingSchedulePeriodInput{
-			{StartPeriod: 0, Limit: 7400.0},
-		},
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(schedule.ChargingRateUnit().String())
-	fmt.Println(schedule.Duration() == nil)
-	// Output:
-	// W
-	// true
-}
-
-// The startPeriod of the first ChargingSchedulePeriod SHALL always be 0
-// (OCPP 1.6 section 7.13). A schedule whose first period starts later is
-// rejected.
+// ExampleNewChargingSchedule_firstStartPeriodNotZero shows the rule of
+// section 7.13 (errata v4.0 item 4.17): "The startPeriod of the first
+// ChargingSchedulePeriod SHALL always be 0."
 func ExampleNewChargingSchedule_firstStartPeriodNotZero() {
-	_, err := st.NewChargingSchedule(st.ChargingScheduleInput{
-		ChargingRateUnit: "A",
-		ChargingSchedulePeriod: []st.ChargingSchedulePeriodInput{
-			{StartPeriod: 600, Limit: 16.0},
-		},
-	})
+	period, err := newPeriod(60, "32")
+	if err != nil {
+		fmt.Println(err)
 
-	fmt.Println(errors.Is(err, st.ErrInvalidValue))
+		return
+	}
+
+	_, err = st.NewChargingSchedule(st.ChargingScheduleFields{
+		ChargingRateUnit:       st.ChargingRateUnitTypeA,
+		ChargingSchedulePeriod: []st.ChargingSchedulePeriod{period},
+	})
 	fmt.Println(err)
 	// Output:
-	// true
-	// chargingSchedulePeriod[0].startPeriod: invalid value (3 bytes): The startPeriod of the first ChargingSchedulePeriod SHALL always be 0 (errata v4.0 4.17) (integer, OCPP 1.6 section 7.13)
+	// chargingSchedulePeriod[0].startPeriod: invalid value (2 bytes): The startPeriod of the first ChargingSchedulePeriod SHALL always be 0 (errata v4.0 4.17) (integer, OCPP 1.6 section 7.13)
 }

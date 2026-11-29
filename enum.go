@@ -21,3 +21,18 @@ func parseEnum[T enumeration](input, typeName, section string) (T, error) {
 
 	return value, nil
 }
+
+// checkOptionalEnum checks an optional enumeration field of a class. It
+// returns nil when value is nil or holds a value of T, and otherwise a
+// *ValidationError for field that wraps ErrInvalidValue.
+func checkOptionalEnum[T enumeration](
+	field string,
+	value *T,
+	typeName, section string,
+) error {
+	if value == nil || (*value).IsValid() {
+		return nil
+	}
+
+	return invalidEnum(field, typeName, string(*value), section)
+}

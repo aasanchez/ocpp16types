@@ -99,16 +99,18 @@ func Example_readmeIdTagInfo() {
 		return
 	}
 
-	info, err := types.NewIdTagInfo(types.AuthorizationStatusAccepted)
+	parent := types.NewIdToken(parentStr)
+
+	info, err := types.NewIdTagInfo(types.IdTagInfoFields{
+		ExpiryDate:  &dt,
+		ParentIdTag: &parent,
+		Status:      types.AuthorizationStatusAccepted,
+	})
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
-
-	info = info.
-		WithExpiryDate(dt).
-		WithParentIdTag(types.NewIdToken(parentStr))
 
 	fmt.Println(info)
 	// Output:
@@ -118,23 +120,28 @@ func Example_readmeIdTagInfo() {
 // Example_readmeChargingRate mirrors the README section
 // "Charging Rates with One Fraction Digit".
 func Example_readmeChargingRate() {
-	period, err := types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodInput{
-		StartPeriod: 0,
-		Limit:       8.1,
-	})
-	if err != nil {
-		fmt.Println(err)
+	for _, text := range []string{"8.1", "8.15"} {
+		limit, err := types.NewDecimal(text)
+		if err != nil {
+			fmt.Println(err)
 
-		return
+			return
+		}
+
+		period, err := types.NewChargingSchedulePeriod(
+			types.ChargingSchedulePeriodFields{
+				StartPeriod: types.Integer{},
+				Limit:       limit,
+			},
+		)
+		if err != nil {
+			fmt.Println(err)
+
+			continue
+		}
+
+		fmt.Println(period.Limit().String())
 	}
-
-	fmt.Println(period.Limit().String())
-
-	_, err = types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodInput{
-		StartPeriod: 0,
-		Limit:       8.15,
-	})
-	fmt.Println(err)
 	// Output:
 	// 8.1
 	// limit: invalid value (4 bytes): Accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
@@ -210,22 +217,21 @@ type authorizeConfMessage struct {
 
 // authorizeConf builds a validated Authorize.conf message.
 func authorizeConf(input authorizeConfInput) (authorizeConfMessage, error) {
-	// Validate status (required)
-	info, err := types.NewIdTagInfo(
-		types.AuthorizationStatus(input.Status),
-	)
+	// Build each field with its own constructor, then the class.
+	status, err := types.ParseAuthorizationStatus(input.Status)
 	if err != nil {
 		return authorizeConfMessage{}, fmt.Errorf("status: %w", err)
 	}
 
-	// Apply optional fields
+	fields := types.IdTagInfoFields{Status: status}
+
 	if input.ExpiryDate != nil {
 		expiryDate, err := types.NewDateTime(*input.ExpiryDate)
 		if err != nil {
 			return authorizeConfMessage{}, fmt.Errorf("expiryDate: %w", err)
 		}
 
-		info = info.WithExpiryDate(expiryDate)
+		fields.ExpiryDate = &expiryDate
 	}
 
 	if input.ParentIdTag != nil {
@@ -234,7 +240,13 @@ func authorizeConf(input authorizeConfInput) (authorizeConfMessage, error) {
 			return authorizeConfMessage{}, fmt.Errorf("parentIdTag: %w", err)
 		}
 
-		info = info.WithParentIdTag(types.NewIdToken(ciStr))
+		parentIdTag := types.NewIdToken(ciStr)
+		fields.ParentIdTag = &parentIdTag
+	}
+
+	info, err := types.NewIdTagInfo(fields)
+	if err != nil {
+		return authorizeConfMessage{}, err
 	}
 
 	return authorizeConfMessage{IdTagInfo: info}, nil

@@ -8,12 +8,14 @@ import (
 // Compile-time interface verification.
 var _ fmt.Stringer = (*SampledValue)(nil)
 
-// SampledValueInput holds the raw fields of a SampledValue (section 7.43).
-// NewSampledValue validates them.
-type SampledValueInput struct {
-	// Value is value, String, 1..1 (section 7.43). Spec: "Required. Value
-	// as a 'Raw' (decimal) number or 'SignedData'. Field Type is 'string' to
-	// allow for digitally signed data readings."
+// SampledValueFields holds the validated fields of a SampledValue
+// (section 7.43). NewSampledValue checks them. Use Parse<Enum> functions,
+// such as ParseMeasurand, to build the enumeration fields from text. Set an
+// optional field to nil to leave it absent.
+type SampledValueFields struct {
+	// Value is value, String, 1..1. Spec: "Required. Value as a 'Raw'
+	// (decimal) number or 'SignedData'. Field Type is 'string' to allow for
+	// digitally signed data readings."
 	//
 	// Section 7.43 sets no minimum or maximum length, so an empty string is
 	// a valid value. "Required" means the field must be present; Go always
@@ -24,24 +26,24 @@ type SampledValueInput struct {
 	// Context is context, ReadingContext, 0..1 (section 7.35). Spec:
 	// "Optional. Type of detail value: start, end or sample. Default =
 	// 'Sample.Periodic'"
-	Context *string
+	Context *ReadingContext
 	// Format is format, ValueFormat, 0..1 (section 7.49). Spec: "Optional.
 	// Raw or signed data. Default = 'Raw'"
-	Format *string
+	Format *ValueFormat
 	// Measurand is measurand, Measurand, 0..1 (section 7.31). Spec:
 	// "Optional. Type of measurement. Default =
 	// 'Energy.Active.Import.Register'"
-	Measurand *string
+	Measurand *Measurand
 	// Phase is phase, Phase, 0..1 (section 7.34). Spec: "When phase is
 	// absent, the measured value is interpreted as an overall value."
-	Phase *string
+	Phase *Phase
 	// Location is location, Location, 0..1 (section 7.30). Spec: "Optional.
 	// Location of measurement. Default='Outlet'"
-	Location *string
+	Location *Location
 	// Unit is unit, UnitOfMeasure, 0..1 (section 7.45). Spec: "Optional.
 	// Unit of the value. Default = 'Wh' if the (default) measurand is an
 	// 'Energy' type."
-	Unit *string
+	Unit *UnitOfMeasure
 }
 
 // SampledValue represents a single sampled value as defined in OCPP 1.6
@@ -182,11 +184,11 @@ func (s SampledValue) String() string {
 	return result
 }
 
-// NewSampledValue creates a new SampledValue from the given input.
+// NewSampledValue creates a new SampledValue from validated fields.
 //
 // It checks every field and returns an error that joins one
 // *ValidationError for each rule that fails (see ValidationErrors). Each
-// one wraps ErrInvalidValue unless stated otherwise. The rules:
+// one wraps ErrInvalidValue. The rules:
 //   - Value contains only printable ASCII characters (32-126), because its
 //     field type is String (sections 2.2 and 7.43). A value with any other
 //     character, such as "°" or a control character, fails. An empty Value
@@ -199,86 +201,29 @@ func (s SampledValue) String() string {
 // (sections 2.2 and 7.43), so NewSampledValue accepts a Value of any
 // length. Limit the size of untrusted input before you call
 // NewSampledValue, for example in the transport layer.
-func NewSampledValue(input SampledValueInput) (SampledValue, error) {
+func NewSampledValue(fields SampledValueFields) (SampledValue, error) {
 	var errs []error
 
-	if !isPrintableASCII(input.Value) {
+	if !isPrintableASCII(fields.Value) {
 		errs = append(errs, invalidValue(
 			"value",
 			"String",
-			input.Value,
+			fields.Value,
 			printableASCIIRule,
 			printableASCIISection,
 		))
 	}
 
-	var context *ReadingContext
-
-	if input.Context != nil {
-		value, err := parseEnum[ReadingContext](
-			*input.Context,
-			"ReadingContext",
-			"7.35",
-		)
+	for _, err := range []error{
+		checkOptionalEnum("context", fields.Context, "ReadingContext", "7.35"),
+		checkOptionalEnum("format", fields.Format, "ValueFormat", "7.49"),
+		checkOptionalEnum("measurand", fields.Measurand, "Measurand", "7.31"),
+		checkOptionalEnum("phase", fields.Phase, "Phase", "7.34"),
+		checkOptionalEnum("location", fields.Location, "Location", "7.30"),
+		checkOptionalEnum("unit", fields.Unit, "UnitOfMeasure", "7.45"),
+	} {
 		if err != nil {
-			errs = append(errs, inField("context", err))
-		} else {
-			context = &value
-		}
-	}
-
-	var format *ValueFormat
-
-	if input.Format != nil {
-		value, err := parseEnum[ValueFormat](*input.Format, "ValueFormat", "7.49")
-		if err != nil {
-			errs = append(errs, inField("format", err))
-		} else {
-			format = &value
-		}
-	}
-
-	var measurand *Measurand
-
-	if input.Measurand != nil {
-		value, err := parseEnum[Measurand](*input.Measurand, "Measurand", "7.31")
-		if err != nil {
-			errs = append(errs, inField("measurand", err))
-		} else {
-			measurand = &value
-		}
-	}
-
-	var phase *Phase
-
-	if input.Phase != nil {
-		value, err := parseEnum[Phase](*input.Phase, "Phase", "7.34")
-		if err != nil {
-			errs = append(errs, inField("phase", err))
-		} else {
-			phase = &value
-		}
-	}
-
-	var location *Location
-
-	if input.Location != nil {
-		value, err := parseEnum[Location](*input.Location, "Location", "7.30")
-		if err != nil {
-			errs = append(errs, inField("location", err))
-		} else {
-			location = &value
-		}
-	}
-
-	var unit *UnitOfMeasure
-
-	if input.Unit != nil {
-		value, err := parseEnum[UnitOfMeasure](*input.Unit, "UnitOfMeasure", "7.45")
-		if err != nil {
-			errs = append(errs, inField("unit", err))
-		} else {
-			unit = &value
+			errs = append(errs, err)
 		}
 	}
 
@@ -287,12 +232,12 @@ func NewSampledValue(input SampledValueInput) (SampledValue, error) {
 	}
 
 	return SampledValue{
-		value:     input.Value,
-		context:   context,
-		format:    format,
-		measurand: measurand,
-		phase:     phase,
-		location:  location,
-		unit:      unit,
+		value:     fields.Value,
+		context:   copyPointer(fields.Context),
+		format:    copyPointer(fields.Format),
+		measurand: copyPointer(fields.Measurand),
+		phase:     copyPointer(fields.Phase),
+		location:  copyPointer(fields.Location),
+		unit:      copyPointer(fields.Unit),
 	}, nil
 }

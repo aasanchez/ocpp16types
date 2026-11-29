@@ -99,15 +99,19 @@ Each enumeration also has a `Parse<Type>(string)` function, for example `ParseCh
 
 | Type | Section | Description | Pattern |
 |------|---------|-------------|---------|
-| `IdToken` | 7.28 | Identifier token wrapping `CiString20Type`; compare with `Equal` (case-insensitive, 7.28) | Constructor |
-| `IdTagInfo` | 7.27 | Authorization info (status + optional expiry/parent) | Constructor + builder (`WithExpiryDate`, `WithParentIdTag`) |
-| `SampledValue` | 7.43 | Single meter value sample with optional context metadata (7.43). `value` is a `String`: printable ASCII only (2.2), no length limit, and may be empty. | Input struct + constructor |
-| `MeterValue` | 7.33 | Timestamped meter reading containing sampled values | Input struct + constructor |
-| `ChargingSchedulePeriod` | 7.14 | Single period within a charging schedule; `limit` accepts at most one digit fraction (7.14) | Input struct + constructor |
-| `ChargingSchedule` | 7.13 | Full schedule with rate unit and periods. The first period SHALL start at 0, and `minChargingRate` accepts at most one digit fraction (section 7.13) | Input struct + constructor |
-| `ChargingProfile` | 7.8 | Complete charging profile with nested schedule. Checks the linked-field rules of section 7.8: `transactionId` only with `TxProfile`, `recurrencyKind` only with `Recurring` (errata 3.56) | Input struct + constructor |
-| `AuthorizationData` | 7.1 | Authorization cache/list entry | Input struct + constructor |
-| `KeyValue` | 7.29 | Configuration key–value pair | Input struct + constructor |
+| `IdToken` | 7.28 | Identifier token wrapping `CiString20Type`; compare with `Equal` (case-insensitive, 7.28) | `NewIdToken(CiString20Type)` |
+| `IdTagInfo` | 7.27 | Authorization info (status + optional expiry/parent) | `NewIdTagInfo(IdTagInfoFields)` |
+| `SampledValue` | 7.43 | Single meter value sample with optional context metadata (7.43). `value` is a `String`: printable ASCII only (2.2), no length limit, and may be empty. | `NewSampledValue(SampledValueFields)` |
+| `MeterValue` | 7.33 | Timestamped meter reading containing sampled values | `NewMeterValue(MeterValueFields)` |
+| `ChargingSchedulePeriod` | 7.14 | Single period within a charging schedule; `limit` accepts at most one digit fraction (7.14) | `NewChargingSchedulePeriod(...Fields)` |
+| `ChargingSchedule` | 7.13 | Full schedule with rate unit and periods. The first period SHALL start at 0, and `minChargingRate` accepts at most one digit fraction (section 7.13) | `NewChargingSchedule(...Fields)` |
+| `ChargingProfile` | 7.8 | Complete charging profile with nested schedule. Checks the linked-field rules of section 7.8: `transactionId` only with `TxProfile`, `recurrencyKind` only with `Recurring` (errata 3.56) | `NewChargingProfile(...Fields)` |
+| `AuthorizationData` | 7.1 | Authorization cache/list entry | `NewAuthorizationData(...Fields)` |
+| `KeyValue` | 7.29 | Configuration key–value pair | `NewKeyValue(KeyValueFields)` |
+
+Every class has one constructor, `New<Class>(<Class>Fields)`. The fields are values that are already validated: an `Integer`, a `DateTime`, a `Decimal`, an enumeration value or another class, such as a `ChargingSchedule`, a `[]SampledValue` or an `IdTagInfo`. Build each field with its own constructor (`NewInteger`, `NewDateTime`, `NewDecimal`, `Parse<Type>`, the CiString constructors), then the class. The class constructor checks the rules that its section adds, such as "transactionId only with TxProfile" (7.8). It also checks enumeration fields with `IsValid`, because a typed value can hold any string.
+
+The package does not parse a whole message from raw text. Converting wire data, such as JSON, into these types is the work of the transport library (OCPP-J).
 
 The package holds only the types of chapter 7 of the OCPP 1.6 specification. A message field that chapter 6 defines as a plain `integer`, such as `listVersion` in `GetLocalListVersion.conf` and `SendLocalList.req`, is not a chapter 7 type. The message package, such as `ocpp16messages`, defines its own type and rules for that field.
 
@@ -179,14 +183,16 @@ if err != nil {
     log.Fatal(err)
 }
 
-info, err := types.NewIdTagInfo(types.AuthorizationStatusAccepted)
+parent := types.NewIdToken(parentStr)
+
+info, err := types.NewIdTagInfo(types.IdTagInfoFields{
+    ExpiryDate:  &dt,
+    ParentIdTag: &parent,
+    Status:      types.AuthorizationStatusAccepted,
+})
 if err != nil {
     log.Fatal(err)
 }
-
-info = info.
-    WithExpiryDate(dt).
-    WithParentIdTag(types.NewIdToken(parentStr))
 
 fmt.Println(info)
 // IdTagInfo{Status: Accepted, ExpiryDate: 2026-12-31T23:59:59Z, ParentIdTag: ParentTag001}
@@ -197,9 +203,14 @@ fmt.Println(info)
 The fields `limit` (7.14) and `minChargingRate` (7.13) have the field type `decimal` and "Accepts at most one digit fraction (e.g. 8.1)". They are stored as an exact `Decimal`, so 8.1 is exactly 8.1 and not a binary approximation:
 
 ```go
-period, err := types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodInput{
-    StartPeriod: 0,
-    Limit:       8.1,
+limit, err := types.NewDecimal("8.1")
+if err != nil {
+    log.Fatal(err)
+}
+
+period, err := types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodFields{
+    StartPeriod: types.Integer{},
+    Limit:       limit,
 })
 if err != nil {
     log.Fatal(err)
@@ -207,9 +218,14 @@ if err != nil {
 
 fmt.Println(period.Limit().String()) // "8.1"
 
-_, err = types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodInput{
-    StartPeriod: 0,
-    Limit:       8.15,
+limit, err = types.NewDecimal("8.15")
+if err != nil {
+    log.Fatal(err)
+}
+
+_, err = types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodFields{
+    StartPeriod: types.Integer{},
+    Limit:       limit,
 })
 fmt.Println(err)
 // limit: invalid value (4 bytes): Accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
@@ -221,7 +237,7 @@ Every constructor returns its validation failures as `*ValidationError`. Each on
 
 | Field | Meaning | Example |
 |-------|---------|---------|
-| `Field` | Path to the field, in spec spelling. Empty for a single value, such as `NewInteger`. | `chargingSchedule.chargingSchedulePeriod[0].limit` |
+| `Field` | Path to the field, in spec spelling. Empty for a single value, such as `NewInteger`. | `chargingSchedulePeriod[0].startPeriod` |
 | `Type` | OCPP type of the field | `decimal` |
 | `Value` | Rejected value as text, exactly as received. Not part of the error text (see below). | `8.15` |
 | `Rule` | Rule that the value breaks, in the spec wording where the spec states it | `Accepts at most one digit fraction (e.g. 8.1)` |
@@ -229,9 +245,11 @@ Every constructor returns its validation failures as `*ValidationError`. Each on
 | `Err` | `ErrInvalidValue` or `ErrEmptyValue` | `ErrInvalidValue` |
 
 ```go
-_, err := types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodInput{
-    StartPeriod: 0,
-    Limit:       8.15,
+limit, _ := types.NewDecimal("8.15")
+
+_, err := types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodFields{
+    StartPeriod: types.Integer{},
+    Limit:       limit,
 })
 
 // Read the details of the first error.
@@ -247,7 +265,7 @@ if errors.Is(err, types.ErrInvalidValue) {
 
 The error text (`err.Error()`) never includes the rejected value. It gives the length of the value in bytes, the rule and the section, for example `idTag: invalid value (23 bytes): a case insensitive string with a maximum length of 20 characters (CiString20Type, OCPP 1.6 section 7.15)`. The value can be an idTag, which is an RFID token, or an input of any size, so the package keeps it out of your logs by default. Read `validationErr.Value` only where your application decides it is safe to show or log it.
 
-A constructor that checks many fields, such as `NewChargingProfile`, joins one error for each rule that fails. `types.ValidationErrors(err)` returns all of them, in order.
+A constructor that checks many rules, such as `NewChargingProfile`, joins one error for each rule that fails. `types.ValidationErrors(err)` returns all of them, in order.
 
 ```go
 _, err = types.NewDateTime("")
@@ -303,22 +321,21 @@ type ConfMessage struct {
 }
 
 func Conf(input ConfInput) (ConfMessage, error) {
-    // Validate status (required)
-    info, err := types.NewIdTagInfo(
-        types.AuthorizationStatus(input.Status),
-    )
+    // Build each field with its own constructor, then the class.
+    status, err := types.ParseAuthorizationStatus(input.Status)
     if err != nil {
         return ConfMessage{}, fmt.Errorf("status: %w", err)
     }
 
-    // Apply optional fields
+    fields := types.IdTagInfoFields{Status: status}
+
     if input.ExpiryDate != nil {
         expiryDate, err := types.NewDateTime(*input.ExpiryDate)
         if err != nil {
             return ConfMessage{}, fmt.Errorf("expiryDate: %w", err)
         }
 
-        info = info.WithExpiryDate(expiryDate)
+        fields.ExpiryDate = &expiryDate
     }
 
     if input.ParentIdTag != nil {
@@ -327,7 +344,13 @@ func Conf(input ConfInput) (ConfMessage, error) {
             return ConfMessage{}, fmt.Errorf("parentIdTag: %w", err)
         }
 
-        info = info.WithParentIdTag(types.NewIdToken(ciStr))
+        parentIdTag := types.NewIdToken(ciStr)
+        fields.ParentIdTag = &parentIdTag
+    }
+
+    info, err := types.NewIdTagInfo(fields)
+    if err != nil {
+        return ConfMessage{}, err
     }
 
     return ConfMessage{IdTagInfo: info}, nil

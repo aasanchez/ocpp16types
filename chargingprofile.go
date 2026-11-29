@@ -3,7 +3,6 @@ package ocpp16types
 import (
 	"errors"
 	"fmt"
-	"strconv"
 )
 
 // Compile-time interface verification.
@@ -16,29 +15,39 @@ const (
 	stackLevelMin = 0
 	// chargingProfileSection is the section that defines ChargingProfile.
 	chargingProfileSection = "7.8"
+	// chargingProfilePurposeRule is the Rule of the *ValidationError for a
+	// ChargingProfile without chargingProfilePurpose (section 7.8).
+	chargingProfilePurposeRule = "Required. Defines the purpose of the " +
+		"schedule transferred by this message."
+	// chargingProfileKindRule is the Rule of the *ValidationError for a
+	// ChargingProfile without chargingProfileKind (section 7.8).
+	chargingProfileKindRule = "Required. Indicates the kind of schedule."
 )
 
-// ChargingProfileInput holds the raw fields of a ChargingProfile
-// (section 7.8). NewChargingProfile validates them.
-type ChargingProfileInput struct {
+// ChargingProfileFields holds the validated fields of a ChargingProfile
+// (section 7.8). Build each field with its own constructor (for example
+// NewInteger, NewDateTime, ParseChargingProfilePurposeType and
+// NewChargingSchedule); NewChargingProfile checks the rules that section 7.8
+// adds.
+type ChargingProfileFields struct {
 	// ChargingProfileId is chargingProfileId, integer, 1..1. Spec:
 	// "Required. Unique identifier for this profile."
-	ChargingProfileId int
+	ChargingProfileId Integer
 	// TransactionId is transactionId, integer, 0..1. Spec: "Optional. Only
 	// valid if ChargingProfilePurpose is set to TxProfile". The constructor
 	// returns an error for any other purpose.
-	TransactionId *int
+	TransactionId *Integer
 	// StackLevel is stackLevel, integer >= 0, 1..1. Spec: "Required. Value
 	// determining level in hierarchy stack of profiles. Higher values have
 	// precedence over lower values. Lowest level is 0."
-	StackLevel int
+	StackLevel Integer
 	// ChargingProfilePurpose is chargingProfilePurpose,
 	// ChargingProfilePurposeType, 1..1 (section 7.10). Spec: "Required.
 	// Defines the purpose of the schedule transferred by this message."
-	ChargingProfilePurpose string
+	ChargingProfilePurpose ChargingProfilePurposeType
 	// ChargingProfileKind is chargingProfileKind, ChargingProfileKindType,
 	// 1..1 (section 7.9). Spec: "Required. Indicates the kind of schedule."
-	ChargingProfileKind string
+	ChargingProfileKind ChargingProfileKindType
 	// RecurrencyKind is recurrencyKind, RecurrencyKindType, 0..1
 	// (section 7.37). Spec, as corrected by errata v4.0 item 3.56:
 	// "Optional. Indicates the start point of a recurrence. SHALL only be
@@ -46,21 +55,19 @@ type ChargingProfileInput struct {
 	// text names recurrencyKind; the intended field is chargingProfileKind.
 	// The constructor returns an error for any other kind. A Recurring
 	// profile without RecurrencyKind is valid.
-	RecurrencyKind *string
-	// ValidFrom is validFrom, dateTime, 0..1, as an RFC 3339 string
-	// (section 3.15). Spec: "Optional. Point in time at which the profile
-	// starts to be valid. If absent, the profile is valid as soon as it is
-	// received by the Charge Point."
-	ValidFrom *string
-	// ValidTo is validTo, dateTime, 0..1, as an RFC 3339 string
-	// (section 3.15). Spec: "Optional. Point in time at which the profile
-	// stops to be valid. If absent, the profile is valid until it is
-	// replaced by another profile."
-	ValidTo *string
+	RecurrencyKind *RecurrencyKindType
+	// ValidFrom is validFrom, dateTime, 0..1. Spec: "Optional. Point in
+	// time at which the profile starts to be valid. If absent, the profile
+	// is valid as soon as it is received by the Charge Point."
+	ValidFrom *DateTime
+	// ValidTo is validTo, dateTime, 0..1. Spec: "Optional. Point in time at
+	// which the profile stops to be valid. If absent, the profile is valid
+	// until it is replaced by another profile."
+	ValidTo *DateTime
 	// ChargingSchedule is chargingSchedule, ChargingSchedule, 1..1
 	// (section 7.13). Spec: "Required. Contains limits for the available
 	// power or current over time."
-	ChargingSchedule ChargingScheduleInput
+	ChargingSchedule ChargingSchedule
 }
 
 // ChargingProfile is the OCPP 1.6 class ChargingProfile: "A ChargingProfile
@@ -88,26 +95,23 @@ type ChargingProfile struct {
 	chargingSchedule       ChargingSchedule
 }
 
-// NewChargingProfile creates a new ChargingProfile from input.
+// NewChargingProfile creates a new ChargingProfile from validated fields.
 //
-// The Field of an error in the schedule starts with "chargingSchedule.", for
-// example "chargingSchedule.chargingSchedulePeriod[0].limit".
-//
-// It checks every field and returns an error that joins one
+// It checks the rules of section 7.8 and returns an error that joins one
 // *ValidationError for each rule that fails (see ValidationErrors). Each
 // one wraps ErrInvalidValue unless stated otherwise. The rules:
-//   - ChargingProfileId and TransactionId (when set) are integers: they
-//     must fit the Integer range (-2147483648 to 2147483647).
 //   - StackLevel is "integer >=0": a negative value fails.
-//   - ChargingProfilePurpose is a ChargingProfilePurposeType value
-//     (section 7.10).
-//   - ChargingProfileKind is a ChargingProfileKindType value (section 7.9).
+//   - ChargingProfilePurpose is "Required" and is a
+//     ChargingProfilePurposeType value (section 7.10). An empty purpose
+//     wraps ErrEmptyValue.
+//   - ChargingProfileKind is "Required" and is a ChargingProfileKindType
+//     value (section 7.9). An empty kind wraps ErrEmptyValue.
 //   - RecurrencyKind, when set, is a RecurrencyKindType value
 //     (section 7.37).
-//   - ValidFrom and ValidTo, when set, are valid dateTime values
-//     (section 3.15).
-//   - ChargingSchedule is a valid ChargingSchedule (section 7.13); see
-//     NewChargingSchedule.
+//   - ChargingSchedule is "Required" (1..1). The zero value
+//     ChargingSchedule{} fails with errors that wrap ErrEmptyValue, with
+//     a Field that starts with "chargingSchedule.". A schedule from
+//     NewChargingSchedule always passes.
 //   - TransactionId is set only when ChargingProfilePurpose is TxProfile:
 //     "Only valid if ChargingProfilePurpose is set to TxProfile".
 //   - RecurrencyKind is set only when ChargingProfileKind is Recurring.
@@ -115,107 +119,21 @@ type ChargingProfile struct {
 //     recurrencyKind is set to: Recurring." The errata text names
 //     recurrencyKind; the intended field is chargingProfileKind.
 //
-// Size: NewChargingProfile accepts a schedule with any number of periods
-// and reports one error for each rule that fails. Limit the size of
-// untrusted input before you call it; see NewChargingSchedule.
-func NewChargingProfile(input ChargingProfileInput) (ChargingProfile, error) {
-	var errs []error
-
-	chargingProfileId, err := validateChargingProfileId(input.ChargingProfileId)
-	if err != nil {
-		errs = append(errs, err)
-	}
-
-	var transactionId *Integer
-
-	if input.TransactionId != nil {
-		txId, err := NewInteger(*input.TransactionId)
-		if err != nil {
-			errs = append(errs, inField("transactionId", err))
-		} else {
-			transactionId = &txId
-		}
-	}
-
-	stackLevel, err := validateStackLevel(input.StackLevel)
-	if err != nil {
-		errs = append(errs, err)
-	}
-
-	purpose, err := validateChargingProfilePurpose(input.ChargingProfilePurpose)
-	if err != nil {
-		errs = append(errs, err)
-	}
-
-	kind, err := validateChargingProfileKind(input.ChargingProfileKind)
-	if err != nil {
-		errs = append(errs, err)
-	}
-
-	var recurrencyKind *RecurrencyKindType
-
-	if input.RecurrencyKind != nil {
-		rk := RecurrencyKindType(*input.RecurrencyKind)
-		if !rk.IsValid() {
-			errs = append(errs, invalidEnum(
-				"recurrencyKind",
-				"RecurrencyKindType",
-				*input.RecurrencyKind,
-				"7.37",
-			))
-		} else {
-			recurrencyKind = &rk
-		}
-	}
-
-	var validFrom *DateTime
-
-	if input.ValidFrom != nil {
-		vf, err := NewDateTime(*input.ValidFrom)
-		if err != nil {
-			errs = append(errs, inField("validFrom", err))
-		} else {
-			validFrom = &vf
-		}
-	}
-
-	var validTo *DateTime
-
-	if input.ValidTo != nil {
-		vt, err := NewDateTime(*input.ValidTo)
-		if err != nil {
-			errs = append(errs, inField("validTo", err))
-		} else {
-			validTo = &vt
-		}
-	}
-
-	chargingSchedule, err := NewChargingSchedule(input.ChargingSchedule)
-	if err != nil {
-		errs = append(errs, inField("chargingSchedule", err))
-	}
-
-	errs = append(errs, validateChargingProfileRules(input)...)
-
+// Size: NewChargingProfile accepts a schedule with any number of periods.
+// Limit the size of untrusted input before you build it; see
+// NewChargingSchedule.
+func NewChargingProfile(fields ChargingProfileFields) (ChargingProfile, error) {
+	errs := checkChargingProfile(fields)
 	if len(errs) > errCountZero {
 		return ChargingProfile{}, errors.Join(errs...)
 	}
 
-	return ChargingProfile{
-		chargingProfileId:      chargingProfileId,
-		transactionId:          transactionId,
-		stackLevel:             stackLevel,
-		chargingProfilePurpose: purpose,
-		chargingProfileKind:    kind,
-		recurrencyKind:         recurrencyKind,
-		validFrom:              validFrom,
-		validTo:                validTo,
-		chargingSchedule:       chargingSchedule,
-	}, nil
+	return newChargingProfile(fields), nil
 }
 
-// validateChargingProfileRules checks the rules in OCPP 1.6 section 7.8
-// that link fields of a charging profile:
+// checkChargingProfile checks the rules of section 7.8 on fields.
+//
+// The rules that link fields:
 //   - transactionId is "Only valid if ChargingProfilePurpose is set to
 //     TxProfile".
 //   - recurrencyKind is set only when chargingProfileKind is Recurring.
@@ -225,27 +143,43 @@ func NewChargingProfile(input ChargingProfileInput) (ChargingProfile, error) {
 //
 // The spec does not require recurrencyKind for a Recurring profile, so a
 // Recurring profile without recurrencyKind is valid.
-func validateChargingProfileRules(input ChargingProfileInput) []error {
+func checkChargingProfile(fields ChargingProfileFields) []error {
 	var errs []error
 
-	if input.TransactionId != nil &&
-		ChargingProfilePurposeType(input.ChargingProfilePurpose) != ChargingProfilePurposeTxProfile {
+	if fields.StackLevel.Value() < stackLevelMin {
+		errs = append(errs, invalidValue(
+			"stackLevel",
+			integerType,
+			fields.StackLevel.String(),
+			"integer >= 0",
+			chargingProfileSection,
+		))
+	}
+
+	errs = append(errs, checkChargingProfileEnums(fields)...)
+
+	err := fields.ChargingSchedule.validate()
+	if err != nil {
+		errs = append(errs, inField("chargingSchedule", err))
+	}
+
+	if fields.TransactionId != nil &&
+		fields.ChargingProfilePurpose != ChargingProfilePurposeTxProfile {
 		errs = append(errs, invalidValue(
 			"transactionId",
 			integerType,
-			strconv.Itoa(*input.TransactionId),
+			fields.TransactionId.String(),
 			"Only valid if ChargingProfilePurpose is set to TxProfile",
 			chargingProfileSection,
 		))
 	}
 
-	if input.RecurrencyKind != nil &&
-		ChargingProfileKindType(input.ChargingProfileKind) !=
-			ChargingProfileKindRecurring {
+	if fields.RecurrencyKind != nil &&
+		fields.ChargingProfileKind != ChargingProfileKindRecurring {
 		errs = append(errs, invalidValue(
 			"recurrencyKind",
 			"RecurrencyKindType",
-			*input.RecurrencyKind,
+			string(*fields.RecurrencyKind),
 			"SHALL only be used when chargingProfileKind is Recurring "+
 				"(errata 3.56)",
 			chargingProfileSection,
@@ -255,66 +189,57 @@ func validateChargingProfileRules(input ChargingProfileInput) []error {
 	return errs
 }
 
-// validateChargingProfileId validates chargingProfileId (section 7.8).
-func validateChargingProfileId(id int) (Integer, error) {
-	profileId, err := NewInteger(id)
-	if err != nil {
-		return Integer{}, inField("chargingProfileId", err)
-	}
+// checkChargingProfileEnums checks that the enumeration fields of a
+// ChargingProfile hold values of their enumerations (sections 7.10, 7.9
+// and 7.37).
+func checkChargingProfileEnums(fields ChargingProfileFields) []error {
+	var errs []error
 
-	return profileId, nil
-}
-
-// validateStackLevel validates the stack level.
-func validateStackLevel(level int) (Integer, error) {
-	if level < stackLevelMin {
-		return Integer{}, invalidValue(
-			"stackLevel",
-			integerType,
-			strconv.Itoa(level),
-			"integer >= 0",
-			chargingProfileSection,
-		)
-	}
-
-	stackLevel, err := NewInteger(level)
-	if err != nil {
-		return Integer{}, inField("stackLevel", err)
-	}
-
-	return stackLevel, nil
-}
-
-// validateChargingProfilePurpose validates the charging profile purpose.
-func validateChargingProfilePurpose(
-	purpose string,
-) (ChargingProfilePurposeType, error) {
-	purposeType := ChargingProfilePurposeType(purpose)
-	if !purposeType.IsValid() {
-		return "", invalidEnum(
+	for _, err := range []error{
+		requiredEnum(
 			"chargingProfilePurpose",
 			"ChargingProfilePurposeType",
-			purpose,
+			fields.ChargingProfilePurpose,
+			chargingProfilePurposeRule,
+			chargingProfileSection,
 			"7.10",
-		)
-	}
-
-	return purposeType, nil
-}
-
-// validateChargingProfileKind validates the charging profile kind.
-func validateChargingProfileKind(kind string) (ChargingProfileKindType, error) {
-	kindType := ChargingProfileKindType(kind)
-	if !kindType.IsValid() {
-		return "", invalidEnum(
+		),
+		requiredEnum(
 			"chargingProfileKind",
 			"ChargingProfileKindType",
-			kind,
+			fields.ChargingProfileKind,
+			chargingProfileKindRule,
+			chargingProfileSection,
 			"7.9",
-		)
+		),
+		checkOptionalEnum(
+			"recurrencyKind",
+			fields.RecurrencyKind,
+			"RecurrencyKindType",
+			"7.37",
+		),
+	} {
+		if err != nil {
+			errs = append(errs, err)
+		}
 	}
 
-	return kindType, nil
+	return errs
+}
+
+// newChargingProfile copies checked fields into a ChargingProfile.
+func newChargingProfile(fields ChargingProfileFields) ChargingProfile {
+	return ChargingProfile{
+		chargingProfileId:      fields.ChargingProfileId,
+		transactionId:          copyPointer(fields.TransactionId),
+		stackLevel:             fields.StackLevel,
+		chargingProfilePurpose: fields.ChargingProfilePurpose,
+		chargingProfileKind:    fields.ChargingProfileKind,
+		recurrencyKind:         copyPointer(fields.RecurrencyKind),
+		validFrom:              copyPointer(fields.ValidFrom),
+		validTo:                copyPointer(fields.ValidTo),
+		chargingSchedule:       fields.ChargingSchedule,
+	}
 }
 
 // validate reports whether the ChargingProfile meets the rules of
@@ -340,8 +265,7 @@ func (c ChargingProfile) validate() error {
 		"chargingProfilePurpose",
 		"ChargingProfilePurposeType",
 		c.chargingProfilePurpose,
-		"Required. Defines the purpose of the schedule transferred by "+
-			"this message.",
+		chargingProfilePurposeRule,
 		chargingProfileSection,
 		"7.10",
 	)
@@ -353,7 +277,7 @@ func (c ChargingProfile) validate() error {
 		"chargingProfileKind",
 		"ChargingProfileKindType",
 		c.chargingProfileKind,
-		"Required. Indicates the kind of schedule.",
+		chargingProfileKindRule,
 		chargingProfileSection,
 		"7.9",
 	)

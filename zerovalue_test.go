@@ -72,30 +72,21 @@ func TestValidate_IdTagInfoNotAValue(t *testing.T) {
 func TestValidate_IdTagInfoFromConstructor(t *testing.T) {
 	t.Parallel()
 
-	info, err := NewIdTagInfo(AuthorizationStatusAccepted)
-	if err != nil {
-		t.Fatalf("NewIdTagInfo() error = %v", err)
-	}
+	expiry := mustDateTime(t, "2025-01-01T00:00:00Z")
+	parent := mustIdToken(t, "PARENT")
 
-	parentTag, err := NewCiString20Type("PARENT")
-	if err != nil {
-		t.Fatalf("NewCiString20Type() error = %v", err)
-	}
-
-	parent := NewIdToken(parentTag)
-
-	expiry, err := NewDateTime("2025-01-01T00:00:00Z")
-	if err != nil {
-		t.Fatalf("NewDateTime() error = %v", err)
-	}
-
-	for _, value := range []IdTagInfo{
-		info,
-		info.WithExpiryDate(expiry),
-		info.WithParentIdTag(parent),
+	for _, fields := range []IdTagInfoFields{
+		{Status: AuthorizationStatusAccepted},
+		{Status: AuthorizationStatusAccepted, ExpiryDate: &expiry},
+		{Status: AuthorizationStatusAccepted, ParentIdTag: &parent},
 	} {
-		if err := value.validate(); err != nil {
-			t.Errorf("%v.validate() = %v, want nil", value, err)
+		info, err := NewIdTagInfo(fields)
+		if err != nil {
+			t.Fatalf("NewIdTagInfo() error = %v", err)
+		}
+
+		if err := info.validate(); err != nil {
+			t.Errorf("%v.validate() = %v, want nil", info, err)
 		}
 	}
 }
@@ -118,9 +109,9 @@ func TestValidate_MeterValueZeroValue(t *testing.T) {
 func TestValidate_MeterValueFromConstructor(t *testing.T) {
 	t.Parallel()
 
-	meterValue, err := NewMeterValue(MeterValueInput{
-		Timestamp:    "2025-01-01T00:00:00Z",
-		SampledValue: []SampledValueInput{{Value: "100"}},
+	meterValue, err := NewMeterValue(MeterValueFields{
+		Timestamp:    mustDateTime(t, "2025-01-01T00:00:00Z"),
+		SampledValue: []SampledValue{mustSampledValue(t, "100")},
 	})
 	if err != nil {
 		t.Fatalf("NewMeterValue() error = %v", err)
@@ -145,17 +136,9 @@ func TestValidate_ChargingScheduleZeroValue(t *testing.T) {
 func TestValidate_ChargingScheduleNotAUnit(t *testing.T) {
 	t.Parallel()
 
-	period, err := NewChargingSchedulePeriod(ChargingSchedulePeriodInput{
-		StartPeriod: 0,
-		Limit:       16,
-	})
-	if err != nil {
-		t.Fatalf("NewChargingSchedulePeriod() error = %v", err)
-	}
-
-	err = ChargingSchedule{
+	err := ChargingSchedule{
 		chargingRateUnit:       "kW",
-		chargingSchedulePeriod: []ChargingSchedulePeriod{period},
+		chargingSchedulePeriod: []ChargingSchedulePeriod{mustPeriod(t, 0, "16")},
 	}.validate()
 
 	requireValidateErrors(t, err, []wantField{
@@ -179,17 +162,12 @@ func TestValidate_ChargingProfileZeroValue(t *testing.T) {
 func TestValidate_ChargingProfileFromConstructor(t *testing.T) {
 	t.Parallel()
 
-	profile, err := NewChargingProfile(ChargingProfileInput{
-		ChargingProfileId:      1,
-		StackLevel:             0,
-		ChargingProfilePurpose: "TxDefaultProfile",
-		ChargingProfileKind:    "Absolute",
-		ChargingSchedule: ChargingScheduleInput{
-			ChargingRateUnit: "A",
-			ChargingSchedulePeriod: []ChargingSchedulePeriodInput{
-				{StartPeriod: 0, Limit: 16},
-			},
-		},
+	profile, err := NewChargingProfile(ChargingProfileFields{
+		ChargingProfileId:      mustInteger(t, 1),
+		StackLevel:             mustInteger(t, 0),
+		ChargingProfilePurpose: ChargingProfilePurposeTxDefaultProfile,
+		ChargingProfileKind:    ChargingProfileKindAbsolute,
+		ChargingSchedule:       mustSchedule(t),
 	})
 	if err != nil {
 		t.Fatalf("NewChargingProfile() error = %v", err)

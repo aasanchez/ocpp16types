@@ -3,7 +3,7 @@ package ocpp16types
 import (
 	"errors"
 	"fmt"
-	"strconv"
+	"slices"
 )
 
 // Compile-time interface verification.
@@ -31,34 +31,34 @@ const (
 		"elements (cardinality 1..*)"
 )
 
-// ChargingScheduleInput holds the raw fields of a ChargingSchedule
-// (section 7.13). NewChargingSchedule validates them.
-type ChargingScheduleInput struct {
+// ChargingScheduleFields holds the validated fields of a ChargingSchedule
+// (section 7.13). Build each field with its own constructor;
+// NewChargingSchedule checks the rules that section 7.13 adds.
+type ChargingScheduleFields struct {
 	// Duration is duration, integer, 0..1. Spec: "Optional. Duration of the
 	// charging schedule in seconds. If the duration is left empty, the last
 	// period will continue indefinitely or until end of the transaction in
 	// case startSchedule is absent."
-	Duration *int
-	// ChargingRateUnit is chargingRateUnit, ChargingRateUnitType, 1..1.
-	// Spec: "Required. The unit of measure Limit is expressed in." Must be
-	// "W" or "A" (section 7.12).
-	ChargingRateUnit string
+	Duration *Integer
+	// StartSchedule is startSchedule, dateTime, 0..1. Spec: "Optional.
+	// Starting point of an absolute schedule. If absent the schedule will
+	// be relative to start of charging."
+	StartSchedule *DateTime
+	// ChargingRateUnit is chargingRateUnit, ChargingRateUnitType, 1..1
+	// (section 7.12). Spec: "Required. The unit of measure Limit is
+	// expressed in."
+	ChargingRateUnit ChargingRateUnitType
 	// ChargingSchedulePeriod is chargingSchedulePeriod,
 	// ChargingSchedulePeriod, 1..*. Spec: "Required. List of
 	// ChargingSchedulePeriod elements defining maximum power or current
 	// usage over time. The startPeriod of the first ChargingSchedulePeriod
 	// SHALL always be 0." (section 7.13, errata v4.0 item 4.17)
-	ChargingSchedulePeriod []ChargingSchedulePeriodInput
+	ChargingSchedulePeriod []ChargingSchedulePeriod
 	// MinChargingRate is minChargingRate, decimal, 0..1. Spec: "Optional.
 	// Minimum charging rate supported by the electric vehicle. The unit of
 	// measure is defined by the chargingRateUnit. [...] Accepts at most one
 	// digit fraction (e.g. 8.1)" The spec states no minimum value.
-	MinChargingRate *float64
-	// StartSchedule is startSchedule, dateTime, 0..1, as an RFC 3339
-	// string (section 3.15). Spec: "Optional. Starting point of an absolute
-	// schedule. If absent the schedule will be relative to start of
-	// charging."
-	StartSchedule *string
+	MinChargingRate *Decimal
 }
 
 // ChargingSchedule is the OCPP 1.6 class ChargingSchedule: "Charging
@@ -83,166 +83,104 @@ type ChargingSchedule struct {
 	minChargingRate        *Decimal
 }
 
-// NewChargingSchedule creates a new ChargingSchedule from input.
+// NewChargingSchedule creates a new ChargingSchedule from validated fields.
 //
-// It checks every field and returns an error that joins one
+// It checks the rules of section 7.13 and returns an error that joins one
 // *ValidationError for each rule that fails (see ValidationErrors). Each
 // one wraps ErrInvalidValue unless stated otherwise. The rules:
-//   - Duration, when set, is an integer (section 7.13): it must fit the
-//     Integer range (-2147483648 to 2147483647).
-//   - ChargingRateUnit is a ChargingRateUnitType value, "W" or "A"
-//     (sections 7.13 and 7.12).
+//   - ChargingRateUnit is "Required" and is a ChargingRateUnitType value,
+//     "W" or "A" (sections 7.13 and 7.12). An empty unit wraps
+//     ErrEmptyValue.
 //   - ChargingSchedulePeriod has at least one entry, because its
 //     cardinality is 1..* (section 7.13). An empty list wraps
 //     ErrEmptyValue.
-//   - Each period is a valid ChargingSchedulePeriod (section 7.14); see
-//     NewChargingSchedulePeriod.
 //   - The StartPeriod of the first period is 0. Section 7.13, as corrected
 //     by errata v4.0 item 4.17: "The startPeriod of the first
 //     ChargingSchedulePeriod SHALL always be 0."
-//   - MinChargingRate, when set, is a decimal with at most one fraction
-//     digit. Section 7.13: "Accepts at most one digit fraction (e.g.
-//     8.1)." NaN and infinite values fail.
-//   - StartSchedule, when set, is a valid dateTime (section 3.15).
+//   - MinChargingRate, when set, has at most one fraction digit. Section
+//     7.13: "Accepts at most one digit fraction (e.g. 8.1)."
 //
 // OCPP 1.6 section 7.13 defines minChargingRate as a decimal and states no
-// minimum value, so a negative minChargingRate is accepted. NaN and infinite
-// values are rejected because they are not decimal numbers.
+// minimum value, so a negative minChargingRate is accepted.
 //
 // Size: section 7.13 states no maximum number of periods, so
-// NewChargingSchedule accepts a list of any length. It checks every period
-// and reports one *ValidationError for each rule that fails, so time,
-// memory and the number of errors grow with the length of the list. The
-// configuration key ChargingScheduleMaxPeriods (section 9.4.3) gives the
-// "Maximum number of periods that may be defined per ChargingSchedule."
-// That limit is a Charge Point setting, not a rule of the type, so
-// NewChargingSchedule does not check it. Limit the size of untrusted input
-// before you call NewChargingSchedule, for example in the transport layer.
+// NewChargingSchedule accepts a list of any length, and its time and memory
+// grow with the length of the list. The configuration key
+// ChargingScheduleMaxPeriods (section 9.4.3) gives the "Maximum number of
+// periods that may be defined per ChargingSchedule." That limit is a Charge
+// Point setting, not a rule of the type, so NewChargingSchedule does not
+// check it. Limit the size of untrusted input before you build the periods,
+// for example in the transport layer.
 func NewChargingSchedule(
-	input ChargingScheduleInput,
+	fields ChargingScheduleFields,
 ) (ChargingSchedule, error) {
-	var errs []error
-
-	var duration *Integer
-
-	if input.Duration != nil {
-		d, err := NewInteger(*input.Duration)
-		if err != nil {
-			errs = append(errs, inField("duration", err))
-		} else {
-			duration = &d
-		}
-	}
-
-	var startSchedule *DateTime
-
-	if input.StartSchedule != nil {
-		ss, err := NewDateTime(*input.StartSchedule)
-		if err != nil {
-			errs = append(errs, inField("startSchedule", err))
-		} else {
-			startSchedule = &ss
-		}
-	}
-
-	chargingRateUnit, err := validateChargingRateUnit(input.ChargingRateUnit)
-	if err != nil {
-		errs = append(errs, err)
-	}
-
-	periods, periodErrs := validateSchedulePeriods(input.ChargingSchedulePeriod)
-	errs = append(errs, periodErrs...)
-
-	var minChargingRate *Decimal
-
-	if input.MinChargingRate != nil {
-		rate, err := newChargingRate(*input.MinChargingRate, "7.13")
-		if err != nil {
-			errs = append(errs, inField("minChargingRate", err))
-		} else {
-			minChargingRate = &rate
-		}
-	}
-
+	errs := checkChargingSchedule(fields)
 	if len(errs) > errCountZero {
 		return ChargingSchedule{}, errors.Join(errs...)
 	}
 
-	return ChargingSchedule{
-		duration:               duration,
-		startSchedule:          startSchedule,
-		chargingRateUnit:       chargingRateUnit,
-		chargingSchedulePeriod: periods,
-		minChargingRate:        minChargingRate,
-	}, nil
+	return newChargingSchedule(fields), nil
 }
 
-// validateChargingRateUnit validates the charging rate unit field.
-func validateChargingRateUnit(unit string) (ChargingRateUnitType, error) {
-	chargingRateUnit := ChargingRateUnitType(unit)
-	if !chargingRateUnit.IsValid() {
-		return "", invalidEnum(
-			"chargingRateUnit",
-			"ChargingRateUnitType",
-			unit,
-			"7.12",
-		)
-	}
-
-	return chargingRateUnit, nil
-}
-
-// validateSchedulePeriods validates the charging schedule periods.
+// checkChargingSchedule checks the rules of section 7.13 on fields.
 //
 // OCPP 1.6 section 7.13 (with errata v4.0 4.17) says: "The startPeriod of
 // the first ChargingSchedulePeriod SHALL always be 0." The spec states no
 // order for the later periods, so they are not checked against each other.
-func validateSchedulePeriods(
-	periods []ChargingSchedulePeriodInput,
-) ([]ChargingSchedulePeriod, []error) {
-	if len(periods) == periodsLenZero {
-		return nil, []error{
-			emptyValue(
-				"chargingSchedulePeriod",
-				"ChargingSchedulePeriod",
-				schedulePeriodRequiredRule,
-				"7.13",
-			),
-		}
-	}
-
+func checkChargingSchedule(fields ChargingScheduleFields) []error {
 	var errs []error
 
-	var validPeriods []ChargingSchedulePeriod
-
-	for i, periodInput := range periods {
-		period, err := NewChargingSchedulePeriod(periodInput)
-		if err != nil {
-			errs = append(
-				errs,
-				inField("chargingSchedulePeriod["+strconv.Itoa(i)+"]", err),
-			)
-
-			continue
-		}
-
-		if i == firstPeriodIndex &&
-			period.StartPeriod().Value() != firstStartPeriod {
-			errs = append(errs, invalidValue(
-				"chargingSchedulePeriod["+strconv.Itoa(i)+"].startPeriod",
-				integerType,
-				period.StartPeriod().String(),
-				firstStartPeriodRule,
-				"7.13",
-			))
-
-			continue
-		}
-
-		validPeriods = append(validPeriods, period)
+	err := requiredEnum(
+		"chargingRateUnit",
+		"ChargingRateUnitType",
+		fields.ChargingRateUnit,
+		chargingRateUnitRule,
+		"7.13",
+		"7.12",
+	)
+	if err != nil {
+		errs = append(errs, err)
 	}
 
-	return validPeriods, errs
+	periods := fields.ChargingSchedulePeriod
+
+	switch {
+	case len(periods) == periodsLenZero:
+		errs = append(errs, emptyValue(
+			"chargingSchedulePeriod",
+			"ChargingSchedulePeriod",
+			schedulePeriodRequiredRule,
+			"7.13",
+		))
+	case periods[firstPeriodIndex].StartPeriod().Value() != firstStartPeriod:
+		errs = append(errs, invalidValue(
+			"chargingSchedulePeriod[0].startPeriod",
+			integerType,
+			periods[firstPeriodIndex].StartPeriod().String(),
+			firstStartPeriodRule,
+			"7.13",
+		))
+	}
+
+	if fields.MinChargingRate != nil {
+		err := checkChargingRate(*fields.MinChargingRate, "7.13")
+		if err != nil {
+			errs = append(errs, inField("minChargingRate", err))
+		}
+	}
+
+	return errs
+}
+
+// newChargingSchedule copies checked fields into a ChargingSchedule.
+func newChargingSchedule(fields ChargingScheduleFields) ChargingSchedule {
+	return ChargingSchedule{
+		duration:               copyPointer(fields.Duration),
+		startSchedule:          copyPointer(fields.StartSchedule),
+		chargingRateUnit:       fields.ChargingRateUnit,
+		chargingSchedulePeriod: slices.Clone(fields.ChargingSchedulePeriod),
+		minChargingRate:        copyPointer(fields.MinChargingRate),
+	}
 }
 
 // validate reports whether the ChargingSchedule meets the rules of

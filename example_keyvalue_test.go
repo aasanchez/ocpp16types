@@ -7,45 +7,25 @@ import (
 )
 
 func ExampleNewKeyValue() {
-	value := "3600"
+	key, err := st.NewCiString50Type("HeartbeatInterval")
+	if err != nil {
+		fmt.Println(err)
 
-	kv, err := st.NewKeyValue(st.KeyValueInput{
-		Key:      "HeartbeatInterval",
+		return
+	}
+
+	value, err := st.NewCiString500Type("300")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	fmt.Println(st.NewKeyValue(st.KeyValueFields{
+		Key:      key,
 		Readonly: false,
 		Value:    &value,
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(kv.Key().Value())
-	fmt.Println(kv.Readonly())
-	fmt.Println(kv.Value().Value())
+	}))
 	// Output:
-	// HeartbeatInterval
-	// false
-	// 3600
-}
-
-func ExampleNewKeyValue_readonlyNoValue() {
-	kv, err := st.NewKeyValue(st.KeyValueInput{
-		Key:      "ChargePointModel",
-		Readonly: true,
-		Value:    nil,
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(kv.Key().Value())
-	fmt.Println(kv.Readonly())
-	fmt.Println(kv.Value() == nil)
-	// Output:
-	// ChargePointModel
-	// true
-	// true
+	// KeyValue{Key: HeartbeatInterval, Readonly: false, Value: 300}
 }

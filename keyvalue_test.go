@@ -1,196 +1,53 @@
 package ocpp16types
 
-import (
-	"testing"
-)
+import "testing"
 
-const (
-	testKeyName  = "MyKey"
-	testKeyValue = "someValue"
-)
-
-func TestNewKeyValue_ValidWithValue(t *testing.T) {
+func TestNewKeyValue_WithValue(t *testing.T) {
 	t.Parallel()
 
-	val := testKeyValue
-	input := KeyValueInput{
-		Key:      testKeyName,
-		Readonly: true,
-		Value:    &val,
-	}
-
-	keyVal, err := NewKeyValue(input)
+	key, err := NewCiString50Type("HeartbeatInterval")
 	if err != nil {
-		t.Fatalf(errUnexpectedFmt, err)
+		t.Fatalf("NewCiString50Type() error = %v", err)
 	}
 
-	if keyVal.Key().Value() != testKeyName {
-		t.Errorf(
-			ErrorMethodMismatch,
-			"Key",
-			keyVal.Key().Value(),
-			testKeyName,
-		)
+	value, err := NewCiString500Type("300")
+	if err != nil {
+		t.Fatalf("NewCiString500Type() error = %v", err)
 	}
 
-	if !keyVal.Readonly() {
-		t.Errorf(
-			ErrorMethodMismatch,
-			"Readonly",
-			keyVal.Readonly(),
-			true,
-		)
+	fields := KeyValueFields{Key: key, Readonly: true, Value: &value}
+	keyValue := NewKeyValue(fields)
+
+	*fields.Value = CiString500Type{}
+
+	wantString(t, "Key()", keyValue.Key().String(), "HeartbeatInterval")
+	wantString(t, "Value()", keyValue.Value().String(), "300")
+
+	if !keyValue.Readonly() {
+		t.Errorf(ErrorMethodMismatch, "Readonly()", keyValue.Readonly(), true)
 	}
 
-	if keyVal.Value() == nil {
-		t.Fatalf(ErrorWantNonNil, "Value")
-	}
-
-	if keyVal.Value().Value() != testKeyValue {
-		t.Errorf(
-			ErrorMethodMismatch,
-			"Value",
-			keyVal.Value().Value(),
-			testKeyValue,
-		)
-	}
+	wantString(
+		t,
+		"String()",
+		keyValue.String(),
+		"KeyValue{Key: HeartbeatInterval, Readonly: true, Value: 300}",
+	)
 }
 
-func TestNewKeyValue_ValidNilValue(t *testing.T) {
+func TestNewKeyValue_WithoutValue(t *testing.T) {
 	t.Parallel()
 
-	input := KeyValueInput{
-		Key:      testKeyName,
+	// "If key is known but not set, this field may be absent." (7.29)
+	keyValue := NewKeyValue(KeyValueFields{
+		Key:      CiString50Type{},
 		Readonly: false,
 		Value:    nil,
+	})
+
+	if keyValue.Value() != nil {
+		t.Errorf("Value() = %v, want nil", keyValue.Value())
 	}
 
-	keyVal, err := NewKeyValue(input)
-	if err != nil {
-		t.Fatalf(errUnexpectedFmt, err)
-	}
-
-	if keyVal.Value() != nil {
-		t.Errorf(
-			"Value() = %v, want nil",
-			keyVal.Value(),
-		)
-	}
-}
-
-func TestNewKeyValue_EmptyKey(t *testing.T) {
-	t.Parallel()
-
-	input := KeyValueInput{
-		Key:      "",
-		Readonly: false,
-		Value:    nil,
-	}
-
-	keyValue, err := NewKeyValue(input)
-	if err != nil {
-		t.Fatalf("NewKeyValue() error = %v, want nil for empty key", err)
-	}
-
-	if got := keyValue.Key().Value(); got != "" {
-		t.Errorf(ErrorMethodMismatch, "Key().Value()", got, "")
-	}
-}
-
-func TestNewKeyValue_InvalidKey(t *testing.T) {
-	t.Parallel()
-
-	input := KeyValueInput{
-		Key:      "\x01bad",
-		Readonly: false,
-		Value:    nil,
-	}
-
-	_, err := NewKeyValue(input)
-	if err == nil {
-		t.Fatalf(ErrorWantNil, "invalid key")
-	}
-}
-
-func TestNewKeyValue_InvalidValue(t *testing.T) {
-	t.Parallel()
-
-	val := "\x01bad"
-	input := KeyValueInput{
-		Key:      "GoodKey",
-		Readonly: false,
-		Value:    &val,
-	}
-
-	_, err := NewKeyValue(input)
-	if err == nil {
-		t.Fatalf(ErrorWantNil, "invalid value")
-	}
-}
-
-func TestKeyValue_String_WithValue(t *testing.T) {
-	t.Parallel()
-
-	val := testKeyValue
-	input := KeyValueInput{
-		Key:      testKeyName,
-		Readonly: true,
-		Value:    &val,
-	}
-
-	keyVal, err := NewKeyValue(input)
-	if err != nil {
-		t.Fatalf(errUnexpectedFmt, err)
-	}
-
-	expected := "KeyValue{Key: MyKey, Readonly: true, Value: someValue}"
-	if keyVal.String() != expected {
-		t.Errorf(
-			ErrorMethodMismatch,
-			"KeyValue.String()",
-			keyVal.String(),
-			expected,
-		)
-	}
-}
-
-func TestKeyValue_String_NilValue(t *testing.T) {
-	t.Parallel()
-
-	input := KeyValueInput{
-		Key:      testKeyName,
-		Readonly: false,
-		Value:    nil,
-	}
-
-	keyVal, err := NewKeyValue(input)
-	if err != nil {
-		t.Fatalf(errUnexpectedFmt, err)
-	}
-
-	expected := "KeyValue{Key: MyKey, Readonly: false}"
-	if keyVal.String() != expected {
-		t.Errorf(
-			ErrorMethodMismatch,
-			"KeyValue.String()",
-			keyVal.String(),
-			expected,
-		)
-	}
-}
-
-func TestNewKeyValue_BothErrors(t *testing.T) {
-	t.Parallel()
-
-	val := "\x01bad"
-	input := KeyValueInput{
-		Key:      "",
-		Readonly: false,
-		Value:    &val,
-	}
-
-	_, err := NewKeyValue(input)
-	if err == nil {
-		t.Fatalf(ErrorWantNil, "both key and value errors")
-	}
+	wantString(t, "String()", keyValue.String(), "KeyValue{Key: , Readonly: false}")
 }

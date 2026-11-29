@@ -1,382 +1,99 @@
 package ocpp16types
 
-import (
-	"errors"
-	"math"
-	"testing"
-)
-
-const (
-	testPhases             = 3
-	testInvalidStartPeriod = math.MaxInt32 + 1
-	testNegativeStart      = -1
-	testPhasesZero         = 0
-	testPhasesAboveThree   = 4
-	testNegativePhases     = -1
-	testPhasesOverflow     = math.MaxInt32 + 1
-	testStartPeriod        = 60
-	testStartPeriodZero    = 0
-	testNegativeLimit      = -1.0
-)
+import "testing"
 
 func TestNewChargingSchedulePeriod_Valid(t *testing.T) {
 	t.Parallel()
 
-	input := ChargingSchedulePeriodInput{
-		StartPeriod:  testStartPeriodZero,
-		Limit:        testLimitDefault,
-		NumberPhases: nil,
+	phases := mustInteger(t, 3)
+	fields := ChargingSchedulePeriodFields{
+		StartPeriod:  mustInteger(t, 60),
+		Limit:        mustDecimal(t, "-8.1"),
+		NumberPhases: &phases,
 	}
 
-	_, err := NewChargingSchedulePeriod(input)
+	period, err := NewChargingSchedulePeriod(fields)
 	if err != nil {
-		t.Fatalf(errUnexpectedFmt, err)
+		t.Fatalf("NewChargingSchedulePeriod() error = %v", err)
 	}
+
+	*fields.NumberPhases = mustInteger(t, 1)
+
+	wantString(t, "StartPeriod()", period.StartPeriod().String(), "60")
+	wantString(t, "Limit()", period.Limit().String(), "-8.1")
+	wantString(t, "NumberPhases()", period.NumberPhases().String(), "3")
+	wantString(
+		t,
+		"String()",
+		period.String(),
+		"ChargingSchedulePeriod{StartPeriod: 60, Limit: -8.1, NumberPhases: 3}",
+	)
 }
 
-func TestNewChargingSchedulePeriod_WithPhases(t *testing.T) {
+func TestNewChargingSchedulePeriod_NoNumberPhases(t *testing.T) {
 	t.Parallel()
 
-	input := ChargingSchedulePeriodInput{
-		StartPeriod:  testStartPeriodZero,
-		Limit:        testLimitDefault,
-		NumberPhases: new(testPhases),
+	period := mustPeriod(t, 0, "16")
+
+	if period.NumberPhases() != nil {
+		t.Errorf("NumberPhases() = %v, want nil", period.NumberPhases())
 	}
 
-	csp, err := NewChargingSchedulePeriod(input)
-	if err != nil {
-		t.Fatalf(errUnexpectedFmt, err)
-	}
-
-	if csp.NumberPhases() == nil {
-		t.Errorf(ErrorWantNonNil, "ChargingSchedulePeriod.NumberPhases()")
-	}
+	wantString(
+		t,
+		"String()",
+		period.String(),
+		"ChargingSchedulePeriod{StartPeriod: 0, Limit: 16}",
+	)
 }
 
-func TestNewChargingSchedulePeriod_InvalidStartPeriod(t *testing.T) {
+func TestNewChargingSchedulePeriod_AnyNumberPhases(t *testing.T) {
 	t.Parallel()
 
-	input := ChargingSchedulePeriodInput{
-		StartPeriod:  testInvalidStartPeriod,
-		Limit:        testLimitDefault,
-		NumberPhases: nil,
-	}
+	// Section 7.14 gives numberPhases no range.
+	for _, value := range []int{-1, 0, 4, 2147483647} {
+		phases := mustInteger(t, value)
 
-	_, err := NewChargingSchedulePeriod(input)
-	if err == nil {
-		t.Fatalf(ErrorWantNil, "invalid StartPeriod")
-	}
-}
-
-// OCPP 1.6 section 7.14 states no range for numberPhases, so values outside
-// 1 to 3, including negative values, are accepted.
-func TestNewChargingSchedulePeriod_PhasesOutsideOneToThree(t *testing.T) {
-	t.Parallel()
-
-	for _, phases := range []int{testPhasesZero, testPhasesAboveThree, testNegativePhases} {
-		input := ChargingSchedulePeriodInput{
-			StartPeriod:  testStartPeriodZero,
-			Limit:        testLimitDefault,
-			NumberPhases: new(phases),
-		}
-
-		csp, err := NewChargingSchedulePeriod(input)
+		_, err := NewChargingSchedulePeriod(ChargingSchedulePeriodFields{
+			StartPeriod:  mustInteger(t, 0),
+			Limit:        mustDecimal(t, "1"),
+			NumberPhases: &phases,
+		})
 		if err != nil {
-			t.Fatalf(errUnexpectedFmt, err)
-		}
-
-		if csp.NumberPhases() == nil {
-			t.Fatalf(ErrorWantNonNil, "ChargingSchedulePeriod.NumberPhases()")
-		}
-
-		if got := int(csp.NumberPhases().Value()); got != phases {
-			t.Errorf("ChargingSchedulePeriod.NumberPhases() = %d, want %d", got, phases)
+			t.Errorf("numberPhases %d: error = %v, want nil", value, err)
 		}
 	}
 }
 
-// numberPhases is an integer field, so NewInteger still rejects a value
-// outside the signed 32-bit range.
-func TestNewChargingSchedulePeriod_PhasesInvalidInteger(t *testing.T) {
+func TestNewChargingSchedulePeriod_OneFractionDigit(t *testing.T) {
 	t.Parallel()
 
-	input := ChargingSchedulePeriodInput{
-		StartPeriod:  testStartPeriodZero,
-		Limit:        testLimitDefault,
-		NumberPhases: new(testPhasesOverflow),
-	}
-
-	csp, err := NewChargingSchedulePeriod(input)
-	if err == nil {
-		t.Fatalf(ErrorWantNil, "out-of-range NumberPhases")
-	}
-
-	if !errors.Is(err, ErrInvalidValue) {
-		t.Errorf("error = %v, want ErrInvalidValue", err)
-	}
-
-	if csp != (ChargingSchedulePeriod{}) {
-		t.Errorf("ChargingSchedulePeriod = %v, want zero value", csp)
-	}
-}
-
-func TestNewChargingSchedulePeriod_NilPhases(t *testing.T) {
-	t.Parallel()
-
-	input := ChargingSchedulePeriodInput{
-		StartPeriod:  testStartPeriodZero,
-		Limit:        testLimitDefault,
-		NumberPhases: nil,
-	}
-
-	csp, err := NewChargingSchedulePeriod(input)
-	if err != nil {
-		t.Fatalf(errUnexpectedFmt, err)
-	}
-
-	if csp.NumberPhases() != nil {
-		t.Errorf(
-			"ChargingSchedulePeriod.NumberPhases() = %v, want nil",
-			csp.NumberPhases(),
-		)
-	}
-}
-
-// TestNewChargingSchedulePeriod_NegativeLimit checks that a negative limit is
-// accepted. OCPP 1.6 section 7.14 states no minimum value for limit.
-func TestNewChargingSchedulePeriod_NegativeLimit(
-	t *testing.T,
-) {
-	t.Parallel()
-
-	input := ChargingSchedulePeriodInput{
-		StartPeriod:  testStartPeriodZero,
-		Limit:        testNegativeLimit,
-		NumberPhases: nil,
-	}
-
-	csp, err := NewChargingSchedulePeriod(input)
-	if err != nil {
-		t.Fatalf(errUnexpectedFmt, err)
-	}
-
-	if float64Of(t, csp.Limit()) != testNegativeLimit {
-		t.Errorf(
-			ErrorMethodMismatch,
-			"ChargingSchedulePeriod.Limit()",
-			csp.Limit(),
-			testNegativeLimit,
-		)
-	}
-}
-
-func TestChargingSchedulePeriod_String(t *testing.T) {
-	t.Parallel()
-
-	input := ChargingSchedulePeriodInput{
-		StartPeriod:  testStartPeriodZero,
-		Limit:        testLimitDefault,
-		NumberPhases: nil,
-	}
-
-	csp, err := NewChargingSchedulePeriod(input)
-	if err != nil {
-		t.Fatalf(errUnexpectedFmt, err)
-	}
-
-	expected := "ChargingSchedulePeriod{StartPeriod: 0, Limit: 32}"
-	if csp.String() != expected {
-		t.Errorf(
-			ErrorMethodMismatch,
-			"ChargingSchedulePeriod.String()",
-			csp.String(),
-			expected,
-		)
-	}
-}
-
-func TestChargingSchedulePeriod_String_WithPhases(
-	t *testing.T,
-) {
-	t.Parallel()
-
-	input := ChargingSchedulePeriodInput{
-		StartPeriod:  testStartPeriodZero,
-		Limit:        testLimitDefault,
-		NumberPhases: new(testPhases),
-	}
-
-	csp, err := NewChargingSchedulePeriod(input)
-	if err != nil {
-		t.Fatalf(errUnexpectedFmt, err)
-	}
-
-	expected := "ChargingSchedulePeriod{StartPeriod: 0, Limit: 32, NumberPhases: 3}"
-	if csp.String() != expected {
-		t.Errorf(
-			ErrorMethodMismatch,
-			"ChargingSchedulePeriod.String()",
-			csp.String(),
-			expected,
-		)
-	}
-}
-
-func TestChargingSchedulePeriod_Getters(t *testing.T) {
-	t.Parallel()
-
-	input := ChargingSchedulePeriodInput{
-		StartPeriod:  testStartPeriod,
-		Limit:        testLimitSecondary,
-		NumberPhases: nil,
-	}
-
-	csp, err := NewChargingSchedulePeriod(input)
-	if err != nil {
-		t.Fatalf(errUnexpectedFmt, err)
-	}
-
-	if csp.StartPeriod().Value() != testStartPeriod {
-		t.Errorf(
-			ErrorMethodMismatch,
-			"ChargingSchedulePeriod.StartPeriod().Value()",
-			csp.StartPeriod().Value(),
-			testStartPeriod,
-		)
-	}
-
-	if float64Of(t, csp.Limit()) != testLimitSecondary {
-		t.Errorf(
-			ErrorMethodMismatch,
-			"ChargingSchedulePeriod.Limit()",
-			csp.Limit(),
-			testLimitSecondary,
-		)
-	}
-}
-
-func TestNewChargingSchedulePeriod_NonFiniteLimit(t *testing.T) {
-	t.Parallel()
-
-	tests := map[string]float64{
-		"NaN":  math.NaN(),
-		"+Inf": math.Inf(1),
-		"-Inf": math.Inf(-1),
-	}
-
-	for name, limit := range tests {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
-			_, err := NewChargingSchedulePeriod(ChargingSchedulePeriodInput{
-				StartPeriod:  testStartPeriodZero,
-				Limit:        limit,
-				NumberPhases: nil,
-			})
-			if !errors.Is(err, ErrInvalidValue) {
-				t.Errorf("NewChargingSchedulePeriod(Limit=%s) error = %v, want ErrInvalidValue", name, err)
-			}
+	// "8.10" is the number 8.1, which has one fraction digit.
+	for _, text := range []string{"8", "8.1", "8.10", "-0.5", "0"} {
+		_, err := NewChargingSchedulePeriod(ChargingSchedulePeriodFields{
+			StartPeriod: mustInteger(t, 0),
+			Limit:       mustDecimal(t, text),
 		})
+		if err != nil {
+			t.Errorf("limit %q: error = %v, want nil", text, err)
+		}
 	}
 }
 
-func TestNewChargingSchedulePeriod_LimitFractionDigits(t *testing.T) {
+func TestNewChargingSchedulePeriod_TwoFractionDigits(t *testing.T) {
 	t.Parallel()
 
-	accepted := map[string]struct {
-		limit float64
-		want  string
-	}{
-		"no fraction":        {limit: 32, want: "32"},
-		"one fraction digit": {limit: 8.1, want: "8.1"},
-		"zero":               {limit: 0, want: "0"},
-		"large in watts":     {limit: 22000.5, want: "22000.5"},
-	}
-
-	for name, test := range accepted {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
-			csp, err := NewChargingSchedulePeriod(ChargingSchedulePeriodInput{
-				StartPeriod:  testStartPeriodZero,
-				Limit:        test.limit,
-				NumberPhases: nil,
-			})
-			if err != nil {
-				t.Fatalf(errUnexpectedFmt, err)
-			}
-
-			if got := csp.Limit().String(); got != test.want {
-				t.Errorf(ErrorMethodMismatch, "ChargingSchedulePeriod.Limit()", got, test.want)
-			}
-		})
-	}
-
-	rejected := map[string]float64{
-		"two fraction digits":  8.15,
-		"many fraction digits": 0.30000000000000004,
-		"small fraction":       0.05,
-	}
-
-	for name, limit := range rejected {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
-			_, err := NewChargingSchedulePeriod(ChargingSchedulePeriodInput{
-				StartPeriod:  testStartPeriodZero,
-				Limit:        limit,
-				NumberPhases: nil,
-			})
-			if !errors.Is(err, ErrInvalidValue) {
-				t.Errorf("NewChargingSchedulePeriod(Limit=%v) error = %v, want ErrInvalidValue", limit, err)
-			}
-		})
-	}
-}
-
-func TestNewChargingSchedulePeriod_LimitTwoFractionDigitsMessage(t *testing.T) {
-	t.Parallel()
-
-	_, err := NewChargingSchedulePeriod(ChargingSchedulePeriodInput{
-		StartPeriod:  testStartPeriodZero,
-		Limit:        8.15,
-		NumberPhases: nil,
+	_, err := NewChargingSchedulePeriod(ChargingSchedulePeriodFields{
+		StartPeriod: mustInteger(t, 0),
+		Limit:       mustDecimal(t, "8.15"),
 	})
 
 	requireValidationError(t, err, ValidationError{
 		Field:   "limit",
-		Type:    "decimal",
+		Type:    decimalType,
 		Value:   "8.15",
 		Rule:    "Accepts at most one digit fraction (e.g. 8.1)",
 		Section: "7.14",
 		Err:     ErrInvalidValue,
 	})
-
-	want := `limit: invalid value (4 bytes): Accepts at most one digit ` +
-		`fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)`
-	if err.Error() != want {
-		t.Errorf(ErrorMethodMismatch, "NewChargingSchedulePeriod error", err, want)
-	}
-}
-
-// TestNewChargingSchedulePeriod_NegativeStartPeriod checks that a single
-// period accepts a negative startPeriod. 7.14 types startPeriod as integer
-// and states no range for it.
-func TestNewChargingSchedulePeriod_NegativeStartPeriod(t *testing.T) {
-	t.Parallel()
-
-	input := ChargingSchedulePeriodInput{
-		StartPeriod:  testNegativeStart,
-		Limit:        testLimitDefault,
-		NumberPhases: nil,
-	}
-
-	csp, err := NewChargingSchedulePeriod(input)
-	if err != nil {
-		t.Fatalf(errUnexpectedFmt, err)
-	}
-
-	if got := csp.StartPeriod().Value(); got != testNegativeStart {
-		t.Errorf(ErrorMethodMismatch, "StartPeriod", got, testNegativeStart)
-	}
 }

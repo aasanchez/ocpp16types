@@ -1,7 +1,6 @@
 package ocpp16types
 
 import (
-	"errors"
 	"fmt"
 )
 
@@ -14,25 +13,26 @@ const (
 	maxRateFractionDigits = 1
 )
 
-// ChargingSchedulePeriodInput holds the raw fields of a
-// ChargingSchedulePeriod (section 7.14). NewChargingSchedulePeriod validates
-// them.
-type ChargingSchedulePeriodInput struct {
+// ChargingSchedulePeriodFields holds the validated fields of a
+// ChargingSchedulePeriod (section 7.14). Build each field with its own
+// constructor (NewInteger, NewDecimal); NewChargingSchedulePeriod checks the
+// rules that section 7.14 adds.
+type ChargingSchedulePeriodFields struct {
 	// StartPeriod is startPeriod, integer, 1..1. Spec: "Required. Start of
 	// the period, in seconds from the start of schedule. The value of
 	// StartPeriod also defines the stop time of the previous period."
-	StartPeriod int
+	StartPeriod Integer
 	// Limit is limit, decimal, 1..1. Spec: "Required. Charging rate limit
 	// during the schedule period, in the applicable chargingRateUnit, for
 	// example in Amperes or Watts. Accepts at most one digit fraction (e.g.
 	// 8.1)." The spec states no minimum value.
-	Limit float64
+	Limit Decimal
 	// NumberPhases is numberPhases, integer, 0..1. Spec: "Optional. The
 	// number of phases that can be used for charging. If a number of phases
 	// is needed, numberPhases=3 will be assumed unless another number is
-	// given." The spec states no range for this field, so any value that is
-	// a valid Integer is accepted. Use nil when the field is absent.
-	NumberPhases *int
+	// given." The spec states no range for this field. Use nil when the
+	// field is absent.
+	NumberPhases *Integer
 }
 
 // ChargingSchedulePeriod is the OCPP 1.6 class ChargingSchedulePeriod:
@@ -49,74 +49,47 @@ type ChargingSchedulePeriod struct {
 	numberPhases *Integer
 }
 
-// NewChargingSchedulePeriod creates a new ChargingSchedulePeriod from input.
+// NewChargingSchedulePeriod creates a new ChargingSchedulePeriod from
+// validated fields.
 //
-// It checks every field and returns an error that joins one
-// *ValidationError for each rule that fails (see ValidationErrors). Each
-// one wraps ErrInvalidValue unless stated otherwise. The rules:
-//   - StartPeriod is an integer (section 7.14): it must fit the Integer
-//     range (-2147483648 to 2147483647).
-//   - Limit is a decimal (section 7.14): NaN and infinite values fail.
-//   - Limit has at most one fraction digit. Section 7.14: "Accepts at most
-//     one digit fraction (e.g. 8.1)."
-//   - NumberPhases, when set, is an integer (section 7.14): it must fit the
-//     Integer range.
+// It returns a *ValidationError that wraps ErrInvalidValue if Limit has more
+// than one fraction digit. Section 7.14: "Accepts at most one digit fraction
+// (e.g. 8.1)."
 //
 // OCPP 1.6 section 7.14 defines limit as a decimal and states no minimum
-// value, so a negative limit is accepted. NaN and infinite values are
-// rejected because they are not decimal numbers. Section 7.14 gives
-// numberPhases no range, so this constructor does not limit it to 1 to 3.
+// value, so a negative limit is accepted. Section 7.14 gives numberPhases no
+// range, so this constructor does not limit it to 1 to 3.
 func NewChargingSchedulePeriod(
-	input ChargingSchedulePeriodInput,
+	fields ChargingSchedulePeriodFields,
 ) (ChargingSchedulePeriod, error) {
-	var errs []error
-
-	startPeriod, err := NewInteger(input.StartPeriod)
+	err := checkChargingRate(fields.Limit, "7.14")
 	if err != nil {
-		errs = append(errs, inField("startPeriod", err))
+		return ChargingSchedulePeriod{}, inField("limit", err)
 	}
 
-	limit, err := newChargingRate(input.Limit, "7.14")
-	if err != nil {
-		errs = append(errs, inField("limit", err))
-	}
-
-	var numberPhases *Integer
-
-	if input.NumberPhases != nil {
-		np, err := NewInteger(*input.NumberPhases)
-		if err != nil {
-			errs = append(errs, inField("numberPhases", err))
-		} else {
-			numberPhases = &np
-		}
-	}
-
-	if len(errs) > errCountZero {
-		return ChargingSchedulePeriod{}, errors.Join(errs...)
-	}
-
-	return ChargingSchedulePeriod{
-		startPeriod:  startPeriod,
-		limit:        limit,
-		numberPhases: numberPhases,
-	}, nil
+	return newChargingSchedulePeriod(fields), nil
 }
 
-// newChargingRate converts a charging rate, the value of limit (7.14) or
-// minChargingRate (7.13), to a Decimal. Both fields "Accepts at most one
-// digit fraction (e.g. 8.1)" and state no minimum value. section is the
-// section of the field. It returns a *ValidationError that wraps
-// ErrInvalidValue if the value is NaN, infinite or has more than one
-// fraction digit.
-func newChargingRate(value float64, section string) (Decimal, error) {
-	rate, err := NewDecimalFromFloat64(value)
-	if err != nil {
-		return Decimal{}, err
+// newChargingSchedulePeriod copies checked fields into a
+// ChargingSchedulePeriod.
+func newChargingSchedulePeriod(
+	fields ChargingSchedulePeriodFields,
+) ChargingSchedulePeriod {
+	return ChargingSchedulePeriod{
+		startPeriod:  fields.StartPeriod,
+		limit:        fields.Limit,
+		numberPhases: copyPointer(fields.NumberPhases),
 	}
+}
 
+// checkChargingRate checks a charging rate, the value of limit (7.14) or
+// minChargingRate (7.13). Both fields "Accepts at most one digit fraction
+// (e.g. 8.1)" and state no minimum value. section is the section of the
+// field. It returns a *ValidationError that wraps ErrInvalidValue if the
+// value has more than one fraction digit.
+func checkChargingRate(rate Decimal, section string) error {
 	if rate.FractionDigits() > maxRateFractionDigits {
-		return Decimal{}, invalidValue(
+		return invalidValue(
 			"",
 			decimalType,
 			rate.String(),
@@ -125,7 +98,7 @@ func newChargingRate(value float64, section string) (Decimal, error) {
 		)
 	}
 
-	return rate, nil
+	return nil
 }
 
 // StartPeriod returns startPeriod (section 7.14): "Start of the period, in

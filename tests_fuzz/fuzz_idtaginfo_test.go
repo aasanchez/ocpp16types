@@ -42,7 +42,7 @@ func FuzzIdTagInfo(f *testing.F) {
 
 		status := st.AuthorizationStatus(statusStr)
 
-		info, err := st.NewIdTagInfo(status)
+		info, err := st.NewIdTagInfo(st.IdTagInfoFields{Status: status})
 		if err != nil {
 			if !isExpectedError(err) {
 				t.Fatalf(
@@ -71,8 +71,12 @@ func FuzzIdTagInfo(f *testing.F) {
 		if hasExpiry {
 			dt, dtErr := st.NewDateTime(expiry)
 			if dtErr == nil {
-				info = info.WithExpiryDate(dt)
-				if info.ExpiryDate() == nil {
+				info, err = st.NewIdTagInfo(st.IdTagInfoFields{
+					ExpiryDate:  &dt,
+					ParentIdTag: info.ParentIdTag(),
+					Status:      info.Status(),
+				})
+				if err != nil || info.ExpiryDate() == nil {
 					t.Fatal(
 						"ExpiryDate nil after set",
 					)
@@ -84,8 +88,12 @@ func FuzzIdTagInfo(f *testing.F) {
 			cs, csErr := st.NewCiString20Type(parent)
 			if csErr == nil {
 				tok := st.NewIdToken(cs)
-				info = info.WithParentIdTag(tok)
-				if info.ParentIdTag() == nil {
+				info, err = st.NewIdTagInfo(st.IdTagInfoFields{
+					ExpiryDate:  info.ExpiryDate(),
+					ParentIdTag: &tok,
+					Status:      info.Status(),
+				})
+				if err != nil || info.ParentIdTag() == nil {
 					t.Fatal(
 						"ParentIdTag nil after set",
 					)

@@ -1,264 +1,103 @@
 package ocpp16types
 
-import (
-	"testing"
-)
+import "testing"
 
-const testExpectedSamples = 2
-
-func TestNewMeterValue_Valid(t *testing.T) {
+func TestNewMeterValue_ReusesSampledValues(t *testing.T) {
 	t.Parallel()
 
-	input := MeterValueInput{
-		Timestamp: testTimestamp,
-		SampledValue: []SampledValueInput{
-			{
-				Value:     testSampledValueStr,
-				Context:   nil,
-				Format:    nil,
-				Measurand: nil,
-				Phase:     nil,
-				Location:  nil,
-				Unit:      nil,
-			},
-		},
-	}
+	values := []SampledValue{mustSampledValue(t, "1250")}
 
-	_, err := NewMeterValue(input)
+	meterValue, err := NewMeterValue(MeterValueFields{
+		Timestamp:    mustDateTime(t, "2025-01-02T15:00:00Z"),
+		SampledValue: values,
+	})
 	if err != nil {
-		t.Fatalf(errUnexpectedFmt, err)
+		t.Fatalf("NewMeterValue() error = %v", err)
 	}
+
+	values[0] = SampledValue{}
+
+	wantString(t, "SampledValue()[0].Value()", meterValue.SampledValue()[0].Value(), "1250")
+	wantString(t, "Timestamp()", meterValue.Timestamp().String(), "2025-01-02T15:00:00Z")
+	wantString(
+		t,
+		"String()",
+		meterValue.String(),
+		"MeterValue{Timestamp: 2025-01-02T15:00:00Z, SampledValue: [1 items]}",
+	)
 }
 
-func TestNewMeterValue_InvalidTimestamp(t *testing.T) {
+func TestNewMeterValue_NoSampledValue(t *testing.T) {
 	t.Parallel()
 
-	input := MeterValueInput{
-		Timestamp: "bad",
-		SampledValue: []SampledValueInput{
-			{
-				Value:     testSampledValueStr,
-				Context:   nil,
-				Format:    nil,
-				Measurand: nil,
-				Phase:     nil,
-				Location:  nil,
-				Unit:      nil,
-			},
-		},
-	}
+	_, err := NewMeterValue(MeterValueFields{
+		Timestamp:    mustDateTime(t, "2025-01-02T15:00:00Z"),
+		SampledValue: nil,
+	})
 
-	_, err := NewMeterValue(input)
-	if err == nil {
-		t.Fatalf(ErrorWantNil, "invalid Timestamp")
-	}
+	requireValidationError(t, err, ValidationError{
+		Field:   "sampledValue",
+		Type:    "SampledValue",
+		Value:   "",
+		Rule:    "Required. One or more measured values (cardinality 1..*)",
+		Section: "7.33",
+		Err:     ErrEmptyValue,
+	})
 }
 
-func TestNewMeterValue_EmptySampledValues(t *testing.T) {
+func TestMeterValue_ZeroValueSampledValue(t *testing.T) {
 	t.Parallel()
 
-	input := MeterValueInput{
-		Timestamp:    testTimestamp,
-		SampledValue: []SampledValueInput{},
-	}
-
-	_, err := NewMeterValue(input)
-	if err == nil {
-		t.Fatalf(ErrorWantNil, "empty SampledValue")
-	}
-}
-
-func TestNewMeterValue_InvalidSampledValue(t *testing.T) {
-	t.Parallel()
-
-	input := MeterValueInput{
-		Timestamp: testTimestamp,
-		SampledValue: []SampledValueInput{
-			{
-				Value:     "\xff\xfe",
-				Context:   nil,
-				Format:    nil,
-				Measurand: nil,
-				Phase:     nil,
-				Location:  nil,
-				Unit:      nil,
-			},
-		},
-	}
-
-	_, err := NewMeterValue(input)
-	if err == nil {
-		t.Fatalf(ErrorWantNil, "invalid SampledValue")
-	}
-}
-
-func TestMeterValue_SampledValue_Nil(t *testing.T) {
-	t.Parallel()
-
-	mv := MeterValue{
-		sampledValue: nil,
-	}
-
-	if mv.SampledValue() != nil {
-		t.Error("SampledValue() should be nil for nil slice")
-	}
-}
-
-func TestMeterValue_String(t *testing.T) {
-	t.Parallel()
-
-	input := MeterValueInput{
-		Timestamp: testTimestamp,
-		SampledValue: []SampledValueInput{
-			{
-				Value:     testSampledValueStr,
-				Context:   nil,
-				Format:    nil,
-				Measurand: nil,
-				Phase:     nil,
-				Location:  nil,
-				Unit:      nil,
-			},
-		},
-	}
-
-	meterVal, err := NewMeterValue(input)
-	if err != nil {
-		t.Fatalf(errUnexpectedFmt, err)
-	}
-
-	expected := "MeterValue{Timestamp: 2024-01-15T10:30:00Z, SampledValue: [1 items]}"
-	if meterVal.String() != expected {
-		t.Errorf(
-			ErrorMethodMismatch,
-			"MeterValue.String()",
-			meterVal.String(),
-			expected,
-		)
-	}
-}
-
-func TestNewMeterValue_Getters(t *testing.T) {
-	t.Parallel()
-
-	input := MeterValueInput{
-		Timestamp: testTimestamp,
-		SampledValue: []SampledValueInput{
-			{
-				Value:     testSampledValueStr,
-				Context:   nil,
-				Format:    nil,
-				Measurand: nil,
-				Phase:     nil,
-				Location:  nil,
-				Unit:      nil,
-			},
-			{
-				Value:     "100.0",
-				Context:   nil,
-				Format:    nil,
-				Measurand: nil,
-				Phase:     nil,
-				Location:  nil,
-				Unit:      nil,
-			},
-		},
-	}
-
-	meterVal, err := NewMeterValue(input)
-	if err != nil {
-		t.Fatalf(errUnexpectedFmt, err)
-	}
-
-	timestamp := meterVal.Timestamp()
-	if timestamp.String() != testTimestamp {
-		t.Errorf(
-			ErrorMethodMismatch,
-			"MeterValue.Timestamp()",
-			timestamp.String(),
-			testTimestamp,
-		)
-	}
-
-	samples := meterVal.SampledValue()
-	if len(samples) != testExpectedSamples {
-		t.Errorf(
-			ErrorMethodMismatch,
-			"len(MeterValue.SampledValue())",
-			len(samples),
-			testExpectedSamples,
-		)
+	if got := (MeterValue{}).SampledValue(); got != nil {
+		t.Errorf("SampledValue() = %v, want nil", got)
 	}
 }
 
 func TestMeterValue_SampledValueReturnsCopy(t *testing.T) {
 	t.Parallel()
 
-	meterVal, err := NewMeterValue(MeterValueInput{
-		Timestamp: testTimestamp,
-		SampledValue: []SampledValueInput{
-			{
-				Value:     testSampledValueStr,
-				Context:   nil,
-				Format:    nil,
-				Measurand: nil,
-				Phase:     nil,
-				Location:  nil,
-				Unit:      nil,
-			},
-		},
+	meterValue, err := NewMeterValue(MeterValueFields{
+		Timestamp:    mustDateTime(t, "2025-01-02T15:00:00Z"),
+		SampledValue: []SampledValue{mustSampledValue(t, "1250")},
 	})
 	if err != nil {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	samples := meterVal.SampledValue()
+	samples := meterValue.SampledValue()
 	samples[0] = SampledValue{}
 
-	if got := meterVal.SampledValue()[0].Value(); got != testSampledValueStr {
+	if got := meterValue.SampledValue()[0].Value(); got != "1250" {
 		t.Errorf(
 			ErrorMethodMismatch,
 			"SampledValue()[0].Value() after a change to a copy",
 			got,
-			testSampledValueStr,
+			"1250",
 		)
 	}
 }
 
 // TestNewMeterValue_NoSizeLimit checks that NewMeterValue adds no maximum
-// number of sampled values (section 7.33 states none) and reports one error
-// for each invalid entry.
+// number of sampled values, because section 7.33 states none.
 func TestNewMeterValue_NoSizeLimit(t *testing.T) {
 	t.Parallel()
 
 	const sampleCount = 10000
 
-	valid := make([]SampledValueInput, sampleCount)
-	invalid := make([]SampledValueInput, sampleCount)
-
+	samples := make([]SampledValue, sampleCount)
 	for i := range sampleCount {
-		valid[i] = SampledValueInput{Value: testSampledValueStr}
-		invalid[i] = SampledValueInput{Value: "\x01"}
+		samples[i] = mustSampledValue(t, "1250")
 	}
 
-	meterVal, err := NewMeterValue(MeterValueInput{
-		Timestamp:    testTimestamp,
-		SampledValue: valid,
+	meterValue, err := NewMeterValue(MeterValueFields{
+		Timestamp:    mustDateTime(t, "2025-01-02T15:00:00Z"),
+		SampledValue: samples,
 	})
 	if err != nil {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	if got := len(meterVal.SampledValue()); got != sampleCount {
+	if got := len(meterValue.SampledValue()); got != sampleCount {
 		t.Errorf(ErrorMethodMismatch, "len(SampledValue())", got, sampleCount)
-	}
-
-	_, err = NewMeterValue(MeterValueInput{
-		Timestamp:    testTimestamp,
-		SampledValue: invalid,
-	})
-
-	if got := len(ValidationErrors(err)); got != sampleCount {
-		t.Errorf(ErrorMethodMismatch, "len(ValidationErrors(err))", got, sampleCount)
 	}
 }

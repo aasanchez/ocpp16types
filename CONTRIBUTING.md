@@ -26,6 +26,15 @@ When changing validation or type definitions, include:
 - Add public API tests in `tests/` subdirectory using `package ocpp16types_test`.
 - Add examples only when they improve discoverability.
 - Follow the constructor + validation pattern (`New*`).
+- Give every class one constructor, `New<Class>(<Class>Fields)`. Its fields
+  are validated values (for example `Integer`, `DateTime`, `Decimal`, an
+  enumeration type or another class). It checks only the rules that its
+  section adds, and every enumeration field with `IsValid`, because a typed
+  value can still hold any string. Do not add a constructor that takes raw
+  strings or numbers: each field type already has one, and parsing wire data
+  belongs to the transport library. Copy pointers and slices from the
+  fields (`copyPointer`, `slices.Clone`), so a class never shares memory with
+  the caller. Keep the public API to the minimum the spec needs.
 - Give every enumeration type an `IsValid` method, a `String` method and a
   `Parse<Type>(input string)` function that calls `parseEnum` with the type
   name and its spec section. Add the values to the table in `enum_test.go`
@@ -50,9 +59,9 @@ the code.
 
 - Type names copy the spec type name: `IdToken` (7.28), `IdTagInfo` (7.27),
   `ChargingProfile` (7.8).
-- Accessors, `With*` methods and `*Input` fields copy the spec field name with
+- Accessors and `*Fields` fields copy the spec field name with
   the first letter in upper case: `idTag` becomes `IdTag`, `parentIdTag`
-  becomes `ParentIdTag` and `WithParentIdTag`, `transactionId` becomes
+  becomes `ParentIdTag`, `transactionId` becomes
   `TransactionId`, `chargingProfileId` becomes `ChargingProfileId`.
 - Enumeration constants use the spelling of the spec value:
   `DataTransferStatusUnknownMessageId` for `UnknownMessageId` (7.23).
@@ -105,7 +114,7 @@ an ad-hoc `fmt.Errorf` or `errors.New` error from a constructor.
 
 ### Godoc: cite the spec
 
-Every exported type, constructor, enumeration value and `*Input` field cites
+Every exported type, constructor, enumeration value and `*Fields` field cites
 the OCPP 1.6 Edition 2 section it implements and uses the spec's own words.
 Quote the spec text in double quotes, so a reader can tell spec text from our
 text.

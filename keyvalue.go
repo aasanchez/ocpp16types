@@ -1,25 +1,24 @@
 package ocpp16types
 
 import (
-	"errors"
 	"fmt"
 )
 
 // Compile-time interface verification.
 var _ fmt.Stringer = (*KeyValue)(nil)
 
-// KeyValueInput holds the raw fields of a KeyValue (section 7.29).
-// NewKeyValue validates them.
-type KeyValueInput struct {
+// KeyValueFields holds the validated fields of a KeyValue (section 7.29).
+// Build Key and Value with NewCiString50Type and NewCiString500Type.
+type KeyValueFields struct {
 	// Key is key, CiString50Type, 1..1. Spec: "Required." It can be empty.
-	Key string
+	Key CiString50Type
 	// Readonly is readonly, boolean, 1..1. Spec: "Required. False if the
 	// value can be set with the ChangeConfiguration message."
 	Readonly bool
 	// Value is value, CiString500Type, 0..1. Spec: "Optional. If key is
 	// known but not set, this field may be absent." Set it to nil to leave
 	// the field absent.
-	Value *string
+	Value *CiString500Type
 }
 
 // KeyValue is the OCPP 1.6 class KeyValue: "Contains information about a
@@ -35,43 +34,16 @@ type KeyValue struct {
 	value    *CiString500Type
 }
 
-// NewKeyValue creates a new KeyValue from input.
-//
-// It checks every field and returns an error that joins one
-// *ValidationError for each rule that fails (see ValidationErrors). Each
-// one wraps ErrInvalidValue unless stated otherwise. The rules:
-//   - Key is a CiString50Type: at most 50 printable ASCII characters
-//     (sections 7.29, 7.17 and 2.2).
-//   - Value, when set, is a CiString500Type: at most 500 printable ASCII
-//     characters (sections 7.29, 7.19 and 2.2).
-func NewKeyValue(input KeyValueInput) (KeyValue, error) {
-	var errs []error
-
-	key, err := NewCiString50Type(input.Key)
-	if err != nil {
-		errs = append(errs, inField("key", err))
-	}
-
-	var value *CiString500Type
-
-	if input.Value != nil {
-		val, err := NewCiString500Type(*input.Value)
-		if err != nil {
-			errs = append(errs, inField("value", err))
-		} else {
-			value = &val
-		}
-	}
-
-	if len(errs) > errCountZero {
-		return KeyValue{}, errors.Join(errs...)
-	}
-
+// NewKeyValue creates a new KeyValue from validated fields (section 7.29).
+// Section 7.29 states no rule that links the fields, and the CiString
+// constructors already check Key and Value, so this constructor cannot
+// fail.
+func NewKeyValue(fields KeyValueFields) KeyValue {
 	return KeyValue{
-		key:      key,
-		readonly: input.Readonly,
-		value:    value,
-	}, nil
+		key:      fields.Key,
+		readonly: fields.Readonly,
+		value:    copyPointer(fields.Value),
+	}
 }
 
 // Key returns key (section 7.29).

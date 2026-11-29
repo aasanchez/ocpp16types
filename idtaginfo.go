@@ -12,6 +12,24 @@ var _ fmt.Stringer = (*IdTagInfo)(nil)
 const idTagInfoStatusRule = "Required. This contains whether the idTag " +
 	"has been accepted or not by the Central System."
 
+// IdTagInfoFields holds the validated fields of an IdTagInfo
+// (section 7.27). Build each field with its own constructor (NewDateTime,
+// NewIdToken, ParseAuthorizationStatus); NewIdTagInfo checks them.
+type IdTagInfoFields struct {
+	// ExpiryDate is expiryDate, dateTime, 0..1. Spec: "Optional. This
+	// contains the date at which idTag should be removed from the
+	// Authorization Cache." Set it to nil to leave the field absent.
+	ExpiryDate *DateTime
+	// ParentIdTag is parentIdTag, IdToken, 0..1. Spec: "Optional. This
+	// contains the parent-identifier." Set it to nil to leave the field
+	// absent.
+	ParentIdTag *IdToken
+	// Status is status, AuthorizationStatus, 1..1 (section 7.2). Spec:
+	// "Required. This contains whether the idTag has been accepted or not
+	// by the Central System."
+	Status AuthorizationStatus
+}
+
 // IdTagInfo is the OCPP 1.6 IdTagInfo class (section 7.27): "Contains status
 // information about an identifier. It is returned in Authorize, Start
 // Transaction and Stop Transaction responses. If expiryDate is not given, the
@@ -30,27 +48,29 @@ type IdTagInfo struct {
 	parentIdTag *IdToken  // Optional
 }
 
-// NewIdTagInfo creates a new IdTagInfo with the given status. Use
-// WithExpiryDate and WithParentIdTag to set the optional fields.
+// NewIdTagInfo creates a new IdTagInfo from validated fields.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if status is not
+// It returns a *ValidationError that wraps ErrInvalidValue if Status is not
 // one of the AuthorizationStatus values (section 7.2). The spec marks status
 // as "Required" (section 7.27).
-func NewIdTagInfo(status AuthorizationStatus) (IdTagInfo, error) {
-	if !status.IsValid() {
-		return IdTagInfo{}, invalidEnum(
-			"status",
-			"AuthorizationStatus",
-			string(status),
-			"7.2",
-		)
+func NewIdTagInfo(fields IdTagInfoFields) (IdTagInfo, error) {
+	info := newIdTagInfo(fields)
+
+	err := info.validate()
+	if err != nil {
+		return IdTagInfo{}, err
 	}
 
+	return info, nil
+}
+
+// newIdTagInfo copies checked fields into an IdTagInfo.
+func newIdTagInfo(fields IdTagInfoFields) IdTagInfo {
 	return IdTagInfo{
-		status:      status,
-		expiryDate:  nil,
-		parentIdTag: nil,
-	}, nil
+		status:      fields.Status,
+		expiryDate:  copyPointer(fields.ExpiryDate),
+		parentIdTag: copyPointer(fields.ParentIdTag),
+	}
 }
 
 // validate reports whether the IdTagInfo meets the rules of section 7.27.
@@ -102,22 +122,6 @@ func (i IdTagInfo) ParentIdTag() *IdToken {
 	copiedParentIdTag := *i.parentIdTag
 
 	return &copiedParentIdTag
-}
-
-// WithExpiryDate returns a copy of the IdTagInfo with expiryDate
-// (section 7.27) set.
-func (i IdTagInfo) WithExpiryDate(expiryDate DateTime) IdTagInfo {
-	i.expiryDate = &expiryDate
-
-	return i
-}
-
-// WithParentIdTag returns a copy of the IdTagInfo with parentIdTag
-// (section 7.27) set.
-func (i IdTagInfo) WithParentIdTag(parentIdTag IdToken) IdTagInfo {
-	i.parentIdTag = &parentIdTag
-
-	return i
 }
 
 // String implements the fmt.Stringer interface, returning a human-readable

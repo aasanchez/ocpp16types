@@ -84,9 +84,10 @@ func TestGodoc_ExportedTypesCiteSpecSection(t *testing.T) {
 				name := typeSpec.Name.Name
 				doc := declDoc(gen, typeSpec)
 
-				// *Input types hold raw fields; they cite their section in
-				// prose and each field cites the spec field.
-				if strings.HasSuffix(name, "Input") {
+				// *Fields types hold the validated fields of a class;
+				// they cite their section in prose and each field cites
+				// the spec field.
+				if strings.HasSuffix(name, "Fields") {
 					if !sectionRef.MatchString(doc) {
 						t.Errorf("%s: godoc cites no spec section", name)
 					}
