@@ -139,6 +139,8 @@ func TestNewChargingSchedulePeriod_NilPhases(t *testing.T) {
 	}
 }
 
+// TestNewChargingSchedulePeriod_NegativeLimit checks that a negative limit is
+// accepted. OCPP 1.6 section 7.14 states no minimum value for limit.
 func TestNewChargingSchedulePeriod_NegativeLimit(
 	t *testing.T,
 ) {
@@ -150,9 +152,18 @@ func TestNewChargingSchedulePeriod_NegativeLimit(
 		NumberPhases: nil,
 	}
 
-	_, err := NewChargingSchedulePeriod(input)
-	if err == nil {
-		t.Fatalf(ErrorWantNil, "negative Limit")
+	csp, err := NewChargingSchedulePeriod(input)
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	if csp.Limit() != testNegativeLimit {
+		t.Errorf(
+			ErrorMethodMismatch,
+			"ChargingSchedulePeriod.Limit()",
+			csp.Limit(),
+			testNegativeLimit,
+		)
 	}
 }
 

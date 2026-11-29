@@ -67,7 +67,7 @@ func FuzzChargingSchedulePeriod(f *testing.F) {
 			)
 		}
 
-		if math.IsNaN(limit) || math.IsInf(limit, 0) || limit < 0 {
+		if math.IsNaN(limit) || math.IsInf(limit, 0) {
 			t.Fatalf("accepted invalid Limit %f", limit)
 		}
 

@@ -23,7 +23,9 @@ type ChargingScheduleInput struct {
 	ChargingRateUnit string
 	// Required: List of charging schedule periods (at least one)
 	ChargingSchedulePeriod []ChargingSchedulePeriodInput
-	// Optional: Minimum charging rate supported by the EV
+	// Optional: Minimum charging rate supported by the electric vehicle, in
+	// the chargingRateUnit (OCPP 1.6 section 7.13). The spec states no
+	// minimum value.
 	MinChargingRate *float64
 	// Optional: Starting point of an absolute schedule (RFC3339 format)
 	StartSchedule *string
@@ -44,8 +46,12 @@ type ChargingSchedule struct {
 //   - Duration (if provided) is negative or exceeds 2147483647
 //   - ChargingRateUnit is not a valid value ("W" or "A")
 //   - ChargingSchedulePeriod is empty or contains invalid periods
-//   - MinChargingRate (if provided) is negative, NaN or infinite
+//   - MinChargingRate (if provided) is NaN or infinite
 //   - StartSchedule (if provided) is not a valid RFC3339 timestamp
+//
+// OCPP 1.6 section 7.13 defines minChargingRate as a decimal and states no
+// minimum value, so a negative minChargingRate is accepted. NaN and infinite
+// values are rejected because they are not decimal numbers.
 func NewChargingSchedule(
 	input ChargingScheduleInput,
 ) (ChargingSchedule, error) {
@@ -84,7 +90,7 @@ func NewChargingSchedule(
 	var minChargingRate *float64
 
 	if input.MinChargingRate != nil {
-		if !isFiniteNonNegative(*input.MinChargingRate) {
+		if !isFinite(*input.MinChargingRate) {
 			errs = append(errs, fmt.Errorf("minChargingRate: %w", ErrInvalidValue))
 		} else {
 			copiedRate := *input.MinChargingRate
@@ -186,7 +192,9 @@ func (c ChargingSchedule) ChargingSchedulePeriod() []ChargingSchedulePeriod {
 	return copiedPeriods
 }
 
-// MinChargingRate returns the minimum charging rate, or nil if not specified.
+// MinChargingRate returns the minimum charging rate supported by the electric
+// vehicle, in the chargingRateUnit (OCPP 1.6 section 7.13), or nil if not
+// specified.
 func (c ChargingSchedule) MinChargingRate() *float64 {
 	if c.minChargingRate == nil {
 		return nil

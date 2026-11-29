@@ -8,19 +8,15 @@ import (
 // Compile-time interface verification.
 var _ fmt.Stringer = (*ChargingSchedulePeriod)(nil)
 
-const (
-	// limitZero is the minimum valid limit value.
-	limitZero = 0
-)
-
 // ChargingSchedulePeriodInput represents the raw input data for creating a
 // ChargingSchedulePeriod. The constructor NewChargingSchedulePeriod validates
 // all fields automatically.
 type ChargingSchedulePeriodInput struct {
 	// Required: Start of the period relative to schedule start (seconds)
 	StartPeriod int
-	// Required: Power limit during the schedule period (W or A depending on
-	// chargingRateUnit)
+	// Required: Charging rate limit during the schedule period, in the
+	// applicable chargingRateUnit, for example in Amperes or Watts
+	// (OCPP 1.6 section 7.14). The spec states no minimum value.
 	Limit float64
 	// Optional. The number of phases that can be used for charging. If a
 	// number of phases is needed, numberPhases=3 will be assumed unless
@@ -41,11 +37,13 @@ type ChargingSchedulePeriod struct {
 // NewChargingSchedulePeriod creates a new ChargingSchedulePeriod from input.
 // Returns an error if:
 //   - StartPeriod is negative or exceeds 2147483647
-//   - Limit is negative, NaN or infinite
+//   - Limit is NaN or infinite
 //   - NumberPhases (if provided) is not a valid Integer (see NewInteger)
 //
-// OCPP 1.6 section 7.14 gives numberPhases no range, so this constructor
-// does not limit it to 1 to 3.
+// OCPP 1.6 section 7.14 defines limit as a decimal and states no minimum
+// value, so a negative limit is accepted. NaN and infinite values are
+// rejected because they are not decimal numbers. Section 7.14 gives
+// numberPhases no range, so this constructor does not limit it to 1 to 3.
 func NewChargingSchedulePeriod(
 	input ChargingSchedulePeriodInput,
 ) (ChargingSchedulePeriod, error) {
@@ -54,7 +52,7 @@ func NewChargingSchedulePeriod(
 		return ChargingSchedulePeriod{}, fmt.Errorf("startPeriod: %w", err)
 	}
 
-	if !isFiniteNonNegative(input.Limit) {
+	if !isFinite(input.Limit) {
 		return ChargingSchedulePeriod{}, fmt.Errorf(
 			"limit: %w",
 			ErrInvalidValue,
@@ -79,10 +77,10 @@ func NewChargingSchedulePeriod(
 	}, nil
 }
 
-// isFiniteNonNegative reports whether value is a finite number of zero or
-// more. It returns false for NaN and for positive or negative infinity.
-func isFiniteNonNegative(value float64) bool {
-	return !math.IsNaN(value) && !math.IsInf(value, 0) && value >= limitZero
+// isFinite reports whether value is a finite number. It returns false for NaN
+// and for positive or negative infinity, which are not OCPP decimal values.
+func isFinite(value float64) bool {
+	return !math.IsNaN(value) && !math.IsInf(value, 0)
 }
 
 // StartPeriod returns the start period in seconds relative to schedule start.
@@ -90,7 +88,8 @@ func (c ChargingSchedulePeriod) StartPeriod() Integer {
 	return c.startPeriod
 }
 
-// Limit returns the power limit during this period.
+// Limit returns the charging rate limit during this period, in the
+// chargingRateUnit of the schedule (OCPP 1.6 section 7.14).
 func (c ChargingSchedulePeriod) Limit() float64 {
 	return c.limit
 }
