@@ -106,7 +106,7 @@ func TestGodoc_ConstructorsCiteSpecSection(t *testing.T) {
 	for _, file := range parsePackageFiles(t) {
 		for _, decl := range file.Decls {
 			fn, ok := decl.(*ast.FuncDecl)
-			if !ok || fn.Recv != nil || !strings.HasPrefix(fn.Name.Name, "New") {
+			if !ok || fn.Recv != nil || !isConstructorName(fn.Name.Name) {
 				continue
 			}
 
@@ -165,4 +165,9 @@ func isStringLiteral(expr ast.Expr) bool {
 	lit, ok := expr.(*ast.BasicLit)
 
 	return ok && lit.Kind == token.STRING
+}
+
+// isConstructorName reports whether name is a New* or Parse* function.
+func isConstructorName(name string) bool {
+	return strings.HasPrefix(name, "New") || strings.HasPrefix(name, "Parse")
 }
