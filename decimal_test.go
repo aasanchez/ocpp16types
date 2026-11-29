@@ -2,7 +2,6 @@ package ocpp16types
 
 import (
 	"errors"
-	"math"
 	"strings"
 	"testing"
 )
@@ -130,84 +129,6 @@ func TestNewDecimal_ErrorMessage(t *testing.T) {
 	})
 }
 
-func TestNewDecimalFromFloat64_Valid(t *testing.T) {
-	t.Parallel()
-
-	tests := map[string]struct {
-		input          float64
-		want           string
-		fractionDigits int
-	}{
-		"integer":            {input: 32, want: "32", fractionDigits: 0},
-		"one fraction digit": {input: 8.1, want: "8.1", fractionDigits: 1},
-		"negative":           {input: -0.5, want: "-0.5", fractionDigits: 1},
-		"negative zero":      {input: math.Copysign(0, -1), want: "0", fractionDigits: 0},
-		"float noise":        {input: 0.30000000000000004, want: "0.30000000000000004", fractionDigits: 17},
-		"large":              {input: 1e21, want: "1000000000000000000000", fractionDigits: 0},
-		"small":              {input: 1e-7, want: "0.0000001", fractionDigits: 7},
-	}
-
-	for name, test := range tests {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
-			decimal, err := NewDecimalFromFloat64(test.input)
-			if err != nil {
-				t.Fatalf(errUnexpectedFmt, err)
-			}
-
-			if got := decimal.String(); got != test.want {
-				t.Errorf(ErrorMethodMismatch, "Decimal.String()", got, test.want)
-			}
-
-			if got := decimal.FractionDigits(); got != test.fractionDigits {
-				t.Errorf(ErrorMethodMismatch, "Decimal.FractionDigits()", got, test.fractionDigits)
-			}
-
-			if got := float64Of(t, decimal); got != test.input {
-				t.Errorf(ErrorMethodMismatch, "Decimal.Float64()", got, test.input)
-			}
-		})
-	}
-}
-
-func TestNewDecimalFromFloat64_NonFinite(t *testing.T) {
-	t.Parallel()
-
-	tests := map[string]float64{
-		"NaN":  math.NaN(),
-		"+Inf": math.Inf(1),
-		"-Inf": math.Inf(-1),
-	}
-
-	for name, input := range tests {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
-			decimal, err := NewDecimalFromFloat64(input)
-			if !errors.Is(err, ErrInvalidValue) {
-				t.Errorf("NewDecimalFromFloat64(%s) error = %v, want ErrInvalidValue", name, err)
-			}
-
-			if decimal != (Decimal{}) {
-				t.Errorf("NewDecimalFromFloat64(%s) = %v, want zero value on error", name, decimal)
-			}
-		})
-	}
-}
-
-func TestNewDecimalFromFloat64_ErrorMessage(t *testing.T) {
-	t.Parallel()
-
-	_, err := NewDecimalFromFloat64(math.NaN())
-
-	want := `invalid value (3 bytes): a finite number (NaN and infinity ` +
-		`are not decimal numbers) (decimal)`
-	if err == nil || err.Error() != want {
-		t.Errorf(ErrorMethodMismatch, "NewDecimalFromFloat64 error", err, want)
-	}
-}
-
 func TestDecimal_ZeroValue(t *testing.T) {
 	t.Parallel()
 
@@ -238,18 +159,18 @@ func TestDecimal_ZeroValue(t *testing.T) {
 func TestDecimal_Equal(t *testing.T) {
 	t.Parallel()
 
-	fromText, err := NewDecimal("8.10")
+	canonical, err := NewDecimal("8.1")
 	if err != nil {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	fromFloat, err := NewDecimalFromFloat64(8.1)
+	padded, err := NewDecimal("+08.10")
 	if err != nil {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
 
-	if fromText != fromFloat {
-		t.Errorf("NewDecimal(\"8.10\") = %v, NewDecimalFromFloat64(8.1) = %v, want equal", fromText, fromFloat)
+	if canonical != padded {
+		t.Errorf("NewDecimal(\"8.1\") = %v, NewDecimal(\"+08.10\") = %v, want equal", canonical, padded)
 	}
 }
 

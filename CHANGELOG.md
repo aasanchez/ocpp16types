@@ -53,6 +53,9 @@ more closely, and many of them break code written for v0.1.0.
   `ChargingSchedulePeriodInput`, `KeyValueInput`, `MeterValueInput` and
   `SampledValueInput`. Converting wire data, such as JSON, into the types is
   the work of the transport library (OCPP-J).
+- `CiString20Max`, `CiString25Max`, `CiString50Max`, `CiString255Max` and
+  `CiString500Max`. The maximum length is the number in the type name
+  (7.15-7.19), and no other type exports its limits.
 - `IdTagInfo.WithExpiryDate` and `IdTagInfo.WithParentIdTag`. Set
   `ExpiryDate` and `ParentIdTag` in `IdTagInfoFields` (7.27).
 
@@ -167,8 +170,10 @@ The new names use the spelling of the spec.
 
 ### Added
 
-- `Decimal`, `NewDecimal` and `NewDecimalFromFloat64` for the field type
-  `decimal` (7.13, 7.14). `Decimal.Float64` returns an error when the value is
+- `Decimal` and `NewDecimal` for the field type `decimal` (7.13, 7.14).
+  `NewDecimal` takes the text of the value, so the rule "Accepts at most one
+  digit fraction" sees every digit that was sent. There is no constructor
+  from `float64`. `Decimal.Float64` returns an error when the value is
   outside the float64 range.
 - A `Parse<Type>` function for each of the 35 enumerations, for example
   `ParseChargePointStatus`.

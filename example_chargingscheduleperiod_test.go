@@ -2,6 +2,7 @@ package ocpp16types_test
 
 import (
 	"fmt"
+	"strconv"
 
 	st "github.com/aasanchez/ocpp16types"
 )
@@ -60,10 +61,10 @@ func ExampleNewChargingSchedulePeriod_oneFractionDigit() {
 }
 
 // ExampleNewChargingSchedulePeriod_wireText shows why limit should be built
-// from the wire text with NewDecimal. As a float64, 8.10000000000000001
-// rounds to 8.1 and passes the rule "Accepts at most one digit fraction
-// (e.g. 8.1)" (section 7.14). As text it keeps all its fraction digits and
-// fails.
+// from the wire text with NewDecimal. As text, 8.10000000000000001 keeps all
+// its fraction digits and fails the rule "Accepts at most one digit fraction
+// (e.g. 8.1)" (section 7.14). Parsed to a float64 first, it rounds to 8.1
+// and passes.
 func ExampleNewChargingSchedulePeriod_wireText() {
 	const wireText = "8.10000000000000001"
 
@@ -74,7 +75,14 @@ func ExampleNewChargingSchedulePeriod_wireText() {
 		return
 	}
 
-	rounded, err := st.NewDecimalFromFloat64(8.10000000000000001)
+	parsed, err := strconv.ParseFloat(wireText, 64)
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	rounded, err := st.NewDecimal(strconv.FormatFloat(parsed, 'f', -1, 64))
 	if err != nil {
 		fmt.Println(err)
 

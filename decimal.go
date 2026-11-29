@@ -2,7 +2,6 @@ package ocpp16types
 
 import (
 	"fmt"
-	"math"
 	"strconv"
 	"strings"
 )
@@ -21,9 +20,6 @@ const (
 	decimalPlus = "+"
 	// float64BitSize is the bit size used to format float64 values.
 	float64BitSize = 64
-	// shortestPrecision asks strconv for the fewest digits that read back
-	// as the same float64.
-	shortestPrecision = -1
 	// decimalType is the spec name of the field type decimal.
 	decimalType = "decimal"
 	// decimalRule is the rule that the text given to NewDecimal must
@@ -60,6 +56,10 @@ type Decimal struct {
 // hold at least one digit. Exponents ("1e3"), spaces, NaN and infinity are
 // not decimal notation.
 //
+// Build a Decimal from the text of the value as it was sent, so that no
+// digit is lost. For a float64 that your application computed, format it
+// first, for example with strconv.FormatFloat(value, 'f', -1, 64).
+//
 // It returns a *ValidationError that wraps:
 //   - ErrEmptyValue if the text is empty.
 //   - ErrInvalidValue if the text is not decimal notation, as described
@@ -82,44 +82,6 @@ func NewDecimal(value string) (Decimal, error) {
 			"",
 		)
 	}
-
-	return decimal, nil
-}
-
-// NewDecimalFromFloat64 creates a Decimal from a float64. It uses the
-// shortest decimal text that reads back as the same float64, so 8.1 becomes
-// exactly 8.1 and not 8.0999999999999996447286321199499070644378662109375.
-//
-// A float64 that is the result of a calculation at run time can hold more
-// digits than expected: the sum of the float64 values 0.1 and 0.2 becomes
-// 0.30000000000000004.
-//
-// Do not use it for a value that arrives as text, such as the limit
-// (7.14) or minChargingRate (7.13) of a message. Parsing that text to a
-// float64 first can drop digits: 8.10000000000000001 becomes 8.1, which
-// passes the rule "Accepts at most one digit fraction (e.g. 8.1)". Use
-// NewDecimal on the text instead.
-//
-// It returns a *ValidationError that wraps ErrInvalidValue if:
-//   - the value is NaN or infinite, because these are not numbers.
-//
-// Like NewDecimal, it checks no range and no number of fraction digits
-// (sections 7.13 and 7.14).
-func NewDecimalFromFloat64(value float64) (Decimal, error) {
-	if math.IsNaN(value) || math.IsInf(value, 0) {
-		return Decimal{}, invalidValue(
-			"",
-			decimalType,
-			strconv.FormatFloat(value, 'f', shortestPrecision, float64BitSize),
-			"a finite number (NaN and infinity are not decimal numbers)",
-			"",
-		)
-	}
-
-	// The 'f' format of a finite float64 is always decimal notation.
-	decimal, _ := parseDecimal(
-		strconv.FormatFloat(value, 'f', shortestPrecision, float64BitSize),
-	)
 
 	return decimal, nil
 }
