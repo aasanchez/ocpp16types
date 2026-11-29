@@ -5,41 +5,49 @@ import (
 )
 
 // Compile-time interface verification.
-var _ fmt.Stringer = (*IDTagInfo)(nil)
+var _ fmt.Stringer = (*IdTagInfo)(nil)
 
-// IDTagInfo contains status information about an identifier.
-// It is returned in Authorize, StartTransaction, and StopTransaction responses.
-type IDTagInfo struct {
+// IdTagInfo is the OCPP 1.6 IdTagInfo class (section 7.27): "Contains status
+// information about an identifier. It is returned in Authorize, Start
+// Transaction and Stop Transaction responses. If expiryDate is not given, the
+// status has no end date."
+//
+// Fields: status (AuthorizationStatus, required), expiryDate (dateTime,
+// optional) and parentIdTag (IdToken, optional).
+//
+// The Go name follows the spec spelling (IdTagInfo, not IDTagInfo). See
+// CONTRIBUTING.md, "Naming".
+type IdTagInfo struct {
 	status      AuthorizationStatus
 	expiryDate  *DateTime // Optional
-	parentIDTag *IDToken  // Optional
+	parentIdTag *IdToken  // Optional
 }
 
-// NewIDTagInfo creates a new IDTagInfo with the given status.
-// ExpiryDate and ParentIDTag are optional and can be set separately.
-func NewIDTagInfo(status AuthorizationStatus) (IDTagInfo, error) {
+// NewIdTagInfo creates a new IdTagInfo with the given status.
+// ExpiryDate and ParentIdTag are optional and can be set separately.
+func NewIdTagInfo(status AuthorizationStatus) (IdTagInfo, error) {
 	if !status.IsValid() {
-		return IDTagInfo{}, fmt.Errorf(
-			"NewIDTagInfo: "+errorFieldFormat,
+		return IdTagInfo{}, fmt.Errorf(
+			"NewIdTagInfo: "+errorFieldFormat,
 			"AuthorizationStatus",
 			ErrInvalidValue,
 		)
 	}
 
-	return IDTagInfo{
+	return IdTagInfo{
 		status:      status,
 		expiryDate:  nil,
-		parentIDTag: nil,
+		parentIdTag: nil,
 	}, nil
 }
 
 // Status returns the authorization status.
-func (i IDTagInfo) Status() AuthorizationStatus {
+func (i IdTagInfo) Status() AuthorizationStatus {
 	return i.status
 }
 
 // ExpiryDate returns a defensive copy of the expiry date, or nil if not set.
-func (i IDTagInfo) ExpiryDate() *DateTime {
+func (i IdTagInfo) ExpiryDate() *DateTime {
 	if i.expiryDate == nil {
 		return nil
 	}
@@ -49,42 +57,43 @@ func (i IDTagInfo) ExpiryDate() *DateTime {
 	return &copiedExpiryDate
 }
 
-// ParentIDTag returns a defensive copy of the parent ID tag, or nil if not set.
-func (i IDTagInfo) ParentIDTag() *IDToken {
-	if i.parentIDTag == nil {
+// ParentIdTag returns a defensive copy of parentIdTag (OCPP 1.6, 7.27), or nil
+// if not set. The spec says: "This contains the parent-identifier."
+func (i IdTagInfo) ParentIdTag() *IdToken {
+	if i.parentIdTag == nil {
 		return nil
 	}
 
-	copiedParentIDTag := *i.parentIDTag
+	copiedParentIdTag := *i.parentIdTag
 
-	return &copiedParentIDTag
+	return &copiedParentIdTag
 }
 
-// WithExpiryDate sets the expiry date and returns the IDTagInfo.
-func (i IDTagInfo) WithExpiryDate(expiryDate DateTime) IDTagInfo {
+// WithExpiryDate sets the expiry date and returns the IdTagInfo.
+func (i IdTagInfo) WithExpiryDate(expiryDate DateTime) IdTagInfo {
 	i.expiryDate = &expiryDate
 
 	return i
 }
 
-// WithParentIDTag sets the parent ID tag and returns the IDTagInfo.
-func (i IDTagInfo) WithParentIDTag(parentIDTag IDToken) IDTagInfo {
-	i.parentIDTag = &parentIDTag
+// WithParentIdTag sets parentIdTag (OCPP 1.6, 7.27) and returns the IdTagInfo.
+func (i IdTagInfo) WithParentIdTag(parentIdTag IdToken) IdTagInfo {
+	i.parentIdTag = &parentIdTag
 
 	return i
 }
 
 // String implements the fmt.Stringer interface, returning a human-readable
-// representation of the IDTagInfo for debugging purposes.
-func (i IDTagInfo) String() string {
-	result := "IDTagInfo{Status: " + i.status.String()
+// representation of the IdTagInfo for debugging purposes.
+func (i IdTagInfo) String() string {
+	result := "IdTagInfo{Status: " + i.status.String()
 
 	if i.expiryDate != nil {
 		result += ", ExpiryDate: " + i.expiryDate.String()
 	}
 
-	if i.parentIDTag != nil {
-		result += ", ParentIDTag: " + i.parentIDTag.String()
+	if i.parentIdTag != nil {
+		result += ", ParentIdTag: " + i.parentIdTag.String()
 	}
 
 	result += "}"

@@ -3,26 +3,30 @@ package ocpp16types
 import "fmt"
 
 // Compile-time interface verification.
-var _ fmt.Stringer = (*IDToken)(nil)
+var _ fmt.Stringer = (*IdToken)(nil)
 
-// IDToken represents an OCPP 1.6 identifier token used for authorization.
-// It wraps a CiString20Type value that must not be empty.
-type IDToken struct {
+// IdToken is the OCPP 1.6 IdToken type (section 7.28): "Contains the
+// identifier to use for authorization. It is a case insensitive string."
+// Its field type is CiString20Type.
+//
+// The Go name follows the spec spelling (IdToken, not IDToken). See
+// CONTRIBUTING.md, "Naming".
+type IdToken struct {
 	value CiString20Type
 }
 
-// NewIDToken creates a new IDToken from a CiString20Type value.
+// NewIdToken creates a new IdToken from a CiString20Type value.
 // CiString20Type already validates that the value is non-empty.
-func NewIDToken(ciString20Type CiString20Type) IDToken {
-	return IDToken{value: ciString20Type}
+func NewIdToken(ciString20Type CiString20Type) IdToken {
+	return IdToken{value: ciString20Type}
 }
 
-// Value returns the underlying CiString20Type value of the IDToken.
-func (idtoken IDToken) Value() CiString20Type {
+// Value returns the underlying CiString20Type value of the IdToken.
+func (idtoken IdToken) Value() CiString20Type {
 	return idtoken.value
 }
 
-// String returns the string representation of the IDToken.
-func (idtoken IDToken) String() string {
+// String returns the string representation of the IdToken.
+func (idtoken IdToken) String() string {
 	return idtoken.value.Value()
 }

@@ -41,11 +41,21 @@ linters:
     # Testing
     - thelper
 
-linters-settings:
-  revive:
-    rules:
-      - name: exported
-        disabled: false
+  settings:
+    revive:
+      # Keep revive's default rules and change only the rules below.
+      enable-default-rules: true
+      rules:
+        - name: exported
+          disabled: false
+        # Go names use the OCPP 1.6 spec spelling: IdToken (7.28),
+        # IdTagInfo (7.27), IdTag, ParentIdTag, TransactionId,
+        # ChargingProfileId. The first argument is the list of initialisms
+        # that var-naming does not check, so "Id" stays allowed. All other
+        # initialisms are still checked. See CONTRIBUTING.md, "Naming".
+        - name: var-naming
+          arguments:
+            - ["ID"]
 
 formatters:
   enable:

@@ -24,8 +24,8 @@
 //   - UpdateStatus, UpdateType, ValueFormat
 //
 // Composite types:
-//   - IDToken: wrapper around CiString20Type for identifier tokens
-//   - IDTagInfo: authorization information with builder
+//   - IdToken: wrapper around CiString20Type for identifier tokens
+//   - IdTagInfo: authorization information with builder
 //     pattern for optional fields
 //   - SampledValue: single meter value sample with optional context metadata
 //     (section 7.43); value is a String with no length limit and may be empty
@@ -35,6 +35,10 @@
 //   - ChargingSchedulePeriod: single period within a charging schedule
 //   - ChargingSchedule: schedule for charging with rate unit and periods
 //   - ChargingProfile: complete charging profile with schedule and metadata
+//
+// Names follow the spelling of the OCPP 1.6 spec, not the Go initialism
+// style. For example, the spec type IdToken (7.28) is IdToken here, not
+// IDToken, and the field transactionId has the accessor TransactionId.
 //
 // All types enforce validation at construction time and are designed for
 // thread-safe concurrent use with immutable fields and value receivers.

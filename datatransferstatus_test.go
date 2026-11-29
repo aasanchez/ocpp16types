@@ -7,7 +7,7 @@ import (
 const (
 	dtStatusAcceptedStr  = "Accepted"
 	dtStatusRejectedStr  = "Rejected"
-	dtStatusUnkMsgIDStr  = "UnknownMessageId"
+	dtStatusUnkMsgIdStr  = "UnknownMessageId"
 	dtStatusUnkVendorStr = "UnknownVendorId"
 	dtStatusMethodString = "DataTransferStatus.String()"
 )
@@ -43,10 +43,10 @@ func TestDataTransferStatus_IsValid_UnkMsgId(
 ) {
 	t.Parallel()
 
-	if !DataTransferStatusUnknownMessageID.IsValid() {
+	if !DataTransferStatusUnknownMessageId.IsValid() {
 		t.Errorf(
 			ErrorIsValidFalse,
-			"DataTransferStatusUnknownMessageID",
+			"DataTransferStatusUnknownMessageId",
 		)
 	}
 }
@@ -56,10 +56,10 @@ func TestDataTransferStatus_IsValid_UnkVendor(
 ) {
 	t.Parallel()
 
-	if !DataTransferStatusUnknownVendorID.IsValid() {
+	if !DataTransferStatusUnknownVendorId.IsValid() {
 		t.Errorf(
 			ErrorIsValidFalse,
-			"DataTransferStatusUnknownVendorID",
+			"DataTransferStatusUnknownVendorId",
 		)
 	}
 }
@@ -143,13 +143,13 @@ func TestDataTransferStatus_String_UnkMsgId(
 ) {
 	t.Parallel()
 
-	got := DataTransferStatusUnknownMessageID.String()
-	if got != dtStatusUnkMsgIDStr {
+	got := DataTransferStatusUnknownMessageId.String()
+	if got != dtStatusUnkMsgIdStr {
 		t.Errorf(
 			ErrorMethodMismatch,
 			dtStatusMethodString,
 			got,
-			dtStatusUnkMsgIDStr,
+			dtStatusUnkMsgIdStr,
 		)
 	}
 }
@@ -159,7 +159,7 @@ func TestDataTransferStatus_String_UnkVendor(
 ) {
 	t.Parallel()
 
-	got := DataTransferStatusUnknownVendorID.String()
+	got := DataTransferStatusUnknownVendorId.String()
 	if got != dtStatusUnkVendorStr {
 		t.Errorf(
 			ErrorMethodMismatch,

@@ -11,24 +11,24 @@ import (
 const (
 	authDataTag    = "TAG-1"
 	authDataParent = "PARENT-1"
-	profileID      = 1
+	profileId      = 1
 	stackLevelZero = 0
 	keyValueKey    = "HeartbeatInterval"
 	keyValueValue  = "60"
 )
 
-func BenchmarkNewAuthorizationData_WithIDTagInfo(b *testing.B) {
+func BenchmarkNewAuthorizationData_WithIdTagInfo(b *testing.B) {
 	b.ReportAllocs()
 
 	expiry := sampleTimestamp
-	parentIDTag := authDataParent
+	parentIdTag := authDataParent
 
 	input := st.AuthorizationDataInput{
-		IDTag: authDataTag,
-		IDTagInfo: &st.IDTagInfoInput{
+		IdTag: authDataTag,
+		IdTagInfo: &st.IdTagInfoInput{
 			Status:      st.AuthorizationStatusAccepted.String(),
 			ExpiryDate:  &expiry,
-			ParentIDTag: &parentIDTag,
+			ParentIdTag: &parentIdTag,
 		},
 	}
 
@@ -39,14 +39,14 @@ func BenchmarkNewAuthorizationData_WithIDTagInfo(b *testing.B) {
 	}
 }
 
-func BenchmarkNewAuthorizationData_WithoutIDTagInfo(
+func BenchmarkNewAuthorizationData_WithoutIdTagInfo(
 	b *testing.B,
 ) {
 	b.ReportAllocs()
 
 	input := st.AuthorizationDataInput{
-		IDTag:     authDataTag,
-		IDTagInfo: nil,
+		IdTag:     authDataTag,
+		IdTagInfo: nil,
 	}
 
 	for i := 0; i < b.N; i++ {
@@ -59,7 +59,7 @@ func BenchmarkNewAuthorizationData_WithoutIDTagInfo(
 func BenchmarkNewChargingProfile_AllOptionals(b *testing.B) {
 	b.ReportAllocs()
 
-	transactionID := profileID
+	transactionId := profileId
 	recurrencyKind := st.RecurrencyKindDaily.String()
 	validFrom := sampleTimestamp
 	validTo := "2025-01-02T16:00:00Z"
@@ -84,8 +84,8 @@ func BenchmarkNewChargingProfile_AllOptionals(b *testing.B) {
 	}
 
 	input := st.ChargingProfileInput{
-		ChargingProfileID:      profileID,
-		TransactionID:          &transactionID,
+		ChargingProfileId:      profileId,
+		TransactionId:          &transactionId,
 		StackLevel:             stackLevelZero,
 		ChargingProfilePurpose: st.ChargingProfilePurposeTxProfile.String(),
 		ChargingProfileKind:    st.ChargingProfileKindRecurring.String(),

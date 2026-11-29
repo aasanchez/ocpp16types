@@ -46,7 +46,7 @@ func BenchmarkNewChargingProfile_WorstCase_AllOptionals(
 ) {
 	b.ReportAllocs()
 
-	transactionID := profileID
+	transactionId := profileId
 	recurrencyKind := st.RecurrencyKindDaily.String()
 	validFrom := sampleTimestamp
 	validTo := "2025-01-02T16:00:00Z"
@@ -71,8 +71,8 @@ func BenchmarkNewChargingProfile_WorstCase_AllOptionals(
 	}
 
 	input := st.ChargingProfileInput{
-		ChargingProfileID:      profileID,
-		TransactionID:          &transactionID,
+		ChargingProfileId:      profileId,
+		TransactionId:          &transactionId,
 		StackLevel:             stackLevelZero,
 		ChargingProfilePurpose: st.ChargingProfilePurposeTxProfile.String(),
 		ChargingProfileKind:    st.ChargingProfileKindRecurring.String(),

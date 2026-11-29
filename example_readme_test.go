@@ -35,9 +35,9 @@ func Example_readmeEnumeration() {
 	// Accepted
 }
 
-// Example_readmeIDTagInfo mirrors the README section
-// "Building an IDTagInfo with Optional Fields".
-func Example_readmeIDTagInfo() {
+// Example_readmeIdTagInfo mirrors the README section
+// "Building an IdTagInfo with Optional Fields".
+func Example_readmeIdTagInfo() {
 	dt, err := types.NewDateTime("2026-12-31T23:59:59Z")
 	if err != nil {
 		fmt.Println(err)
@@ -52,7 +52,7 @@ func Example_readmeIDTagInfo() {
 		return
 	}
 
-	info, err := types.NewIDTagInfo(types.AuthorizationStatusAccepted)
+	info, err := types.NewIdTagInfo(types.AuthorizationStatusAccepted)
 	if err != nil {
 		fmt.Println(err)
 
@@ -61,11 +61,11 @@ func Example_readmeIDTagInfo() {
 
 	info = info.
 		WithExpiryDate(dt).
-		WithParentIDTag(types.NewIDToken(parentStr))
+		WithParentIdTag(types.NewIdToken(parentStr))
 
 	fmt.Println(info)
 	// Output:
-	// IDTagInfo{Status: Accepted, ExpiryDate: 2026-12-31T23:59:59Z, ParentIDTag: ParentTag001}
+	// IdTagInfo{Status: Accepted, ExpiryDate: 2026-12-31T23:59:59Z, ParentIdTag: ParentTag001}
 }
 
 // Example_readmeErrors mirrors the README section
@@ -87,37 +87,37 @@ func Example_readmeErrors() {
 
 // authorizeReqInput is the raw input for an Authorize.req message.
 type authorizeReqInput struct {
-	IDTag string
+	IdTag string
 }
 
 // authorizeReqMessage represents an OCPP 1.6 Authorize.req message.
 type authorizeReqMessage struct {
-	IDTag types.IDToken
+	IdTag types.IdToken
 }
 
 // authorizeReq builds a validated Authorize.req message.
 func authorizeReq(input authorizeReqInput) (authorizeReqMessage, error) {
-	str, err := types.NewCiString20Type(input.IDTag)
+	str, err := types.NewCiString20Type(input.IdTag)
 	if err != nil {
 		return authorizeReqMessage{}, fmt.Errorf("idTag: %w", err)
 	}
 
-	return authorizeReqMessage{IDTag: types.NewIDToken(str)}, nil
+	return authorizeReqMessage{IdTag: types.NewIdToken(str)}, nil
 }
 
 // Example_readmeAuthorizeReq mirrors the README section
 // "Example: Authorize.req".
 func Example_readmeAuthorizeReq() {
-	msg, err := authorizeReq(authorizeReqInput{IDTag: "RFID-TAG-123"})
+	msg, err := authorizeReq(authorizeReqInput{IdTag: "RFID-TAG-123"})
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	fmt.Println(msg.IDTag)
+	fmt.Println(msg.IdTag)
 
-	_, err = authorizeReq(authorizeReqInput{IDTag: ""})
+	_, err = authorizeReq(authorizeReqInput{IdTag: ""})
 	fmt.Println(errors.Is(err, types.ErrEmptyValue))
 	// Output:
 	// RFID-TAG-123
@@ -128,18 +128,18 @@ func Example_readmeAuthorizeReq() {
 type authorizeConfInput struct {
 	Status      string
 	ExpiryDate  *string // optional
-	ParentIDTag *string // optional
+	ParentIdTag *string // optional
 }
 
 // authorizeConfMessage represents an OCPP 1.6 Authorize.conf message.
 type authorizeConfMessage struct {
-	IDTagInfo types.IDTagInfo
+	IdTagInfo types.IdTagInfo
 }
 
 // authorizeConf builds a validated Authorize.conf message.
 func authorizeConf(input authorizeConfInput) (authorizeConfMessage, error) {
 	// Validate status (required)
-	info, err := types.NewIDTagInfo(
+	info, err := types.NewIdTagInfo(
 		types.AuthorizationStatus(input.Status),
 	)
 	if err != nil {
@@ -156,16 +156,16 @@ func authorizeConf(input authorizeConfInput) (authorizeConfMessage, error) {
 		info = info.WithExpiryDate(expiryDate)
 	}
 
-	if input.ParentIDTag != nil {
-		ciStr, err := types.NewCiString20Type(*input.ParentIDTag)
+	if input.ParentIdTag != nil {
+		ciStr, err := types.NewCiString20Type(*input.ParentIdTag)
 		if err != nil {
 			return authorizeConfMessage{}, fmt.Errorf("parentIdTag: %w", err)
 		}
 
-		info = info.WithParentIDTag(types.NewIDToken(ciStr))
+		info = info.WithParentIdTag(types.NewIdToken(ciStr))
 	}
 
-	return authorizeConfMessage{IDTagInfo: info}, nil
+	return authorizeConfMessage{IdTagInfo: info}, nil
 }
 
 // Example_readmeAuthorizeConf mirrors the README section
@@ -177,7 +177,7 @@ func Example_readmeAuthorizeConf() {
 	msg, err := authorizeConf(authorizeConfInput{
 		Status:      "Accepted",
 		ExpiryDate:  &expiry,
-		ParentIDTag: &parent,
+		ParentIdTag: &parent,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -185,9 +185,9 @@ func Example_readmeAuthorizeConf() {
 		return
 	}
 
-	fmt.Println(msg.IDTagInfo)
+	fmt.Println(msg.IdTagInfo)
 	// Output:
-	// IDTagInfo{Status: Accepted, ExpiryDate: 2026-12-31T23:59:59Z, ParentIDTag: ParentTag001}
+	// IdTagInfo{Status: Accepted, ExpiryDate: 2026-12-31T23:59:59Z, ParentIdTag: ParentTag001}
 }
 
 // bootNotificationReqMessage mirrors the README section

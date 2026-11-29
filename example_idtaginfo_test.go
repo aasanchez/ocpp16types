@@ -6,8 +6,8 @@ import (
 	st "github.com/aasanchez/ocpp16types"
 )
 
-func ExampleNewIDTagInfo() {
-	info, err := st.NewIDTagInfo(st.AuthorizationStatusAccepted)
+func ExampleNewIdTagInfo() {
+	info, err := st.NewIdTagInfo(st.AuthorizationStatusAccepted)
 	if err != nil {
 		fmt.Println(err)
 
@@ -19,13 +19,13 @@ func ExampleNewIDTagInfo() {
 	// Accepted
 }
 
-func ExampleNewIDTagInfo_invalid() {
-	_, err := st.NewIDTagInfo(st.AuthorizationStatus("Bogus"))
+func ExampleNewIdTagInfo_invalid() {
+	_, err := st.NewIdTagInfo(st.AuthorizationStatus("Bogus"))
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 	// Output:
-	// NewIDTagInfo: AuthorizationStatus: invalid value
+	// NewIdTagInfo: AuthorizationStatus: invalid value
 }
