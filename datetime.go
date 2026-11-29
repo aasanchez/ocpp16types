@@ -87,7 +87,8 @@ type DateTime struct {
 //   - A leap second, "23:59:60" (ISO 8601 and RFC 3339 allow it), is stored
 //     as the next second, 00:00:00 of the next day in UTC, because
 //     time.Time has no leap seconds. Unix time does the same. A leap second
-//     is accepted only at 23:59 UTC.
+//     is accepted only at 23:59 UTC on the last day of a month (RFC 3339
+//     section 5.7).
 //   - A fraction can have more than 9 digits only when the extra digits are
 //     zeros. They are insignificant (section 3.15), so the value does not
 //     change. A non-zero digit after the 9th (finer than a nanosecond, the
@@ -99,7 +100,7 @@ type DateTime struct {
 //   - ErrInvalidValue if the input does not have the shape above, if a
 //     field is out of range (for example month 13, February 30, hour 24 or
 //     an offset outside -23:59 to +23:59), if a leap second is not at
-//     23:59 UTC, if the fraction is finer than a nanosecond, or if the
+//     23:59 UTC on the last day of a month, if the fraction is finer than a nanosecond, or if the
 //     value in UTC falls outside the years 0000 to 9999 (an RFC 3339 year
 //     has four digits, so String could not write it).
 func NewDateTime(input string) (DateTime, error) {
@@ -132,13 +133,14 @@ func NewDateTime(input string) (DateTime, error) {
 	utc := timestamp.UTC()
 
 	if parts.leapSecond {
-		if utc.Hour() != lastHour || utc.Minute() != lastMinute {
+		if utc.Hour() != lastHour || utc.Minute() != lastMinute ||
+			utc.AddDate(0, 0, 1).Day() != 1 {
 			return DateTime{}, invalidValue(
 				"",
 				dateTimeType,
 				input,
 				"RFC 3339 leap second: second 60 is allowed only at "+
-					"23:59 UTC",
+					"23:59 UTC on the last day of a month",
 				"",
 			)
 		}
@@ -147,22 +149,6 @@ func NewDateTime(input string) (DateTime, error) {
 	}
 
 	return newDateTimeUTC(input, utc)
-}
-
-// NewDateTimeFromTime creates a DateTime from a time.Time, so an
-// application does not need to format a value and parse it again. The
-// value is converted to UTC (section 3.14 recommends UTC) and the monotonic
-// clock reading is removed; the point in time does not change.
-//
-// Spec: OCPP 1.6 Edition 2, section 3.15 Time notations.
-//
-// NewDateTimeFromTime returns a *ValidationError that wraps ErrInvalidValue
-// if the value in UTC falls outside the years 0000 to 9999 (an RFC 3339
-// year has four digits, so String could not write it).
-func NewDateTimeFromTime(value time.Time) (DateTime, error) {
-	utc := value.Round(0).UTC()
-
-	return newDateTimeUTC(utc.Format(time.RFC3339Nano), utc)
 }
 
 // newDateTimeUTC checks the year of a UTC value and returns the DateTime.

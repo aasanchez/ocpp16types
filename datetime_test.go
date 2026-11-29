@@ -341,6 +341,8 @@ func TestNewDateTime_LeapSecondNotAtEndOfDay(t *testing.T) {
 
 	inputs := []string{
 		"2016-12-31T10:30:60Z",
+		"2024-01-15T23:59:60Z",
+		"2016-12-30T23:59:60Z",
 		"2016-12-31T23:59:60+01:00",
 		"9999-12-31T23:59:60Z",
 	}
@@ -398,75 +400,6 @@ func TestNewDateTime_FractionFinerThanNanosecond(t *testing.T) {
 			t.Parallel()
 
 			_, err := NewDateTime(input)
-
-			requireInvalidDateTime(t, err)
-		})
-	}
-}
-
-func TestNewDateTimeFromTime(t *testing.T) {
-	t.Parallel()
-
-	zone := time.FixedZone("UTC+5", 5*60*60)
-	value := time.Date(2024, 1, 15, 15, 30, 0, 123000000, zone)
-
-	dateTime, err := NewDateTimeFromTime(value)
-	if err != nil {
-		t.Fatalf(errUnexpectedFmt, err)
-	}
-
-	if got, want := dateTime.String(), "2024-01-15T10:30:00.123Z"; got != want {
-		t.Errorf("value mismatch: want %q, got %q", want, got)
-	}
-
-	if !dateTime.Value().Equal(value) {
-		t.Errorf("instant changed: want %v, got %v", value, dateTime.Value())
-	}
-
-	parsed, err := NewDateTime(dateTime.String())
-	if err != nil {
-		t.Fatalf(errUnexpectedFmt, err)
-	}
-
-	if parsed != dateTime {
-		t.Errorf("want equal values, got %v and %v", parsed, dateTime)
-	}
-}
-
-func TestNewDateTimeFromTime_Monotonic(t *testing.T) {
-	t.Parallel()
-
-	now := time.Now()
-
-	fromTime, err := NewDateTimeFromTime(now)
-	if err != nil {
-		t.Fatalf(errUnexpectedFmt, err)
-	}
-
-	parsed, err := NewDateTime(fromTime.String())
-	if err != nil {
-		t.Fatalf(errUnexpectedFmt, err)
-	}
-
-	if parsed != fromTime {
-		t.Errorf("want equal values, got %v and %v", parsed, fromTime)
-	}
-}
-
-func TestNewDateTimeFromTime_YearOutOfRange(t *testing.T) {
-	t.Parallel()
-
-	inputs := []time.Time{
-		time.Date(-1, 12, 31, 23, 0, 0, 0, time.UTC),
-		time.Date(10000, 1, 1, 0, 0, 0, 0, time.UTC),
-		time.Date(0, 1, 1, 0, 30, 0, 0, time.FixedZone("UTC+1", 60*60)),
-	}
-
-	for _, input := range inputs {
-		t.Run(input.String(), func(t *testing.T) {
-			t.Parallel()
-
-			_, err := NewDateTimeFromTime(input)
 
 			requireInvalidDateTime(t, err)
 		})
