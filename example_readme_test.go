@@ -20,8 +20,14 @@ func Example_readmeCiString() {
 	}
 
 	fmt.Println(cistr.Value())
+
+	// The length is a maximum, not a required length (errata 3.58 to 3.62),
+	// so an empty CiString is valid.
+	empty, err := types.NewCiString20Type("")
+	fmt.Println(len(empty.Value()), err)
 	// Output:
 	// ABC123
+	// 0 <nil>
 }
 
 // Example_readmeEnumeration mirrors the README section
@@ -71,7 +77,7 @@ func Example_readmeIdTagInfo() {
 // Example_readmeErrors mirrors the README section
 // "Error Handling with Sentinel Errors".
 func Example_readmeErrors() {
-	_, err := types.NewCiString20Type("")
+	_, err := types.NewDateTime("")
 	if errors.Is(err, types.ErrEmptyValue) {
 		fmt.Println("empty input")
 	}
@@ -117,8 +123,8 @@ func Example_readmeAuthorizeReq() {
 
 	fmt.Println(msg.IdTag)
 
-	_, err = authorizeReq(authorizeReqInput{IdTag: ""})
-	fmt.Println(errors.Is(err, types.ErrEmptyValue))
+	_, err = authorizeReq(authorizeReqInput{IdTag: "RFID\tTAG"})
+	fmt.Println(errors.Is(err, types.ErrInvalidValue))
 	// Output:
 	// RFID-TAG-123
 	// true

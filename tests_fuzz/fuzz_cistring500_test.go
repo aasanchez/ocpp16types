@@ -25,7 +25,7 @@ func FuzzCiString500(f *testing.F) {
 
 		cs, err := st.NewCiString500Type(s)
 		if err != nil {
-			if !isExpectedError(err) {
+			if !isCiStringError(err) {
 				t.Fatalf(
 					"unexpected error: %v",
 					err,

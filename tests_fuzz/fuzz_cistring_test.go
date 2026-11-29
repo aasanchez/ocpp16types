@@ -17,6 +17,14 @@ func isExpectedError(err error) bool {
 		errors.Is(err, st.ErrInvalidValue)
 }
 
+// isCiStringError reports whether err is a valid CiString failure. A CiString
+// has only a maximum length (errata 3.58 to 3.62), so an empty value is valid
+// and the constructors never return ErrEmptyValue.
+func isCiStringError(err error) bool {
+	return errors.Is(err, st.ErrInvalidValue) &&
+		!errors.Is(err, st.ErrEmptyValue)
+}
+
 func FuzzCiString20(f *testing.F) {
 	f.Add("")
 	f.Add("a")
@@ -33,7 +41,7 @@ func FuzzCiString20(f *testing.F) {
 
 		cs, err := st.NewCiString20Type(s)
 		if err != nil {
-			if !isExpectedError(err) {
+			if !isCiStringError(err) {
 				t.Fatalf(
 					"unexpected error: %v",
 					err,
@@ -82,7 +90,7 @@ func FuzzCiString25(f *testing.F) {
 
 		cs, err := st.NewCiString25Type(s)
 		if err != nil {
-			if !isExpectedError(err) {
+			if !isCiStringError(err) {
 				t.Fatalf(
 					"unexpected error: %v",
 					err,
@@ -131,7 +139,7 @@ func FuzzCiString50(f *testing.F) {
 
 		cs, err := st.NewCiString50Type(s)
 		if err != nil {
-			if !isExpectedError(err) {
+			if !isCiStringError(err) {
 				t.Fatalf(
 					"unexpected error: %v",
 					err,

@@ -11,7 +11,8 @@ var _ fmt.Stringer = (*KeyValue)(nil)
 // KeyValueInput represents the raw input data for creating a KeyValue.
 // The constructor NewKeyValue validates all fields automatically.
 type KeyValueInput struct {
-	// Required: Configuration key name (max 50 chars)
+	// Required: Configuration key name (CiString50Type: max 50 chars, can be
+	// empty)
 	Key string
 	// Required: Whether the configuration value is read-only
 	Readonly bool
@@ -30,7 +31,7 @@ type KeyValue struct {
 
 // NewKeyValue creates a new KeyValue from input.
 // Returns an error if:
-//   - Key is empty or exceeds 50 characters or contains invalid chars
+//   - Key exceeds 50 characters or contains invalid chars
 //   - Value (if provided) exceeds 500 characters or contains invalid chars
 func NewKeyValue(input KeyValueInput) (KeyValue, error) {
 	var errs []error

@@ -90,9 +90,27 @@ func TestNewAuthorizationData_EmptyIdTag(t *testing.T) {
 		IdTagInfo: nil,
 	}
 
+	authData, err := NewAuthorizationData(input)
+	if err != nil {
+		t.Fatalf("NewAuthorizationData() error = %v, want nil for empty IdTag", err)
+	}
+
+	if got := authData.IdTag().String(); got != "" {
+		t.Errorf(ErrorMethodMismatch, "IdTag().String()", got, "")
+	}
+}
+
+func TestNewAuthorizationData_InvalidIdTag(t *testing.T) {
+	t.Parallel()
+
+	input := AuthorizationDataInput{
+		IdTag:     "\x01bad",
+		IdTagInfo: nil,
+	}
+
 	_, err := NewAuthorizationData(input)
 	if err == nil {
-		t.Fatalf(ErrorWantNil, "empty IdTag")
+		t.Fatalf(ErrorWantNil, "invalid IdTag")
 	}
 }
 
@@ -164,7 +182,7 @@ func TestBuildIdTagInfo_InvalidExpiryDate(t *testing.T) {
 func TestBuildIdTagInfo_InvalidParentIdTag(t *testing.T) {
 	t.Parallel()
 
-	badParent := ""
+	badParent := "\x01bad"
 	input := IdTagInfoInput{
 		Status:      testStatusAcc,
 		ExpiryDate:  nil,

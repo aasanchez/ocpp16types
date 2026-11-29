@@ -49,13 +49,10 @@ type ciString struct {
 }
 
 // newCiString creates a new ciString with the given maximum length constraint.
-// Returns an error if the input is empty, exceeds maxLen, or contains
-// non-printable ASCII characters.
+// Returns an error if the input exceeds maxLen or contains non-printable ASCII
+// characters. An empty input is valid: errata 3.58 to 3.62 define each
+// CiString length as "a maximum length, not a required length".
 func newCiString(input string, maxLen int) (ciString, error) {
-	if input == "" {
-		return ciString{}, ErrEmptyValue
-	}
-
 	cis := ciString{value: input}
 
 	if len(cis.value) > maxLen {
@@ -86,15 +83,18 @@ func (cis ciString) val() string {
 	return cis.value
 }
 
-// CiString20Type represents an OCPP 1.6 case-insensitive string with a maximum
-// length of 20 characters. The string must contain only printable ASCII
-// characters (32-126).
+// CiString20Type is "a case insensitive string with a maximum length of 20
+// characters" (OCPP 1.6 section 7.15, as corrected by errata 3.58). The
+// length is a maximum, not a required length, so an empty value is valid.
+// Section 2.2 defines CiString as "Case Insensitive String. Only printable
+// ASCII allowed", so every character must be in the range 32 to 126.
 type CiString20Type struct {
 	value ciString
 }
 
-// NewCiString20Type creates a new CiString20Type from a string value. Returns
-// an error if the value exceeds 20 characters or contains non-printable ASCII.
+// NewCiString20Type creates a new CiString20Type from a string value. The
+// value can be empty. Returns an error if the value is longer than 20
+// characters or contains a character that is not printable ASCII.
 func NewCiString20Type(value string) (CiString20Type, error) {
 	cs, err := newCiString(value, CiString20Max)
 
@@ -111,15 +111,18 @@ func (c CiString20Type) String() string {
 	return c.value.val()
 }
 
-// CiString25Type represents an OCPP 1.6 case-insensitive string with a maximum
-// length of 25 characters. The string must contain only printable ASCII
-// characters (32-126).
+// CiString25Type is "a case insensitive string with a maximum length of 25
+// characters" (OCPP 1.6 section 7.16, as corrected by errata 3.59). The
+// length is a maximum, not a required length, so an empty value is valid.
+// Section 2.2 defines CiString as "Case Insensitive String. Only printable
+// ASCII allowed", so every character must be in the range 32 to 126.
 type CiString25Type struct {
 	value ciString
 }
 
-// NewCiString25Type creates a new CiString25Type from a string value. Returns
-// an error if the value exceeds 25 characters or contains non-printable ASCII.
+// NewCiString25Type creates a new CiString25Type from a string value. The
+// value can be empty. Returns an error if the value is longer than 25
+// characters or contains a character that is not printable ASCII.
 func NewCiString25Type(value string) (CiString25Type, error) {
 	cs, err := newCiString(value, CiString25Max)
 
@@ -136,15 +139,18 @@ func (c CiString25Type) String() string {
 	return c.value.val()
 }
 
-// CiString50Type represents an OCPP 1.6 case-insensitive string with a maximum
-// length of 50 characters. The string must contain only printable ASCII
-// characters (32-126).
+// CiString50Type is "a case insensitive string with a maximum length of 50
+// characters" (OCPP 1.6 section 7.17, as corrected by errata 3.60). The
+// length is a maximum, not a required length, so an empty value is valid.
+// Section 2.2 defines CiString as "Case Insensitive String. Only printable
+// ASCII allowed", so every character must be in the range 32 to 126.
 type CiString50Type struct {
 	value ciString
 }
 
-// NewCiString50Type creates a new CiString50Type from a string value. Returns
-// an error if the value exceeds 50 characters or contains non-printable ASCII.
+// NewCiString50Type creates a new CiString50Type from a string value. The
+// value can be empty. Returns an error if the value is longer than 50
+// characters or contains a character that is not printable ASCII.
 func NewCiString50Type(value string) (CiString50Type, error) {
 	cs, err := newCiString(value, CiString50Max)
 
@@ -161,15 +167,18 @@ func (c CiString50Type) String() string {
 	return c.value.val()
 }
 
-// CiString255Type represents an OCPP 1.6 case-insensitive string with a maximum
-// length of 255 characters. The string must contain only printable ASCII
-// characters (32-126).
+// CiString255Type is "a case insensitive string with a maximum length of 255
+// characters" (OCPP 1.6 section 7.18, as corrected by errata 3.61). The
+// length is a maximum, not a required length, so an empty value is valid.
+// Section 2.2 defines CiString as "Case Insensitive String. Only printable
+// ASCII allowed", so every character must be in the range 32 to 126.
 type CiString255Type struct {
 	value ciString
 }
 
-// NewCiString255Type creates a new CiString255Type from a string value. Returns
-// an error if the value exceeds 255 characters or contains non-printable ASCII.
+// NewCiString255Type creates a new CiString255Type from a string value. The
+// value can be empty. Returns an error if the value is longer than 255
+// characters or contains a character that is not printable ASCII.
 func NewCiString255Type(value string) (CiString255Type, error) {
 	cs, err := newCiString(value, CiString255Max)
 
@@ -186,15 +195,18 @@ func (c CiString255Type) String() string {
 	return c.value.val()
 }
 
-// CiString500Type represents an OCPP 1.6 case-insensitive string with a maximum
-// length of 500 characters. The string must contain only printable ASCII
-// characters (32-126).
+// CiString500Type is "a case insensitive string with a maximum length of 500
+// characters" (OCPP 1.6 section 7.19, as corrected by errata 3.62). The
+// length is a maximum, not a required length, so an empty value is valid.
+// Section 2.2 defines CiString as "Case Insensitive String. Only printable
+// ASCII allowed", so every character must be in the range 32 to 126.
 type CiString500Type struct {
 	value ciString
 }
 
-// NewCiString500Type creates a new CiString500Type from a string value. Returns
-// an error if the value exceeds 500 characters or contains non-printable ASCII.
+// NewCiString500Type creates a new CiString500Type from a string value. The
+// value can be empty. Returns an error if the value is longer than 500
+// characters or contains a character that is not printable ASCII.
 func NewCiString500Type(value string) (CiString500Type, error) {
 	cis, err := newCiString(value, CiString500Max)
 

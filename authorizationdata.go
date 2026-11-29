@@ -66,7 +66,8 @@ func (a AuthorizationData) String() string {
 
 // NewAuthorizationData creates a new AuthorizationData from the given input.
 // It validates all fields and returns an error if:
-//   - IdTag is empty or invalid
+//   - IdTag exceeds 20 characters or contains invalid chars (an empty
+//     IdTag is a valid CiString20Type)
 //   - IdTagInfo.Status is invalid (when IdTagInfo is provided)
 func NewAuthorizationData(
 	input AuthorizationDataInput,

@@ -7,7 +7,8 @@ var _ fmt.Stringer = (*IdToken)(nil)
 
 // IdToken is the OCPP 1.6 IdToken type (section 7.28): "Contains the
 // identifier to use for authorization. It is a case insensitive string."
-// Its field type is CiString20Type.
+// Its field type is CiString20Type, so the value has at most 20 printable
+// ASCII characters and can be empty.
 //
 // The Go name follows the spec spelling (IdToken, not IDToken). See
 // CONTRIBUTING.md, "Naming".
@@ -16,7 +17,8 @@ type IdToken struct {
 }
 
 // NewIdToken creates a new IdToken from a CiString20Type value.
-// CiString20Type already validates that the value is non-empty.
+// NewCiString20Type already validates the length and the characters, so this
+// constructor cannot fail.
 func NewIdToken(ciString20Type CiString20Type) IdToken {
 	return IdToken{value: ciString20Type}
 }

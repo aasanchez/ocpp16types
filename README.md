@@ -34,11 +34,11 @@ go get github.com/aasanchez/ocpp16types
 
 | Type | Description | Constraints |
 |------|-------------|-------------|
-| `CiString20Type` | Case-insensitive string | Printable ASCII, max 20 chars |
-| `CiString25Type` | Case-insensitive string | Printable ASCII, max 25 chars |
-| `CiString50Type` | Case-insensitive string | Printable ASCII, max 50 chars |
-| `CiString255Type` | Case-insensitive string | Printable ASCII, max 255 chars |
-| `CiString500Type` | Case-insensitive string | Printable ASCII, max 500 chars |
+| `CiString20Type` | Case-insensitive string | Printable ASCII, max 20 chars, can be empty |
+| `CiString25Type` | Case-insensitive string | Printable ASCII, max 25 chars, can be empty |
+| `CiString50Type` | Case-insensitive string | Printable ASCII, max 50 chars, can be empty |
+| `CiString255Type` | Case-insensitive string | Printable ASCII, max 255 chars, can be empty |
+| `CiString500Type` | Case-insensitive string | Printable ASCII, max 500 chars, can be empty |
 | `DateTime` | RFC 3339 timestamp | Any time zone offset (3.15); stored and printed in UTC |
 | `Integer` | Non-negative 32-bit integer (`uint32`) | 0–2147483647 |
 
@@ -116,6 +116,11 @@ if err != nil {
     log.Fatal(err)
 }
 fmt.Println(cistr.Value()) // "ABC123"
+
+// The length is a maximum, not a required length (errata 3.58 to 3.62),
+// so an empty CiString is valid.
+empty, err := types.NewCiString20Type("")
+fmt.Println(len(empty.Value()), err) // 0 <nil>
 ```
 
 ### Working with Enumerations
@@ -155,7 +160,7 @@ fmt.Println(info)
 ### Error Handling with Sentinel Errors
 
 ```go
-_, err := types.NewCiString20Type("")
+_, err := types.NewDateTime("")
 if errors.Is(err, types.ErrEmptyValue) {
     // handle empty input
 }
