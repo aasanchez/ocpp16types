@@ -69,13 +69,13 @@ type SampledValue struct {
 	unit      *UnitOfMeasure
 }
 
-// Value returns the field value (section 7.43). Spec: "Value as a 'Raw'
-// (decimal) number or 'SignedData'." It can be an empty string, because the
-// spec sets no minimum length.
+// Value returns the spec field value (section 7.43), not the whole
+// SampledValue. Spec: "Value as a 'Raw' (decimal) number or 'SignedData'."
+// It can be an empty string, because the spec sets no minimum length.
 //
-// Value is the accessor of the spec field named value, like Context and Unit
-// for the other fields. It returns the value in its spec type, String
-// (section 2.2), which is a Go string.
+// Value is the accessor of the field named value, like Context and Unit for
+// the other fields. It returns the field in its spec type, String (section
+// 2.2), which is a Go string.
 func (s SampledValue) Value() string {
 	return s.value
 }
