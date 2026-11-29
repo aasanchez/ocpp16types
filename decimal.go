@@ -26,6 +26,10 @@ const (
 	shortestPrecision = -1
 	// decimalType is the spec name of the field type decimal.
 	decimalType = "decimal"
+	// decimalRule is the rule that the text given to NewDecimal must
+	// follow.
+	decimalRule = "decimal notation: an optional sign, digits, and an " +
+		"optional decimal point followed by digits"
 )
 
 // Decimal represents a value of the OCPP 1.6 field type "decimal".
@@ -56,20 +60,25 @@ type Decimal struct {
 // hold at least one digit. Exponents ("1e3"), spaces, NaN and infinity are
 // not decimal notation.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if:
-//   - the text is not decimal notation, as described above.
+// It returns a *ValidationError that wraps:
+//   - ErrEmptyValue if the text is empty.
+//   - ErrInvalidValue if the text is not decimal notation, as described
+//     above.
 //
 // NewDecimal checks no range and no number of fraction digits, because the
 // field type decimal states neither (sections 7.13 and 7.14).
 func NewDecimal(value string) (Decimal, error) {
+	if value == "" {
+		return Decimal{}, emptyValue("", decimalType, decimalRule, "")
+	}
+
 	decimal, ok := parseDecimal(value)
 	if !ok {
 		return Decimal{}, invalidValue(
 			"",
 			decimalType,
 			value,
-			"decimal notation: an optional sign, digits, and an optional "+
-				"decimal point followed by digits",
+			decimalRule,
 			"",
 		)
 	}

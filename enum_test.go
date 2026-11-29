@@ -483,12 +483,13 @@ func TestParseEnum_AcceptsEverySpecValue(t *testing.T) {
 }
 
 // invalidEnumInputs returns inputs that Parse<Enum> must reject for a type
-// whose first spec value is first. They show that the match is exact: no
-// case folding, no trimming and no empty value. An input that is by chance
-// another spec value of the same type is skipped by the caller.
+// whose first spec value is first with ErrInvalidValue. They show that the
+// match is exact: no case folding and no trimming. The empty input wraps
+// ErrEmptyValue instead (see TestParseEnum_RejectsEmptyInput). An input
+// that is by chance another spec value of the same type is skipped by the
+// caller.
 func invalidEnumInputs(first string) []string {
 	return []string{
-		"",
 		" ",
 		"NotAnOcppValue",
 		" " + first,
@@ -525,6 +526,38 @@ func TestParseEnum_RejectsInexactInput(t *testing.T) {
 					tc.typeName, input, err)
 			}
 		}
+	}
+}
+
+func TestParseEnum_RejectsEmptyInput(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range parseEnumCases() {
+		got, err := tc.parse("")
+		if err == nil {
+			t.Errorf(ErrorWantNil, "Parse"+tc.typeName+"(\"\")")
+
+			continue
+		}
+
+		if got != "" {
+			t.Errorf("Parse%s(\"\") = %q, want zero value on error",
+				tc.typeName, got)
+		}
+
+		if errors.Is(err, ErrInvalidValue) {
+			t.Errorf("Parse%s(\"\") error = %v, want no ErrInvalidValue",
+				tc.typeName, err)
+		}
+
+		requireValidationError(t, err, ValidationError{
+			Field:   "",
+			Type:    tc.typeName,
+			Value:   "",
+			Rule:    "not a value of the " + tc.typeName + " enumeration",
+			Section: tc.section,
+			Err:     ErrEmptyValue,
+		})
 	}
 }
 

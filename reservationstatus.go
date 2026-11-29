@@ -61,9 +61,10 @@ func (r ReservationStatus) String() string {
 // ParseReservationStatus("Accepted") returns ReservationStatusAccepted, but
 // ParseReservationStatus("accepted") returns an error.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if:
-//   - input is not one of the ReservationStatus values of section 7.40. This
-//     includes an empty input.
+// It returns a *ValidationError that wraps:
+//   - ErrEmptyValue if input is empty.
+//   - ErrInvalidValue if input is any other text that is not one of the
+//     ReservationStatus values of section 7.40.
 func ParseReservationStatus(input string) (ReservationStatus, error) {
 	return parseEnum[ReservationStatus](input, "ReservationStatus", "7.40")
 }

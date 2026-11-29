@@ -44,10 +44,17 @@ func ExampleParseUnitOfMeasure() {
 	// true
 }
 
-// ExampleParseChargePointStatus shows that Parse does not trim spaces.
+// ExampleParseChargePointStatus shows that Parse does not trim spaces, and
+// that an empty input wraps ErrEmptyValue, not ErrInvalidValue.
 func ExampleParseChargePointStatus() {
 	_, err := st.ParseChargePointStatus(" Available")
 	fmt.Println(errors.Is(err, st.ErrInvalidValue))
+
+	_, err = st.ParseChargePointStatus("")
+	fmt.Println(errors.Is(err, st.ErrEmptyValue))
+	fmt.Println(err)
 	// Output:
 	// true
+	// true
+	// value cannot be empty: not a value of the ChargePointStatus enumeration (ChargePointStatus, OCPP 1.6 section 7.7)
 }

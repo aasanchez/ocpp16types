@@ -105,9 +105,10 @@ func (c ChargePointStatus) String() string {
 // ParseChargePointStatus("Available") returns ChargePointStatusAvailable, but
 // ParseChargePointStatus("available") returns an error.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if:
-//   - input is not one of the ChargePointStatus values of section 7.7. This
-//     includes an empty input.
+// It returns a *ValidationError that wraps:
+//   - ErrEmptyValue if input is empty.
+//   - ErrInvalidValue if input is any other text that is not one of the
+//     ChargePointStatus values of section 7.7.
 func ParseChargePointStatus(input string) (ChargePointStatus, error) {
 	return parseEnum[ChargePointStatus](input, "ChargePointStatus", "7.7")
 }

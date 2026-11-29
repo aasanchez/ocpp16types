@@ -11,7 +11,8 @@ import (
 
 // FuzzParseEnum checks that every Parse<Enum> function accepts input if and
 // only if IsValid accepts the same string, returns the input unchanged on
-// success, and returns the zero value and ErrInvalidValue on failure.
+// success, and returns the zero value on failure. The error wraps
+// ErrEmptyValue for an empty input and ErrInvalidValue for any other input.
 func FuzzParseEnum(f *testing.F) {
 	f.Add("Accepted")
 	f.Add("accepted")
@@ -89,8 +90,12 @@ func checkParse[T interface {
 		return
 	}
 
-	if !errors.Is(err, st.ErrInvalidValue) {
-		t.Fatalf("Parse(%q) error = %v, want ErrInvalidValue", input, err)
+	if input == "" {
+		if !errors.Is(err, st.ErrEmptyValue) || errors.Is(err, st.ErrInvalidValue) {
+			t.Fatalf("Parse(%q) error = %v, want ErrEmptyValue only", input, err)
+		}
+	} else if !errors.Is(err, st.ErrInvalidValue) || errors.Is(err, st.ErrEmptyValue) {
+		t.Fatalf("Parse(%q) error = %v, want ErrInvalidValue only", input, err)
 	}
 
 	if value != "" {

@@ -107,3 +107,20 @@ func TestNewSampledValue_InvalidEnums(t *testing.T) {
 		"unit",
 	})
 }
+
+func TestNewSampledValue_EmptyEnum(t *testing.T) {
+	t.Parallel()
+
+	unit := UnitOfMeasure("")
+
+	_, err := NewSampledValue(SampledValueFields{Value: "1", Unit: &unit})
+
+	requireValidationError(t, err, ValidationError{
+		Field:   "unit",
+		Type:    "UnitOfMeasure",
+		Value:   "",
+		Rule:    "not a value of the UnitOfMeasure enumeration",
+		Section: "7.45",
+		Err:     ErrEmptyValue,
+	})
+}

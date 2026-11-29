@@ -47,9 +47,10 @@ func (a AvailabilityType) String() string {
 // ParseAvailabilityType("Inoperative") returns AvailabilityTypeInoperative, but
 // ParseAvailabilityType("inoperative") returns an error.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if:
-//   - input is not one of the AvailabilityType values of section 7.4. This
-//     includes an empty input.
+// It returns a *ValidationError that wraps:
+//   - ErrEmptyValue if input is empty.
+//   - ErrInvalidValue if input is any other text that is not one of the
+//     AvailabilityType values of section 7.4.
 func ParseAvailabilityType(input string) (AvailabilityType, error) {
 	return parseEnum[AvailabilityType](input, "AvailabilityType", "7.4")
 }

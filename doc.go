@@ -118,7 +118,13 @@
 // Every constructor that returns an error reports its validation failures as
 // *ValidationError. It names the field (Field), the OCPP type (Type), the
 // rejected value (Value), the rule (Rule) and the spec section (Section), and
-// wraps ErrInvalidValue or ErrEmptyValue, so errors.Is still works. Use
+// wraps ErrInvalidValue or ErrEmptyValue, so errors.Is still works. One rule
+// decides which: an empty input where the spec does not allow an empty value
+// wraps ErrEmptyValue, and any other wrong input wraps ErrInvalidValue. This
+// holds for every constructor and Parse function, for example
+// NewDateTime(""), NewDecimal(""), ParseChargePointStatus("") and a required
+// class field that is not set. A CiString can be empty, so
+// NewCiString20Type("") returns no error. Use
 // errors.AsType or errors.As to read one error, and ValidationErrors to read
 // every error that a constructor such as NewChargingProfile joins. The
 // package only reports errors: it never panics, logs, exits or changes a

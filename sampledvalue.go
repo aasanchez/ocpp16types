@@ -193,14 +193,16 @@ func (s SampledValue) String() string {
 // NewSampledValue creates a new SampledValue from validated fields.
 //
 // It returns an error that joins one *ValidationError for each rule that
-// fails (see ValidationErrors). Each one wraps ErrInvalidValue. The rules:
+// fails (see ValidationErrors). Each one wraps ErrInvalidValue unless stated
+// otherwise. The rules:
 //   - Value contains only printable ASCII characters (32-126), because its
 //     field type is String (sections 2.2 and 7.43). A value with any other
 //     character, such as "°" or a control character, fails. An empty Value
 //     is valid.
 //   - Each optional field that is set holds a value of its enumeration:
 //     Context (7.35), Format (7.49), Measurand (7.31), Phase (7.34),
-//     Location (7.30) and Unit (7.45).
+//     Location (7.30) and Unit (7.45). A field that points to an empty
+//     string wraps ErrEmptyValue.
 //
 // Size: Value is a String, and the spec states no maximum length for it
 // (sections 2.2 and 7.43), so NewSampledValue accepts a Value of any

@@ -53,9 +53,10 @@ func (r ResetType) String() string {
 // input is not trimmed. For example, ParseResetType("Hard") returns
 // ResetTypeHard, but ParseResetType("hard") returns an error.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if:
-//   - input is not one of the ResetType values of section 7.42. This includes
-//     an empty input.
+// It returns a *ValidationError that wraps:
+//   - ErrEmptyValue if input is empty.
+//   - ErrInvalidValue if input is any other text that is not one of the
+//     ResetType values of section 7.42.
 func ParseResetType(input string) (ResetType, error) {
 	return parseEnum[ResetType](input, "ResetType", "7.42")
 }

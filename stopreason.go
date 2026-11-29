@@ -83,9 +83,10 @@ func (r Reason) String() string {
 // input is not trimmed. For example, ParseReason("DeAuthorized") returns
 // ReasonDeAuthorized, but ParseReason("deauthorized") returns an error.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if:
-//   - input is not one of the Reason values of section 7.36. This includes an
-//     empty input.
+// It returns a *ValidationError that wraps:
+//   - ErrEmptyValue if input is empty.
+//   - ErrInvalidValue if input is any other text that is not one of the Reason
+//     values of section 7.36.
 func ParseReason(input string) (Reason, error) {
 	return parseEnum[Reason](input, "Reason", "7.36")
 }

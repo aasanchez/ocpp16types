@@ -71,9 +71,10 @@ func (r ReadingContext) String() string {
 // ReadingContextInterruptionBegin, but
 // ParseReadingContext("interruption.begin") returns an error.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if:
-//   - input is not one of the ReadingContext values of section 7.35. This
-//     includes an empty input.
+// It returns a *ValidationError that wraps:
+//   - ErrEmptyValue if input is empty.
+//   - ErrInvalidValue if input is any other text that is not one of the
+//     ReadingContext values of section 7.35.
 func ParseReadingContext(input string) (ReadingContext, error) {
 	return parseEnum[ReadingContext](input, "ReadingContext", "7.35")
 }

@@ -57,9 +57,10 @@ func (d DiagnosticsStatus) String() string {
 // ParseDiagnosticsStatus("Idle") returns DiagnosticsStatusIdle, but
 // ParseDiagnosticsStatus("idle") returns an error.
 //
-// It returns a *ValidationError that wraps ErrInvalidValue if:
-//   - input is not one of the DiagnosticsStatus values of section 7.24. This
-//     includes an empty input.
+// It returns a *ValidationError that wraps:
+//   - ErrEmptyValue if input is empty.
+//   - ErrInvalidValue if input is any other text that is not one of the
+//     DiagnosticsStatus values of section 7.24.
 func ParseDiagnosticsStatus(input string) (DiagnosticsStatus, error) {
 	return parseEnum[DiagnosticsStatus](input, "DiagnosticsStatus", "7.24")
 }
