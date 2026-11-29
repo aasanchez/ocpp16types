@@ -48,7 +48,9 @@ func (i IdToken) String() string {
 // case. Section 7.28 says an [IdToken] "is a case insensitive string", so
 // "ABC123" and "abc123" identify the same token. Use Equal, not ==, to
 // compare idTags, for example against the Local Authorization List or the
-// Authorization Cache.
+// Authorization Cache. A map key compares the same way as ==, so a
+// map[IdToken]IdTagInfo keeps "ABC123" and "abc123" as two keys. For a key
+// that ignores case, use strings.ToLower(i.String()).
 func (i IdToken) Equal(other IdToken) bool {
 	return i.value.Equal(other.value)
 }

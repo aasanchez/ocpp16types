@@ -23,6 +23,10 @@ const (
 type MeterValueFields struct {
 	// Timestamp is timestamp, dateTime, 1..1. Spec: "Required. Timestamp
 	// for measured value(s)."
+	//
+	// Always set it. The zero DateTime is the valid value
+	// 0001-01-01T00:00:00Z, so NewMeterValue cannot tell that Timestamp
+	// was not set.
 	Timestamp DateTime
 	// SampledValue is sampledValue, SampledValue, 1..*. Spec: "Required.
 	// One or more measured values"
@@ -117,6 +121,10 @@ func (m MeterValue) String() string {
 //     (section 7.33). The rule comes from the cardinality in the table
 //     of section 7.33; the official OCPP 1.6 JSON schemas have no minItems
 //     for sampledValue.
+//
+// Not checked: whether Timestamp was set. The zero [DateTime] is the
+// valid value 0001-01-01T00:00:00Z, so a MeterValueFields without a
+// Timestamp passes with that point in time.
 //
 // Size: section 7.33 states no maximum number of sampled values, so
 // NewMeterValue accepts a list of any length. Limit the size of untrusted

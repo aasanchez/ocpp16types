@@ -143,6 +143,11 @@
 // case of the letters A-Z and a-z, while == compares case-sensitively. For
 // example, the idTags "RFID-ABC123" and "rfid-abc123" are Equal.
 //
+// For the same reason, a Go map with a CiString type or [IdToken] as its
+// key, such as map[IdToken]IdTagInfo for a Local Authorization List, keeps
+// "RFID-ABC123" and "rfid-abc123" as two keys. For a key that ignores case,
+// use strings.ToLower(token.String()) as the map key.
+//
 // # Value methods
 //
 // Value returns the value in its spec type. A primitive spec type returns a
@@ -236,6 +241,19 @@
 // 0. The zero value of an enumeration is the empty string, which is not a
 // value of any enumeration: IsValid returns false, so use Parse<Type> or a
 // named constant. No method panics on a zero value.
+//
+// A function that receives one of these four classes from other code, and
+// cannot be sure a constructor built it, can detect the zero value from a
+// required field. A value from the constructor never matches:
+//   - [IdTagInfo]: !info.Status().IsValid()
+//   - [MeterValue]: len(meterValue.SampledValue()) == 0
+//   - [ChargingSchedule]: !schedule.ChargingRateUnit().IsValid()
+//   - [ChargingProfile]: !profile.ChargingProfileKind().IsValid()
+//
+// The zero value of [DateTime] is a valid value: 0001-01-01T00:00:00Z, the
+// zero value of [time.Time]. So a required dateTime field that is not set,
+// such as MeterValueFields.Timestamp (section 7.33), passes the check of
+// its constructor with that point in time. Always set it.
 //
 // # Size of input
 //

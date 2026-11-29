@@ -77,6 +77,10 @@ const (
 // because DateTime stores every value in UTC. For example,
 // "2024-01-15T15:30:00+05:00" and "2024-01-15T10:30:00Z" are ==.
 //
+// The zero value DateTime{} is a valid value: 0001-01-01T00:00:00Z, the
+// zero value of [time.Time]. A required dateTime field that is not set
+// therefore holds that point in time and passes validation.
+//
 // Spec: OCPP 1.6 Edition 2, section 3.14 Time zones and section 3.15 Time
 // notations. Chapter 7 uses dateTime for fields such as expiryDate (7.27),
 // validFrom and validTo (7.8), startSchedule (7.13) and timestamp (7.33).
