@@ -195,8 +195,10 @@
 // input where the spec does not allow an empty value wraps ErrEmptyValue,
 // and any other wrong input wraps ErrInvalidValue. A package limit, a
 // value that the spec allows but that the package cannot hold, such as a
-// leap second (second 60 at 23:59 UTC), also wraps ErrInvalidValue: its Section is empty and its
-// Rule starts with "package limit: ". This holds for every
+// leap second (second 60 at 23:59 UTC), also wraps ErrInvalidValue: its
+// Section is empty and its Rule starts with "package limit: ". The decimal
+// notation of [NewDecimal] also has an empty Section, because no section
+// defines it; its Rule starts with "decimal notation: ". This holds for every
 // constructor and Parse function, for example NewDateTime(""),
 // NewDecimal(""), ParseChargePointStatus("") and a required class field
 // that is not set. A CiString can be empty, so NewCiString20Type("")

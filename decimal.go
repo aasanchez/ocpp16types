@@ -66,6 +66,9 @@ type Decimal struct {
 //   - [ErrInvalidValue] if the text is not decimal notation, as described
 //     above.
 //
+// The error has an empty Section, because no section of chapter 7 defines
+// the notation of decimal, and its Rule starts with "decimal notation: ".
+//
 // NewDecimal checks no range and no number of fraction digits, because the
 // field type decimal states neither (sections 7.13 and 7.14).
 func NewDecimal(value string) (Decimal, error) {
