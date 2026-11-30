@@ -54,7 +54,8 @@ func TestNewIdTagInfo_AllFields(t *testing.T) {
 		t,
 		"String()",
 		info.String(),
-		"IdTagInfo{expiryDate: 2024-12-31T23:59:59Z, parentIdTag: PARENT, status: Accepted}",
+		"IdTagInfo{expiryDate: 2024-12-31T23:59:59Z, parentIdTag: PARENT, "+
+			"status: Accepted}",
 	)
 }
 
@@ -76,7 +77,11 @@ func TestNewIdTagInfo_InvalidStatus(t *testing.T) {
 func TestNewIdTagInfo_EmptyStatus(t *testing.T) {
 	t.Parallel()
 
-	_, err := NewIdTagInfo(IdTagInfoFields{})
+	_, err := NewIdTagInfo(IdTagInfoFields{
+		ExpiryDate:  nil,
+		ParentIdTag: nil,
+		Status:      "",
+	})
 
 	requireValidationError(t, err, ValidationError{
 		Field:   "status",

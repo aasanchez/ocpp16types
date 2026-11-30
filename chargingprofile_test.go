@@ -9,10 +9,14 @@ func validProfileFields(t *testing.T) ChargingProfileFields {
 	t.Helper()
 
 	return ChargingProfileFields{
-		ChargingProfileId:      mustInteger(t, 1),
-		StackLevel:             mustInteger(t, 0),
+		ChargingProfileId:      mustInteger(t, sampleOne),
+		TransactionId:          nil,
+		StackLevel:             mustInteger(t, sampleZero),
 		ChargingProfilePurpose: ChargingProfilePurposeTypeTxDefaultProfile,
 		ChargingProfileKind:    ChargingProfileKindTypeRelative,
+		RecurrencyKind:         nil,
+		ValidFrom:              nil,
+		ValidTo:                nil,
 		ChargingSchedule:       mustSchedule(t),
 	}
 }
@@ -28,7 +32,7 @@ func TestNewChargingProfile_AllFields(t *testing.T) {
 	fields := validProfileFields(t)
 	fields.ChargingProfileId = mustInteger(t, 7)
 	fields.TransactionId = &transactionId
-	fields.StackLevel = mustInteger(t, 2)
+	fields.StackLevel = mustInteger(t, sampleTwo)
 	fields.ChargingProfilePurpose = ChargingProfilePurposeTypeTxProfile
 	fields.ChargingProfileKind = ChargingProfileKindTypeRecurring
 	fields.RecurrencyKind = &recurrency
@@ -41,7 +45,7 @@ func TestNewChargingProfile_AllFields(t *testing.T) {
 	}
 
 	// The profile keeps its own copies of the caller's values.
-	*fields.TransactionId = mustInteger(t, 1)
+	*fields.TransactionId = mustInteger(t, sampleOne)
 
 	wantString(
 		t,
@@ -85,7 +89,8 @@ func TestNewChargingProfile_AllFields(t *testing.T) {
 		t,
 		"ChargingSchedule()",
 		profile.ChargingSchedule().String(),
-		"ChargingSchedule{chargingRateUnit: A, chargingSchedulePeriod: [2 items]}",
+		"ChargingSchedule{chargingRateUnit: A, chargingSchedulePeriod: [2 "+
+			"items]}",
 	)
 	wantString(
 		t,
@@ -154,10 +159,12 @@ func TestNewChargingProfile_TransactionIdOnlyWithTxProfile(t *testing.T) {
 	_, err := NewChargingProfile(fields)
 
 	requireValidationError(t, err, ValidationError{
-		Field:   "transactionId",
-		Type:    integerType,
-		Value:   "42",
-		Rule:    "Optional. Only valid if ChargingProfilePurpose is set to TxProfile, the transactionId MAY be used to match the profile to a specific transaction.",
+		Field: "transactionId",
+		Type:  integerType,
+		Value: "42",
+		Rule: "Optional. Only valid if ChargingProfilePurpose is set to " +
+			"TxProfile, the transactionId MAY be used to match the profile " +
+			"to a specific transaction.",
 		Section: "7.8",
 		Err:     ErrInvalidValue,
 	})
@@ -173,10 +180,12 @@ func TestNewChargingProfile_RecurrencyKindOnlyWithRecurring(t *testing.T) {
 	_, err := NewChargingProfile(fields)
 
 	requireValidationError(t, err, ValidationError{
-		Field:   "recurrencyKind",
-		Type:    "RecurrencyKindType",
-		Value:   "Weekly",
-		Rule:    "SHALL only be used when the field: recurrencyKind is set to: Recurring. [errata v4.0 item 3.56; the field meant is chargingProfileKind]",
+		Field: "recurrencyKind",
+		Type:  "RecurrencyKindType",
+		Value: "Weekly",
+		Rule: "SHALL only be used when the field: recurrencyKind is set " +
+			"to: Recurring. [errata v4.0 item 3.56; the field meant is " +
+			"chargingProfileKind]",
 		Section: "7.8",
 		Err:     ErrInvalidValue,
 	})
@@ -189,12 +198,14 @@ func TestNewChargingProfile_EveryRule(t *testing.T) {
 	recurrency := RecurrencyKindType("Hourly")
 
 	_, err := NewChargingProfile(ChargingProfileFields{
-		ChargingProfileId:      mustInteger(t, 1),
+		ChargingProfileId:      mustInteger(t, sampleOne),
 		TransactionId:          &transactionId,
 		StackLevel:             mustInteger(t, -1),
 		ChargingProfilePurpose: ChargingProfilePurposeTypeTxDefaultProfile,
 		ChargingProfileKind:    ChargingProfileKindTypeAbsolute,
 		RecurrencyKind:         &recurrency,
+		ValidFrom:              nil,
+		ValidTo:                nil,
 		ChargingSchedule:       ChargingSchedule{},
 	})
 

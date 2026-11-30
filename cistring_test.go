@@ -410,9 +410,10 @@ func TestNewCiString20_TooLongAndNonASCII(t *testing.T) {
 	}
 
 	found := ValidationErrors(err)
-	if len(found) != 2 {
+	if len(found) != twoItems {
 		t.Fatalf(
-			"ValidationErrors() returned %d errors, want 2 (length and printable ASCII): %v",
+			"ValidationErrors() returned %d errors, want 2 (length and "+
+				"printable ASCII): %v",
 			len(found),
 			err,
 		)
@@ -421,8 +422,8 @@ func TestNewCiString20_TooLongAndNonASCII(t *testing.T) {
 	if found[0].Section != "7.15" || found[1].Section != printableASCIISection {
 		t.Errorf(
 			"sections = %q, %q, want %q, %q",
-			found[0].Section,
-			found[1].Section,
+			found[firstIndex].Section,
+			found[secondIndex].Section,
 			"7.15",
 			printableASCIISection,
 		)
@@ -439,18 +440,19 @@ func TestNewCiString20_LengthInCharacters(t *testing.T) {
 	_, err := NewCiString20Type(strings.Repeat("é", ciString20MaxLen))
 
 	found := ValidationErrors(err)
-	if len(found) != 1 {
+	if len(found) != oneItem {
 		t.Fatalf(
-			"ValidationErrors() returned %d errors, want 1 (printable ASCII): %v",
+			"ValidationErrors() returned %d errors, want 1 (printable "+
+				"ASCII): %v",
 			len(found),
 			err,
 		)
 	}
 
-	if found[0].Section != printableASCIISection {
+	if found[firstIndex].Section != printableASCIISection {
 		t.Errorf(
 			"section = %q, want %q",
-			found[0].Section,
+			found[firstIndex].Section,
 			printableASCIISection,
 		)
 	}
@@ -464,15 +466,16 @@ func TestNewCiString20_TooManyCharacters(t *testing.T) {
 	_, err := NewCiString20Type(strings.Repeat("é", ciString20Over))
 
 	found := ValidationErrors(err)
-	if len(found) != 2 {
+	if len(found) != twoItems {
 		t.Fatalf(
-			"ValidationErrors() returned %d errors, want 2 (length and printable ASCII): %v",
+			"ValidationErrors() returned %d errors, want 2 (length and "+
+				"printable ASCII): %v",
 			len(found),
 			err,
 		)
 	}
 
-	if found[0].Section != "7.15" {
-		t.Errorf("section = %q, want %q", found[0].Section, "7.15")
+	if found[firstIndex].Section != "7.15" {
+		t.Errorf("section = %q, want %q", found[firstIndex].Section, "7.15")
 	}
 }

@@ -128,7 +128,9 @@ func Example_buildIdTagInfo() {
 // "Reading Optional Fields".
 func Example_readOptionalField() {
 	info, err := types.NewIdTagInfo(types.IdTagInfoFields{
-		Status: types.AuthorizationStatusAccepted,
+		ExpiryDate:  nil,
+		ParentIdTag: nil,
+		Status:      types.AuthorizationStatusAccepted,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -161,8 +163,9 @@ func Example_chargingRateFraction() {
 
 		period, err := types.NewChargingSchedulePeriod(
 			types.ChargingSchedulePeriodFields{
-				StartPeriod: types.Integer{},
-				Limit:       limit,
+				StartPeriod:  types.Integer{},
+				Limit:        limit,
+				NumberPhases: nil,
 			},
 		)
 		if err != nil {
@@ -237,9 +240,11 @@ func Example_authorizeConf() {
 		// The zero IdTagInfo has no status, which section 7.27 requires.
 		if !idTagInfo.Status().IsValid() {
 			return AuthorizeConf{}, &types.ValidationError{
-				Field:   "idTagInfo.status",
-				Type:    "AuthorizationStatus",
-				Rule:    "Required. This contains whether the idTag has been accepted or not by the Central System.",
+				Field: "idTagInfo.status",
+				Type:  "AuthorizationStatus",
+				Value: "",
+				Rule: "Required. This contains whether the idTag has been " +
+					"accepted or not by the Central System.",
 				Section: "7.27",
 				Err:     types.ErrEmptyValue,
 			}
@@ -319,8 +324,15 @@ func Example_bootNotificationReq() {
 	}
 
 	msg := BootNotificationReq{
-		ChargePointVendor: vendor,
-		ChargePointModel:  model,
+		ChargePointVendor:       vendor,
+		ChargePointModel:        model,
+		ChargePointSerialNumber: nil,
+		ChargeBoxSerialNumber:   nil,
+		FirmwareVersion:         nil,
+		Iccid:                   nil,
+		Imsi:                    nil,
+		MeterType:               nil,
+		MeterSerialNumber:       nil,
 	}
 
 	fmt.Println(

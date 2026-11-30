@@ -8,7 +8,9 @@ import (
 
 func ExampleNewIdTagInfo() {
 	info, err := types.NewIdTagInfo(types.IdTagInfoFields{
-		Status: types.AuthorizationStatusAccepted,
+		ExpiryDate:  nil,
+		ParentIdTag: nil,
+		Status:      types.AuthorizationStatusAccepted,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -23,7 +25,9 @@ func ExampleNewIdTagInfo() {
 
 func ExampleNewIdTagInfo_invalid() {
 	_, err := types.NewIdTagInfo(types.IdTagInfoFields{
-		Status: types.AuthorizationStatus("Bogus"),
+		ExpiryDate:  nil,
+		ParentIdTag: nil,
+		Status:      types.AuthorizationStatus("Bogus"),
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -46,8 +50,9 @@ func ExampleIdTagInfo_ExpiryDate() {
 	}
 
 	withExpiry, err := types.NewIdTagInfo(types.IdTagInfoFields{
-		Status:     types.AuthorizationStatusAccepted,
-		ExpiryDate: &expiry,
+		ExpiryDate:  &expiry,
+		ParentIdTag: nil,
+		Status:      types.AuthorizationStatusAccepted,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -56,7 +61,9 @@ func ExampleIdTagInfo_ExpiryDate() {
 	}
 
 	withoutExpiry, err := types.NewIdTagInfo(types.IdTagInfoFields{
-		Status: types.AuthorizationStatusAccepted,
+		ExpiryDate:  nil,
+		ParentIdTag: nil,
+		Status:      types.AuthorizationStatusAccepted,
 	})
 	if err != nil {
 		fmt.Println(err)

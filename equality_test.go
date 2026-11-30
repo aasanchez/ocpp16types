@@ -72,8 +72,9 @@ func TestEquality_ClassWithOptionalFieldIsNotEqual(t *testing.T) {
 	}
 
 	fields := IdTagInfoFields{
-		Status:     AuthorizationStatusAccepted,
-		ExpiryDate: &expiry,
+		ExpiryDate:  &expiry,
+		ParentIdTag: nil,
+		Status:      AuthorizationStatusAccepted,
 	}
 
 	first, err := NewIdTagInfo(fields)

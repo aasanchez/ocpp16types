@@ -19,8 +19,9 @@ func ExampleNewChargingSchedule() {
 
 	first, err := types.NewChargingSchedulePeriod(
 		types.ChargingSchedulePeriodFields{
-			StartPeriod: types.Integer{}, // 0 seconds
-			Limit:       firstLimit,
+			StartPeriod:  types.Integer{}, // 0 seconds
+			Limit:        firstLimit,
+			NumberPhases: nil,
 		},
 	)
 	if err != nil {
@@ -45,8 +46,9 @@ func ExampleNewChargingSchedule() {
 
 	second, err := types.NewChargingSchedulePeriod(
 		types.ChargingSchedulePeriodFields{
-			StartPeriod: oneHour,
-			Limit:       secondLimit,
+			StartPeriod:  oneHour,
+			Limit:        secondLimit,
+			NumberPhases: nil,
 		},
 	)
 	if err != nil {
@@ -63,8 +65,11 @@ func ExampleNewChargingSchedule() {
 	}
 
 	schedule, err := types.NewChargingSchedule(types.ChargingScheduleFields{
+		Duration:               nil,
+		StartSchedule:          nil,
 		ChargingRateUnit:       unit,
 		ChargingSchedulePeriod: []types.ChargingSchedulePeriod{first, second},
+		MinChargingRate:        nil,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -97,8 +102,9 @@ func ExampleNewChargingSchedule_firstStartPeriodNotZero() {
 
 	period, err := types.NewChargingSchedulePeriod(
 		types.ChargingSchedulePeriodFields{
-			StartPeriod: oneMinute,
-			Limit:       limit,
+			StartPeriod:  oneMinute,
+			Limit:        limit,
+			NumberPhases: nil,
 		},
 	)
 	if err != nil {
@@ -108,8 +114,11 @@ func ExampleNewChargingSchedule_firstStartPeriodNotZero() {
 	}
 
 	_, err = types.NewChargingSchedule(types.ChargingScheduleFields{
+		Duration:               nil,
+		StartSchedule:          nil,
 		ChargingRateUnit:       types.ChargingRateUnitTypeA,
 		ChargingSchedulePeriod: []types.ChargingSchedulePeriod{period},
+		MinChargingRate:        nil,
 	})
 	fmt.Println(err)
 	// Output:

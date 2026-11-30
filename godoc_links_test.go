@@ -38,7 +38,7 @@ func exportedSymbols(files []*ast.File) map[string]bool {
 // methodReceiver returns the type name of the receiver of fn, for a value
 // or a pointer receiver.
 func methodReceiver(fn *ast.FuncDecl) string {
-	expr := fn.Recv.List[0].Type
+	expr := fn.Recv.List[firstIndex].Type
 	if star, ok := expr.(*ast.StarExpr); ok {
 		expr = star.X
 	}
@@ -76,6 +76,7 @@ var packageName = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_/.]*$`)
 // exist is found instead of being shown as plain text.
 func docLinks(text string) []*comment.DocLink {
 	parser := comment.Parser{
+		Words: nil,
 		// Only a name made of letters, digits and "/" can be a package,
 		// so text such as the spec's "[...]" stays plain text.
 		LookupPackage: func(name string) (string, bool) {

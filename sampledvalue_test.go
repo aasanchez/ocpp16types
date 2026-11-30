@@ -59,7 +59,15 @@ func TestNewSampledValue_Minimal(t *testing.T) {
 	t.Parallel()
 
 	// Section 7.43 sets no minimum length, so an empty value is valid.
-	sampledValue, err := NewSampledValue(SampledValueFields{Value: ""})
+	sampledValue, err := NewSampledValue(SampledValueFields{
+		Value:     "",
+		Context:   nil,
+		Format:    nil,
+		Measurand: nil,
+		Phase:     nil,
+		Location:  nil,
+		Unit:      nil,
+	})
 	if err != nil {
 		t.Fatalf("NewSampledValue() error = %v", err)
 	}
@@ -79,7 +87,15 @@ func TestNewSampledValue_Minimal(t *testing.T) {
 func TestNewSampledValue_NotPrintableASCII(t *testing.T) {
 	t.Parallel()
 
-	_, err := NewSampledValue(SampledValueFields{Value: "12 °C"})
+	_, err := NewSampledValue(SampledValueFields{
+		Value:     "12 °C",
+		Context:   nil,
+		Format:    nil,
+		Measurand: nil,
+		Phase:     nil,
+		Location:  nil,
+		Unit:      nil,
+	})
 
 	requireValidationError(t, err, ValidationError{
 		Field:   "value",
@@ -126,13 +142,22 @@ func TestNewSampledValue_EmptyEnum(t *testing.T) {
 
 	unit := UnitOfMeasure("")
 
-	_, err := NewSampledValue(SampledValueFields{Value: "1", Unit: &unit})
+	_, err := NewSampledValue(SampledValueFields{
+		Value:     "1",
+		Context:   nil,
+		Format:    nil,
+		Measurand: nil,
+		Phase:     nil,
+		Location:  nil,
+		Unit:      &unit,
+	})
 
 	requireValidationError(t, err, ValidationError{
-		Field:   "unit",
-		Type:    "UnitOfMeasure",
-		Value:   "",
-		Rule:    "the empty string is not a value of the UnitOfMeasure enumeration",
+		Field: "unit",
+		Type:  "UnitOfMeasure",
+		Value: "",
+		Rule: "the empty string is not a value of the UnitOfMeasure " +
+			"enumeration",
 		Section: "7.45",
 		Err:     ErrEmptyValue,
 	})

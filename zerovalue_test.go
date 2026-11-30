@@ -76,9 +76,21 @@ func TestValidate_IdTagInfoFromConstructor(t *testing.T) {
 	parent := mustIdToken(t, "PARENT")
 
 	for _, fields := range []IdTagInfoFields{
-		{Status: AuthorizationStatusAccepted},
-		{Status: AuthorizationStatusAccepted, ExpiryDate: &expiry},
-		{Status: AuthorizationStatusAccepted, ParentIdTag: &parent},
+		{
+			ExpiryDate:  nil,
+			ParentIdTag: nil,
+			Status:      AuthorizationStatusAccepted,
+		},
+		{
+			ExpiryDate:  &expiry,
+			ParentIdTag: nil,
+			Status:      AuthorizationStatusAccepted,
+		},
+		{
+			ExpiryDate:  nil,
+			ParentIdTag: &parent,
+			Status:      AuthorizationStatusAccepted,
+		},
 	} {
 		info, err := NewIdTagInfo(fields)
 		if err != nil {
@@ -137,10 +149,13 @@ func TestValidate_ChargingScheduleNotAUnit(t *testing.T) {
 	t.Parallel()
 
 	err := ChargingSchedule{
+		duration:         nil,
+		startSchedule:    nil,
 		chargingRateUnit: "kW",
 		chargingSchedulePeriod: []ChargingSchedulePeriod{
-			mustPeriod(t, 0, "16"),
+			mustPeriod(t, sampleZero, "16"),
 		},
+		minChargingRate: nil,
 	}.validate()
 
 	requireValidateErrors(t, err, []wantField{

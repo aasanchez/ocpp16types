@@ -141,8 +141,16 @@ func ExampleKeyValue_Value() {
 		return
 	}
 
-	set := types.NewKeyValue(types.KeyValueFields{Key: key, Value: &setting})
-	notSet := types.NewKeyValue(types.KeyValueFields{Key: key})
+	set := types.NewKeyValue(types.KeyValueFields{
+		Key:      key,
+		Readonly: false,
+		Value:    &setting,
+	})
+	notSet := types.NewKeyValue(types.KeyValueFields{
+		Key:      key,
+		Readonly: false,
+		Value:    nil,
+	})
 
 	fmt.Printf("%T %s\n", set.Value(), set.Value().Value())
 	fmt.Println(notSet.Value() == nil)
@@ -156,7 +164,13 @@ func ExampleKeyValue_Value() {
 // returns a Go string.
 func ExampleSampledValue_Value() {
 	sampledValue, err := types.NewSampledValue(types.SampledValueFields{
-		Value: "12.5",
+		Value:     "12.5",
+		Context:   nil,
+		Format:    nil,
+		Measurand: nil,
+		Phase:     nil,
+		Location:  nil,
+		Unit:      nil,
 	})
 	if err != nil {
 		fmt.Println(err)

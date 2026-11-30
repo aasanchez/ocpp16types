@@ -28,8 +28,9 @@ func Example() {
 	}
 
 	info, err := types.NewIdTagInfo(types.IdTagInfoFields{
-		ExpiryDate: &expiry,
-		Status:     status,
+		ExpiryDate:  &expiry,
+		ParentIdTag: nil,
+		Status:      status,
 	})
 	if err != nil {
 		fmt.Println(err)

@@ -17,7 +17,9 @@ func ExampleNewAuthorizationData() {
 	}
 
 	info, err := types.NewIdTagInfo(types.IdTagInfoFields{
-		Status: types.AuthorizationStatusAccepted,
+		ExpiryDate:  nil,
+		ParentIdTag: nil,
+		Status:      types.AuthorizationStatusAccepted,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -52,7 +54,8 @@ func ExampleNewAuthorizationData_deleteEntry() {
 	}
 
 	entry, err := types.NewAuthorizationData(types.AuthorizationDataFields{
-		IdTag: types.NewIdToken(ciString),
+		IdTag:     types.NewIdToken(ciString),
+		IdTagInfo: nil,
 	})
 	if err != nil {
 		fmt.Println(err)

@@ -18,7 +18,11 @@ func ExampleNewSampledValue() {
 
 	sampledValue, err := types.NewSampledValue(types.SampledValueFields{
 		Value:     "12.5",
+		Context:   nil,
+		Format:    nil,
 		Measurand: &measurand,
+		Phase:     nil,
+		Location:  nil,
 		Unit:      &unit,
 	})
 	if err != nil {
@@ -35,7 +39,15 @@ func ExampleNewSampledValue() {
 // ExampleNewSampledValue_notPrintableASCII shows the rule of section 2.2:
 // a String field allows only printable ASCII.
 func ExampleNewSampledValue_notPrintableASCII() {
-	_, err := types.NewSampledValue(types.SampledValueFields{Value: "21 °C"})
+	_, err := types.NewSampledValue(types.SampledValueFields{
+		Value:     "21 °C",
+		Context:   nil,
+		Format:    nil,
+		Measurand: nil,
+		Phase:     nil,
+		Location:  nil,
+		Unit:      nil,
+	})
 	fmt.Println(err)
 	// Output:
 	// value: invalid value (6 bytes): only printable ASCII allowed (String, OCPP 1.6 section 2.2)
@@ -58,7 +70,15 @@ func ExampleNewMeterValue() {
 	// energy register of 1250 Wh. SampledValue keeps the fields absent; it
 	// does not fill in the defaults.
 	energy, err := types.NewSampledValue(
-		types.SampledValueFields{Value: "1250"},
+		types.SampledValueFields{
+			Value:     "1250",
+			Context:   nil,
+			Format:    nil,
+			Measurand: nil,
+			Phase:     nil,
+			Location:  nil,
+			Unit:      nil,
+		},
 	)
 	if err != nil {
 		fmt.Println(err)
@@ -78,7 +98,10 @@ func ExampleNewMeterValue() {
 
 	fmt.Println(meterValue)
 
-	_, err = types.NewMeterValue(types.MeterValueFields{Timestamp: timestamp})
+	_, err = types.NewMeterValue(types.MeterValueFields{
+		Timestamp:    timestamp,
+		SampledValue: nil,
+	})
 	fmt.Println(err)
 	// Output:
 	// MeterValue{timestamp: 2025-01-02T15:00:00Z, sampledValue: [1 item]}
