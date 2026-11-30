@@ -16,11 +16,17 @@ var specLine = regexp.MustCompile(
 	`Spec: OCPP 1\.6 Edition 2, (chapter 7|sections? [0-9]+\.[0-9]+)`,
 )
 
-// nonSpecTypes are exported types that the spec does not define, so their
-// godoc has no "Spec:" line. Each entry says why.
-var nonSpecTypes = map[string]string{
-	"ValidationError": "package error type; the spec defines no error type",
-}
+// nonSpecType is the one exported type that the spec does not define, so
+// its godoc has no "Spec:" line: the package error type. The spec defines
+// no error type.
+const nonSpecType = "ValidationError"
+
+// fieldsSuffix ends the name of the struct that holds the fields of a
+// class, such as IdTagInfoFields.
+const fieldsSuffix = "Fields"
+
+// space is the separator that joins the words of a doc comment.
+const space = " "
 
 // sectionRef finds a section or errata reference in a comment.
 var sectionRef = regexp.MustCompile(`(?i)section|errata`)
@@ -55,75 +61,139 @@ func parsePackageFiles(t *testing.T) []*ast.File {
 	return files
 }
 
-// declDoc returns the doc comment of a type spec, or of its declaration
-// when the spec has no comment of its own.
-func declDoc(decl *ast.GenDecl, spec *ast.TypeSpec) string {
-	if spec.Doc != nil {
-		return spec.Doc.Text()
+// typeDecl is an exported type spec and the declaration that holds it.
+type typeDecl struct {
+	gen  *ast.GenDecl
+	spec *ast.TypeSpec
+}
+
+// genDecls returns every declaration of files with the token tok, such as
+// token.TYPE or token.CONST.
+func genDecls(files []*ast.File, tok token.Token) []*ast.GenDecl {
+	var decls []*ast.GenDecl
+
+	for _, file := range files {
+		for _, decl := range file.Decls {
+			if gen, ok := decl.(*ast.GenDecl); ok && gen.Tok == tok {
+				decls = append(decls, gen)
+			}
+		}
 	}
 
-	return decl.Doc.Text()
+	return decls
+}
+
+// typeDecls returns every type spec of files.
+func typeDecls(files []*ast.File) []typeDecl {
+	var decls []typeDecl
+
+	for _, gen := range genDecls(files, token.TYPE) {
+		for _, spec := range gen.Specs {
+			if typeSpec, ok := spec.(*ast.TypeSpec); ok {
+				decls = append(decls, typeDecl{gen: gen, spec: typeSpec})
+			}
+		}
+	}
+
+	return decls
+}
+
+// funcDecls returns every function and method of files.
+func funcDecls(files []*ast.File) []*ast.FuncDecl {
+	var funcs []*ast.FuncDecl
+
+	for _, file := range files {
+		for _, decl := range file.Decls {
+			if funcDecl, ok := decl.(*ast.FuncDecl); ok {
+				funcs = append(funcs, funcDecl)
+			}
+		}
+	}
+
+	return funcs
+}
+
+// constSpecs returns every constant spec of files.
+func constSpecs(files []*ast.File) []*ast.ValueSpec {
+	var specs []*ast.ValueSpec
+
+	for _, gen := range genDecls(files, token.CONST) {
+		for _, spec := range gen.Specs {
+			if valueSpec, ok := spec.(*ast.ValueSpec); ok {
+				specs = append(specs, valueSpec)
+			}
+		}
+	}
+
+	return specs
+}
+
+// constructors returns every New* and Parse* function of files.
+func constructors(files []*ast.File) []*ast.FuncDecl {
+	var funcs []*ast.FuncDecl
+
+	for _, funcDecl := range funcDecls(files) {
+		if funcDecl.Recv == nil && isConstructorName(funcDecl.Name.Name) {
+			funcs = append(funcs, funcDecl)
+		}
+	}
+
+	return funcs
+}
+
+// declDoc returns the doc comment of a type spec, or of its declaration
+// when the spec has no comment of its own.
+func declDoc(decl typeDecl) string {
+	if decl.spec.Doc != nil {
+		return decl.spec.Doc.Text()
+	}
+
+	return decl.gen.Doc.Text()
+}
+
+// oneLine returns the words of text joined by single spaces.
+func oneLine(text string) string {
+	return strings.Join(strings.Fields(text), space)
 }
 
 func TestGodoc_ExportedTypesCiteSpecSection(t *testing.T) {
 	t.Parallel()
 
-	for _, file := range parsePackageFiles(t) {
-		for _, decl := range file.Decls {
-			gen, ok := decl.(*ast.GenDecl)
-			if !ok || gen.Tok != token.TYPE {
-				continue
-			}
-
-			for _, spec := range gen.Specs {
-				typeSpec, ok := spec.(*ast.TypeSpec)
-				if !ok || !typeSpec.Name.IsExported() {
-					continue
-				}
-
-				name := typeSpec.Name.Name
-				doc := declDoc(gen, typeSpec)
-
-				// *Fields types hold the validated fields of a class;
-				// they cite their section in prose and each field cites
-				// the spec field.
-				if strings.HasSuffix(name, "Fields") {
-					if !sectionRef.MatchString(doc) {
-						t.Errorf("%s: godoc cites no spec section", name)
-					}
-
-					continue
-				}
-
-				if _, ok := nonSpecTypes[name]; ok {
-					continue
-				}
-
-				if !specLine.MatchString(doc) {
-					t.Errorf(
-						"%s: godoc has no line %q",
-						name,
-						"Spec: OCPP 1.6 Edition 2, section ...",
-					)
-				}
-			}
+	for _, decl := range typeDecls(parsePackageFiles(t)) {
+		name := decl.spec.Name.Name
+		if decl.spec.Name.IsExported() && name != nonSpecType {
+			checkTypeCitesSpec(t, name, declDoc(decl))
 		}
+	}
+}
+
+// checkTypeCitesSpec fails the test unless doc, the godoc of the exported
+// type name, cites the spec. A *Fields type holds the validated fields of a
+// class: it cites its section in prose, and each field cites the spec
+// field. Any other type has a "Spec:" line.
+func checkTypeCitesSpec(t *testing.T, name, doc string) {
+	t.Helper()
+
+	if strings.HasSuffix(name, fieldsSuffix) {
+		if !sectionRef.MatchString(doc) {
+			t.Errorf("%s: godoc cites no spec section", name)
+		}
+
+		return
+	}
+
+	if !specLine.MatchString(doc) {
+		t.Errorf("%s: godoc has no line %q",
+			name, "Spec: OCPP 1.6 Edition 2, section ...")
 	}
 }
 
 func TestGodoc_ConstructorsCiteSpecSection(t *testing.T) {
 	t.Parallel()
 
-	for _, file := range parsePackageFiles(t) {
-		for _, decl := range file.Decls {
-			fn, ok := decl.(*ast.FuncDecl)
-			if !ok || fn.Recv != nil || !isConstructorName(fn.Name.Name) {
-				continue
-			}
-
-			if !sectionRef.MatchString(fn.Doc.Text()) {
-				t.Errorf("%s: godoc cites no spec section", fn.Name.Name)
-			}
+	for _, funcDecl := range constructors(parsePackageFiles(t)) {
+		if !sectionRef.MatchString(funcDecl.Doc.Text()) {
+			t.Errorf("%s: godoc cites no spec section", funcDecl.Name.Name)
 		}
 	}
 }
@@ -131,38 +201,31 @@ func TestGodoc_ConstructorsCiteSpecSection(t *testing.T) {
 func TestGodoc_EnumerationValuesQuoteSpec(t *testing.T) {
 	t.Parallel()
 
-	for _, file := range parsePackageFiles(t) {
-		for _, decl := range file.Decls {
-			gen, ok := decl.(*ast.GenDecl)
-			if !ok || gen.Tok != token.CONST {
-				continue
-			}
+	for _, valueSpec := range constSpecs(parsePackageFiles(t)) {
+		if isEnumerationValue(valueSpec) {
+			checkEnumerationDoc(t, valueSpec)
+		}
+	}
+}
 
-			for _, spec := range gen.Specs {
-				valueSpec, ok := spec.(*ast.ValueSpec)
-				if !ok || valueSpec.Type == nil ||
-					len(valueSpec.Values) == noItems {
-					continue
-				}
+// isEnumerationValue reports whether valueSpec declares an enumeration
+// value: a typed constant whose value is a string literal.
+func isEnumerationValue(valueSpec *ast.ValueSpec) bool {
+	return valueSpec.Type != nil && len(valueSpec.Values) != noItems &&
+		isStringLiteral(valueSpec.Values[firstIndex])
+}
 
-				// Only string constants are enumeration values.
-				if !isStringLiteral(valueSpec.Values[firstIndex]) {
-					continue
-				}
+// checkEnumerationDoc fails the test unless the godoc of each name of
+// valueSpec starts with the name and the quoted spec value.
+func checkEnumerationDoc(t *testing.T, valueSpec *ast.ValueSpec) {
+	t.Helper()
 
-				doc := strings.Join(strings.Fields(valueSpec.Doc.Text()), " ")
+	doc := oneLine(valueSpec.Doc.Text())
 
-				for _, name := range valueSpec.Names {
-					want := name.Name + " is \""
-					if !strings.HasPrefix(doc, want) {
-						t.Errorf(
-							"%s: godoc does not start with %q",
-							name.Name,
-							want,
-						)
-					}
-				}
-			}
+	for _, name := range valueSpec.Names {
+		want := name.Name + " is \""
+		if !strings.HasPrefix(doc, want) {
+			t.Errorf("%s: godoc does not start with %q", name.Name, want)
 		}
 	}
 }
@@ -192,14 +255,15 @@ var errorsLead = regexp.MustCompile(
 		`an error that joins one \[\*ValidationError\])`,
 )
 
-// returnsError reports whether the last result of fn is of type error.
-func returnsError(fn *ast.FuncDecl) bool {
-	results := fn.Type.Results
+// returnsError reports whether the last result of funcDecl is of type error.
+func returnsError(funcDecl *ast.FuncDecl) bool {
+	results := funcDecl.Type.Results
 	if results == nil || len(results.List) == noItems {
 		return false
 	}
 
-	ident, ok := results.List[len(results.List)-1].Type.(*ast.Ident)
+	last := results.List[len(results.List)-oneItem]
+	ident, ok := last.Type.(*ast.Ident)
 
 	return ok && ident.Name == "error"
 }
@@ -207,46 +271,34 @@ func returnsError(fn *ast.FuncDecl) bool {
 func TestGodoc_ConstructorsDocumentErrors(t *testing.T) {
 	t.Parallel()
 
-	for _, file := range parsePackageFiles(t) {
-		for _, decl := range file.Decls {
-			fn, ok := decl.(*ast.FuncDecl)
-			if !ok || fn.Recv != nil || !isConstructorName(fn.Name.Name) {
-				continue
-			}
+	for _, funcDecl := range constructors(parsePackageFiles(t)) {
+		name := funcDecl.Name.Name
+		doc := funcDecl.Doc.Text()
 
-			doc := fn.Doc.Text()
-
-			if !returnsError(fn) {
-				words := strings.Join(strings.Fields(doc), " ")
-				if !strings.Contains(words, "cannot fail") {
-					t.Errorf(
-						"%s: godoc does not say it cannot fail",
-						fn.Name.Name,
-					)
-				}
-
-				continue
-			}
-
-			loc := errorsLead.FindStringIndex(doc)
-			if loc == nil {
-				t.Errorf(
-					"%s: godoc has no sentence %q",
-					fn.Name.Name,
-					"It returns a [*ValidationError] ...",
-				)
-
-				continue
-			}
-
-			if !strings.Contains(doc[loc[secondIndex]:], "\n  - ") {
-				t.Errorf(
-					"%s: godoc lists no rule after %q",
-					fn.Name.Name,
-					doc[loc[firstIndex]:loc[1]],
-				)
-			}
+		if returnsError(funcDecl) {
+			checkErrorList(t, name, doc)
+		} else if !strings.Contains(oneLine(doc), "cannot fail") {
+			t.Errorf("%s: godoc does not say it cannot fail", name)
 		}
+	}
+}
+
+// checkErrorList fails the test unless doc, the godoc of the constructor
+// name, has the sentence that starts the error list and a list after it.
+func checkErrorList(t *testing.T, name, doc string) {
+	t.Helper()
+
+	location := errorsLead.FindStringIndex(doc)
+	if location == nil {
+		t.Errorf("%s: godoc has no sentence %q",
+			name, "It returns a [*ValidationError] ...")
+
+		return
+	}
+
+	start, end := location[firstIndex], location[secondIndex]
+	if !strings.Contains(doc[end:], "\n  - ") {
+		t.Errorf("%s: godoc lists no rule after %q", name, doc[start:end])
 	}
 }
 
@@ -255,33 +307,31 @@ func TestGodoc_ConstructorsDocumentErrors(t *testing.T) {
 func classNames(files []*ast.File) map[string]bool {
 	classes := map[string]bool{}
 
-	for _, file := range files {
-		for _, decl := range file.Decls {
-			gen, ok := decl.(*ast.GenDecl)
-			if !ok || gen.Tok != token.TYPE {
-				continue
-			}
-
-			for _, spec := range gen.Specs {
-				typeSpec, ok := spec.(*ast.TypeSpec)
-				if ok && strings.HasSuffix(typeSpec.Name.Name, "Fields") {
-					classes[strings.TrimSuffix(typeSpec.Name.Name, "Fields")] = true
-				}
-			}
+	for _, decl := range typeDecls(files) {
+		name, isFields := strings.CutSuffix(decl.spec.Name.Name, fieldsSuffix)
+		if isFields {
+			classes[name] = true
 		}
 	}
 
 	return classes
 }
 
-// receiverName returns the type name of the receiver of fn.
-func receiverName(fn *ast.FuncDecl) string {
-	ident, ok := fn.Recv.List[firstIndex].Type.(*ast.Ident)
+// receiverName returns the type name of the receiver of funcDecl.
+func receiverName(funcDecl *ast.FuncDecl) string {
+	ident, ok := funcDecl.Recv.List[firstIndex].Type.(*ast.Ident)
 	if !ok {
 		return ""
 	}
 
 	return ident.Name
+}
+
+// isAccessor reports whether funcDecl is a field accessor of one of
+// classes: an exported method other than String.
+func isAccessor(funcDecl *ast.FuncDecl, classes map[string]bool) bool {
+	return funcDecl.Recv != nil && funcDecl.Name.IsExported() &&
+		funcDecl.Name.Name != "String" && classes[receiverName(funcDecl)]
 }
 
 // TestGodoc_AccessorsFollowOnePattern checks that the godoc of every field
@@ -295,43 +345,45 @@ func TestGodoc_AccessorsFollowOnePattern(t *testing.T) {
 	files := parsePackageFiles(t)
 	classes := classNames(files)
 
-	for _, file := range files {
-		for _, decl := range file.Decls {
-			fn, ok := decl.(*ast.FuncDecl)
-			if !ok || fn.Recv == nil || !fn.Name.IsExported() ||
-				fn.Name.Name == "String" || !classes[receiverName(fn)] {
-				continue
-			}
-
-			name := fn.Name.Name
-			field := strings.ToLower(name[:1]) + name[1:]
-			doc := strings.Join(strings.Fields(fn.Doc.Text()), " ")
-			lead := regexp.MustCompile(
-				"^" + name + ` returns (a copy of )?(the spec field )?` +
-					field + ` \(section [0-9]+\.[0-9]+\)`,
-			)
-
-			if !lead.MatchString(doc) {
-				t.Errorf("%s.%s: godoc does not start %q", receiverName(fn),
-					name, name+" returns "+field+" (section N)")
-
-				continue
-			}
-
-			result := fn.Type.Results.List[firstIndex].Type
-			_, isPointer := result.(*ast.StarExpr)
-			_, isSlice := result.(*ast.ArrayType)
-
-			if (isPointer || isSlice) && !strings.Contains(doc, "a copy of") {
-				t.Errorf("%s.%s: godoc does not say %q", receiverName(fn),
-					name, "a copy of")
-			}
-
-			if isPointer && !strings.Contains(doc, "or nil if the field") {
-				t.Errorf("%s.%s: godoc does not say %q", receiverName(fn),
-					name, "or nil if the field is absent")
-			}
+	for _, funcDecl := range funcDecls(files) {
+		if isAccessor(funcDecl, classes) {
+			checkAccessorDoc(t, funcDecl)
 		}
+	}
+}
+
+// checkAccessorDoc fails the test unless the godoc of the accessor
+// funcDecl follows the pattern of TestGodoc_AccessorsFollowOnePattern.
+func checkAccessorDoc(t *testing.T, funcDecl *ast.FuncDecl) {
+	t.Helper()
+
+	name := funcDecl.Name.Name
+	method := receiverName(funcDecl) + "." + name
+	field := strings.ToLower(name[:oneItem]) + name[oneItem:]
+	doc := oneLine(funcDecl.Doc.Text())
+	lead := regexp.MustCompile(
+		"^" + name + ` returns (a copy of )?(the spec field )?` +
+			field + ` \(section [0-9]+\.[0-9]+\)`,
+	)
+
+	if !lead.MatchString(doc) {
+		t.Errorf("%s: godoc does not start %q",
+			method, name+" returns "+field+" (section N)")
+
+		return
+	}
+
+	result := funcDecl.Type.Results.List[firstIndex].Type
+	_, isPointer := result.(*ast.StarExpr)
+	_, isSlice := result.(*ast.ArrayType)
+
+	if (isPointer || isSlice) && !strings.Contains(doc, "a copy of") {
+		t.Errorf("%s: godoc does not say %q", method, "a copy of")
+	}
+
+	if isPointer && !strings.Contains(doc, "or nil if the field") {
+		t.Errorf("%s: godoc does not say %q",
+			method, "or nil if the field is absent")
 	}
 }
 
@@ -348,15 +400,21 @@ func TestGodoc_ListItemsHaveASpace(t *testing.T) {
 
 	for _, file := range parsePackageFiles(t) {
 		for _, group := range file.Comments {
-			for _, comment := range group.List {
-				line := strings.TrimPrefix(comment.Text, "//")
-				if listItemWithoutSpace.MatchString(line) {
-					t.Errorf(
-						"list item without a space after the dash: %q",
-						comment.Text,
-					)
-				}
-			}
+			checkListItems(t, group)
+		}
+	}
+}
+
+// checkListItems fails the test for each line of group that starts a list
+// item with a dash and no space.
+func checkListItems(t *testing.T, group *ast.CommentGroup) {
+	t.Helper()
+
+	for _, comment := range group.List {
+		line := strings.TrimPrefix(comment.Text, "//")
+		if listItemWithoutSpace.MatchString(line) {
+			t.Errorf("list item without a space after the dash: %q",
+				comment.Text)
 		}
 	}
 }

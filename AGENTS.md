@@ -18,8 +18,9 @@ errata v4.0. It holds nothing else:
 
 - Go 1.26 or later (the minimum in `go.mod`).
 - `make` and `git`.
-- For `make lint`: [golangci-lint](https://golangci-lint.run/) v2. It
-  runs staticcheck, so staticcheck needs no install of its own.
+- For `make lint`: [golangci-lint](https://golangci-lint.run/) v2.15.0, the
+  version CI pins. It runs staticcheck, so staticcheck needs no install of
+  its own.
 - For `make format`: [gci](https://github.com/daixiang0/gci),
   [gofumpt](https://github.com/mvdan/gofumpt),
   [golines](https://github.com/segmentio/golines) and

@@ -15,24 +15,41 @@ func exportedSymbols(files []*ast.File) map[string]bool {
 
 	for _, file := range files {
 		for _, decl := range file.Decls {
-			switch decl := decl.(type) {
-			case *ast.FuncDecl:
-				if !decl.Name.IsExported() {
-					continue
-				}
-
-				if decl.Recv == nil {
-					symbols[decl.Name.Name] = true
-				} else {
-					symbols[methodReceiver(decl)+"."+decl.Name.Name] = true
-				}
-			case *ast.GenDecl:
-				addSpecNames(symbols, decl.Specs)
-			}
+			addDeclNames(symbols, decl)
 		}
 	}
 
 	return symbols
+}
+
+// addDeclNames adds the exported names that decl declares to symbols.
+func addDeclNames(symbols map[string]bool, decl ast.Decl) {
+	switch decl := decl.(type) {
+	case *ast.FuncDecl:
+		addFuncName(symbols, decl)
+	case *ast.GenDecl:
+		for _, spec := range decl.Specs {
+			addSpecNames(symbols, spec)
+		}
+	default:
+		// A BadDecl declares no name.
+	}
+}
+
+// addFuncName adds the name of funcDecl to symbols when it is exported, as
+// "Type.Method" for a method.
+func addFuncName(symbols map[string]bool, funcDecl *ast.FuncDecl) {
+	if !funcDecl.Name.IsExported() {
+		return
+	}
+
+	if funcDecl.Recv == nil {
+		symbols[funcDecl.Name.Name] = true
+
+		return
+	}
+
+	symbols[methodReceiver(funcDecl)+"."+funcDecl.Name.Name] = true
 }
 
 // methodReceiver returns the type name of the receiver of fn, for a value
@@ -50,21 +67,24 @@ func methodReceiver(fn *ast.FuncDecl) string {
 	return ""
 }
 
-// addSpecNames adds the exported names that specs declare to symbols.
-func addSpecNames(symbols map[string]bool, specs []ast.Spec) {
-	for _, spec := range specs {
-		switch spec := spec.(type) {
-		case *ast.TypeSpec:
-			if spec.Name.IsExported() {
-				symbols[spec.Name.Name] = true
-			}
-		case *ast.ValueSpec:
-			for _, name := range spec.Names {
-				if name.IsExported() {
-					symbols[name.Name] = true
-				}
-			}
+// addSpecNames adds the exported names that spec declares to symbols.
+func addSpecNames(symbols map[string]bool, spec ast.Spec) {
+	switch spec := spec.(type) {
+	case *ast.TypeSpec:
+		addName(symbols, spec.Name)
+	case *ast.ValueSpec:
+		for _, name := range spec.Names {
+			addName(symbols, name)
 		}
+	default:
+		// An ImportSpec declares no name of this package.
+	}
+}
+
+// addName adds name to symbols when it is exported.
+func addName(symbols map[string]bool, name *ast.Ident) {
+	if name.IsExported() {
+		symbols[name.Name] = true
 	}
 }
 
@@ -89,26 +109,51 @@ func docLinks(text string) []*comment.DocLink {
 
 	var links []*comment.DocLink
 
-	walk := func(texts []comment.Text) {
-		for _, text := range texts {
-			if link, ok := text.(*comment.DocLink); ok {
-				links = append(links, link)
+	for _, block := range parser.Parse(text).Content {
+		for _, paragraph := range blockParagraphs(block) {
+			links = append(links, paragraphLinks(paragraph)...)
+		}
+	}
+
+	return links
+}
+
+// blockParagraphs returns the paragraphs of block: the block itself, or the
+// paragraphs of each item of a list.
+func blockParagraphs(block comment.Block) []*comment.Paragraph {
+	switch block := block.(type) {
+	case *comment.Paragraph:
+		return []*comment.Paragraph{block}
+	case *comment.List:
+		return listParagraphs(block)
+	default:
+		// A heading or a code block holds no doc link.
+		return nil
+	}
+}
+
+// listParagraphs returns the paragraphs of every item of list.
+func listParagraphs(list *comment.List) []*comment.Paragraph {
+	var paragraphs []*comment.Paragraph
+
+	for _, item := range list.Items {
+		for _, content := range item.Content {
+			if paragraph, ok := content.(*comment.Paragraph); ok {
+				paragraphs = append(paragraphs, paragraph)
 			}
 		}
 	}
 
-	for _, block := range parser.Parse(text).Content {
-		switch block := block.(type) {
-		case *comment.Paragraph:
-			walk(block.Text)
-		case *comment.List:
-			for _, item := range block.Items {
-				for _, content := range item.Content {
-					if paragraph, ok := content.(*comment.Paragraph); ok {
-						walk(paragraph.Text)
-					}
-				}
-			}
+	return paragraphs
+}
+
+// paragraphLinks returns the doc links of paragraph.
+func paragraphLinks(paragraph *comment.Paragraph) []*comment.DocLink {
+	var links []*comment.DocLink
+
+	for _, text := range paragraph.Text {
+		if link, ok := text.(*comment.DocLink); ok {
+			links = append(links, link)
 		}
 	}
 
@@ -135,6 +180,8 @@ func docComments(files []*ast.File) []*ast.CommentGroup {
 				groups = append(groups, node.Doc)
 			case *ast.Field:
 				groups = append(groups, node.Doc)
+			default:
+				// Other nodes have no doc comment.
 			}
 
 			return true
@@ -167,25 +214,36 @@ func TestGodoc_DocLinksResolve(t *testing.T) {
 		}
 
 		for _, link := range docLinks(group.Text()) {
-			if link.ImportPath != "" {
-				if !isStandardPackage(link.ImportPath) {
-					t.Errorf("doc link [%s.%s]: %q is not a standard package",
-						link.ImportPath, link.Name, link.ImportPath)
-				}
-
-				continue
-			}
-
-			name := link.Name
-			if link.Recv != "" {
-				name = link.Recv + "." + link.Name
-			}
-
-			if !symbols[name] {
-				t.Errorf("doc link [%s]: no exported %s in this package",
-					name, name)
-			}
+			checkDocLink(t, symbols, link)
 		}
+	}
+}
+
+// checkDocLink fails the test unless link names a standard package or an
+// exported identifier in symbols.
+func checkDocLink(
+	t *testing.T,
+	symbols map[string]bool,
+	link *comment.DocLink,
+) {
+	t.Helper()
+
+	if link.ImportPath != "" {
+		if !isStandardPackage(link.ImportPath) {
+			t.Errorf("doc link [%s.%s]: %q is not a standard package",
+				link.ImportPath, link.Name, link.ImportPath)
+		}
+
+		return
+	}
+
+	name := link.Name
+	if link.Recv != "" {
+		name = link.Recv + "." + link.Name
+	}
+
+	if !symbols[name] {
+		t.Errorf("doc link [%s]: no exported %s in this package", name, name)
 	}
 }
 
@@ -196,22 +254,21 @@ func TestGodoc_PackageDocHasHeadings(t *testing.T) {
 	t.Parallel()
 
 	for _, file := range parsePackageFiles(t) {
-		if file.Doc == nil {
-			continue
-		}
-
-		var parser comment.Parser
-
-		headings := 0
-
-		for _, block := range parser.Parse(file.Doc.Text()).Content {
-			if _, ok := block.(*comment.Heading); ok {
-				headings++
-			}
-		}
-
-		if headings == 0 {
+		if file.Doc != nil && !hasHeading(file.Doc.Text()) {
 			t.Errorf("package doc has no %q lines", "# Heading")
 		}
 	}
+}
+
+// hasHeading reports whether the doc comment text has a "# Heading" line.
+func hasHeading(text string) bool {
+	var parser comment.Parser
+
+	for _, block := range parser.Parse(text).Content {
+		if _, ok := block.(*comment.Heading); ok {
+			return true
+		}
+	}
+
+	return false
 }

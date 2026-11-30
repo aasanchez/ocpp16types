@@ -185,7 +185,7 @@ fmt.Println(errors.Is(err, types.ErrInvalidValue)) // true
 ### Building an IdTagInfo with Optional Fields
 
 ```go
-dt, err := types.NewDateTime("2026-12-31T23:59:59Z")
+expiryDate, err := types.NewDateTime("2026-12-31T23:59:59Z")
 if err != nil {
     log.Fatal(err)
 }
@@ -198,7 +198,7 @@ if err != nil {
 parent := types.NewIdToken(parentStr)
 
 info, err := types.NewIdTagInfo(types.IdTagInfoFields{
-    ExpiryDate:  &dt,
+    ExpiryDate:  &expiryDate,
     ParentIdTag: &parent,
     Status:      types.AuthorizationStatusAccepted,
 })
@@ -216,7 +216,9 @@ The accessor of an optional (0..1) field returns nil when the field is absent. C
 
 ```go
 info, err := types.NewIdTagInfo(types.IdTagInfoFields{
-    Status: types.AuthorizationStatusAccepted,
+    ExpiryDate:  nil,
+    ParentIdTag: nil,
+    Status:      types.AuthorizationStatusAccepted,
 })
 if err != nil {
     log.Fatal(err)
@@ -242,8 +244,9 @@ if err != nil {
 }
 
 period, err := types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodFields{
-    StartPeriod: types.Integer{},
-    Limit:       limit,
+    StartPeriod:  types.Integer{},
+    Limit:        limit,
+    NumberPhases: nil,
 })
 if err != nil {
     log.Fatal(err)
@@ -257,8 +260,9 @@ if err != nil {
 }
 
 _, err = types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodFields{
-    StartPeriod: types.Integer{},
-    Limit:       limit,
+    StartPeriod:  types.Integer{},
+    Limit:        limit,
+    NumberPhases: nil,
 })
 fmt.Println(err)
 // limit: invalid value (4 bytes): accepts at most one digit fraction (e.g. 8.1) (decimal, OCPP 1.6 section 7.14)
@@ -290,8 +294,9 @@ A CiString can be empty (7.15 to 7.19), so `NewCiString20Type("")` returns no er
 limit, _ := types.NewDecimal("8.15")
 
 _, err := types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodFields{
-    StartPeriod: types.Integer{},
-    Limit:       limit,
+    StartPeriod:  types.Integer{},
+    Limit:        limit,
+    NumberPhases: nil,
 })
 
 // Read the details of the first error.
@@ -352,9 +357,11 @@ func NewAuthorizeConf(idTagInfo types.IdTagInfo) (AuthorizeConf, error) {
     // The zero IdTagInfo has no status, which section 7.27 requires.
     if !idTagInfo.Status().IsValid() {
         return AuthorizeConf{}, &types.ValidationError{
-            Field:   "idTagInfo.status",
-            Type:    "AuthorizationStatus",
-            Rule:    "Required. This contains whether the idTag has been accepted or not by the Central System.",
+            Field: "idTagInfo.status",
+            Type:  "AuthorizationStatus",
+            Value: "",
+            Rule: "Required. This contains whether the idTag has been " +
+                "accepted or not by the Central System.",
             Section: "7.27",
             Err:     types.ErrEmptyValue,
         }
