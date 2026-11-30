@@ -270,5 +270,7 @@ annotated.
    `make test-all`, creates the signed tag, pushes it and publishes the
    GitHub release with that section as notes.
 
-The Release workflow checks that a pushed `v*` tag is annotated and signed,
-and creates the GitHub release from `CHANGELOG.md` if the script did not.
+The Release workflow checks that a pushed `v*` tag is annotated and that
+`git tag -v` accepts its signature, using the GPG keys of the repository owner
+on GitHub (`https://github.com/aasanchez.gpg`). It then creates the GitHub
+release from `CHANGELOG.md` if the script did not.

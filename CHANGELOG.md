@@ -37,8 +37,9 @@ links the pull request.
   tests on Linux, macOS and Windows.
 - Release tooling and repository files from `ocpp16messages`:
   `scripts/release.sh` and `scripts/release-notes.sh`, the Release workflow
-  (checks that a tag is signed and annotated and publishes the notes from
-  this file), `.editorconfig`, `.gitattributes`, `.markdownlint.json`,
+  (checks that a tag is annotated and that `git tag -v` accepts its
+  signature with a GPG key of the repository owner on GitHub, then publishes
+  the notes from this file, with the link definitions they use), `.editorconfig`, `.gitattributes`, `.markdownlint.json`,
   `CODEOWNERS`, `CODE_OF_CONDUCT.md`, issue templates and a pull request
   template. Dependabot opens at most 10 pull requests per ecosystem.
 
