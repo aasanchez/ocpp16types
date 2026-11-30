@@ -30,15 +30,20 @@ errata v4.0. It holds nothing else:
 
 ## Commands
 
+The `Makefile` is the same in `ocpp16types` and `ocpp16messages`.
+
 | Command | What it does |
 | --- | --- |
-| `make test` | Unit and example tests with coverage (target: 100%) |
-| `make test-race` | All tests with the race detector |
+| `make test` | Unit tests with coverage (target: 100%) |
+| `make test-example` | The `Example` functions |
+| `make test-race` | All tests with the race detector (build tag `race`) |
 | `make test-fuzz` | Fuzzers in `./tests_fuzz` (build tag `fuzz`) |
-| `make test-bench` | Benchmarks in `./tests_benchmark` (build tag `bench`) |
-| `make lint` | golangci-lint (with staticcheck), go vet, and go vet with `GOARCH=386` |
+| `make test-bench` | Benchmarks in `./tests_benchmark` (build tag `bench`), saved to `reports/bench.txt` |
+| `make test-all` | Lint and every test suite, as before a release |
+| `make lint` | golangci-lint and go vet, with the race, fuzz and bench build tags; go vet also with `GOARCH=386`. It fails on any finding |
 | `make format` | Format the code |
 | `make api-diff` | Exported API changes compared with `origin/main` |
+| `make release-check` | Exported API changes since the latest release, and the suggested next version |
 
 ## Rules
 

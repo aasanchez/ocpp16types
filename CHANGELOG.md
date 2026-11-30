@@ -20,6 +20,11 @@ links the pull request.
 
 ### Build System and CI
 
+- The `Makefile` is the same file as in `ocpp16messages`: the module path
+  comes from `go.mod`. `make lint` now fails on a finding (before, `tee`
+  hid the exit status) and runs `go vet` with every build tag;
+  `make test-all` also runs the benchmarks; `make test-race` adds the
+  `race` build tag. `LICENSE` names the holder as in `ocpp16messages`.
 - The default branch is `main`, as in `ocpp16messages`. CI, Weekly
   Security, `make api-diff`, the codecov badge and the docs use `main`.
   GitHub redirects links to `master`.
