@@ -12,10 +12,14 @@ import (
 // Benchmarks are opt-in; run with `make test-bench`.
 
 const (
-	integerRange    = 1 << 20
-	integerSample   = 12345
-	ciStringSample  = "RFID-ABC123"
-	sampleTimestamp = "2025-01-02T15:00:00Z"
+	// ciString255Length and ciString500Length are the maximum lengths of
+	// CiString255Type and CiString500Type.
+	ciString255Length = 255
+	ciString500Length = 500
+	integerRange      = 1 << 20
+	integerSample     = 12345
+	ciStringSample    = "RFID-ABC123"
+	sampleTimestamp   = "2025-01-02T15:00:00Z"
 )
 
 func BenchmarkNewCiString20Type(b *testing.B) {
@@ -23,8 +27,9 @@ func BenchmarkNewCiString20Type(b *testing.B) {
 
 	const sample = "RFID-ABC1234567890"
 
-	for i := 0; i < b.N; i++ {
-		if _, err := st.NewCiString20Type(sample); err != nil {
+	for b.Loop() {
+		_, err := st.NewCiString20Type(sample)
+		if err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -35,7 +40,7 @@ func BenchmarkNewCiString20Type_InvalidNonASCII(b *testing.B) {
 
 	const sample = "bad\x01value"
 
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_, _ = st.NewCiString20Type(sample)
 	}
 }
@@ -45,8 +50,9 @@ func BenchmarkNewCiString25Type(b *testing.B) {
 
 	const sample = "RFID-ABC1234567890123"
 
-	for i := 0; i < b.N; i++ {
-		if _, err := st.NewCiString25Type(sample); err != nil {
+	for b.Loop() {
+		_, err := st.NewCiString25Type(sample)
+		if err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -57,8 +63,9 @@ func BenchmarkNewCiString50Type(b *testing.B) {
 
 	const sample = "RFID-ABC12345678901234567890123456789012"
 
-	for i := 0; i < b.N; i++ {
-		if _, err := st.NewCiString50Type(sample); err != nil {
+	for b.Loop() {
+		_, err := st.NewCiString50Type(sample)
+		if err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -67,14 +74,14 @@ func BenchmarkNewCiString50Type(b *testing.B) {
 func BenchmarkNewCiString255Type(b *testing.B) {
 	b.ReportAllocs()
 
-	long := make([]byte, 255)
+	long := make([]byte, ciString255Length)
 	for i := range long {
 		long[i] = 'A'
 	}
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		if _, err := st.NewCiString255Type(string(long)); err != nil {
+	for b.Loop() {
+		_, err := st.NewCiString255Type(string(long))
+		if err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -83,14 +90,14 @@ func BenchmarkNewCiString255Type(b *testing.B) {
 func BenchmarkNewCiString500Type(b *testing.B) {
 	b.ReportAllocs()
 
-	long := make([]byte, 500)
+	long := make([]byte, ciString500Length)
 	for i := range long {
 		long[i] = 'B'
 	}
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		if _, err := st.NewCiString500Type(string(long)); err != nil {
+	for b.Loop() {
+		_, err := st.NewCiString500Type(string(long))
+		if err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -101,8 +108,7 @@ func BenchmarkCiString20TypeString(b *testing.B) {
 
 	cs, _ := st.NewCiString20Type(ciStringSample)
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_ = cs.String()
 	}
 }
@@ -112,8 +118,7 @@ func BenchmarkCiString20TypeValue(b *testing.B) {
 
 	cs, _ := st.NewCiString20Type(ciStringSample)
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_ = cs.Value()
 	}
 }
@@ -124,8 +129,7 @@ func BenchmarkCiString20TypeEqual(b *testing.B) {
 	upper, _ := st.NewCiString20Type("RFID-ABC123")
 	lower, _ := st.NewCiString20Type("rfid-abc123")
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_ = upper.Equal(lower)
 	}
 }
@@ -133,10 +137,15 @@ func BenchmarkCiString20TypeEqual(b *testing.B) {
 func BenchmarkNewInteger(b *testing.B) {
 	b.ReportAllocs()
 
-	for i := 0; i < b.N; i++ {
-		if _, err := st.NewInteger(i % integerRange); err != nil {
+	var value int
+
+	for b.Loop() {
+		_, err := st.NewInteger(value % integerRange)
+		if err != nil {
 			b.Fatal(err)
 		}
+
+		value++
 	}
 }
 
@@ -145,8 +154,7 @@ func BenchmarkIntegerString(b *testing.B) {
 
 	val, _ := st.NewInteger(integerSample)
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_ = val.String()
 	}
 }
@@ -156,8 +164,7 @@ func BenchmarkIntegerValue(b *testing.B) {
 
 	val, _ := st.NewInteger(integerSample)
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_ = val.Value()
 	}
 }
@@ -177,19 +184,22 @@ func BenchmarkNewInteger_ParseStrings(b *testing.B) {
 		"-2147483649",
 	}
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		s := inputs[i%len(inputs)]
-		v, _ := strconv.Atoi(s)
-		_, _ = st.NewInteger(v)
+	var index int
+
+	for b.Loop() {
+		number, _ := strconv.Atoi(inputs[index%len(inputs)])
+		_, _ = st.NewInteger(number)
+
+		index++
 	}
 }
 
 func BenchmarkNewDateTime(b *testing.B) {
 	b.ReportAllocs()
 
-	for i := 0; i < b.N; i++ {
-		if _, err := st.NewDateTime(sampleTimestamp); err != nil {
+	for b.Loop() {
+		_, err := st.NewDateTime(sampleTimestamp)
+		if err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -200,8 +210,7 @@ func BenchmarkDateTimeString(b *testing.B) {
 
 	dt, _ := st.NewDateTime(sampleTimestamp)
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_ = dt.String()
 	}
 }
@@ -211,8 +220,7 @@ func BenchmarkNewIdToken(b *testing.B) {
 
 	ci, _ := st.NewCiString20Type(ciStringSample)
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_ = st.NewIdToken(ci)
 	}
 }
@@ -220,10 +228,15 @@ func BenchmarkNewIdToken(b *testing.B) {
 func BenchmarkNewIdTagInfo(b *testing.B) {
 	b.ReportAllocs()
 
-	for i := 0; i < b.N; i++ {
-		if _, err := st.NewIdTagInfo(st.IdTagInfoFields{
-			Status: st.AuthorizationStatusAccepted,
-		}); err != nil {
+	fields := st.IdTagInfoFields{
+		ExpiryDate:  nil,
+		ParentIdTag: nil,
+		Status:      st.AuthorizationStatusAccepted,
+	}
+
+	for b.Loop() {
+		_, err := st.NewIdTagInfo(fields)
+		if err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -236,13 +249,15 @@ func BenchmarkNewIdTagInfoAllFields(b *testing.B) {
 	ci, _ := st.NewCiString20Type("PARENT-1")
 	parent := st.NewIdToken(ci)
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		if _, err := st.NewIdTagInfo(st.IdTagInfoFields{
-			ExpiryDate:  &expiry,
-			ParentIdTag: &parent,
-			Status:      st.AuthorizationStatusAccepted,
-		}); err != nil {
+	fields := st.IdTagInfoFields{
+		ExpiryDate:  &expiry,
+		ParentIdTag: &parent,
+		Status:      st.AuthorizationStatusAccepted,
+	}
+
+	for b.Loop() {
+		_, err := st.NewIdTagInfo(fields)
+		if err != nil {
 			b.Fatal(err)
 		}
 	}

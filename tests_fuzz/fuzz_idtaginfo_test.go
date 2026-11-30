@@ -24,81 +24,91 @@ func FuzzIdTagInfo(f *testing.F) {
 
 	f.Fuzz(func(
 		t *testing.T,
-		statusStr string,
+		statusText string,
 		hasExpiry bool, expiry string,
 		hasParent bool, parent string,
 	) {
-		if len(statusStr) > maxFuzzStringLen {
-			t.Skip("input too large")
-		}
+		skipLarge(t, statusText)
+		skipLarge(t, expiry)
+		skipLarge(t, parent)
 
-		if len(expiry) > maxFuzzStringLen {
-			t.Skip("input too large")
-		}
-
-		if len(parent) > maxFuzzStringLen {
-			t.Skip("input too large")
-		}
-
-		status := st.AuthorizationStatus(statusStr)
-
-		info, err := st.NewIdTagInfo(st.IdTagInfoFields{Status: status})
+		info, err := st.NewIdTagInfo(st.IdTagInfoFields{
+			ExpiryDate:  nil,
+			ParentIdTag: nil,
+			Status:      st.AuthorizationStatus(statusText),
+		})
 		if err != nil {
-			if !isExpectedError(err) {
-				t.Fatalf(
-					"unexpected error: %v",
-					err,
-				)
-			}
-
-			var zero st.IdTagInfo
-			if info != zero {
-				t.Fatal(
-					"expected zero value on error",
-				)
-			}
+			checkRejected(t, info, err, isExpectedError)
 
 			return
 		}
 
-		if !info.Status().IsValid() {
-			t.Fatalf(
-				"Status().IsValid() = false for %q",
-				status,
-			)
-		}
+		checkStatus(t, info, statusText)
 
 		if hasExpiry {
-			dt, dtErr := st.NewDateTime(expiry)
-			if dtErr == nil {
-				info, err = st.NewIdTagInfo(st.IdTagInfoFields{
-					ExpiryDate:  &dt,
-					ParentIdTag: info.ParentIdTag(),
-					Status:      info.Status(),
-				})
-				if err != nil || info.ExpiryDate() == nil {
-					t.Fatal(
-						"ExpiryDate nil after set",
-					)
-				}
-			}
+			info = checkExpiryDate(t, info, expiry)
 		}
 
 		if hasParent {
-			cs, csErr := st.NewCiString20Type(parent)
-			if csErr == nil {
-				tok := st.NewIdToken(cs)
-				info, err = st.NewIdTagInfo(st.IdTagInfoFields{
-					ExpiryDate:  info.ExpiryDate(),
-					ParentIdTag: &tok,
-					Status:      info.Status(),
-				})
-				if err != nil || info.ParentIdTag() == nil {
-					t.Fatal(
-						"ParentIdTag nil after set",
-					)
-				}
-			}
+			checkParentIdTag(t, info, parent)
 		}
 	})
+}
+
+// checkStatus checks that an IdTagInfo that NewIdTagInfo accepted has a
+// valid status.
+func checkStatus(t *testing.T, info st.IdTagInfo, statusText string) {
+	t.Helper()
+
+	if !info.Status().IsValid() {
+		t.Fatalf("Status().IsValid() = false for %q", statusText)
+	}
+}
+
+// checkExpiryDate sets the expiryDate of info when expiry is a valid
+// dateTime, checks that it is set, and returns the new IdTagInfo.
+func checkExpiryDate(
+	t *testing.T,
+	info st.IdTagInfo,
+	expiry string,
+) st.IdTagInfo {
+	t.Helper()
+
+	dateTime, err := st.NewDateTime(expiry)
+	if err != nil {
+		return info
+	}
+
+	info, err = st.NewIdTagInfo(st.IdTagInfoFields{
+		ExpiryDate:  &dateTime,
+		ParentIdTag: info.ParentIdTag(),
+		Status:      info.Status(),
+	})
+	if err != nil || info.ExpiryDate() == nil {
+		t.Fatal("ExpiryDate nil after set")
+	}
+
+	return info
+}
+
+// checkParentIdTag sets the parentIdTag of info when parent is a valid
+// CiString20Type, and checks that it is set.
+func checkParentIdTag(t *testing.T, info st.IdTagInfo, parent string) {
+	t.Helper()
+
+	ciString, err := st.NewCiString20Type(parent)
+	if err != nil {
+		return
+	}
+
+	token := st.NewIdToken(ciString)
+
+	info, err = st.NewIdTagInfo(st.IdTagInfoFields{
+		ExpiryDate:  info.ExpiryDate(),
+		ParentIdTag: &token,
+		Status:      info.Status(),
+	})
+	if err != nil || info.ParentIdTag() == nil {
+		t.Fatal("ParentIdTag nil after set")
+	}
 }

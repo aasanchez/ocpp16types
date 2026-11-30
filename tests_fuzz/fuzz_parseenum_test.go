@@ -76,34 +76,37 @@ func checkParse[T interface {
 	t.Helper()
 
 	value, err := parse(input)
-	valid := T(input).IsValid()
 
-	if valid {
-		if err != nil {
-			t.Fatalf("Parse(%q) error = %v, want nil", input, err)
-		}
-
-		if string(value) != input {
-			t.Fatalf("Parse(%q) = %q, want input unchanged", input, value)
-		}
+	if T(input).IsValid() {
+		checkParseAccepted(t, input, string(value), err)
 
 		return
 	}
 
+	wantErr, otherErr := st.ErrInvalidValue, st.ErrEmptyValue
 	if input == "" {
-		if !errors.Is(err, st.ErrEmptyValue) ||
-			errors.Is(err, st.ErrInvalidValue) {
-			t.Fatalf(
-				"Parse(%q) error = %v, want ErrEmptyValue only",
-				input,
-				err,
-			)
-		}
-	} else if !errors.Is(err, st.ErrInvalidValue) || errors.Is(err, st.ErrEmptyValue) {
-		t.Fatalf("Parse(%q) error = %v, want ErrInvalidValue only", input, err)
+		wantErr, otherErr = st.ErrEmptyValue, st.ErrInvalidValue
+	}
+
+	if !errors.Is(err, wantErr) || errors.Is(err, otherErr) {
+		t.Fatalf("Parse(%q) error = %v, want %v only", input, err, wantErr)
 	}
 
 	if value != "" {
 		t.Fatalf("Parse(%q) = %q, want zero value on error", input, value)
+	}
+}
+
+// checkParseAccepted checks that a Parse<Enum> function returned a valid
+// input unchanged and no error.
+func checkParseAccepted(t *testing.T, input, value string, err error) {
+	t.Helper()
+
+	if err != nil {
+		t.Fatalf("Parse(%q) error = %v, want nil", input, err)
+	}
+
+	if value != input {
+		t.Fatalf("Parse(%q) = %q, want input unchanged", input, value)
 	}
 }

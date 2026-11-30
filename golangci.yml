@@ -80,6 +80,7 @@ linters:
       # line by line, so a long output line cannot be wrapped.
       - path: example.*_test\.go
         linters:
+          - lll
           - revive
         text: "line-length-limit"
         source: '^\t// '

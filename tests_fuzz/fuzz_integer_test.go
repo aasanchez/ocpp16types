@@ -10,20 +10,27 @@ import (
 	st "github.com/aasanchez/ocpp16types"
 )
 
-const int64Bits = 64
-
-var (
+const (
+	int64Bits = 64
+	// The seeds 65535, 65536 and 86400 are around the 16-bit limit and a
+	// day in seconds.
+	seedUint16Max   = math.MaxUint16
+	seedUint16Limit = math.MaxUint16 + 1
+	seedDay         = 86400
+	seedNegative    = -100
+	// integerOverflow and integerUnderflow are just outside the signed
+	// 32-bit range of integer.
 	integerOverflow  int64 = math.MaxInt32 + 1
 	integerUnderflow int64 = math.MinInt32 - 1
 )
 
 func FuzzInteger(f *testing.F) {
-	f.Add(0)
-	f.Add(-1)
-	f.Add(1)
-	f.Add(65535)
-	f.Add(65536)
-	f.Add(86400)
+	f.Add(seedZero)
+	f.Add(seedMinusOne)
+	f.Add(seedOne)
+	f.Add(seedUint16Max)
+	f.Add(seedUint16Limit)
+	f.Add(seedDay)
 	f.Add(math.MaxInt32)
 	f.Add(math.MinInt32)
 
@@ -31,49 +38,38 @@ func FuzzInteger(f *testing.F) {
 	// 64 bits. The conversions take variables, so the file also compiles
 	// for the 32-bit GOARCH values.
 	if strconv.IntSize == int64Bits {
-		f.Add(int(integerOverflow))
-		f.Add(int(integerUnderflow))
+		overflow, underflow := integerOverflow, integerUnderflow
+		f.Add(int(overflow))
+		f.Add(int(underflow))
 	}
-	f.Add(-100)
 
-	f.Fuzz(func(t *testing.T, i int) {
-		integer, err := st.NewInteger(i)
-		if err != nil {
-			if !isExpectedError(err) {
-				t.Fatalf(
-					"unexpected error: %v",
-					err,
-				)
-			}
+	f.Add(seedNegative)
 
-			var zero st.Integer
-			if integer != zero {
-				t.Fatal(
-					"expected zero value on error",
-				)
-			}
+	f.Fuzz(checkInteger)
+}
 
-			if i >= math.MinInt32 && i <= math.MaxInt32 {
-				t.Fatalf(
-					"NewInteger(%d) returned error for in-range value: %v",
-					i,
-					err,
-				)
-			}
+// checkInteger checks that NewInteger accepts input exactly when it is in
+// the signed 32-bit range, and keeps its value.
+func checkInteger(t *testing.T, input int) {
+	integer, err := st.NewInteger(input)
+	inRange := input >= math.MinInt32 && input <= math.MaxInt32
 
-			return
+	if err != nil {
+		checkRejected(t, integer, err, isExpectedError)
+
+		if inRange {
+			t.Fatalf("NewInteger(%d) rejected an in-range value: %v",
+				input, err)
 		}
 
-		if i < math.MinInt32 || i > math.MaxInt32 {
-			t.Fatalf("NewInteger(%d) accepted out-of-range value", i)
-		}
+		return
+	}
 
-		if int(integer.Value()) != i {
-			t.Fatalf(
-				"Value() = %d, want %d",
-				integer.Value(),
-				i,
-			)
-		}
-	})
+	if !inRange {
+		t.Fatalf("NewInteger(%d) accepted out-of-range value", input)
+	}
+
+	if int(integer.Value()) != input {
+		t.Fatalf("Value() = %d, want %d", integer.Value(), input)
+	}
 }
