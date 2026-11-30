@@ -2,7 +2,8 @@
 
 This file is for people and coding agents who change `ocpp16types`. It lists
 the tools you need, the commands to run and the rules of the project.
-[CONTRIBUTING.md](CONTRIBUTING.md) explains each rule in detail.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains the rules and the pull request
+process.
 
 ## What this package is
 
@@ -21,6 +22,8 @@ errata v4.0. It holds nothing else:
 - For `make lint`: [golangci-lint](https://golangci-lint.run/) v2.15.0, the
   version CI pins. It runs staticcheck, so staticcheck needs no install of
   its own.
+- For `make lint-md`: [Node.js](https://nodejs.org/), for `npx`. The target
+  runs markdownlint-cli at the version that CI pins.
 - For `make format`: [gci](https://github.com/daixiang0/gci),
   [gofumpt](https://github.com/mvdan/gofumpt),
   [golines](https://github.com/segmentio/golines) and
@@ -41,6 +44,7 @@ The `Makefile` is the same in `ocpp16types` and `ocpp16messages`.
 | `make test-bench` | Benchmarks in `./tests_benchmark` (build tag `bench`), saved to `reports/bench.txt` |
 | `make test-all` | Lint and every test suite, as before a release |
 | `make lint` | golangci-lint and go vet, with the race, fuzz and bench build tags; go vet also with `GOARCH=386`. It fails on any finding |
+| `make lint-md` | markdownlint on every Markdown file, with `.markdownlint.json`. It fails on any finding |
 | `make format` | Format the code |
 | `make api-diff` | Exported API changes compared with `origin/main` |
 | `make release-check` | Exported API changes since the latest release, and the suggested next version |
@@ -49,7 +53,8 @@ The `Makefile` is the same in `ocpp16types` and `ocpp16messages`.
 
 - **Spec first.** Every rule cites its section of OCPP 1.6 Edition 2 or its
   errata item. When the code and the spec differ, the spec wins. The spec
-  source is the repository `aasanchez/ocpp.md` (`spec.d/`).
+  source is the repository `aasanchez/ocpp.md`: `OCPP16.md`, chapter 7, and
+  the PDF in `spec.d/`.
 - **Minimal API.** Export only what the spec needs. Weigh every new exported
   name.
 - **Report, do not decide.** Constructors return errors (`*ValidationError`

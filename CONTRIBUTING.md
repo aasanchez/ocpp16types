@@ -8,7 +8,17 @@ Thanks for your interest in improving `ocpp16types`.
 - Run formatting and quality checks before opening a PR:
   - `make format`
   - `make lint`
+  - `make lint-md` (when you change a Markdown file)
   - `make test`
+
+### Lint configuration
+
+`golangci.yml` is shared with `ocpp16messages`: it enables every linter
+(`default: all`) and every revive rule. Only the module names in the
+`depguard` and `wrapcheck` settings differ. Change a rule in both
+repositories in the same way. Fix a finding instead of excluding it; add a
+`//nolint:<linter> // <reason>` comment only where the spec or the layout of
+the code needs it, and give the reason.
 
 ## What to include in PRs
 
@@ -108,13 +118,6 @@ initialism, so the linter accepts the spec spelling. The rule still checks all
 other initialisms. Write initialisms that the spec does not name, such as
 `RFID` in test data, in the Go style. (The staticcheck check `ST1003` is off by
 default in golangci-lint.)
-
-`golangci.yml` is shared with `ocpp16messages`: it enables every linter
-(`default: all`) and every revive rule. Only the module names in the
-`depguard` and `wrapcheck` settings differ. Change a rule in both
-repositories in the same way. Fix a finding instead of excluding it; add a
-`//nolint:<linter> // <reason>` comment only where the spec or the layout of
-the code needs it, and give the reason.
 
 ### Errors
 
@@ -220,11 +223,13 @@ untrusted input.
 
 ## Opt-in suites
 
-This repo has opt-in suites that run weekly in CI and on demand locally:
+This repo has opt-in suites. CI runs the race detector on every pull request
+and compiles the fuzz and benchmark suites; the Weekly workflow runs all of
+them. Run them locally with:
 
 - Fuzz: `make test-fuzz` (`./tests_fuzz`, build tag `fuzz`)
-- Race: `make test-race` (the race detector, no build tag)
-- Benchmarks: `make test-bench` (`./tests_benchmark`, build tag `bench`)
+- Race: `make test-race` (every test with the race detector)
+- Bench: `make test-bench` (`./tests_benchmark`, build tag `bench`)
 
 ## API changes
 
@@ -247,7 +252,7 @@ Name every incompatible change in the pull request description.
 ## Pull requests
 
 - Keep PRs focused and small where possible.
-- Ensure Markdown changes pass `markdownlint`.
+- Ensure Markdown changes pass `make lint-md`.
 - Prefer atomic tests (one behavior per test function).
 - Add a line to the `Unreleased` section of `CHANGELOG.md` for every change
   to the public API or to a validation rule, under the heading that fits:
@@ -274,3 +279,7 @@ The Release workflow checks that a pushed `v*` tag is annotated and that
 `git tag -v` accepts its signature, using the GPG keys of the repository owner
 on GitHub (`https://github.com/aasanchez.gpg`). It then creates the GitHub
 release from `CHANGELOG.md` if the script did not.
+
+## Code of Conduct
+
+This project follows [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
