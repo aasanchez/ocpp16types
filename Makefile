@@ -53,11 +53,11 @@ test-bench: ## Run benchmarks (./tests_benchmark, bench build tag) and save resu
 
 ##@ API changes
 MODULE := github.com/aasanchez/ocpp16types
-API_BASE ?= origin/master
+API_BASE ?= origin/main
 APIDIFF ?= go run golang.org/x/exp/cmd/apidiff@latest
 GORELEASE ?= go run golang.org/x/exp/cmd/gorelease@latest
 
-api-diff: ## List exported API changes compared with API_BASE (a git ref, default origin/master). Reports only.
+api-diff: ## List exported API changes compared with API_BASE (a git ref, default origin/main). Reports only.
 	@mkdir -p reports
 	@git worktree remove --force reports/api-base >/dev/null 2>&1 || true
 	@git worktree add --quiet --detach reports/api-base $(API_BASE)
