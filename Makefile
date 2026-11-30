@@ -74,7 +74,7 @@ release-check: ## List exported API changes since the latest release and suggest
 lint: ## Run golangci-lint (it includes staticcheck) and go vet.
 	@mkdir -p reports
 	@golangci-lint cache clean || true
-	@golangci-lint --config golangci.yml run ./... 2>&1 | tee reports/golangci-lint.txt
+	@golangci-lint --config golangci.yml run --build-tags=fuzz,bench ./... 2>&1 | tee reports/golangci-lint.txt
 	@go vet ./... > reports/govet.json 2>&1
 	@GOARCH=386 go vet -tags=fuzz,bench ./... >> reports/govet.json 2>&1
 

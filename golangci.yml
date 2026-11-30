@@ -93,6 +93,18 @@ linters:
         linters:
           - lll
         source: '^\t// '
+      # Each example must be self-contained, because pkg.go.dev shows only
+      # the example function (see examples_playable_test.go in
+      # ocpp16types). A string that several examples repeat cannot be one
+      # shared constant, and an example cannot move its steps, each with
+      # its error check, to a helper function.
+      - path: example.*_test\.go
+        linters:
+          - revive
+        text: "add-constant: string literal|cognitive-complexity"
+      - path: example.*_test\.go
+        linters:
+          - funlen
 
 output:
   formats:

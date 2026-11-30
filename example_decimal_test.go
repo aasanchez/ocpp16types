@@ -45,7 +45,9 @@ func ExampleDecimal_Float64() {
 	value, err := limit.Float64()
 	fmt.Println(value, err)
 
-	huge, err := types.NewDecimal("1" + strings.Repeat("0", 400))
+	const zeros = 400 // 1e400 is above the float64 range
+
+	huge, err := types.NewDecimal("1" + strings.Repeat("0", zeros))
 	if err != nil {
 		fmt.Println(err)
 

@@ -45,7 +45,9 @@ func ExampleNewChargingProfile() {
 
 	purpose := types.ChargingProfilePurposeTypeTxDefaultProfile
 
-	for _, id := range []int{1, 2} {
+	const firstId, secondId = 1, 2
+
+	for _, id := range []int{firstId, secondId} {
 		profileId, err := types.NewInteger(id)
 		if err != nil {
 			fmt.Println(err)

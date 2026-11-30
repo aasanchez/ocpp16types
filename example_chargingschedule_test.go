@@ -30,7 +30,9 @@ func ExampleNewChargingSchedule() {
 		return
 	}
 
-	oneHour, err := types.NewInteger(3600)
+	const secondsPerHour = 3600
+
+	oneHour, err := types.NewInteger(secondsPerHour)
 	if err != nil {
 		fmt.Println(err)
 
@@ -86,7 +88,9 @@ func ExampleNewChargingSchedule() {
 // section 7.13 (errata v4.0 item 4.17): "The startPeriod of the first
 // ChargingSchedulePeriod SHALL always be 0."
 func ExampleNewChargingSchedule_firstStartPeriodNotZero() {
-	oneMinute, err := types.NewInteger(60)
+	const secondsPerMinute = 60
+
+	oneMinute, err := types.NewInteger(secondsPerMinute)
 	if err != nil {
 		fmt.Println(err)
 

@@ -15,7 +15,9 @@ func ExampleNewChargingSchedulePeriod() {
 		return
 	}
 
-	phases, err := types.NewInteger(3)
+	const threePhases = 3
+
+	phases, err := types.NewInteger(threePhases)
 	if err != nil {
 		fmt.Println(err)
 
@@ -80,14 +82,21 @@ func ExampleNewChargingSchedulePeriod_wireText() {
 		return
 	}
 
-	parsed, err := strconv.ParseFloat(wireText, 64)
+	const (
+		bitSize           = 64 // float64
+		shortestPrecision = -1 // the fewest digits that read back exactly
+	)
+
+	parsed, err := strconv.ParseFloat(wireText, bitSize)
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	rounded, err := types.NewDecimal(strconv.FormatFloat(parsed, 'f', -1, 64))
+	rounded, err := types.NewDecimal(
+		strconv.FormatFloat(parsed, 'f', shortestPrecision, bitSize),
+	)
 	if err != nil {
 		fmt.Println(err)
 

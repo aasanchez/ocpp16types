@@ -23,6 +23,11 @@ links the pull request.
 - The default branch is `main`, as in `ocpp16messages`. CI, Weekly
   Security, `make api-diff`, the codecov badge and the docs use `main`.
   GitHub redirects links to `master`.
+- `golangci.yml` is now the shared configuration of `ocpp16messages`: every
+  linter and every revive rule is on, lines are at most 80 columns, and the
+  fuzz and bench files are linted. The code, tests and examples are changed
+  to pass it; `make lint` now uses the same build tags as CI. The exported
+  API does not change.
 
 ## [1.0.1](https://github.com/aasanchez/ocpp16types/compare/v1.0.0...v1.0.1) (2026-11-30)
 

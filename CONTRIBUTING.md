@@ -108,6 +108,13 @@ other initialisms. Write initialisms that the spec does not name, such as
 `RFID` in test data, in the Go style. (The staticcheck check `ST1003` is off by
 default in golangci-lint.)
 
+`golangci.yml` is shared with `ocpp16messages`: it enables every linter
+(`default: all`) and every revive rule. Only the module names in the
+`depguard` and `wrapcheck` settings differ. Change a rule in both
+repositories in the same way. Fix a finding instead of excluding it; add a
+`//nolint:<linter> // <reason>` comment only where the spec or the layout of
+the code needs it, and give the reason.
+
 ### Errors
 
 This package enforces the spec and reports what breaks it. It never decides

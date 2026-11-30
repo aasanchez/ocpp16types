@@ -15,7 +15,9 @@ import (
 // ExampleNewInteger_invalid shows the error for a value that does not fit in
 // a signed 32-bit integer.
 func ExampleNewInteger_invalid() {
-	_, err := types.NewInteger(math.MaxInt32 + 1)
+	const aboveInt32 = math.MaxInt32 + 1
+
+	_, err := types.NewInteger(aboveInt32)
 	if err != nil {
 		fmt.Println(err)
 

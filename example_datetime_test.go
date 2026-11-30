@@ -11,10 +11,16 @@ import (
 // ExampleNewDateTime_fromTime builds a DateTime from a time.Time, such as
 // time.Now(). Format the time in UTC first, with time.RFC3339Nano.
 func ExampleNewDateTime_fromTime() {
-	paris := time.FixedZone("CET", 60*60)
-	t := time.Date(2024, time.January, 15, 11, 30, 0, 500_000_000, paris)
+	// local stands for a time.Time of your application, such as
+	// time.Now(), here in Paris (UTC+01:00).
+	local, err := time.Parse(time.RFC3339, "2024-01-15T11:30:00.5+01:00")
+	if err != nil {
+		fmt.Println(err)
 
-	dateTime, err := types.NewDateTime(t.UTC().Format(time.RFC3339Nano))
+		return
+	}
+
+	dateTime, err := types.NewDateTime(local.UTC().Format(time.RFC3339Nano))
 	if err != nil {
 		fmt.Println(err)
 
@@ -22,7 +28,7 @@ func ExampleNewDateTime_fromTime() {
 	}
 
 	fmt.Println(dateTime)
-	fmt.Println(dateTime.Value().Equal(t))
+	fmt.Println(dateTime.Value().Equal(local))
 	// Output:
 	// 2024-01-15T10:30:00.5Z
 	// true

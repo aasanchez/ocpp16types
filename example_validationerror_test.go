@@ -45,14 +45,19 @@ func ExampleValidationError() {
 // ExampleValidationErrors shows how to list every rule that a ChargingProfile
 // breaks. NewChargingProfile checks all its rules and joins the errors.
 func ExampleValidationErrors() {
-	stackLevel, err := types.NewInteger(-1)
+	const (
+		negativeStackLevel = -1 // stackLevel is integer >=0 (section 7.8)
+		transaction        = 42
+	)
+
+	stackLevel, err := types.NewInteger(negativeStackLevel)
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	transactionId, err := types.NewInteger(42)
+	transactionId, err := types.NewInteger(transaction)
 	if err != nil {
 		fmt.Println(err)
 

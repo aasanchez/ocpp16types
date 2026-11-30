@@ -481,3 +481,11 @@ func TestNewCiString20_TooManyCharacters(t *testing.T) {
 			found[firstIndex].Section, sectionCiString20)
 	}
 }
+
+func TestCiStringErratum_OtherSection(t *testing.T) {
+	t.Parallel()
+
+	if got := ciStringErratum(sectionIdTagInfo); got != "" {
+		t.Errorf(ErrorMethodMismatch, "ciStringErratum(7.27)", got, "")
+	}
+}

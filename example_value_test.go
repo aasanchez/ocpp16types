@@ -94,7 +94,9 @@ func ExampleCiString500Type_Value() {
 }
 
 func ExampleInteger_Value() {
-	integer, err := types.NewInteger(300)
+	const interval = 300
+
+	integer, err := types.NewInteger(interval)
 	if err != nil {
 		fmt.Println(err)
 
