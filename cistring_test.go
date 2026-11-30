@@ -419,12 +419,12 @@ func TestNewCiString20_TooLongAndNonASCII(t *testing.T) {
 		)
 	}
 
-	if found[0].Section != "7.15" || found[1].Section != printableASCIISection {
+	if found[0].Section != sectionCiString20 || found[1].Section != printableASCIISection {
 		t.Errorf(
 			"sections = %q, %q, want %q, %q",
 			found[firstIndex].Section,
 			found[secondIndex].Section,
-			"7.15",
+			sectionCiString20,
 			printableASCIISection,
 		)
 	}
@@ -475,7 +475,7 @@ func TestNewCiString20_TooManyCharacters(t *testing.T) {
 		)
 	}
 
-	if found[firstIndex].Section != "7.15" {
-		t.Errorf("section = %q, want %q", found[firstIndex].Section, "7.15")
+	if found[firstIndex].Section != sectionCiString20 {
+		t.Errorf("section = %q, want %q", found[firstIndex].Section, sectionCiString20)
 	}
 }

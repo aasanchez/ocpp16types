@@ -23,18 +23,28 @@ func requireValidateErrors(t *testing.T, err error, want []wantField) {
 			err, len(found), len(want))
 	}
 
-	for i, w := range want {
-		if found[i].Field != w.field {
-			t.Errorf("error %d Field = %q, want %q", i, found[i].Field, w.field)
+	for i, wanted := range want {
+		if found[i].Field != wanted.field {
+			t.Errorf(
+				"error %d Field = %q, want %q",
+				i,
+				found[i].Field,
+				wanted.field,
+			)
 		}
 
-		if !errors.Is(found[i], w.sentry) {
-			t.Errorf("error %d = %v, want it to wrap %v", i, found[i], w.sentry)
+		if !errors.Is(found[i], wanted.sentry) {
+			t.Errorf(
+				"error %d = %v, want it to wrap %v",
+				i,
+				found[i],
+				wanted.sentry,
+			)
 		}
 
-		if found[i].Section != w.section {
+		if found[i].Section != wanted.section {
 			t.Errorf("error %d Section = %q, want %q",
-				i, found[i].Section, w.section)
+				i, found[i].Section, wanted.section)
 		}
 	}
 }
@@ -45,11 +55,11 @@ func TestValidate_IdTagInfoZeroValue(t *testing.T) {
 	err := IdTagInfo{}.validate()
 
 	requireValidationError(t, err, ValidationError{
-		Field:   "status",
-		Type:    "AuthorizationStatus",
+		Field:   fieldStatus,
+		Type:    typeAuthorizationStatus,
 		Value:   "",
 		Rule:    idTagInfoStatusRule,
-		Section: "7.27",
+		Section: sectionIdTagInfo,
 		Err:     ErrEmptyValue,
 	})
 }
@@ -57,14 +67,14 @@ func TestValidate_IdTagInfoZeroValue(t *testing.T) {
 func TestValidate_IdTagInfoNotAValue(t *testing.T) {
 	t.Parallel()
 
-	err := IdTagInfo{status: "Bogus"}.validate()
+	err := IdTagInfo{status: testUnknownValue}.validate()
 
 	requireValidationError(t, err, ValidationError{
-		Field:   "status",
-		Type:    "AuthorizationStatus",
-		Value:   "Bogus",
+		Field:   fieldStatus,
+		Type:    typeAuthorizationStatus,
+		Value:   testUnknownValue,
 		Rule:    "not a value of the AuthorizationStatus enumeration",
-		Section: "7.2",
+		Section: sectionAuthorizationStatus,
 		Err:     ErrInvalidValue,
 	})
 }
@@ -97,7 +107,8 @@ func TestValidate_IdTagInfoFromConstructor(t *testing.T) {
 			t.Fatalf("NewIdTagInfo() error = %v", err)
 		}
 
-		if err := info.validate(); err != nil {
+		err = info.validate()
+		if err != nil {
 			t.Errorf("%v.validate() = %v, want nil", info, err)
 		}
 	}
@@ -109,11 +120,11 @@ func TestValidate_MeterValueZeroValue(t *testing.T) {
 	err := MeterValue{}.validate()
 
 	requireValidationError(t, err, ValidationError{
-		Field:   "sampledValue",
-		Type:    "SampledValue",
+		Field:   fieldSampledValue,
+		Type:    typeSampledValue,
 		Value:   "",
 		Rule:    sampledValueRequiredRule,
-		Section: "7.33",
+		Section: sectionMeterValue,
 		Err:     ErrEmptyValue,
 	})
 }
@@ -129,7 +140,8 @@ func TestValidate_MeterValueFromConstructor(t *testing.T) {
 		t.Fatalf("NewMeterValue() error = %v", err)
 	}
 
-	if err := meterValue.validate(); err != nil {
+	err = meterValue.validate()
+	if err != nil {
 		t.Errorf("validate() = %v, want nil", err)
 	}
 }
@@ -140,8 +152,8 @@ func TestValidate_ChargingScheduleZeroValue(t *testing.T) {
 	err := ChargingSchedule{}.validate()
 
 	requireValidateErrors(t, err, []wantField{
-		{"chargingRateUnit", ErrEmptyValue, "7.13"},
-		{"chargingSchedulePeriod", ErrEmptyValue, "7.13"},
+		{fieldChargingRateUnit, ErrEmptyValue, chargingScheduleSection},
+		{fieldChargingSchedulePeriod, ErrEmptyValue, chargingScheduleSection},
 	})
 }
 
@@ -159,6 +171,6 @@ func TestValidate_ChargingScheduleNotAUnit(t *testing.T) {
 	}.validate()
 
 	requireValidateErrors(t, err, []wantField{
-		{"chargingRateUnit", ErrInvalidValue, "7.12"},
+		{fieldChargingRateUnit, ErrInvalidValue, "7.12"},
 	})
 }

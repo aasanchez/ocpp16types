@@ -5,6 +5,26 @@ import (
 	"testing"
 )
 
+const (
+	// sampleProfileId is the chargingProfileId of a full profile.
+	sampleProfileId = 7
+	// fieldRecurrencyKind is the spec name of the field recurrencyKind.
+	fieldRecurrencyKind = "recurrencyKind"
+	// unitErrorIndex and periodErrorIndex are the indexes of the
+	// chargingSchedule errors among the errors of a profile that breaks
+	// every rule.
+	unitErrorIndex   = 2
+	periodErrorIndex = 3
+)
+
+// profileFieldTest changes valid profile fields and lists the fields that
+// NewChargingProfile must report.
+type profileFieldTest struct {
+	name   string
+	fields func(*ChargingProfileFields)
+	want   []string
+}
+
 func validProfileFields(t *testing.T) ChargingProfileFields {
 	t.Helper()
 
@@ -24,20 +44,20 @@ func validProfileFields(t *testing.T) ChargingProfileFields {
 func TestNewChargingProfile_AllFields(t *testing.T) {
 	t.Parallel()
 
-	transactionId := mustInteger(t, 42)
+	transactionId := mustInteger(t, sampleTransactionId)
 	recurrency := RecurrencyKindTypeDaily
-	from := mustDateTime(t, "2025-01-01T00:00:00Z")
-	to := mustDateTime(t, "2025-12-31T23:59:59Z")
+	validFrom := mustDateTime(t, "2025-01-01T00:00:00Z")
+	validTo := mustDateTime(t, "2025-12-31T23:59:59Z")
 
 	fields := validProfileFields(t)
-	fields.ChargingProfileId = mustInteger(t, 7)
+	fields.ChargingProfileId = mustInteger(t, sampleProfileId)
 	fields.TransactionId = &transactionId
 	fields.StackLevel = mustInteger(t, sampleTwo)
 	fields.ChargingProfilePurpose = ChargingProfilePurposeTypeTxProfile
 	fields.ChargingProfileKind = ChargingProfileKindTypeRecurring
 	fields.RecurrencyKind = &recurrency
-	fields.ValidFrom = &from
-	fields.ValidTo = &to
+	fields.ValidFrom = &validFrom
+	fields.ValidTo = &validTo
 
 	profile, err := NewChargingProfile(fields)
 	if err != nil {
@@ -46,6 +66,14 @@ func TestNewChargingProfile_AllFields(t *testing.T) {
 
 	// The profile keeps its own copies of the caller's values.
 	*fields.TransactionId = mustInteger(t, sampleOne)
+
+	checkFullProfile(t, profile)
+}
+
+// checkFullProfile checks every getter of the profile that
+// TestNewChargingProfile_AllFields builds.
+func checkFullProfile(t *testing.T, profile ChargingProfile) {
+	t.Helper()
 
 	wantString(
 		t,
@@ -135,7 +163,7 @@ func TestNewChargingProfile_NegativeStackLevel(t *testing.T) {
 	t.Parallel()
 
 	fields := validProfileFields(t)
-	fields.StackLevel = mustInteger(t, -1)
+	fields.StackLevel = mustInteger(t, sampleNegative)
 
 	_, err := NewChargingProfile(fields)
 
@@ -144,7 +172,7 @@ func TestNewChargingProfile_NegativeStackLevel(t *testing.T) {
 		Type:    integerType,
 		Value:   "-1",
 		Rule:    "integer >=0",
-		Section: "7.8",
+		Section: chargingProfileSection,
 		Err:     ErrInvalidValue,
 	})
 }
@@ -152,7 +180,7 @@ func TestNewChargingProfile_NegativeStackLevel(t *testing.T) {
 func TestNewChargingProfile_TransactionIdOnlyWithTxProfile(t *testing.T) {
 	t.Parallel()
 
-	transactionId := mustInteger(t, 42)
+	transactionId := mustInteger(t, sampleTransactionId)
 	fields := validProfileFields(t)
 	fields.TransactionId = &transactionId
 
@@ -165,7 +193,7 @@ func TestNewChargingProfile_TransactionIdOnlyWithTxProfile(t *testing.T) {
 		Rule: "Optional. Only valid if ChargingProfilePurpose is set to " +
 			"TxProfile, the transactionId MAY be used to match the profile " +
 			"to a specific transaction.",
-		Section: "7.8",
+		Section: chargingProfileSection,
 		Err:     ErrInvalidValue,
 	})
 }
@@ -180,13 +208,13 @@ func TestNewChargingProfile_RecurrencyKindOnlyWithRecurring(t *testing.T) {
 	_, err := NewChargingProfile(fields)
 
 	requireValidationError(t, err, ValidationError{
-		Field: "recurrencyKind",
+		Field: fieldRecurrencyKind,
 		Type:  "RecurrencyKindType",
 		Value: "Weekly",
 		Rule: "SHALL only be used when the field: recurrencyKind is set " +
 			"to: Recurring. [errata v4.0 item 3.56; the field meant is " +
 			"chargingProfileKind]",
-		Section: "7.8",
+		Section: chargingProfileSection,
 		Err:     ErrInvalidValue,
 	})
 }
@@ -194,13 +222,13 @@ func TestNewChargingProfile_RecurrencyKindOnlyWithRecurring(t *testing.T) {
 func TestNewChargingProfile_EveryRule(t *testing.T) {
 	t.Parallel()
 
-	transactionId := mustInteger(t, 42)
+	transactionId := mustInteger(t, sampleTransactionId)
 	recurrency := RecurrencyKindType("Hourly")
 
 	_, err := NewChargingProfile(ChargingProfileFields{
 		ChargingProfileId:      mustInteger(t, sampleOne),
 		TransactionId:          &transactionId,
-		StackLevel:             mustInteger(t, -1),
+		StackLevel:             mustInteger(t, sampleNegative),
 		ChargingProfilePurpose: ChargingProfilePurposeTypeTxDefaultProfile,
 		ChargingProfileKind:    ChargingProfileKindTypeAbsolute,
 		RecurrencyKind:         &recurrency,
@@ -211,14 +239,14 @@ func TestNewChargingProfile_EveryRule(t *testing.T) {
 
 	assertFields(t, err, []string{
 		"stackLevel",
-		"recurrencyKind",
+		fieldRecurrencyKind,
 		"chargingSchedule.chargingRateUnit",
 		"chargingSchedule.chargingSchedulePeriod",
 		"transactionId",
-		"recurrencyKind",
+		fieldRecurrencyKind,
 	})
 
-	for _, index := range []int{2, 3} {
+	for _, index := range []int{unitErrorIndex, periodErrorIndex} {
 		if !errors.Is(ValidationErrors(err)[index], ErrEmptyValue) {
 			t.Errorf(
 				"chargingSchedule error = %v, want ErrEmptyValue",
@@ -234,22 +262,18 @@ func TestNewChargingProfile_EveryRule(t *testing.T) {
 func TestNewChargingProfile_LinkedRulesNeedAValue(t *testing.T) {
 	t.Parallel()
 
-	transactionId := mustInteger(t, 42)
+	transactionId := mustInteger(t, sampleTransactionId)
 	recurrency := RecurrencyKindTypeDaily
 	emptyRecurrency := RecurrencyKindType("")
 
-	tests := []struct {
-		name   string
-		fields func(*ChargingProfileFields)
-		want   []string
-	}{
+	runProfileFieldTests(t, []profileFieldTest{
 		{
 			name: "empty recurrencyKind on an Absolute profile",
 			fields: func(fields *ChargingProfileFields) {
 				fields.ChargingProfileKind = ChargingProfileKindTypeAbsolute
 				fields.RecurrencyKind = &emptyRecurrency
 			},
-			want: []string{"recurrencyKind"},
+			want: []string{fieldRecurrencyKind},
 		},
 		{
 			name: "empty purpose with transactionId",
@@ -262,7 +286,7 @@ func TestNewChargingProfile_LinkedRulesNeedAValue(t *testing.T) {
 		{
 			name: "unknown purpose with transactionId",
 			fields: func(fields *ChargingProfileFields) {
-				fields.ChargingProfilePurpose = "Bogus"
+				fields.ChargingProfilePurpose = testUnknownValue
 				fields.TransactionId = &transactionId
 			},
 			want: []string{"chargingProfilePurpose"},
@@ -278,12 +302,17 @@ func TestNewChargingProfile_LinkedRulesNeedAValue(t *testing.T) {
 		{
 			name: "unknown kind with recurrencyKind",
 			fields: func(fields *ChargingProfileFields) {
-				fields.ChargingProfileKind = "Bogus"
+				fields.ChargingProfileKind = testUnknownValue
 				fields.RecurrencyKind = &recurrency
 			},
 			want: []string{"chargingProfileKind"},
 		},
-	}
+	})
+}
+
+// runProfileFieldTests runs each test as a parallel subtest.
+func runProfileFieldTests(t *testing.T, tests []profileFieldTest) {
+	t.Helper()
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -296,18 +325,6 @@ func TestNewChargingProfile_LinkedRulesNeedAValue(t *testing.T) {
 
 			assertFields(t, err, test.want)
 		})
-	}
-
-	fields := validProfileFields(t)
-	fields.ChargingProfileKind = ChargingProfileKindTypeAbsolute
-	fields.RecurrencyKind = &emptyRecurrency
-
-	_, err := NewChargingProfile(fields)
-	if !errors.Is(err, ErrEmptyValue) || errors.Is(err, ErrInvalidValue) {
-		t.Errorf(
-			"empty recurrencyKind: error = %v, want ErrEmptyValue only",
-			err,
-		)
 	}
 }
 

@@ -33,8 +33,8 @@ func parseFunc[T ~string](
 func parseEnumCases() []parseEnumCase {
 	return []parseEnumCase{
 		{
-			typeName: "AuthorizationStatus",
-			section:  "7.2",
+			typeName: typeAuthorizationStatus,
+			section:  sectionAuthorizationStatus,
 			parse:    parseFunc(ParseAuthorizationStatus),
 			values: []string{
 				"Accepted",
@@ -464,19 +464,19 @@ func parseEnumCases() []parseEnumCase {
 func TestParseEnum_AcceptsEverySpecValue(t *testing.T) {
 	t.Parallel()
 
-	for _, tc := range parseEnumCases() {
-		for _, value := range tc.values {
-			got, err := tc.parse(value)
+	for _, test := range parseEnumCases() {
+		for _, value := range test.values {
+			got, err := test.parse(value)
 			if err != nil {
 				t.Errorf("Parse%s(%q) error = %v, want nil",
-					tc.typeName, value, err)
+					test.typeName, value, err)
 
 				continue
 			}
 
 			if got != value {
 				t.Errorf("Parse%s(%q) = %q, want %q",
-					tc.typeName, value, got, value)
+					test.typeName, value, got, value)
 			}
 		}
 	}
@@ -503,27 +503,27 @@ func invalidEnumInputs(first string) []string {
 func TestParseEnum_RejectsInexactInput(t *testing.T) {
 	t.Parallel()
 
-	for _, tc := range parseEnumCases() {
-		for _, input := range invalidEnumInputs(tc.values[firstIndex]) {
-			if slices.Contains(tc.values, input) {
+	for _, test := range parseEnumCases() {
+		for _, input := range invalidEnumInputs(test.values[firstIndex]) {
+			if slices.Contains(test.values, input) {
 				continue
 			}
 
-			got, err := tc.parse(input)
+			got, err := test.parse(input)
 			if err == nil {
-				t.Errorf(ErrorWantNil, "Parse"+tc.typeName+"("+input+")")
+				t.Errorf(ErrorWantNil, "Parse"+test.typeName+"("+input+")")
 
 				continue
 			}
 
 			if got != "" {
 				t.Errorf("Parse%s(%q) = %q, want zero value on error",
-					tc.typeName, input, got)
+					test.typeName, input, got)
 			}
 
 			if !errors.Is(err, ErrInvalidValue) {
 				t.Errorf("Parse%s(%q) error = %v, want ErrInvalidValue",
-					tc.typeName, input, err)
+					test.typeName, input, err)
 			}
 		}
 	}
@@ -532,31 +532,31 @@ func TestParseEnum_RejectsInexactInput(t *testing.T) {
 func TestParseEnum_RejectsEmptyInput(t *testing.T) {
 	t.Parallel()
 
-	for _, tc := range parseEnumCases() {
-		got, err := tc.parse("")
+	for _, test := range parseEnumCases() {
+		got, err := test.parse("")
 		if err == nil {
-			t.Errorf(ErrorWantNil, "Parse"+tc.typeName+"(\"\")")
+			t.Errorf(ErrorWantNil, "Parse"+test.typeName+"(\"\")")
 
 			continue
 		}
 
 		if got != "" {
 			t.Errorf("Parse%s(\"\") = %q, want zero value on error",
-				tc.typeName, got)
+				test.typeName, got)
 		}
 
 		if errors.Is(err, ErrInvalidValue) {
 			t.Errorf("Parse%s(\"\") error = %v, want no ErrInvalidValue",
-				tc.typeName, err)
+				test.typeName, err)
 		}
 
 		requireValidationError(t, err, ValidationError{
 			Field: "",
-			Type:  tc.typeName,
+			Type:  test.typeName,
 			Value: "",
-			Rule: "the empty string is not a value of the " + tc.typeName +
+			Rule: "the empty string is not a value of the " + test.typeName +
 				" enumeration",
-			Section: tc.section,
+			Section: test.section,
 			Err:     ErrEmptyValue,
 		})
 	}
@@ -565,20 +565,20 @@ func TestParseEnum_RejectsEmptyInput(t *testing.T) {
 func TestParseEnum_ErrorNamesTypeAndSection(t *testing.T) {
 	t.Parallel()
 
-	for _, tc := range parseEnumCases() {
-		_, err := tc.parse("NotAnOcppValue")
+	for _, test := range parseEnumCases() {
+		_, err := test.parse("NotAnOcppValue")
 		if err == nil {
-			t.Errorf(ErrorWantNil, "Parse"+tc.typeName+"(\"NotAnOcppValue\")")
+			t.Errorf(ErrorWantNil, "Parse"+test.typeName+"(\"NotAnOcppValue\")")
 
 			continue
 		}
 
 		requireValidationError(t, err, ValidationError{
 			Field:   "",
-			Type:    tc.typeName,
+			Type:    test.typeName,
 			Value:   "NotAnOcppValue",
-			Rule:    "not a value of the " + tc.typeName + " enumeration",
-			Section: tc.section,
+			Rule:    "not a value of the " + test.typeName + " enumeration",
+			Section: test.section,
 			Err:     ErrInvalidValue,
 		})
 	}

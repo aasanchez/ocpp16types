@@ -31,6 +31,29 @@ const (
 	sampleTwoHours = 7200
 	// samplePhases is the numberPhases of a three-phase period.
 	samplePhases = 3
+	// testUnknownValue is not a value of any enumeration.
+	testUnknownValue = "Bogus"
+	// testIdTag is an idTag that the tests use.
+	testIdTag = "RFID-1"
+	// testTimestamp2025 is a dateTime that the class tests use.
+	testTimestamp2025 = "2025-01-02T15:00:00Z"
+	// testMeterReading is a sampled value that the tests use.
+	testMeterReading = "1250"
+	// The spec names of the fields that the tests check.
+	fieldLimit                  = "limit"
+	fieldStatus                 = "status"
+	fieldSampledValue           = "sampledValue"
+	fieldChargingRateUnit       = "chargingRateUnit"
+	fieldChargingSchedulePeriod = "chargingSchedulePeriod"
+	// The spec names of the types that the tests check.
+	typeAuthorizationStatus = "AuthorizationStatus"
+	typeSampledValue        = "SampledValue"
+	// The sections of OCPP 1.6 that define the types the tests check.
+	sectionAuthorizationStatus    = "7.2"
+	sectionChargingSchedulePeriod = "7.14"
+	sectionCiString20             = "7.15"
+	sectionIdTagInfo              = "7.27"
+	sectionMeterValue             = "7.33"
 )
 
 // Helpers that build validated values for the class tests. Each one fails
@@ -123,7 +146,7 @@ func mustSchedule(t *testing.T) ChargingSchedule {
 		ChargingRateUnit: ChargingRateUnitTypeA,
 		ChargingSchedulePeriod: []ChargingSchedulePeriod{
 			mustPeriod(t, sampleZero, "16"),
-			mustPeriod(t, 3600, "8.1"),
+			mustPeriod(t, sampleHour, "8.1"),
 		},
 		MinChargingRate: nil,
 	})

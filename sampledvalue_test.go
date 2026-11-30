@@ -110,12 +110,12 @@ func TestNewSampledValue_NotPrintableASCII(t *testing.T) {
 func TestNewSampledValue_InvalidEnums(t *testing.T) {
 	t.Parallel()
 
-	context := ReadingContext("Bogus")
-	format := ValueFormat("Bogus")
-	measurand := Measurand("Bogus")
+	context := ReadingContext(testUnknownValue)
+	format := ValueFormat(testUnknownValue)
+	measurand := Measurand(testUnknownValue)
 	phase := Phase("L4")
-	location := Location("Bogus")
-	unit := UnitOfMeasure("Bogus")
+	location := Location(testUnknownValue)
+	unit := UnitOfMeasure(testUnknownValue)
 
 	_, err := NewSampledValue(SampledValueFields{
 		Value:     "1",

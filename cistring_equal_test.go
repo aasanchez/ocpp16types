@@ -69,26 +69,38 @@ func checkEqual[T any](
 ) {
 	t.Helper()
 
-	for _, tc := range equalCases() {
-		t.Run(tc.name, func(t *testing.T) {
+	for _, test := range equalCases() {
+		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 
-			left, err := newFn(tc.left)
+			left, err := newFn(test.left)
 			if err != nil {
 				t.Fatalf(errUnexpectedFmt, err)
 			}
 
-			right, err := newFn(tc.right)
+			right, err := newFn(test.right)
 			if err != nil {
 				t.Fatalf(errUnexpectedFmt, err)
 			}
 
-			if got := equalFn(left, right); got != tc.want {
-				t.Errorf(errMsgEqualMismatch, tc.left, tc.right, got, tc.want)
+			if got := equalFn(left, right); got != test.want {
+				t.Errorf(
+					errMsgEqualMismatch,
+					test.left,
+					test.right,
+					got,
+					test.want,
+				)
 			}
 
-			if got := equalFn(right, left); got != tc.want {
-				t.Errorf(errMsgEqualMismatch, tc.right, tc.left, got, tc.want)
+			if got := equalFn(right, left); got != test.want {
+				t.Errorf(
+					errMsgEqualMismatch,
+					test.right,
+					test.left,
+					got,
+					test.want,
+				)
 			}
 		})
 	}

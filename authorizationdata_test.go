@@ -11,14 +11,14 @@ func TestNewAuthorizationData_WithIdTagInfo(t *testing.T) {
 	info := mustIdTagInfo(t, AuthorizationStatusBlocked)
 
 	data, err := NewAuthorizationData(AuthorizationDataFields{
-		IdTag:     mustIdToken(t, "RFID-1"),
+		IdTag:     mustIdToken(t, testIdTag),
 		IdTagInfo: &info,
 	})
 	if err != nil {
 		t.Fatalf("NewAuthorizationData() error = %v", err)
 	}
 
-	wantString(t, "IdTag()", data.IdTag().String(), "RFID-1")
+	wantString(t, "IdTag()", data.IdTag().String(), testIdTag)
 	wantString(
 		t,
 		"IdTagInfo().Status()",
@@ -40,7 +40,7 @@ func TestNewAuthorizationData_WithoutIdTagInfo(t *testing.T) {
 	// For a Differential update, an absent idTagInfo deletes the entry
 	// (section 7.1).
 	data, err := NewAuthorizationData(AuthorizationDataFields{
-		IdTag:     mustIdToken(t, "RFID-1"),
+		IdTag:     mustIdToken(t, testIdTag),
 		IdTagInfo: nil,
 	})
 	if err != nil {
@@ -64,10 +64,10 @@ func TestNewAuthorizationData_ZeroIdTagInfo(t *testing.T) {
 
 	requireValidationError(t, err, ValidationError{
 		Field:   "idTagInfo.status",
-		Type:    "AuthorizationStatus",
+		Type:    typeAuthorizationStatus,
 		Value:   "",
 		Rule:    idTagInfoStatusRule,
-		Section: "7.27",
+		Section: sectionIdTagInfo,
 		Err:     ErrEmptyValue,
 	})
 }
@@ -80,7 +80,7 @@ func TestNewAuthorizationData_InvalidIdTagInfoStatus(t *testing.T) {
 		IdTagInfo: &IdTagInfo{
 			expiryDate:  nil,
 			parentIdTag: nil,
-			status:      AuthorizationStatus("Bogus"),
+			status:      AuthorizationStatus(testUnknownValue),
 		},
 	})
 

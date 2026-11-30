@@ -6,8 +6,31 @@ import (
 	"testing"
 )
 
-// testDecimalHugeZeros makes a Decimal larger than the float64 range.
-const testDecimalHugeZeros = 400
+const (
+	// testDecimalHugeZeros makes a Decimal larger than the float64 range.
+	testDecimalHugeZeros = 400
+	// testLimitText is a limit with one fraction digit (section 7.14).
+	testLimitText = "8.1"
+	// testTwoDigitsText is a limit with two fraction digits.
+	testTwoDigitsText = "8.15"
+	// testNegativeText is a negative decimal.
+	testNegativeText = "-0.5"
+	// testIntegerText is a decimal with no fraction.
+	testIntegerText = "32"
+	// testZeroText is the canonical text of the decimal 0.
+	testZeroText = "0"
+	// testExponentText is a number in exponent notation, which the decimal
+	// notation does not allow.
+	testExponentText = "1e3"
+	// noFraction, oneFraction and twoFractions are counts of fraction
+	// digits.
+	noFraction   = 0
+	oneFraction  = 1
+	twoFractions = 2
+	// manyFractions is the number of fraction digits of a Decimal with
+	// more digits than a float64 holds.
+	manyFractions = 19
+)
 
 func TestNewDecimal_Valid(t *testing.T) {
 	t.Parallel()
@@ -17,46 +40,70 @@ func TestNewDecimal_Valid(t *testing.T) {
 		want           string
 		fractionDigits int
 	}{
-		"integer": {input: "32", want: "32", fractionDigits: 0},
+		"integer": {
+			input:          testIntegerText,
+			want:           testIntegerText,
+			fractionDigits: noFraction,
+		},
 		"one fraction digit": {
-			input:          "8.1",
-			want:           "8.1",
-			fractionDigits: 1,
+			input:          testLimitText,
+			want:           testLimitText,
+			fractionDigits: oneFraction,
 		},
 		"two fraction digits": {
-			input:          "8.15",
-			want:           "8.15",
-			fractionDigits: 2,
+			input:          testTwoDigitsText,
+			want:           testTwoDigitsText,
+			fractionDigits: twoFractions,
 		},
 		"trailing zeros": {
 			input:          "8.10",
-			want:           "8.1",
-			fractionDigits: 1,
+			want:           testLimitText,
+			fractionDigits: oneFraction,
 		},
 		"only zero fraction": {
 			input:          "32.0",
-			want:           "32",
-			fractionDigits: 0,
+			want:           testIntegerText,
+			fractionDigits: noFraction,
 		},
 		"leading zeros": {
 			input:          "007.5",
 			want:           "7.5",
-			fractionDigits: 1,
+			fractionDigits: oneFraction,
 		},
 		"negative": {
-			input:          "-0.5",
-			want:           "-0.5",
-			fractionDigits: 1,
+			input:          testNegativeText,
+			want:           testNegativeText,
+			fractionDigits: oneFraction,
 		},
-		"plus sign":          {input: "+6", want: "6", fractionDigits: 0},
-		"zero":               {input: "0", want: "0", fractionDigits: 0},
-		"negative zero":      {input: "-0.0", want: "0", fractionDigits: 0},
-		"no integer digits":  {input: ".5", want: "0.5", fractionDigits: 1},
-		"no fraction digits": {input: "5.", want: "5", fractionDigits: 0},
+		"plus sign": {
+			input:          "+6",
+			want:           "6",
+			fractionDigits: noFraction,
+		},
+		"zero": {
+			input:          testZeroText,
+			want:           testZeroText,
+			fractionDigits: noFraction,
+		},
+		"negative zero": {
+			input:          "-0.0",
+			want:           testZeroText,
+			fractionDigits: noFraction,
+		},
+		"no integer digits": {
+			input:          ".5",
+			want:           "0.5",
+			fractionDigits: oneFraction,
+		},
+		"no fraction digits": {
+			input:          "5.",
+			want:           "5",
+			fractionDigits: noFraction,
+		},
 		"more digits than float": {
 			input:          "0.12345678901234567890",
 			want:           "0.1234567890123456789",
-			fractionDigits: 19,
+			fractionDigits: manyFractions,
 		},
 	}
 
@@ -99,7 +146,7 @@ func TestNewDecimal_Invalid(t *testing.T) {
 		".",
 		"-.",
 		"abc",
-		"1e3",
+		testExponentText,
 		"1,5",
 		" 1",
 		"1 ",
@@ -149,11 +196,10 @@ func TestNewDecimal_Empty(t *testing.T) {
 	}
 
 	requireValidationError(t, err, ValidationError{
-		Field: "",
-		Type:  "decimal",
-		Value: "",
-		Rule: "decimal notation: an optional sign, then digits with an " +
-			"optional decimal point and at least one digit",
+		Field:   "",
+		Type:    decimalType,
+		Value:   "",
+		Rule:    decimalRule,
 		Section: "",
 		Err:     ErrEmptyValue,
 	})
@@ -162,14 +208,13 @@ func TestNewDecimal_Empty(t *testing.T) {
 func TestNewDecimal_ErrorMessage(t *testing.T) {
 	t.Parallel()
 
-	_, err := NewDecimal("1e3")
+	_, err := NewDecimal(testExponentText)
 
 	requireValidationError(t, err, ValidationError{
-		Field: "",
-		Type:  "decimal",
-		Value: "1e3",
-		Rule: "decimal notation: an optional sign, then digits with an " +
-			"optional decimal point and at least one digit",
+		Field:   "",
+		Type:    decimalType,
+		Value:   testExponentText,
+		Rule:    decimalRule,
 		Section: "",
 		Err:     ErrInvalidValue,
 	})
@@ -180,16 +225,17 @@ func TestDecimal_ZeroValue(t *testing.T) {
 
 	var decimal Decimal
 
-	if got := decimal.String(); got != "0" {
-		t.Errorf(ErrorMethodMismatch, "Decimal{}.String()", got, "0")
+	if got := decimal.String(); got != testZeroText {
+		t.Errorf(ErrorMethodMismatch, "Decimal{}.String()", got, testZeroText)
 	}
 
-	if got := decimal.FractionDigits(); got != 0 {
-		t.Errorf(ErrorMethodMismatch, "Decimal{}.FractionDigits()", got, 0)
+	if got := decimal.FractionDigits(); got != noFraction {
+		t.Errorf(ErrorMethodMismatch, "Decimal{}.FractionDigits()", got,
+			noFraction)
 	}
 
-	if got := float64Of(t, decimal); got != 0 {
-		t.Errorf(ErrorMethodMismatch, "Decimal{}.Float64()", got, 0)
+	if got := float64Of(t, decimal); got != float64Zero {
+		t.Errorf(ErrorMethodMismatch, "Decimal{}.Float64()", got, float64Zero)
 	}
 
 	zero, err := NewDecimal("0.0")
@@ -205,7 +251,7 @@ func TestDecimal_ZeroValue(t *testing.T) {
 func TestDecimal_Equal(t *testing.T) {
 	t.Parallel()
 
-	canonical, err := NewDecimal("8.1")
+	canonical, err := NewDecimal(testLimitText)
 	if err != nil {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
@@ -241,8 +287,8 @@ func TestDecimal_Float64TooLarge(t *testing.T) {
 			t.Errorf("Float64() error = %v, want %v", err, ErrInvalidValue)
 		}
 
-		if got != 0 {
-			t.Errorf(ErrorMethodMismatch, "Decimal.Float64()", got, 0)
+		if got != float64Zero {
+			t.Errorf(ErrorMethodMismatch, "Decimal.Float64()", got, float64Zero)
 		}
 	}
 }
@@ -263,7 +309,7 @@ func TestDecimal_Float64TooSmall(t *testing.T) {
 	}
 
 	var validationErr *ValidationError
-	if !errors.As(err, &validationErr) || validationErr.Type != "decimal" {
+	if !errors.As(err, &validationErr) || validationErr.Type != decimalType {
 		t.Errorf(
 			"Float64() error = %v, want a *ValidationError for decimal",
 			err,
