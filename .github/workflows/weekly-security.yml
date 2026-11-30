@@ -2,11 +2,11 @@ name: Weekly Security
 
 on:
   workflow_dispatch:
-  # Push runs only on master. Pull requests are covered by the pull_request
+  # Push runs only on main. Pull requests are covered by the pull_request
   # event, so a push to a pull request branch does not start a second run.
   push:
     branches:
-      - master
+      - main
   pull_request:
   schedule:
     - cron: "0 6 * * 0" # 06:00 UTC weekly (Sunday)

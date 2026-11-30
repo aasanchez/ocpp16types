@@ -37,7 +37,7 @@ errata v4.0. It holds nothing else:
 | `make test-bench` | Benchmarks in `./tests_benchmark` (build tag `bench`) |
 | `make lint` | golangci-lint (with staticcheck), go vet, and go vet with `GOARCH=386` |
 | `make format` | Format the code |
-| `make api-diff` | Exported API changes compared with `origin/master` |
+| `make api-diff` | Exported API changes compared with `origin/main` |
 
 ## Rules
 

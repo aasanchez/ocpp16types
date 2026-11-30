@@ -18,6 +18,12 @@ links the pull request.
 
 ## [Unreleased]
 
+### Build System and CI
+
+- The default branch is `main`, as in `ocpp16messages`. CI, Weekly
+  Security, `make api-diff`, the codecov badge and the docs use `main`.
+  GitHub redirects links to `master`.
+
 ## [1.0.1](https://github.com/aasanchez/ocpp16types/compare/v1.0.0...v1.0.1) (2026-11-30)
 
 v1.0.1 fixes five validation bugs and improves the documentation. The

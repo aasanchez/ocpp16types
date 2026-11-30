@@ -3,13 +3,13 @@ name: CI
 on:
   push:
     branches:
-      - master
+      - main
   pull_request:
     branches:
-      - master
+      - main
 
 # One run per pull request or branch. A new push to a pull request cancels
-# the run that is still in progress for the older commit. Runs on master are
+# the run that is still in progress for the older commit. Runs on main are
 # never cancelled, so every merged commit gets a full result.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -68,7 +68,7 @@ jobs:
       # List the exported API changes. This step reports them and never fails
       # the job. From v1.0.0, an incompatible change needs a new major version
       # (/v2 module path), so a reviewer must read the warning. A pull
-      # request is compared with its base branch (make api-diff); master is
+      # request is compared with its base branch (make api-diff); main is
       # compared with the latest release (make release-check).
       - name: Report API changes
         if: matrix.go-version == 'stable'

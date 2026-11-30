@@ -1,7 +1,7 @@
 # ocpp16types
 
 [![CI](https://github.com/aasanchez/ocpp16types/actions/workflows/ci.yml/badge.svg)](https://github.com/aasanchez/ocpp16types/actions/workflows/ci.yml)
-[![codecov](https://codecov.io/gh/aasanchez/ocpp16types/branch/master/graph/badge.svg)](https://codecov.io/gh/aasanchez/ocpp16types)
+[![codecov](https://codecov.io/gh/aasanchez/ocpp16types/branch/main/graph/badge.svg)](https://codecov.io/gh/aasanchez/ocpp16types)
 [![Go Reference](https://pkg.go.dev/badge/github.com/aasanchez/ocpp16types.svg)](https://pkg.go.dev/github.com/aasanchez/ocpp16types)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -419,7 +419,7 @@ make test-all       # Lint, unit, example, fuzz and race tests (not benchmarks)
 Two more targets list changes to the exported API. They report and never fail on a breaking change:
 
 ```bash
-make api-diff        # Compare with a git ref (API_BASE, default origin/master), using apidiff
+make api-diff        # Compare with a git ref (API_BASE, default origin/main), using apidiff
 make release-check   # Compare with the latest release and suggest the next version, using gorelease
 ```
 
@@ -433,9 +433,9 @@ GitHub Actions runs these workflows:
 
 | Workflow | When it runs |
 |---|---|
-| CI | Every pull request to `master` and every push to `master` |
+| CI | Every pull request to `main` and every push to `main` |
 | Dependency Review | Every pull request |
-| Weekly Security (`govulncheck`, `go mod verify`) | Every pull request, every push to `master`, Sundays 06:00 UTC |
+| Weekly Security (`govulncheck`, `go mod verify`) | Every pull request, every push to `main`, Sundays 06:00 UTC |
 | Weekly (fuzz and benchmarks) | Sundays 05:00 UTC |
 
 CI tests with two Go versions: `oldstable` (the `go.mod` minimum) and `stable`. Each job runs:
@@ -446,7 +446,7 @@ CI tests with two Go versions: `oldstable` (the `go.mod` minimum) and `stable`. 
 4. API change report, on `stable` only: on a pull request, `make api-diff` against the base branch, then `make release-check` against the latest release. The lists go to the job summary. An incompatible change adds a warning but does not fail the job. From v1.0.0, an incompatible change needs a new major version (`/v2` module path).
 5. Codecov upload, on `stable` only
 
-A new push to a pull request cancels the runs that are still in progress for the older commit. Runs on `master` are never cancelled.
+A new push to a pull request cancels the runs that are still in progress for the older commit. Runs on `main` are never cancelled.
 
 ## Project Structure
 

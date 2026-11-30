@@ -227,7 +227,7 @@ stable: an incompatible change needs a new major version, with the module
 path `github.com/aasanchez/ocpp16types/v2`. Run it locally before you open a
 pull request:
 
-- `make api-diff` compares your working tree with `origin/master`
+- `make api-diff` compares your working tree with `origin/main`
   (set `API_BASE` to compare with another git ref).
 - `make release-check` compares a clean tree with the latest release tag and
   suggests the next version. Run it before you tag a release and copy the
