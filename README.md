@@ -420,7 +420,7 @@ make test-example   # Testable examples (godoc)
 make test-fuzz      # Fuzz testing (./tests_fuzz)
 make test-race      # Race detector
 make test-bench     # Benchmarks (./tests_benchmark), saved to reports/bench.txt
-make test-all       # Lint, unit, example, fuzz and race tests (not benchmarks)
+make test-all       # Lint and every test suite, as before a release
 ```
 
 Two more targets list changes to the exported API. They report and never fail on a breaking change:
