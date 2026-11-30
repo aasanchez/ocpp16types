@@ -1,4 +1,4 @@
-package ocpp16types
+package ocpp16types //nolint:dupl // Each enumeration test has the same layout.
 
 import (
 	"testing"

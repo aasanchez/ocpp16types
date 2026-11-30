@@ -21,16 +21,16 @@ func TestIsPrintableASCII(t *testing.T) {
 		{name: "invalid UTF-8", value: "\xff", want: false},
 	}
 
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 
-			if got := isPrintableASCII(tc.value); got != tc.want {
+			if got := isPrintableASCII(test.value); got != test.want {
 				t.Errorf(
 					"isPrintableASCII(%q) = %v, want %v",
-					tc.value,
+					test.value,
 					got,
-					tc.want,
+					test.want,
 				)
 			}
 		})

@@ -13,7 +13,7 @@ func TestEquality_DateTimeSamePointInTime(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	inUTC, err := NewDateTime("2024-01-15T10:30:00Z")
+	inUTC, err := NewDateTime(testTimestamp)
 	if err != nil {
 		t.Fatal(err)
 	}

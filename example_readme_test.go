@@ -91,7 +91,7 @@ func Example_parseEnumeration() {
 // optional fields. It runs the code of the README section "Building an
 // IdTagInfo with Optional Fields".
 func Example_buildIdTagInfo() {
-	dt, err := types.NewDateTime("2026-12-31T23:59:59Z")
+	expiryDate, err := types.NewDateTime("2026-12-31T23:59:59Z")
 	if err != nil {
 		fmt.Println(err)
 
@@ -108,7 +108,7 @@ func Example_buildIdTagInfo() {
 	parent := types.NewIdToken(parentStr)
 
 	info, err := types.NewIdTagInfo(types.IdTagInfoFields{
-		ExpiryDate:  &dt,
+		ExpiryDate:  &expiryDate,
 		ParentIdTag: &parent,
 		Status:      types.AuthorizationStatusAccepted,
 	})

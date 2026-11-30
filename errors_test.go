@@ -54,11 +54,11 @@ func TestValidationError_Error(t *testing.T) {
 		{
 			name: "all parts",
 			err: ValidationError{
-				Field:   "limit",
-				Type:    "decimal",
+				Field:   fieldLimit,
+				Type:    decimalType,
 				Value:   "8.15",
 				Rule:    "Accepts at most one digit fraction (e.g. 8.1)",
-				Section: "7.14",
+				Section: sectionChargingSchedulePeriod,
 				Err:     ErrInvalidValue,
 			},
 			want: `limit: invalid value (4 bytes): accepts at most one digit ` +
@@ -67,11 +67,11 @@ func TestValidationError_Error(t *testing.T) {
 		{
 			name: "empty value leaves out the value",
 			err: ValidationError{
-				Field:   "sampledValue",
-				Type:    "SampledValue",
+				Field:   fieldSampledValue,
+				Type:    typeSampledValue,
 				Value:   "",
 				Rule:    "Required. One or more measured values",
-				Section: "7.33",
+				Section: sectionMeterValue,
 				Err:     ErrEmptyValue,
 			},
 			want: "sampledValue: value cannot be empty: one or " +
@@ -81,7 +81,7 @@ func TestValidationError_Error(t *testing.T) {
 			name: "no field and no section",
 			err: ValidationError{
 				Field:   "",
-				Type:    "integer",
+				Type:    integerType,
 				Value:   "2147483648",
 				Rule:    "a signed 32-bit integer",
 				Section: "",
@@ -96,7 +96,7 @@ func TestValidationError_Error(t *testing.T) {
 				Type:    "",
 				Value:   "y",
 				Rule:    "",
-				Section: "7.8",
+				Section: chargingProfileSection,
 				Err:     ErrInvalidValue,
 			},
 			want: `x: invalid value (1 byte) (OCPP 1.6 section 7.8)`,
@@ -116,7 +116,7 @@ func TestValidationError_Error(t *testing.T) {
 				Value: "04A1B2C3D4E5F6A7B8C9D0",
 				Rule: "A case insensitive string with a maximum length of " +
 					"20 characters. [errata v4.0 item 3.58]",
-				Section: "7.15",
+				Section: sectionCiString20,
 				Err:     ErrInvalidValue,
 			},
 			want: "idTag: invalid value (22 bytes): a case insensitive " +
@@ -127,12 +127,12 @@ func TestValidationError_Error(t *testing.T) {
 		},
 	}
 
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 
-			if got := tc.err.Error(); got != tc.want {
-				t.Errorf(ErrorMethodMismatch, "Error()", got, tc.want)
+			if got := test.err.Error(); got != test.want {
+				t.Errorf(ErrorMethodMismatch, "Error()", got, test.want)
 			}
 		})
 	}
@@ -201,8 +201,8 @@ func TestValidationErrors_NoValidationError(t *testing.T) {
 func TestValidationErrors_JoinedAndWrapped(t *testing.T) {
 	t.Parallel()
 
-	first := invalidValue("a", "integer", "1", "rule", "7.8")
-	second := emptyValue("b", "SampledValue", "rule", "7.33")
+	first := invalidValue("a", "integer", "1", "rule", chargingProfileSection)
+	second := emptyValue("b", typeSampledValue, "rule", sectionMeterValue)
 	err := fmt.Errorf(
 		"context: %w",
 		errors.Join(first, second, ErrInvalidValue),
@@ -228,7 +228,7 @@ func TestInField(t *testing.T) {
 		inner string
 		want  string
 	}{
-		{name: "empty field", field: "limit", inner: "", want: "limit"},
+		{name: "empty field", field: fieldLimit, inner: "", want: fieldLimit},
 		{
 			name:  "nested field",
 			field: "chargingSchedule",
@@ -237,35 +237,35 @@ func TestInField(t *testing.T) {
 		},
 		{
 			name:  "index",
-			field: "chargingSchedulePeriod",
+			field: fieldChargingSchedulePeriod,
 			inner: "[0].limit",
 			want:  "chargingSchedulePeriod[0].limit",
 		},
 	}
 
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 
 			validationErr := invalidValue(
-				tc.inner,
+				test.inner,
 				"integer",
 				"1",
 				"rule",
 				"7.8",
 			)
 
-			err := inField(tc.field, validationErr)
+			err := inField(test.field, validationErr)
 			if !errors.Is(err, validationErr) {
 				t.Fatalf("inField returned %v, want the same error", err)
 			}
 
-			if validationErr.Field != tc.want {
+			if validationErr.Field != test.want {
 				t.Errorf(
 					ErrorMethodMismatch,
 					"Field",
 					validationErr.Field,
-					tc.want,
+					test.want,
 				)
 			}
 		})
@@ -275,7 +275,8 @@ func TestInField(t *testing.T) {
 func TestInField_Nil(t *testing.T) {
 	t.Parallel()
 
-	if err := inField("limit", nil); err != nil {
+	err := inField(fieldLimit, nil)
+	if err != nil {
 		t.Errorf(ErrorMethodMismatch, "inField(nil)", err, nil)
 	}
 }
@@ -351,9 +352,9 @@ func TestErrorRule(t *testing.T) {
 		{"already lower case", "already lower case"},
 	}
 
-	for _, tc := range cases {
-		if got := errorRule(tc.rule); got != tc.want {
-			t.Errorf("errorRule(%q) = %q, want %q", tc.rule, got, tc.want)
+	for _, test := range cases {
+		if got := errorRule(test.rule); got != test.want {
+			t.Errorf("errorRule(%q) = %q, want %q", test.rule, got, test.want)
 		}
 	}
 }

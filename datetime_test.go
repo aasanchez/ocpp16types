@@ -7,8 +7,14 @@ import (
 	"time"
 )
 
-// testTimestamp is a valid RFC3339 UTC timestamp used across test files.
-const testTimestamp = "2024-01-15T10:30:00Z"
+const (
+	// testTimestamp is a valid RFC3339 UTC timestamp used across test
+	// files.
+	testTimestamp = "2024-01-15T10:30:00Z"
+	// testNanoTimestamp is testTimestamp with nine fraction digits, the
+	// finest fraction that time.Time holds.
+	testNanoTimestamp = "2024-01-15T10:30:00.123456789Z"
+)
 
 func TestNewDateTime(t *testing.T) {
 	t.Parallel()
@@ -59,27 +65,27 @@ func TestNewDateTime_Offsets(t *testing.T) {
 		input string
 		want  string
 	}{
-		{"UTC Z", "2024-01-15T10:30:00Z", "2024-01-15T10:30:00Z"},
-		{"zero offset", "2024-01-15T10:30:00+00:00", "2024-01-15T10:30:00Z"},
+		{"UTC Z", testTimestamp, testTimestamp},
+		{"zero offset", "2024-01-15T10:30:00+00:00", testTimestamp},
 		{
 			"positive offset",
 			"2024-01-15T15:30:00+05:00",
-			"2024-01-15T10:30:00Z",
+			testTimestamp,
 		},
 		{
 			"negative offset",
 			"2024-01-15T05:30:00-05:00",
-			"2024-01-15T10:30:00Z",
+			testTimestamp,
 		},
 		{
 			"half-hour offset",
 			"2024-01-15T16:00:00+05:30",
-			"2024-01-15T10:30:00Z",
+			testTimestamp,
 		},
 		{
 			"offset crosses date",
 			"2024-01-14T23:30:00-11:00",
-			"2024-01-15T10:30:00Z",
+			testTimestamp,
 		},
 		{
 			"fractional seconds with offset",
@@ -92,14 +98,7 @@ func TestNewDateTime_Offsets(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 
-			dateTime, err := NewDateTime(test.input)
-			if err != nil {
-				t.Fatalf(errUnexpectedFmt, err)
-			}
-
-			if got := dateTime.String(); got != test.want {
-				t.Errorf("value mismatch: want %q, got %q", test.want, got)
-			}
+			dateTime := requireDateTimeString(t, test.input, test.want)
 
 			if dateTime.Value().Location() != time.UTC {
 				t.Errorf(
@@ -114,7 +113,7 @@ func TestNewDateTime_Offsets(t *testing.T) {
 func TestNewDateTime_SameInstant(t *testing.T) {
 	t.Parallel()
 
-	utc, err := NewDateTime("2024-01-15T10:30:00Z")
+	utc, err := NewDateTime(testTimestamp)
 	if err != nil {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
@@ -144,20 +143,8 @@ func TestNewDateTime_YearOutOfRange(t *testing.T) {
 			t.Parallel()
 
 			_, err := NewDateTime(input)
-			if err == nil {
-				t.Fatal("out-of-range year should return error, got nil")
-			}
 
-			if !errors.Is(err, ErrInvalidValue) {
-				t.Errorf("expected ErrInvalidValue, got: %v", err)
-			}
-
-			validationErr := ValidationErrors(err)[firstIndex]
-			if validationErr.Section != "" ||
-				!strings.HasPrefix(validationErr.Rule, "package limit: ") {
-				t.Errorf("want a package limit with no section, got %q (%q)",
-					validationErr.Rule, validationErr.Section)
-			}
+			checkPackageLimit(t, input, err)
 		})
 	}
 }
@@ -177,13 +164,8 @@ func TestNewDateTime_OffsetOutOfRange(t *testing.T) {
 			t.Parallel()
 
 			_, err := NewDateTime(input)
-			if err == nil {
-				t.Fatal("out-of-range offset should return error, got nil")
-			}
 
-			if !errors.Is(err, ErrInvalidValue) {
-				t.Errorf("expected ErrInvalidValue, got: %v", err)
-			}
+			requireInvalidDateTime(t, err)
 		})
 	}
 }
@@ -203,14 +185,7 @@ func TestNewDateTime_OffsetLimits(t *testing.T) {
 		t.Run(test.input, func(t *testing.T) {
 			t.Parallel()
 
-			dateTime, err := NewDateTime(test.input)
-			if err != nil {
-				t.Fatalf(errUnexpectedFmt, err)
-			}
-
-			if got := dateTime.String(); got != test.want {
-				t.Errorf("value mismatch: want %q, got %q", test.want, got)
-			}
+			requireDateTimeString(t, test.input, test.want)
 		})
 	}
 }
@@ -227,18 +202,7 @@ func TestNewDateTime_YearLimits(t *testing.T) {
 		t.Run(input, func(t *testing.T) {
 			t.Parallel()
 
-			dateTime, err := NewDateTime(input)
-			if err != nil {
-				t.Fatalf(errUnexpectedFmt, err)
-			}
-
-			if dateTime.String() != input {
-				t.Errorf(
-					"value mismatch: want %q, got %q",
-					input,
-					dateTime.String(),
-				)
-			}
+			requireDateTimeString(t, input, input)
 		})
 	}
 }
@@ -281,11 +245,11 @@ func TestNewDateTime_LowerCaseLetters(t *testing.T) {
 	// RFC 3339 section 5.6 allows a lower case "t" and "z". String writes
 	// them in upper case.
 	tests := map[string]string{
-		"2024-01-15t10:30:00Z":            "2024-01-15T10:30:00Z",
-		"2024-01-15T10:30:00z":            "2024-01-15T10:30:00Z",
-		"2024-01-15t10:30:00z":            "2024-01-15T10:30:00Z",
+		"2024-01-15t10:30:00Z":            testTimestamp,
+		"2024-01-15T10:30:00z":            testTimestamp,
+		"2024-01-15t10:30:00z":            testTimestamp,
 		"2024-01-15t10:30:00.5z":          "2024-01-15T10:30:00.5Z",
-		"2024-01-15t15:30:00+05:00":       "2024-01-15T10:30:00Z",
+		"2024-01-15t15:30:00+05:00":       testTimestamp,
 		"2024-01-15t10:30:00.1000000000z": "2024-01-15T10:30:00.1Z",
 	}
 
@@ -293,14 +257,7 @@ func TestNewDateTime_LowerCaseLetters(t *testing.T) {
 		t.Run(input, func(t *testing.T) {
 			t.Parallel()
 
-			dateTime, err := NewDateTime(input)
-			if err != nil {
-				t.Fatalf(errUnexpectedFmt, err)
-			}
-
-			if got := dateTime.String(); got != want {
-				t.Errorf(ErrorMethodMismatch, "DateTime.String()", got, want)
-			}
+			requireDateTimeString(t, input, want)
 		})
 	}
 }
@@ -386,12 +343,7 @@ func TestNewDateTime_LeapSecond(t *testing.T) {
 
 			_, err := NewDateTime(input)
 
-			requireInvalidDateTime(t, err)
-
-			section := ValidationErrors(err)[firstIndex].Section
-			if section != "" {
-				t.Errorf("package limit has no spec section, got %q", section)
-			}
+			checkPackageLimit(t, input, err)
 		})
 	}
 }
@@ -421,16 +373,7 @@ func TestNewDateTime_RangeBeforePackageLimit(t *testing.T) {
 			_, err := NewDateTime(input)
 
 			requireInvalidDateTime(t, err)
-
-			validationErr := ValidationErrors(err)[firstIndex]
-			if validationErr.Section != dateTimeSection {
-				t.Errorf("want section %q, got %q",
-					dateTimeSection, validationErr.Section)
-			}
-
-			if strings.HasPrefix(validationErr.Rule, "package limit") {
-				t.Errorf("want a range rule, got %q", validationErr.Rule)
-			}
+			checkRangeRule(t, ValidationErrors(err)[firstIndex])
 		})
 	}
 }
@@ -442,12 +385,12 @@ func TestNewDateTime_LongFraction(t *testing.T) {
 		input string
 		want  string
 	}{
-		{"2024-01-15T10:30:00.123456789Z", "2024-01-15T10:30:00.123456789Z"},
+		{testNanoTimestamp, testNanoTimestamp},
 		{
 			"2024-01-15T10:30:00.1234567890000Z",
-			"2024-01-15T10:30:00.123456789Z",
+			testNanoTimestamp,
 		},
-		{"2024-01-15T10:30:00.000000000000Z", "2024-01-15T10:30:00Z"},
+		{"2024-01-15T10:30:00.000000000000Z", testTimestamp},
 		{"2024-01-15T10:30:00.1000000000+01:00", "2024-01-15T09:30:00.1Z"},
 	}
 
@@ -455,14 +398,7 @@ func TestNewDateTime_LongFraction(t *testing.T) {
 		t.Run(test.input, func(t *testing.T) {
 			t.Parallel()
 
-			dateTime, err := NewDateTime(test.input)
-			if err != nil {
-				t.Fatalf(errUnexpectedFmt, err)
-			}
-
-			if got := dateTime.String(); got != test.want {
-				t.Errorf("value mismatch: want %q, got %q", test.want, got)
-			}
+			requireDateTimeString(t, test.input, test.want)
 		})
 	}
 }
@@ -483,6 +419,38 @@ func TestNewDateTime_FractionFinerThanNanosecond(t *testing.T) {
 
 			requireInvalidDateTime(t, err)
 		})
+	}
+}
+
+// requireDateTimeString fails the test unless NewDateTime accepts input and
+// String returns want. It returns the DateTime.
+func requireDateTimeString(t *testing.T, input, want string) DateTime {
+	t.Helper()
+
+	dateTime, err := NewDateTime(input)
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	if got := dateTime.String(); got != want {
+		t.Errorf(ErrorMethodMismatch, "DateTime.String()", got, want)
+	}
+
+	return dateTime
+}
+
+// checkRangeRule fails the test unless validationErr is a range rule of
+// section 3.15, and not a package limit.
+func checkRangeRule(t *testing.T, validationErr *ValidationError) {
+	t.Helper()
+
+	if validationErr.Section != dateTimeSection {
+		t.Errorf("want section %q, got %q",
+			dateTimeSection, validationErr.Section)
+	}
+
+	if strings.HasPrefix(validationErr.Rule, "package limit") {
+		t.Errorf("want a range rule, got %q", validationErr.Rule)
 	}
 }
 

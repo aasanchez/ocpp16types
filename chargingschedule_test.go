@@ -5,12 +5,12 @@ import "testing"
 func TestNewChargingSchedule_AllFields(t *testing.T) {
 	t.Parallel()
 
-	duration := mustInteger(t, 7200)
-	start := mustDateTime(t, "2025-01-02T15:00:00Z")
+	duration := mustInteger(t, sampleTwoHours)
+	start := mustDateTime(t, testTimestamp2025)
 	rate := mustDecimal(t, "6.1")
 	periods := []ChargingSchedulePeriod{
 		mustPeriod(t, sampleZero, "16"),
-		mustPeriod(t, 60, "32"),
+		mustPeriod(t, sampleMinute, "32"),
 	}
 	fields := ChargingScheduleFields{
 		Duration:               &duration,
@@ -26,7 +26,7 @@ func TestNewChargingSchedule_AllFields(t *testing.T) {
 	}
 
 	// The schedule keeps its own copies of the caller's values.
-	periods[firstIndex] = mustPeriod(t, 0, "1")
+	periods[firstIndex] = mustPeriod(t, sampleZero, "1")
 	*fields.MinChargingRate = mustDecimal(t, "1")
 
 	wantString(t, "Duration()", schedule.Duration().String(), "7200")
@@ -34,7 +34,7 @@ func TestNewChargingSchedule_AllFields(t *testing.T) {
 		t,
 		"StartSchedule()",
 		schedule.StartSchedule().String(),
-		"2025-01-02T15:00:00Z",
+		testTimestamp2025,
 	)
 	wantString(
 		t,
@@ -111,7 +111,7 @@ func TestNewChargingSchedule_Rules(t *testing.T) {
 	})
 
 	assertFields(t, err, []string{
-		"chargingRateUnit",
+		fieldChargingRateUnit,
 		"chargingSchedulePeriod[0].startPeriod",
 		"minChargingRate",
 	})
@@ -141,7 +141,7 @@ func TestNewChargingSchedule_MinChargingRateTextKeepsDigits(t *testing.T) {
 		Type:    decimalType,
 		Value:   text,
 		Rule:    "Accepts at most one digit fraction (e.g. 8.1)",
-		Section: "7.13",
+		Section: chargingScheduleSection,
 		Err:     ErrInvalidValue,
 	})
 }
@@ -164,7 +164,7 @@ func TestNewChargingSchedule_FirstStartPeriod(t *testing.T) {
 		Type:    integerType,
 		Value:   "10",
 		Rule:    firstStartPeriodRule,
-		Section: "7.13",
+		Section: chargingScheduleSection,
 		Err:     ErrInvalidValue,
 	})
 }
@@ -201,12 +201,12 @@ func TestNewChargingSchedule_NoPeriods(t *testing.T) {
 	})
 
 	requireValidationError(t, err, ValidationError{
-		Field: "chargingSchedulePeriod",
+		Field: fieldChargingSchedulePeriod,
 		Type:  "ChargingSchedulePeriod",
 		Value: "",
 		Rule: "Required. List of ChargingSchedulePeriod elements defining " +
 			"maximum power or current usage over time. [cardinality 1..*]",
-		Section: "7.13",
+		Section: chargingScheduleSection,
 		Err:     ErrEmptyValue,
 	})
 }

@@ -5,9 +5,9 @@ import "testing"
 func TestNewChargingSchedulePeriod_Valid(t *testing.T) {
 	t.Parallel()
 
-	phases := mustInteger(t, 3)
+	phases := mustInteger(t, samplePhases)
 	fields := ChargingSchedulePeriodFields{
-		StartPeriod:  mustInteger(t, 60),
+		StartPeriod:  mustInteger(t, sampleMinute),
 		Limit:        mustDecimal(t, "-8.1"),
 		NumberPhases: &phases,
 	}
@@ -96,11 +96,11 @@ func TestNewChargingSchedulePeriod_TextKeepsDigits(t *testing.T) {
 	})
 
 	requireValidationError(t, err, ValidationError{
-		Field:   "limit",
+		Field:   fieldLimit,
 		Type:    decimalType,
 		Value:   text,
 		Rule:    "Accepts at most one digit fraction (e.g. 8.1).",
-		Section: "7.14",
+		Section: sectionChargingSchedulePeriod,
 		Err:     ErrInvalidValue,
 	})
 }
@@ -115,11 +115,11 @@ func TestNewChargingSchedulePeriod_TwoFractionDigits(t *testing.T) {
 	})
 
 	requireValidationError(t, err, ValidationError{
-		Field:   "limit",
+		Field:   fieldLimit,
 		Type:    decimalType,
 		Value:   "8.15",
 		Rule:    "Accepts at most one digit fraction (e.g. 8.1).",
-		Section: "7.14",
+		Section: sectionChargingSchedulePeriod,
 		Err:     ErrInvalidValue,
 	})
 }

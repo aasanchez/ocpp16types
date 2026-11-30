@@ -62,14 +62,14 @@ func TestNewIdTagInfo_AllFields(t *testing.T) {
 func TestNewIdTagInfo_InvalidStatus(t *testing.T) {
 	t.Parallel()
 
-	_, err := NewIdTagInfo(IdTagInfoFields{Status: "Bogus"})
+	_, err := NewIdTagInfo(IdTagInfoFields{Status: testUnknownValue})
 
 	requireValidationError(t, err, ValidationError{
-		Field:   "status",
-		Type:    "AuthorizationStatus",
-		Value:   "Bogus",
+		Field:   fieldStatus,
+		Type:    typeAuthorizationStatus,
+		Value:   testUnknownValue,
 		Rule:    "not a value of the AuthorizationStatus enumeration",
-		Section: "7.2",
+		Section: sectionAuthorizationStatus,
 		Err:     ErrInvalidValue,
 	})
 }
@@ -84,11 +84,11 @@ func TestNewIdTagInfo_EmptyStatus(t *testing.T) {
 	})
 
 	requireValidationError(t, err, ValidationError{
-		Field:   "status",
-		Type:    "AuthorizationStatus",
+		Field:   fieldStatus,
+		Type:    typeAuthorizationStatus,
 		Value:   "",
 		Rule:    idTagInfoStatusRule,
-		Section: "7.27",
+		Section: sectionIdTagInfo,
 		Err:     ErrEmptyValue,
 	})
 }

@@ -5,10 +5,10 @@ import "testing"
 func TestNewMeterValue_ReusesSampledValues(t *testing.T) {
 	t.Parallel()
 
-	values := []SampledValue{mustSampledValue(t, "1250")}
+	values := []SampledValue{mustSampledValue(t, testMeterReading)}
 
 	meterValue, err := NewMeterValue(MeterValueFields{
-		Timestamp:    mustDateTime(t, "2025-01-02T15:00:00Z"),
+		Timestamp:    mustDateTime(t, testTimestamp2025),
 		SampledValue: values,
 	})
 	if err != nil {
@@ -21,13 +21,13 @@ func TestNewMeterValue_ReusesSampledValues(t *testing.T) {
 		t,
 		"SampledValue()[0].Value()",
 		meterValue.SampledValue()[firstIndex].Value(),
-		"1250",
+		testMeterReading,
 	)
 	wantString(
 		t,
 		"Timestamp()",
 		meterValue.Timestamp().String(),
-		"2025-01-02T15:00:00Z",
+		testTimestamp2025,
 	)
 	wantString(
 		t,
@@ -41,16 +41,16 @@ func TestNewMeterValue_NoSampledValue(t *testing.T) {
 	t.Parallel()
 
 	_, err := NewMeterValue(MeterValueFields{
-		Timestamp:    mustDateTime(t, "2025-01-02T15:00:00Z"),
+		Timestamp:    mustDateTime(t, testTimestamp2025),
 		SampledValue: nil,
 	})
 
 	requireValidationError(t, err, ValidationError{
-		Field:   "sampledValue",
-		Type:    "SampledValue",
+		Field:   fieldSampledValue,
+		Type:    typeSampledValue,
 		Value:   "",
 		Rule:    "Required. One or more measured values [cardinality 1..*]",
-		Section: "7.33",
+		Section: sectionMeterValue,
 		Err:     ErrEmptyValue,
 	})
 }
@@ -67,8 +67,8 @@ func TestMeterValue_SampledValueReturnsCopy(t *testing.T) {
 	t.Parallel()
 
 	meterValue, err := NewMeterValue(MeterValueFields{
-		Timestamp:    mustDateTime(t, "2025-01-02T15:00:00Z"),
-		SampledValue: []SampledValue{mustSampledValue(t, "1250")},
+		Timestamp:    mustDateTime(t, testTimestamp2025),
+		SampledValue: []SampledValue{mustSampledValue(t, testMeterReading)},
 	})
 	if err != nil {
 		t.Fatalf(errUnexpectedFmt, err)
@@ -77,12 +77,12 @@ func TestMeterValue_SampledValueReturnsCopy(t *testing.T) {
 	samples := meterValue.SampledValue()
 	samples[firstIndex] = SampledValue{}
 
-	if got := meterValue.SampledValue()[firstIndex].Value(); got != "1250" {
+	if got := meterValue.SampledValue()[firstIndex].Value(); got != testMeterReading {
 		t.Errorf(
 			ErrorMethodMismatch,
 			"SampledValue()[0].Value() after a change to a copy",
 			got,
-			"1250",
+			testMeterReading,
 		)
 	}
 }
@@ -96,11 +96,11 @@ func TestNewMeterValue_NoSizeLimit(t *testing.T) {
 
 	samples := make([]SampledValue, sampleCount)
 	for i := range sampleCount {
-		samples[i] = mustSampledValue(t, "1250")
+		samples[i] = mustSampledValue(t, testMeterReading)
 	}
 
 	meterValue, err := NewMeterValue(MeterValueFields{
-		Timestamp:    mustDateTime(t, "2025-01-02T15:00:00Z"),
+		Timestamp:    mustDateTime(t, testTimestamp2025),
 		SampledValue: samples,
 	})
 	if err != nil {

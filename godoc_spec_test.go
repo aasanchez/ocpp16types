@@ -188,7 +188,7 @@ func isConstructorName(name string) bool {
 // every New* and Parse* function that returns an error. See doc.go,
 // "Errors".
 var errorsLead = regexp.MustCompile(
-	`(?m)^It returns (a \[\*ValidationError\]|`+
+	`(?m)^It returns (a \[\*ValidationError\]|` +
 		`an error that joins one \[\*ValidationError\])`,
 )
 
