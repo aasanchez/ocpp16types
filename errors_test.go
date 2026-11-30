@@ -7,6 +7,31 @@ import (
 	"testing"
 )
 
+const (
+	// testRule is a Rule that the tests use.
+	testRule = "rule"
+	// testShortText is a one-letter field, value or rule.
+	testShortText = "x"
+	// testDigitOne is the text "1", a value and a leading digit.
+	testDigitOne = "1"
+	// testMebibyte is the length of a very long input.
+	testMebibyte = 1 << 20
+	// maxErrorTextLength is the longest error text that the tests allow
+	// for a very long input.
+	maxErrorTextLength = 200
+)
+
+// errOther is an error that is not a *ValidationError.
+var errOther = errors.New("other")
+
+// validationErrorCase is one ValidationError and the text that Error must
+// return for it.
+type validationErrorCase struct {
+	name string
+	err  ValidationError
+	want string
+}
+
 func TestErrEmptyValue_NotNil(t *testing.T) {
 	t.Parallel()
 
@@ -46,11 +71,22 @@ func TestErrInvalidValue_Message(t *testing.T) {
 func TestValidationError_Error(t *testing.T) {
 	t.Parallel()
 
-	tests := []struct {
-		name string
-		err  ValidationError
-		want string
-	}{
+	for _, test := range validationErrorCases() {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
+			if got := test.err.Error(); got != test.want {
+				t.Errorf(ErrorMethodMismatch, "Error()", got, test.want)
+			}
+		})
+	}
+}
+
+// validationErrorCases returns the cases of TestValidationError_Error.
+//
+//nolint:funlen // A table of test cases.
+func validationErrorCases() []validationErrorCase {
+	return []validationErrorCase{
 		{
 			name: "all parts",
 			err: ValidationError{
@@ -92,7 +128,7 @@ func TestValidationError_Error(t *testing.T) {
 		{
 			name: "section without type",
 			err: ValidationError{
-				Field:   "x",
+				Field:   testShortText,
 				Type:    "",
 				Value:   "y",
 				Rule:    "",
@@ -120,21 +156,9 @@ func TestValidationError_Error(t *testing.T) {
 				Err:     ErrInvalidValue,
 			},
 			want: "idTag: invalid value (22 bytes): a case insensitive " +
-				"string " +
-				"with a maximum length of 20 characters. [errata v4.0 item " +
-				"3.58] " +
-				"(CiString20Type, OCPP 1.6 section 7.15)",
+				"string with a maximum length of 20 characters. [errata " +
+				"v4.0 item 3.58] (CiString20Type, OCPP 1.6 section 7.15)",
 		},
-	}
-
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			t.Parallel()
-
-			if got := test.err.Error(); got != test.want {
-				t.Errorf(ErrorMethodMismatch, "Error()", got, test.want)
-			}
-		})
 	}
 }
 
@@ -176,7 +200,7 @@ func TestValidationErrors_TypedNil(t *testing.T) {
 
 	for name, err := range map[string]error{
 		"typed nil":         typedNil,
-		"joined typed nil":  errors.Join(typedNil, errors.New("other")),
+		"joined typed nil":  errors.Join(typedNil, errOther),
 		"wrapped typed nil": fmt.Errorf("wrapped: %w", typedNil),
 	} {
 		if got := ValidationErrors(err); got != nil {
@@ -201,15 +225,18 @@ func TestValidationErrors_NoValidationError(t *testing.T) {
 func TestValidationErrors_JoinedAndWrapped(t *testing.T) {
 	t.Parallel()
 
-	first := invalidValue("a", "integer", "1", "rule", chargingProfileSection)
-	second := emptyValue("b", typeSampledValue, "rule", sectionMeterValue)
+	first := invalidValue(
+		"a", integerType, testDigitOne, testRule, chargingProfileSection,
+	)
+	second := emptyValue("b", typeSampledValue, testRule, sectionMeterValue)
 	err := fmt.Errorf(
 		"context: %w",
 		errors.Join(first, second, ErrInvalidValue),
 	)
 
 	got := ValidationErrors(err)
-	if len(got) != twoItems || got[0] != first || got[1] != second {
+	if len(got) != twoItems || got[firstIndex] != first ||
+		got[secondIndex] != second {
 		t.Errorf(
 			ErrorMethodMismatch,
 			"ValidationErrors",
@@ -247,28 +274,27 @@ func TestInField(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 
-			validationErr := invalidValue(
-				test.inner,
-				"integer",
-				"1",
-				"rule",
-				"7.8",
-			)
-
-			err := inField(test.field, validationErr)
-			if !errors.Is(err, validationErr) {
-				t.Fatalf("inField returned %v, want the same error", err)
-			}
-
-			if validationErr.Field != test.want {
-				t.Errorf(
-					ErrorMethodMismatch,
-					"Field",
-					validationErr.Field,
-					test.want,
-				)
-			}
+			checkInField(t, test.field, test.inner, test.want)
 		})
+	}
+}
+
+// checkInField checks that inField adds field to the inner Field path and
+// returns the same error.
+func checkInField(t *testing.T, field, inner, want string) {
+	t.Helper()
+
+	validationErr := invalidValue(
+		inner, integerType, testDigitOne, testRule, chargingProfileSection,
+	)
+
+	err := inField(field, validationErr)
+	if !errors.Is(err, validationErr) {
+		t.Fatalf("inField returned %v, want the same error", err)
+	}
+
+	if validationErr.Field != want {
+		t.Errorf(ErrorMethodMismatch, "Field", validationErr.Field, want)
 	}
 }
 
@@ -284,15 +310,16 @@ func TestInField_Nil(t *testing.T) {
 func TestValidationError_ErrorTextHasNoLongValue(t *testing.T) {
 	t.Parallel()
 
-	long := strings.Repeat("A", 1<<20)
+	long := strings.Repeat("A", testMebibyte)
 
 	_, err := NewCiString20Type(long)
 	if err == nil {
 		t.Fatalf(ErrorWantNonNil, "NewCiString20Type")
 	}
 
-	if len(err.Error()) > 200 {
-		t.Errorf("len(Error()) = %d, want at most 200", len(err.Error()))
+	if len(err.Error()) > maxErrorTextLength {
+		t.Errorf("len(Error()) = %d, want at most %d",
+			len(err.Error()), maxErrorTextLength)
 	}
 
 	if !strings.Contains(err.Error(), "(1048576 bytes)") {
@@ -348,7 +375,7 @@ func TestErrorRule(t *testing.T) {
 		{"A value", "a value"},
 		{"RFC 3339 date-time", "RFC 3339 date-time"},
 		{"SHALL be 0.", "SHALL be 0"},
-		{"x", "x"},
+		{testShortText, testShortText},
 		{"already lower case", "already lower case"},
 	}
 
@@ -410,7 +437,9 @@ func TestValidationError_PackageLimits(t *testing.T) {
 	_, err = NewDateTime("9999-12-31T23:59:59-01:00")
 	checkPackageLimit(t, "year after 9999 in UTC", err)
 
-	huge, err := NewDecimal("1" + strings.Repeat("0", testDecimalHugeZeros))
+	huge, err := NewDecimal(
+		testDigitOne + strings.Repeat(testZeroText, testDecimalHugeZeros),
+	)
 	if err != nil {
 		t.Fatalf(errUnexpectedFmt, err)
 	}

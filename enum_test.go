@@ -7,6 +7,13 @@ import (
 	"testing"
 )
 
+const (
+	// testSpace is a single space, which no enumeration value holds.
+	testSpace = " "
+	// testNotAnEnumValue is text that is not a value of any enumeration.
+	testNotAnEnumValue = "NotAnOcppValue"
+)
+
 // parseEnumCase lists one enumeration type, its section in OCPP 1.6
 // Edition 2 and every value that section defines. The values are written as
 // literals copied from the spec, so a wrong constant in the package makes
@@ -30,11 +37,15 @@ func parseFunc[T ~string](
 	}
 }
 
+// parseEnumCases returns one parseEnumCase for each enumeration type of
+// chapter 7.
+//
+//nolint:funlen,goconst,maintidx,revive // Literals copied from the spec.
 func parseEnumCases() []parseEnumCase {
 	return []parseEnumCase{
 		{
-			typeName: typeAuthorizationStatus,
-			section:  sectionAuthorizationStatus,
+			typeName: "AuthorizationStatus",
+			section:  "7.2",
 			parse:    parseFunc(ParseAuthorizationStatus),
 			values: []string{
 				"Accepted",
@@ -466,19 +477,27 @@ func TestParseEnum_AcceptsEverySpecValue(t *testing.T) {
 
 	for _, test := range parseEnumCases() {
 		for _, value := range test.values {
-			got, err := test.parse(value)
-			if err != nil {
-				t.Errorf("Parse%s(%q) error = %v, want nil",
-					test.typeName, value, err)
-
-				continue
-			}
-
-			if got != value {
-				t.Errorf("Parse%s(%q) = %q, want %q",
-					test.typeName, value, got, value)
-			}
+			checkParseAccepts(t, test, value)
 		}
+	}
+}
+
+// checkParseAccepts fails the test unless the Parse function of test
+// returns value unchanged and no error.
+func checkParseAccepts(t *testing.T, test parseEnumCase, value string) {
+	t.Helper()
+
+	got, err := test.parse(value)
+	if err != nil {
+		t.Errorf("Parse%s(%q) error = %v, want nil",
+			test.typeName, value, err)
+
+		return
+	}
+
+	if got != value {
+		t.Errorf("Parse%s(%q) = %q, want %q",
+			test.typeName, value, got, value)
 	}
 }
 
@@ -490,9 +509,9 @@ func TestParseEnum_AcceptsEverySpecValue(t *testing.T) {
 // caller.
 func invalidEnumInputs(first string) []string {
 	return []string{
-		" ",
-		"NotAnOcppValue",
-		" " + first,
+		testSpace,
+		testNotAnEnumValue,
+		testSpace + first,
 		first + " ",
 		first + "\n",
 		strings.ToLower(first),
@@ -505,27 +524,33 @@ func TestParseEnum_RejectsInexactInput(t *testing.T) {
 
 	for _, test := range parseEnumCases() {
 		for _, input := range invalidEnumInputs(test.values[firstIndex]) {
-			if slices.Contains(test.values, input) {
-				continue
-			}
-
-			got, err := test.parse(input)
-			if err == nil {
-				t.Errorf(ErrorWantNil, "Parse"+test.typeName+"("+input+")")
-
-				continue
-			}
-
-			if got != "" {
-				t.Errorf("Parse%s(%q) = %q, want zero value on error",
-					test.typeName, input, got)
-			}
-
-			if !errors.Is(err, ErrInvalidValue) {
-				t.Errorf("Parse%s(%q) error = %v, want ErrInvalidValue",
-					test.typeName, input, err)
+			if !slices.Contains(test.values, input) {
+				checkParseRejects(t, test, input)
 			}
 		}
+	}
+}
+
+// checkParseRejects fails the test unless the Parse function of test
+// rejects input with the zero value and ErrInvalidValue.
+func checkParseRejects(t *testing.T, test parseEnumCase, input string) {
+	t.Helper()
+
+	got, err := test.parse(input)
+	if err == nil {
+		t.Errorf(ErrorWantNil, parseName(test.typeName)+"("+input+")")
+
+		return
+	}
+
+	if got != "" {
+		t.Errorf("Parse%s(%q) = %q, want zero value on error",
+			test.typeName, input, got)
+	}
+
+	if !errors.Is(err, ErrInvalidValue) {
+		t.Errorf("Parse%s(%q) error = %v, want ErrInvalidValue",
+			test.typeName, input, err)
 	}
 }
 
@@ -535,7 +560,7 @@ func TestParseEnum_RejectsEmptyInput(t *testing.T) {
 	for _, test := range parseEnumCases() {
 		got, err := test.parse("")
 		if err == nil {
-			t.Errorf(ErrorWantNil, "Parse"+test.typeName+"(\"\")")
+			t.Errorf(ErrorWantNil, parseName(test.typeName)+"(\"\")")
 
 			continue
 		}
@@ -566,9 +591,10 @@ func TestParseEnum_ErrorNamesTypeAndSection(t *testing.T) {
 	t.Parallel()
 
 	for _, test := range parseEnumCases() {
-		_, err := test.parse("NotAnOcppValue")
+		_, err := test.parse(testNotAnEnumValue)
 		if err == nil {
-			t.Errorf(ErrorWantNil, "Parse"+test.typeName+"(\"NotAnOcppValue\")")
+			t.Errorf(ErrorWantNil, parseName(test.typeName)+
+				"(\""+testNotAnEnumValue+"\")")
 
 			continue
 		}
@@ -576,10 +602,16 @@ func TestParseEnum_ErrorNamesTypeAndSection(t *testing.T) {
 		requireValidationError(t, err, ValidationError{
 			Field:   "",
 			Type:    test.typeName,
-			Value:   "NotAnOcppValue",
+			Value:   testNotAnEnumValue,
 			Rule:    "not a value of the " + test.typeName + " enumeration",
 			Section: test.section,
 			Err:     ErrInvalidValue,
 		})
 	}
+}
+
+// parseName returns the name of the Parse function of the enumeration
+// typeName, for example "ParseAuthorizationStatus".
+func parseName(typeName string) string {
+	return "Parse" + typeName
 }

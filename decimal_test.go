@@ -35,11 +35,33 @@ const (
 func TestNewDecimal_Valid(t *testing.T) {
 	t.Parallel()
 
-	tests := map[string]struct {
-		input          string
-		want           string
-		fractionDigits int
-	}{
+	for name, test := range decimalValidCases() {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			decimal, err := NewDecimal(test.input)
+			if err != nil {
+				t.Fatalf(errUnexpectedFmt, err)
+			}
+
+			checkDecimal(t, decimal, test.want, test.fractionDigits)
+		})
+	}
+}
+
+// decimalCase is a valid decimal text, its canonical text and its number
+// of fraction digits.
+type decimalCase struct {
+	input          string
+	want           string
+	fractionDigits int
+}
+
+// decimalValidCases returns the cases of TestNewDecimal_Valid.
+//
+//nolint:funlen // A table of test cases.
+func decimalValidCases() map[string]decimalCase {
+	return map[string]decimalCase{
 		"integer": {
 			input:          testIntegerText,
 			want:           testIntegerText,
@@ -106,34 +128,25 @@ func TestNewDecimal_Valid(t *testing.T) {
 			fractionDigits: manyFractions,
 		},
 	}
+}
 
-	for name, test := range tests {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
+// checkDecimal fails the test unless decimal prints as want and has
+// fractionDigits fraction digits.
+func checkDecimal(
+	t *testing.T,
+	decimal Decimal,
+	want string,
+	fractionDigits int,
+) {
+	t.Helper()
 
-			decimal, err := NewDecimal(test.input)
-			if err != nil {
-				t.Fatalf(errUnexpectedFmt, err)
-			}
+	if got := decimal.String(); got != want {
+		t.Errorf(ErrorMethodMismatch, "Decimal.String()", got, want)
+	}
 
-			if got := decimal.String(); got != test.want {
-				t.Errorf(
-					ErrorMethodMismatch,
-					"Decimal.String()",
-					got,
-					test.want,
-				)
-			}
-
-			if got := decimal.FractionDigits(); got != test.fractionDigits {
-				t.Errorf(
-					ErrorMethodMismatch,
-					"Decimal.FractionDigits()",
-					got,
-					test.fractionDigits,
-				)
-			}
-		})
+	if got := decimal.FractionDigits(); got != fractionDigits {
+		t.Errorf(ErrorMethodMismatch, "Decimal.FractionDigits()", got,
+			fractionDigits)
 	}
 }
 
@@ -164,22 +177,30 @@ func TestNewDecimal_Invalid(t *testing.T) {
 			t.Parallel()
 
 			decimal, err := NewDecimal(input)
-			if !errors.Is(err, ErrInvalidValue) {
-				t.Errorf(
-					"NewDecimal(%q) error = %v, want ErrInvalidValue",
-					input,
-					err,
-				)
-			}
 
-			if decimal != (Decimal{}) {
-				t.Errorf(
-					"NewDecimal(%q) = %v, want zero value on error",
-					input,
-					decimal,
-				)
-			}
+			checkDecimalRejected(t, input, decimal, err)
 		})
+	}
+}
+
+// checkDecimalRejected fails the test unless NewDecimal rejected input with
+// ErrInvalidValue and the zero value.
+func checkDecimalRejected(
+	t *testing.T,
+	input string,
+	decimal Decimal,
+	err error,
+) {
+	t.Helper()
+
+	if !errors.Is(err, ErrInvalidValue) {
+		t.Errorf("NewDecimal(%q) error = %v, want ErrInvalidValue",
+			input, err)
+	}
+
+	if decimal != (Decimal{}) {
+		t.Errorf("NewDecimal(%q) = %v, want zero value on error",
+			input, decimal)
 	}
 }
 
@@ -297,7 +318,7 @@ func TestDecimal_Float64TooSmall(t *testing.T) {
 	t.Parallel()
 
 	decimal, err := NewDecimal(
-		"0." + strings.Repeat("0", testDecimalHugeZeros) + "1",
+		"0." + strings.Repeat(testZeroText, testDecimalHugeZeros) + "1",
 	)
 	if err != nil {
 		t.Fatalf(errUnexpectedFmt, err)

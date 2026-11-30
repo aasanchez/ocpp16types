@@ -26,13 +26,18 @@ const (
 	// sampleTransactionId is the transactionId that the tests use.
 	sampleTransactionId = 42
 	// sampleMinute, sampleHour and sampleTwoHours are periods in seconds.
-	sampleMinute   = 60
-	sampleHour     = 3600
-	sampleTwoHours = 7200
+	sampleTenSeconds  = 10
+	sampleMinute      = 60
+	sampleFiveMinutes = 300
+	sampleTenMinutes  = 600
+	sampleHour        = 3600
+	sampleTwoHours    = 7200
 	// samplePhases is the numberPhases of a three-phase period.
 	samplePhases = 3
 	// testUnknownValue is not a value of any enumeration.
 	testUnknownValue = "Bogus"
+	// testLimitAmps is a period limit of 16 A.
+	testLimitAmps = "16"
 	// testIdTag is an idTag that the tests use.
 	testIdTag = "RFID-1"
 	// testTimestamp2025 is a dateTime that the class tests use.
@@ -145,7 +150,7 @@ func mustSchedule(t *testing.T) ChargingSchedule {
 		StartSchedule:    nil,
 		ChargingRateUnit: ChargingRateUnitTypeA,
 		ChargingSchedulePeriod: []ChargingSchedulePeriod{
-			mustPeriod(t, sampleZero, "16"),
+			mustPeriod(t, sampleZero, testLimitAmps),
 			mustPeriod(t, sampleHour, "8.1"),
 		},
 		MinChargingRate: nil,

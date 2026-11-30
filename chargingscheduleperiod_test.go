@@ -1,6 +1,13 @@
 package ocpp16types
 
-import "testing"
+import (
+	"math"
+	"testing"
+)
+
+// fourPhases is a numberPhases above 3, which section 7.14 does not
+// forbid.
+const fourPhases = 4
 
 func TestNewChargingSchedulePeriod_Valid(t *testing.T) {
 	t.Parallel()
@@ -33,7 +40,7 @@ func TestNewChargingSchedulePeriod_Valid(t *testing.T) {
 func TestNewChargingSchedulePeriod_NoNumberPhases(t *testing.T) {
 	t.Parallel()
 
-	period := mustPeriod(t, sampleZero, "16")
+	period := mustPeriod(t, sampleZero, testLimitAmps)
 
 	if period.NumberPhases() != nil {
 		t.Errorf("NumberPhases() = %v, want nil", period.NumberPhases())
@@ -51,7 +58,9 @@ func TestNewChargingSchedulePeriod_AnyNumberPhases(t *testing.T) {
 	t.Parallel()
 
 	// Section 7.14 gives numberPhases no range.
-	for _, value := range []int{-1, 0, 4, 2147483647} {
+	for _, value := range []int{
+		sampleNegative, sampleZero, fourPhases, math.MaxInt32,
+	} {
 		phases := mustInteger(t, value)
 
 		_, err := NewChargingSchedulePeriod(ChargingSchedulePeriodFields{

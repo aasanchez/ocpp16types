@@ -10,6 +10,7 @@ const (
 	testIntZero         = 0
 	testIntNegative     = -1
 	testIntUint16Max    = 65535
+	testIntAboveUint16  = testIntUint16Max + 1
 	testIntDaySeconds   = 86400
 	testIntMax          = math.MaxInt32
 	testIntMin          = math.MinInt32
@@ -23,7 +24,7 @@ func TestNewInteger_Valid(t *testing.T) {
 		"value":         testIntValue,
 		"zero":          testIntZero,
 		"negative":      testIntNegative,
-		"above uint16":  testIntUint16Max + 1,
+		"above uint16":  testIntAboveUint16,
 		"day seconds":   testIntDaySeconds,
 		"int32 maximum": testIntMax,
 		"int32 minimum": testIntMin,
@@ -33,10 +34,7 @@ func TestNewInteger_Valid(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			intVal, err := NewInteger(input)
-			if err != nil {
-				t.Fatalf(errUnexpectedFmt, err)
-			}
+			intVal := mustInteger(t, input)
 
 			if int(intVal.Value()) != input {
 				t.Errorf(errValueMismatchInt, input, intVal.Value())

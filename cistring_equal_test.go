@@ -5,7 +5,13 @@ import (
 	"testing"
 )
 
-const errMsgEqualMismatch = "Equal(%q, %q) = %t, want %t"
+const (
+	errMsgEqualMismatch = "Equal(%q, %q) = %t, want %t"
+	// testIdTagUpper is an idTag in upper case.
+	testIdTagUpper = "RFID-ABC123"
+	// testLetters is a short value in upper case.
+	testLetters = "ABC"
+)
 
 // equalCase is one input pair for the CiString Equal tests.
 type equalCase struct {
@@ -22,13 +28,13 @@ func equalCases() []equalCase {
 	return []equalCase{
 		{
 			name:  "same value",
-			left:  "RFID-ABC123",
-			right: "RFID-ABC123",
+			left:  testIdTagUpper,
+			right: testIdTagUpper,
 			want:  true,
 		},
 		{
 			name:  "upper and lower case",
-			left:  "RFID-ABC123",
+			left:  testIdTagUpper,
 			right: "rfid-abc123",
 			want:  true,
 		},
@@ -42,15 +48,20 @@ func equalCases() []equalCase {
 		{name: "empty and not empty", left: "", right: "A", want: false},
 		{
 			name:  "different value",
-			left:  "RFID-ABC123",
+			left:  testIdTagUpper,
 			right: "RFID-ABC124",
 			want:  false,
 		},
-		{name: "different length", left: "ABC", right: "ABCD", want: false},
+		{
+			name:  "different length",
+			left:  testLetters,
+			right: "ABCD",
+			want:  false,
+		},
 		{
 			name:  "leading space is significant",
 			left:  " ABC",
-			right: "ABC",
+			right: testLetters,
 			want:  false,
 		},
 		// '[' (91) and '{' (123) differ by 32, like 'A' and 'a', but they are
@@ -73,36 +84,39 @@ func checkEqual[T any](
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 
-			left, err := newFn(test.left)
-			if err != nil {
-				t.Fatalf(errUnexpectedFmt, err)
-			}
-
-			right, err := newFn(test.right)
-			if err != nil {
-				t.Fatalf(errUnexpectedFmt, err)
-			}
-
-			if got := equalFn(left, right); got != test.want {
-				t.Errorf(
-					errMsgEqualMismatch,
-					test.left,
-					test.right,
-					got,
-					test.want,
-				)
-			}
-
-			if got := equalFn(right, left); got != test.want {
-				t.Errorf(
-					errMsgEqualMismatch,
-					test.right,
-					test.left,
-					got,
-					test.want,
-				)
-			}
+			checkEqualCase(t, newFn, equalFn, test)
 		})
+	}
+}
+
+// checkEqualCase builds both values of test with newFn and checks equalFn
+// in both directions.
+func checkEqualCase[T any](
+	t *testing.T,
+	newFn func(string) (T, error),
+	equalFn func(T, T) bool,
+	test equalCase,
+) {
+	t.Helper()
+
+	left, err := newFn(test.left)
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	right, err := newFn(test.right)
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	got := equalFn(left, right)
+	if got != test.want {
+		t.Errorf(errMsgEqualMismatch, test.left, test.right, got, test.want)
+	}
+
+	got = equalFn(right, left)
+	if got != test.want {
+		t.Errorf(errMsgEqualMismatch, test.right, test.left, got, test.want)
 	}
 }
 
@@ -185,7 +199,7 @@ func TestCiString500Type_Equal_MaxLength(t *testing.T) {
 func TestCiString20Type_Equal_KeepsCase(t *testing.T) {
 	t.Parallel()
 
-	upper, err := NewCiString20Type("ABC")
+	upper, err := NewCiString20Type(testLetters)
 	if err != nil {
 		t.Fatalf(errUnexpectedFmt, err)
 	}
@@ -203,7 +217,7 @@ func TestCiString20Type_Equal_KeepsCase(t *testing.T) {
 		t.Error(`"ABC" == "abc" = true, want false: == is case-sensitive`)
 	}
 
-	if upper.Value() != "ABC" || lower.Value() != "abc" {
+	if upper.Value() != testLetters || lower.Value() != "abc" {
 		t.Errorf(
 			"Equal changed the values: %q, %q",
 			upper.Value(),

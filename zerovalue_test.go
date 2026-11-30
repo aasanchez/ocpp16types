@@ -23,29 +23,32 @@ func requireValidateErrors(t *testing.T, err error, want []wantField) {
 			err, len(found), len(want))
 	}
 
-	for i, wanted := range want {
-		if found[i].Field != wanted.field {
-			t.Errorf(
-				"error %d Field = %q, want %q",
-				i,
-				found[i].Field,
-				wanted.field,
-			)
-		}
+	for index, wanted := range want {
+		checkWantField(t, index, found[index], wanted)
+	}
+}
 
-		if !errors.Is(found[i], wanted.sentry) {
-			t.Errorf(
-				"error %d = %v, want it to wrap %v",
-				i,
-				found[i],
-				wanted.sentry,
-			)
-		}
+// checkWantField checks that got has the Field, sentinel and Section of
+// wanted. index is the position of got among the errors.
+func checkWantField(
+	t *testing.T,
+	index int,
+	got *ValidationError,
+	wanted wantField,
+) {
+	t.Helper()
 
-		if found[i].Section != wanted.section {
-			t.Errorf("error %d Section = %q, want %q",
-				i, found[i].Section, wanted.section)
-		}
+	if got.Field != wanted.field {
+		t.Errorf("error %d Field = %q, want %q", index, got.Field, wanted.field)
+	}
+
+	if !errors.Is(got, wanted.sentry) {
+		t.Errorf("error %d = %v, want it to wrap %v", index, got, wanted.sentry)
+	}
+
+	if got.Section != wanted.section {
+		t.Errorf("error %d Section = %q, want %q",
+			index, got.Section, wanted.section)
 	}
 }
 
@@ -67,7 +70,11 @@ func TestValidate_IdTagInfoZeroValue(t *testing.T) {
 func TestValidate_IdTagInfoNotAValue(t *testing.T) {
 	t.Parallel()
 
-	err := IdTagInfo{status: testUnknownValue}.validate()
+	err := IdTagInfo{
+		expiryDate:  nil,
+		parentIdTag: nil,
+		status:      testUnknownValue,
+	}.validate()
 
 	requireValidationError(t, err, ValidationError{
 		Field:   fieldStatus,
@@ -165,7 +172,7 @@ func TestValidate_ChargingScheduleNotAUnit(t *testing.T) {
 		startSchedule:    nil,
 		chargingRateUnit: "kW",
 		chargingSchedulePeriod: []ChargingSchedulePeriod{
-			mustPeriod(t, sampleZero, "16"),
+			mustPeriod(t, sampleZero, testLimitAmps),
 		},
 		minChargingRate: nil,
 	}.validate()
