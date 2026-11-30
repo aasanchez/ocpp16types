@@ -5,11 +5,11 @@ numbers follow [Semantic Versioning](https://semver.org/). From v1.0.0, the
 exported API is stable: a change that breaks code written for v1 needs a new
 major version, with the module path `github.com/aasanchez/ocpp16types/v2`.
 
-From v1.0.0, each release groups its changes the
-[Conventional Changelog](https://github.com/conventional-changelog/conventional-changelog)
-way: breaking changes first, then features, bug fixes, documentation, and
-build and CI. Each line links the pull request that made the change. The
-v0.1.0 entry keeps its original form.
+From v1.0.0, each release groups its changes the [Conventional
+Changelog](https://github.com/conventional-changelog/conventional-changelog)
+way: breaking changes first, then features, bug fixes, documentation, and build
+and CI. Each line links the pull request that made the change. The v0.1.0 entry
+keeps its original form.
 
 Every pull request that changes the public API or a validation rule adds a
 line to the `Unreleased` section, under the heading that fits. A line names the
@@ -17,6 +17,21 @@ type or function, says what changed, cites the OCPP 1.6 Edition 2 section and
 links the pull request.
 
 ## [Unreleased]
+
+### Documentation
+
+- `README.md`, `AGENTS.md` and `CONTRIBUTING.md` follow the same structure
+  as in `ocpp16messages`. The README has the same badge set and sections:
+  Overview (with the split of the spec between the OCPP 1.6 libraries),
+  Requirements, Installation, Versioning, Usage, Design Principles, Spec
+  Coverage, Development, Documentation, Security, Contributing, Changelog
+  and License. `CONTRIBUTING.md` gains a "Lint configuration" and a
+  "Code of Conduct" section.
+- Every Markdown file passes markdownlint. New target `make lint-md`; the
+  Docs smoke job of CI runs it. `.markdownlint.json` allows the same heading
+  under different releases of `CHANGELOG.md`.
+- `.gitignore` and `.vscode/settings.json` are the same files as in
+  `ocpp16messages`.
 
 ### Build System and CI
 
@@ -42,11 +57,12 @@ links the pull request.
   tests on Linux, macOS and Windows.
 - Release tooling and repository files from `ocpp16messages`:
   `scripts/release.sh` and `scripts/release-notes.sh`, the Release workflow
-  (checks that a tag is annotated and that `git tag -v` accepts its
-  signature with a GPG key of the repository owner on GitHub, then publishes
-  the notes from this file, with the link definitions they use), `.editorconfig`, `.gitattributes`, `.markdownlint.json`,
-  `CODEOWNERS`, `CODE_OF_CONDUCT.md`, issue templates and a pull request
-  template. Dependabot opens at most 10 pull requests per ecosystem.
+  (checks that a tag is annotated and that `git tag -v` accepts its signature
+  with a GPG key of the repository owner on GitHub, then publishes the notes
+  from this file, with the link definitions they use), `.editorconfig`,
+  `.gitattributes`, `.markdownlint.json`, `CODEOWNERS`, `CODE_OF_CONDUCT.md`,
+  issue templates and a pull request template. Dependabot opens at most 10 pull
+  requests per ecosystem.
 
 ## [1.0.1](https://github.com/aasanchez/ocpp16types/compare/v1.0.0...v1.0.1) (2026-11-30)
 
