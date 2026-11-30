@@ -50,8 +50,8 @@ When changing validation or type definitions, include:
   required (1..1 or 1..*) field is empty, and another class of chapter 7
   takes it as a field, give the class an unexported `validate() error`
   method. A class that no other class takes as a field, such as
-  `ChargingProfile`, needs none: its constructor checks its fields. It returns nil for every value from the
-  constructor and one `*ValidationError` for each missing required field of
+  `ChargingProfile`, needs none: its constructor checks its fields. It
+  returns nil for every value from the constructor and one `*ValidationError` for each missing required field of
   the zero value. A constructor that takes the class as a field calls it to
   reject the zero value. Use `requiredEnum` for a required enumeration
   field. Document the zero value in README.md and doc.go. Do not add a
@@ -254,3 +254,20 @@ Name every incompatible change in the pull request description.
   `Build System and CI` (the Conventional Changelog groups). Name the type or
   function, say what changed, cite the spec section and link the pull
   request. Say when the change breaks code written for an earlier version.
+
+## Releasing
+
+Releases follow the same steps as in `ocpp16messages`. Only the maintainer
+releases, from a machine with GPG set up, because every tag is signed and
+annotated.
+
+1. Move the `Unreleased` lines of `CHANGELOG.md` to a new section for the
+   version, in a pull request, and merge it.
+2. Run `make release-check` on `main` and check the suggested version.
+3. Run `scripts/release.sh vX.Y.Z` on an up-to-date `main`. The script checks
+   the tree, finds the `CHANGELOG.md` section of the version, runs
+   `make test-all`, creates the signed tag, pushes it and publishes the
+   GitHub release with that section as notes.
+
+The Release workflow checks that a pushed `v*` tag is annotated and signed,
+and creates the GitHub release from `CHANGELOG.md` if the script did not.

@@ -445,6 +445,7 @@ GitHub Actions runs these workflows:
 | Weekly Security (`govulncheck`, `go mod verify`) | Every pull request, every push to `main`, Sundays 06:00 UTC |
 | Weekly (tests on Linux, macOS and Windows; race, fuzz and benchmarks) | Every push to `main`, Sundays 06:00 UTC, on demand |
 | Go Report Card | Every tag |
+| Release | Every pushed `v*` tag |
 
 The CI workflow has the same jobs as in `ocpp16messages`:
 

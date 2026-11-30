@@ -35,6 +35,12 @@ links the pull request.
   Weekly, Weekly Security and Go Report Card workflows are the same files
   as in `ocpp16messages`. Weekly also runs on every push to `main` and
   tests on Linux, macOS and Windows.
+- Release tooling and repository files from `ocpp16messages`:
+  `scripts/release.sh` and `scripts/release-notes.sh`, the Release workflow
+  (checks that a tag is signed and annotated and publishes the notes from
+  this file), `.editorconfig`, `.gitattributes`, `.markdownlint.json`,
+  `CODEOWNERS`, `CODE_OF_CONDUCT.md`, issue templates and a pull request
+  template. Dependabot opens at most 10 pull requests per ecosystem.
 
 ## [1.0.1](https://github.com/aasanchez/ocpp16types/compare/v1.0.0...v1.0.1) (2026-11-30)
 

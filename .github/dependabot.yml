@@ -5,6 +5,7 @@ updates:
     schedule:
       interval: "cron"
       cronjob: "0 12 * * 1"
+    open-pull-requests-limit: 10
     assignees:
       - "aasanchez"
 
@@ -13,6 +14,7 @@ updates:
     schedule:
       interval: "cron"
       cronjob: "0 12 * * 1"
+    open-pull-requests-limit: 10
     assignees:
       - "aasanchez"
 
