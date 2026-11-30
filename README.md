@@ -443,15 +443,19 @@ GitHub Actions runs these workflows:
 | CI | Every pull request to `main` and every push to `main` |
 | Dependency Review | Every pull request |
 | Weekly Security (`govulncheck`, `go mod verify`) | Every pull request, every push to `main`, Sundays 06:00 UTC |
-| Weekly (fuzz and benchmarks) | Sundays 05:00 UTC |
+| Weekly (tests on Linux, macOS and Windows; race, fuzz and benchmarks) | Every push to `main`, Sundays 06:00 UTC, on demand |
+| Go Report Card | Every tag |
 
-CI tests with two Go versions: `oldstable` (the `go.mod` minimum) and `stable`. Each job runs:
+The CI workflow has the same jobs as in `ocpp16messages`:
 
-1. `go vet`, with the `fuzz` and `bench` build tags, so the fuzz and benchmark packages compile on every run, then the same `go vet` with `GOARCH=386`, so the tests also compile where `int` has 32 bits
-2. `golangci-lint` (revive, staticcheck, gofmt, goimports), on `stable` only
-3. Unit tests and example tests, with coverage and the race detector, in one `go test` run
-4. API change report, on `stable` only: on a pull request, `make api-diff` against the base branch, then `make release-check` against the latest release. The lists go to the job summary. An incompatible change adds a warning but does not fail the job. From v1.0.0, an incompatible change needs a new major version (`/v2` module path).
-5. Codecov upload, on `stable` only
+1. Module hygiene: `go mod verify`, and `go mod tidy` must change nothing
+2. Test, with two Go versions: `oldstable` (the `go.mod` minimum) and `stable`. Unit and example tests with coverage; Codecov upload on `stable`
+3. Race detector (`make test-race`)
+4. `golangci-lint` v2.15.0, with the `fuzz` and `bench` build tags (it runs staticcheck)
+5. `go vet`, with the `fuzz` and `bench` build tags, then again with `GOARCH=386`, so the tests also compile where `int` has 32 bits
+6. Docs smoke: the example tests
+7. API diff: compares the exported API with the base commit, using `apidiff`. An incompatible change fails the job unless a commit declares it breaking (`type!:` or a `BREAKING CHANGE:` footer). The job also lists the changes since the latest release (`make release-check`) in the job summary. From v1.0.0, an incompatible change needs a new major version (`/v2` module path).
+8. Required checks: passes only when every job above passes
 
 A new push to a pull request cancels the runs that are still in progress for the older commit. Runs on `main` are never cancelled.
 
@@ -466,6 +470,7 @@ ocpp16types/
 ├── tests_fuzz/           # Fuzz tests (build tag: fuzz)
 ├── tests_benchmark/      # Benchmark tests
 ├── .github/workflows/    # CI configuration
+├── scripts/              # CI helper scripts
 ├── Makefile              # Build, test, lint, format targets
 ├── golangci.yml          # Linter configuration
 ├── codecov.yml           # Coverage thresholds

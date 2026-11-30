@@ -227,9 +227,10 @@ This repo has opt-in suites that run weekly in CI and on demand locally:
 
 ## API changes
 
-CI lists the exported API changes of every pull request in the job summary of
-`test (stable)`, and warns when a change is incompatible. The check does not
-fail the job, so a reviewer must read the warning. From v1.0.0, the API is
+The "API diff" job of CI compares the exported API of every pull request with
+its base commit. An incompatible change fails the job, unless a commit of the
+pull request declares it breaking, in the Conventional Commits form
+(`type!:` in the subject or a `BREAKING CHANGE:` footer). From v1.0.0, the API is
 stable: an incompatible change needs a new major version, with the module
 path `github.com/aasanchez/ocpp16types/v2`. Run it locally before you open a
 pull request:

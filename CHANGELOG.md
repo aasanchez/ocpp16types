@@ -28,6 +28,13 @@ links the pull request.
   fuzz and bench files are linted. The code, tests and examples are changed
   to pass it; `make lint` now uses the same build tags as CI. The exported
   API does not change.
+- CI has the same jobs as in `ocpp16messages`: module hygiene, test,
+  race detector, golangci-lint, go vet, docs smoke, API diff and a
+  "Required checks" job. The API diff job now fails on an incompatible
+  change that no commit declares breaking; before, it only warned. The
+  Weekly, Weekly Security and Go Report Card workflows are the same files
+  as in `ocpp16messages`. Weekly also runs on every push to `main` and
+  tests on Linux, macOS and Windows.
 
 ## [1.0.1](https://github.com/aasanchez/ocpp16types/compare/v1.0.0...v1.0.1) (2026-11-30)
 

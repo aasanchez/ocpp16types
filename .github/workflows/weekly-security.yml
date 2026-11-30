@@ -33,9 +33,6 @@ jobs:
           go-version: stable
           cache: false
 
-      - name: Clean caches
-        run: go clean -cache -testcache -modcache
-
       - name: Download modules
         run: go mod download
 
