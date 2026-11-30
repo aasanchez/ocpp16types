@@ -39,54 +39,40 @@ func FuzzDateTime(f *testing.F) {
 	f.Add("2024-01-15T10:30:00.1234567891Z")
 	f.Add("2024-01-15t10:30:00z")
 
-	f.Fuzz(func(t *testing.T, s string) {
-		if len(s) > maxFuzzStringLen {
-			t.Skip("input too large")
-		}
+	f.Fuzz(func(t *testing.T, input string) {
+		skipLarge(t, input)
 
-		dt, err := st.NewDateTime(s)
+		dateTime, err := st.NewDateTime(input)
 		if err != nil {
-			if !isExpectedError(err) {
-				t.Fatalf(
-					"unexpected error: %v",
-					err,
-				)
-			}
-
-			var zero st.DateTime
-			if dt != zero {
-				t.Fatal(
-					"expected zero value on error",
-				)
-			}
+			checkRejected(t, dateTime, err, isExpectedError)
 
 			return
 		}
 
-		if !dateTimeShape.MatchString(s) {
-			t.Fatalf("accepted %q, which is not RFC 3339", s)
-		}
-
-		str := dt.String()
-		if len(str) == 0 {
-			t.Fatal(
-				"String() returned empty",
-			)
-		}
-
-		dt2, err := st.NewDateTime(str)
-		if err != nil {
-			t.Fatalf(
-				"round-trip failed: %v",
-				err,
-			)
-		}
-
-		if dt != dt2 {
-			t.Fatalf(
-				"round-trip mismatch: %v != %v",
-				dt, dt2,
-			)
-		}
+		checkDateTimeAccepted(t, input, dateTime)
 	})
+}
+
+// checkDateTimeAccepted checks a DateTime that NewDateTime accepted: its
+// input has the RFC 3339 shape and its String form builds the same value.
+func checkDateTimeAccepted(t *testing.T, input string, dateTime st.DateTime) {
+	t.Helper()
+
+	if !dateTimeShape.MatchString(input) {
+		t.Fatalf("accepted %q, which is not RFC 3339", input)
+	}
+
+	text := dateTime.String()
+	if text == "" {
+		t.Fatal("String() returned empty")
+	}
+
+	again, err := st.NewDateTime(text)
+	if err != nil {
+		t.Fatalf("round-trip failed: %v", err)
+	}
+
+	if dateTime != again {
+		t.Fatalf("round-trip mismatch: %v != %v", dateTime, again)
+	}
 }

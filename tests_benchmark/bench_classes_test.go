@@ -14,13 +14,21 @@ import (
 const (
 	benchPeriodCount  = 4
 	benchSampledCount = 50
-)
-
-var (
-	sinkInteger    *st.Integer
-	sinkDateTime   *st.DateTime
-	sinkRecurrency *st.RecurrencyKindType
-	sinkPeriods    []st.ChargingSchedulePeriod
+	// benchPeriodStep is the startPeriod step between two periods, in
+	// seconds.
+	benchPeriodStep = 600
+	// benchDuration is a schedule duration of one hour, in seconds.
+	benchDuration = 3600
+	// benchTransactionId is the transactionId of the profile.
+	benchTransactionId = 42
+	// benchProfileId is the chargingProfileId of the profile.
+	benchProfileId = 1
+	// benchZero is the stackLevel and the first startPeriod.
+	benchZero = 0
+	// benchPhases is the numberPhases of a three-phase period.
+	benchPhases = 3
+	// benchInvalidStackLevel is a stackLevel below the minimum of 0.
+	benchInvalidStackLevel = -1
 )
 
 func mustInteger(b *testing.B, value int) st.Integer {
@@ -45,10 +53,10 @@ func mustDecimal(b *testing.B, text string) st.Decimal {
 	return decimal
 }
 
-func mustDateTime(b *testing.B, text string) st.DateTime {
+func mustDateTime(b *testing.B) st.DateTime {
 	b.Helper()
 
-	dateTime, err := st.NewDateTime(text)
+	dateTime, err := st.NewDateTime(sampleTimestamp)
 	if err != nil {
 		b.Fatal(err)
 	}
@@ -59,20 +67,21 @@ func mustDateTime(b *testing.B, text string) st.DateTime {
 func benchPeriods(b *testing.B, count int) []st.ChargingSchedulePeriod {
 	b.Helper()
 
-	periods := make([]st.ChargingSchedulePeriod, 0, count)
+	periods := make([]st.ChargingSchedulePeriod, count)
 
-	for i := range count {
+	for index := range count {
 		period, err := st.NewChargingSchedulePeriod(
 			st.ChargingSchedulePeriodFields{
-				StartPeriod: mustInteger(b, i*600),
-				Limit:       mustDecimal(b, "16.5"),
+				StartPeriod:  mustInteger(b, index*benchPeriodStep),
+				Limit:        mustDecimal(b, "16.5"),
+				NumberPhases: nil,
 			},
 		)
 		if err != nil {
 			b.Fatal(err)
 		}
 
-		periods = append(periods, period)
+		periods[index] = period
 	}
 
 	return periods
@@ -81,8 +90,8 @@ func benchPeriods(b *testing.B, count int) []st.ChargingSchedulePeriod {
 func benchScheduleFields(b *testing.B) st.ChargingScheduleFields {
 	b.Helper()
 
-	duration := mustInteger(b, 3600)
-	start := mustDateTime(b, sampleTimestamp)
+	duration := mustInteger(b, benchDuration)
+	start := mustDateTime(b)
 	rate := mustDecimal(b, "6.1")
 
 	return st.ChargingScheduleFields{
@@ -102,20 +111,20 @@ func benchProfileFields(b *testing.B) st.ChargingProfileFields {
 		b.Fatal(err)
 	}
 
-	transactionId := mustInteger(b, 42)
+	transactionId := mustInteger(b, benchTransactionId)
 	recurrency := st.RecurrencyKindTypeDaily
-	from := mustDateTime(b, sampleTimestamp)
-	to := mustDateTime(b, sampleTimestamp)
+	validFrom := mustDateTime(b)
+	validTo := mustDateTime(b)
 
 	return st.ChargingProfileFields{
-		ChargingProfileId:      mustInteger(b, 1),
+		ChargingProfileId:      mustInteger(b, benchProfileId),
 		TransactionId:          &transactionId,
-		StackLevel:             mustInteger(b, 0),
+		StackLevel:             mustInteger(b, benchZero),
 		ChargingProfilePurpose: st.ChargingProfilePurposeTypeTxProfile,
 		ChargingProfileKind:    st.ChargingProfileKindTypeRecurring,
 		RecurrencyKind:         &recurrency,
-		ValidFrom:              &from,
-		ValidTo:                &to,
+		ValidFrom:              &validFrom,
+		ValidTo:                &validTo,
 		ChargingSchedule:       schedule,
 	}
 }
@@ -142,16 +151,16 @@ func benchSampledValueFields() st.SampledValueFields {
 func BenchmarkNewChargingSchedulePeriod(b *testing.B) {
 	b.ReportAllocs()
 
-	phases := mustInteger(b, 3)
+	phases := mustInteger(b, benchPhases)
 	fields := st.ChargingSchedulePeriodFields{
-		StartPeriod:  mustInteger(b, 0),
+		StartPeriod:  mustInteger(b, benchZero),
 		Limit:        mustDecimal(b, "16.5"),
 		NumberPhases: &phases,
 	}
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		if _, err := st.NewChargingSchedulePeriod(fields); err != nil {
+	for b.Loop() {
+		_, err := st.NewChargingSchedulePeriod(fields)
+		if err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -162,9 +171,9 @@ func BenchmarkNewChargingSchedule(b *testing.B) {
 
 	fields := benchScheduleFields(b)
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		if _, err := st.NewChargingSchedule(fields); err != nil {
+	for b.Loop() {
+		_, err := st.NewChargingSchedule(fields)
+		if err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -175,9 +184,9 @@ func BenchmarkNewChargingProfile_AllOptionals(b *testing.B) {
 
 	fields := benchProfileFields(b)
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		if _, err := st.NewChargingProfile(fields); err != nil {
+	for b.Loop() {
+		_, err := st.NewChargingProfile(fields)
+		if err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -187,14 +196,14 @@ func BenchmarkNewChargingProfile_EveryRuleFails(b *testing.B) {
 	b.ReportAllocs()
 
 	fields := benchProfileFields(b)
-	fields.StackLevel = mustInteger(b, -1)
+	fields.StackLevel = mustInteger(b, benchInvalidStackLevel)
 	fields.ChargingProfilePurpose = "Bogus"
 	fields.ChargingProfileKind = "Bogus"
 	fields.ChargingSchedule = st.ChargingSchedule{}
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		if _, err := st.NewChargingProfile(fields); err == nil {
+	for b.Loop() {
+		_, err := st.NewChargingProfile(fields)
+		if err == nil {
 			b.Fatal("error = nil, want errors")
 		}
 	}
@@ -203,10 +212,19 @@ func BenchmarkNewChargingProfile_EveryRuleFails(b *testing.B) {
 func BenchmarkNewSampledValue_Minimal(b *testing.B) {
 	b.ReportAllocs()
 
-	fields := st.SampledValueFields{Value: "1234.5"}
+	fields := st.SampledValueFields{
+		Value:     "1234.5",
+		Context:   nil,
+		Format:    nil,
+		Measurand: nil,
+		Phase:     nil,
+		Location:  nil,
+		Unit:      nil,
+	}
 
-	for i := 0; i < b.N; i++ {
-		if _, err := st.NewSampledValue(fields); err != nil {
+	for b.Loop() {
+		_, err := st.NewSampledValue(fields)
+		if err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -217,8 +235,9 @@ func BenchmarkNewSampledValue_AllOptionals(b *testing.B) {
 
 	fields := benchSampledValueFields()
 
-	for i := 0; i < b.N; i++ {
-		if _, err := st.NewSampledValue(fields); err != nil {
+	for b.Loop() {
+		_, err := st.NewSampledValue(fields)
+		if err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -238,13 +257,13 @@ func BenchmarkNewMeterValue_ManySampled(b *testing.B) {
 	}
 
 	fields := st.MeterValueFields{
-		Timestamp:    mustDateTime(b, sampleTimestamp),
+		Timestamp:    mustDateTime(b),
 		SampledValue: values,
 	}
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		if _, err := st.NewMeterValue(fields); err != nil {
+	for b.Loop() {
+		_, err := st.NewMeterValue(fields)
+		if err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -259,7 +278,9 @@ func BenchmarkNewAuthorizationData_WithIdTagInfo(b *testing.B) {
 	}
 
 	info, err := st.NewIdTagInfo(st.IdTagInfoFields{
-		Status: st.AuthorizationStatusAccepted,
+		ExpiryDate:  nil,
+		ParentIdTag: nil,
+		Status:      st.AuthorizationStatusAccepted,
 	})
 	if err != nil {
 		b.Fatal(err)
@@ -270,9 +291,9 @@ func BenchmarkNewAuthorizationData_WithIdTagInfo(b *testing.B) {
 		IdTagInfo: &info,
 	}
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		if _, err := st.NewAuthorizationData(fields); err != nil {
+	for b.Loop() {
+		_, err := st.NewAuthorizationData(fields)
+		if err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -293,8 +314,7 @@ func BenchmarkNewKeyValue_WithValue(b *testing.B) {
 
 	fields := st.KeyValueFields{Key: key, Readonly: false, Value: &value}
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_ = st.NewKeyValue(fields)
 	}
 }
@@ -307,12 +327,11 @@ func BenchmarkChargingProfileGetters_Copy(b *testing.B) {
 		b.Fatal(err)
 	}
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		sinkInteger = profile.TransactionId()
-		sinkRecurrency = profile.RecurrencyKind()
-		sinkDateTime = profile.ValidFrom()
-		sinkDateTime = profile.ValidTo()
+	for b.Loop() {
+		_ = profile.TransactionId()
+		_ = profile.RecurrencyKind()
+		_ = profile.ValidFrom()
+		_ = profile.ValidTo()
 	}
 }
 
@@ -324,8 +343,7 @@ func BenchmarkChargingSchedulePeriodGetter(b *testing.B) {
 		b.Fatal(err)
 	}
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		sinkPeriods = schedule.ChargingSchedulePeriod()
+	for b.Loop() {
+		_ = schedule.ChargingSchedulePeriod()
 	}
 }

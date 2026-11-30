@@ -24,36 +24,28 @@ func FuzzDecimal(f *testing.F) {
 	f.Fuzz(func(t *testing.T, text string) {
 		decimal, err := st.NewDecimal(text)
 		if err != nil {
-			if !isExpectedError(err) {
-				t.Fatalf("unexpected error: %v", err)
-			}
-
-			var zero st.Decimal
-			if decimal != zero {
-				t.Fatal("expected zero value on error")
-			}
+			checkRejected(t, decimal, err, isExpectedError)
 
 			return
 		}
 
-		// The canonical text must read back as the same Decimal.
-		again, err := st.NewDecimal(decimal.String())
-		if err != nil {
-			t.Fatalf(
-				"NewDecimal(%q) rejected its own String() %q: %v",
-				text,
-				decimal.String(),
-				err,
-			)
-		}
-
-		if again != decimal {
-			t.Fatalf(
-				"NewDecimal(%q) = %v, read back as %v",
-				text,
-				decimal,
-				again,
-			)
-		}
+		checkDecimalReadBack(t, text, decimal)
 	})
+}
+
+// checkDecimalReadBack checks that the canonical text of decimal reads back
+// as the same Decimal.
+func checkDecimalReadBack(t *testing.T, text string, decimal st.Decimal) {
+	t.Helper()
+
+	again, err := st.NewDecimal(decimal.String())
+	if err != nil {
+		t.Fatalf("NewDecimal(%q) rejected its own String() %q: %v",
+			text, decimal.String(), err)
+	}
+
+	if again != decimal {
+		t.Fatalf("NewDecimal(%q) = %v, read back as %v",
+			text, decimal, again)
+	}
 }

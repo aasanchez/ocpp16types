@@ -19,7 +19,11 @@ const (
 func BenchmarkNewInteger_OutOfRange(b *testing.B) {
 	b.ReportAllocs()
 
-	for i := 0; i < b.N; i++ {
-		_, _ = st.NewInteger(outOfRangeBase + (i % outOfRangeModulo))
+	var offset int
+
+	for b.Loop() {
+		_, _ = st.NewInteger(outOfRangeBase + offset%outOfRangeModulo)
+
+		offset++
 	}
 }
