@@ -232,6 +232,10 @@ jobs:
       - name: Run example tests
         run: go test -mod=readonly -run '^Example' ./...
 
+      # markdownlint-cli runs with npx, at the version that the Makefile pins.
+      - name: Lint Markdown
+        run: make lint-md
+
   apidiff:
     name: API diff
     runs-on: ubuntu-latest
