@@ -18,6 +18,11 @@ links the pull request.
 
 ## [Unreleased]
 
+## [1.0.1](https://github.com/aasanchez/ocpp16types/compare/v1.0.0...v1.0.1) (2026-11-30)
+
+v1.0.1 fixes five validation bugs and improves the documentation. The
+exported API does not change.
+
 ### Bug Fixes
 
 - `NewDateTime` checks the range of every field before the leap-second and
@@ -44,6 +49,43 @@ links the pull request.
 - `ValidationErrors` skips a nil `*ValidationError` held in an `error`
   (a typed nil), so every element of the result is non-nil. Before, the
   result held a nil element, and reading its fields panicked. ([#73])
+
+### Documentation
+
+- The constants of `UpdateType` (7.48) and the fields and accessors of
+  `IdTagInfo` (7.27) follow the order of their spec sections. ([#74])
+- The godoc of `NewSampledValue` quotes section 7.49 on Raw and SignedData
+  values, and lists the links the spec describes without a rule: Value
+  against Format, Phase against Measurand, and Unit against Measurand.
+  ([#76])
+- The godoc calls `IdToken` a type, not a class, as section 7.28 does.
+  ([#77])
+- The godoc of `ParseReason` lists the errors it returns. ([#78])
+- `ValidationError.Section` is empty in two cases: a package limit, and a
+  `NewDecimal` error, whose `Rule` starts with "decimal notation: ". The
+  godoc, doc.go and the README name both cases and say to check the `Rule`
+  prefix. ([#79])
+- An example shows how to build a `DateTime` from a `time.Time` with
+  `NewDateTime`. ([#80])
+- The zero `DateTime` is the valid value 0001-01-01T00:00:00Z, so a
+  `MeterValueFields` without a `Timestamp` passes `NewMeterValue`. doc.go,
+  the godoc and the README say so, show how to detect a zero class, and
+  how to use a case-insensitive value as a map key. ([#81])
+- The godoc of `NewInteger` explains that on 32-bit platforms it cannot
+  fail, and that a caller must check the range before converting an
+  `int64` to `int`. ([#82])
+- Godoc quotes match the spec and errata text word for word. ([#83])
+- The README fixes what it teaches about OCPP: `AuthorizationData` (7.1) is
+  an entry of the Local Authorization List, the error text example shows
+  the real text, and the Authorize.req and Authorize.conf examples take
+  typed values and return a `*ValidationError`. ([#84])
+- Every example shows all of its code on pkg.go.dev, uses real OCPP field
+  values, shows the real `DateTime` error and the `SampledValue` defaults,
+  and imports the package as `types`. ([#85], [#86], [#87], [#88])
+
+### Code Refactoring
+
+- Remove the unused unexported `ChargingProfile.validate`. ([#75])
 
 ## [1.0.0](https://github.com/aasanchez/ocpp16types/compare/v0.1.0...v1.0.0) (2026-11-29)
 
@@ -374,7 +416,7 @@ with the new one.
 
 First tagged release.
 
-[Unreleased]: https://github.com/aasanchez/ocpp16types/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/aasanchez/ocpp16types/compare/v1.0.1...HEAD
 [0.1.0]: https://github.com/aasanchez/ocpp16types/releases/tag/v0.1.0
 [#15]: https://github.com/aasanchez/ocpp16types/pull/15
 [#16]: https://github.com/aasanchez/ocpp16types/pull/16
@@ -431,3 +473,18 @@ First tagged release.
 [#71]: https://github.com/aasanchez/ocpp16types/pull/71
 [#72]: https://github.com/aasanchez/ocpp16types/pull/72
 [#73]: https://github.com/aasanchez/ocpp16types/pull/73
+[#74]: https://github.com/aasanchez/ocpp16types/pull/74
+[#75]: https://github.com/aasanchez/ocpp16types/pull/75
+[#76]: https://github.com/aasanchez/ocpp16types/pull/76
+[#77]: https://github.com/aasanchez/ocpp16types/pull/77
+[#78]: https://github.com/aasanchez/ocpp16types/pull/78
+[#79]: https://github.com/aasanchez/ocpp16types/pull/79
+[#80]: https://github.com/aasanchez/ocpp16types/pull/80
+[#81]: https://github.com/aasanchez/ocpp16types/pull/81
+[#82]: https://github.com/aasanchez/ocpp16types/pull/82
+[#83]: https://github.com/aasanchez/ocpp16types/pull/83
+[#84]: https://github.com/aasanchez/ocpp16types/pull/84
+[#85]: https://github.com/aasanchez/ocpp16types/pull/85
+[#86]: https://github.com/aasanchez/ocpp16types/pull/86
+[#87]: https://github.com/aasanchez/ocpp16types/pull/87
+[#88]: https://github.com/aasanchez/ocpp16types/pull/88
