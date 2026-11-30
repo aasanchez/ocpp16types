@@ -43,9 +43,9 @@ func (c CancelReservationStatus) String() string {
 	return string(c)
 }
 
-// ParseCancelReservationStatus returns the [CancelReservationStatus] whose value
-// is exactly input, as spelled in OCPP 1.6 Edition 2, section 7.5. The match is
-// case-sensitive and input is not trimmed. For example,
+// ParseCancelReservationStatus returns the [CancelReservationStatus] whose
+// value is exactly input, as spelled in OCPP 1.6 Edition 2, section 7.5. The
+// match is case-sensitive and input is not trimmed. For example,
 // ParseCancelReservationStatus("Accepted") returns
 // CancelReservationStatusAccepted, but ParseCancelReservationStatus("accepted")
 // returns an error.
@@ -54,6 +54,12 @@ func (c CancelReservationStatus) String() string {
 //   - [ErrEmptyValue] if input is empty.
 //   - [ErrInvalidValue] if input is any other text that is not one of the
 //     CancelReservationStatus values of section 7.5.
-func ParseCancelReservationStatus(input string) (CancelReservationStatus, error) {
-	return parseEnum[CancelReservationStatus](input, "CancelReservationStatus", "7.5")
+func ParseCancelReservationStatus(
+	input string,
+) (CancelReservationStatus, error) {
+	return parseEnum[CancelReservationStatus](
+		input,
+		"CancelReservationStatus",
+		"7.5",
+	)
 }

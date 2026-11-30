@@ -62,10 +62,12 @@ func benchPeriods(b *testing.B, count int) []st.ChargingSchedulePeriod {
 	periods := make([]st.ChargingSchedulePeriod, 0, count)
 
 	for i := range count {
-		period, err := st.NewChargingSchedulePeriod(st.ChargingSchedulePeriodFields{
-			StartPeriod: mustInteger(b, i*600),
-			Limit:       mustDecimal(b, "16.5"),
-		})
+		period, err := st.NewChargingSchedulePeriod(
+			st.ChargingSchedulePeriodFields{
+				StartPeriod: mustInteger(b, i*600),
+				Limit:       mustDecimal(b, "16.5"),
+			},
+		)
 		if err != nil {
 			b.Fatal(err)
 		}

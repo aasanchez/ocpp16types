@@ -26,7 +26,12 @@ func TestIsPrintableASCII(t *testing.T) {
 			t.Parallel()
 
 			if got := isPrintableASCII(tc.value); got != tc.want {
-				t.Errorf("isPrintableASCII(%q) = %v, want %v", tc.value, got, tc.want)
+				t.Errorf(
+					"isPrintableASCII(%q) = %v, want %v",
+					tc.value,
+					got,
+					tc.want,
+				)
 			}
 		})
 	}

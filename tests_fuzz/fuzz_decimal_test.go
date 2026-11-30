@@ -39,11 +39,21 @@ func FuzzDecimal(f *testing.F) {
 		// The canonical text must read back as the same Decimal.
 		again, err := st.NewDecimal(decimal.String())
 		if err != nil {
-			t.Fatalf("NewDecimal(%q) rejected its own String() %q: %v", text, decimal.String(), err)
+			t.Fatalf(
+				"NewDecimal(%q) rejected its own String() %q: %v",
+				text,
+				decimal.String(),
+				err,
+			)
 		}
 
 		if again != decimal {
-			t.Fatalf("NewDecimal(%q) = %v, read back as %v", text, decimal, again)
+			t.Fatalf(
+				"NewDecimal(%q) = %v, read back as %v",
+				text,
+				decimal,
+				again,
+			)
 		}
 	})
 }

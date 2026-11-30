@@ -48,9 +48,9 @@ func (c ChargingProfileKindType) String() string {
 	return string(c)
 }
 
-// ParseChargingProfileKindType returns the [ChargingProfileKindType] whose value
-// is exactly input, as spelled in OCPP 1.6 Edition 2, section 7.9. The match is
-// case-sensitive and input is not trimmed. For example,
+// ParseChargingProfileKindType returns the [ChargingProfileKindType] whose
+// value is exactly input, as spelled in OCPP 1.6 Edition 2, section 7.9. The
+// match is case-sensitive and input is not trimmed. For example,
 // ParseChargingProfileKindType("Absolute") returns
 // ChargingProfileKindTypeAbsolute, but ParseChargingProfileKindType("absolute")
 // returns an error.
@@ -59,6 +59,12 @@ func (c ChargingProfileKindType) String() string {
 //   - [ErrEmptyValue] if input is empty.
 //   - [ErrInvalidValue] if input is any other text that is not one of the
 //     ChargingProfileKindType values of section 7.9.
-func ParseChargingProfileKindType(input string) (ChargingProfileKindType, error) {
-	return parseEnum[ChargingProfileKindType](input, "ChargingProfileKindType", "7.9")
+func ParseChargingProfileKindType(
+	input string,
+) (ChargingProfileKindType, error) {
+	return parseEnum[ChargingProfileKindType](
+		input,
+		"ChargingProfileKindType",
+		"7.9",
+	)
 }

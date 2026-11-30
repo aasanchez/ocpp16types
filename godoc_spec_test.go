@@ -217,7 +217,10 @@ func TestGodoc_ConstructorsDocumentErrors(t *testing.T) {
 			if !returnsError(fn) {
 				words := strings.Join(strings.Fields(doc), " ")
 				if !strings.Contains(words, "cannot fail") {
-					t.Errorf("%s: godoc does not say it cannot fail", fn.Name.Name)
+					t.Errorf(
+						"%s: godoc does not say it cannot fail",
+						fn.Name.Name,
+					)
 				}
 
 				continue
@@ -346,7 +349,10 @@ func TestGodoc_ListItemsHaveASpace(t *testing.T) {
 			for _, comment := range group.List {
 				line := strings.TrimPrefix(comment.Text, "//")
 				if listItemWithoutSpace.MatchString(line) {
-					t.Errorf("list item without a space after the dash: %q", comment.Text)
+					t.Errorf(
+						"list item without a space after the dash: %q",
+						comment.Text,
+					)
 				}
 			}
 		}

@@ -45,6 +45,34 @@ type AuthorizationData struct {
 	idTagInfo *IdTagInfo
 }
 
+// NewAuthorizationData creates a new [AuthorizationData] from validated
+// fields.
+//
+// It returns a [*ValidationError] for the field "idTagInfo.status" if
+// [IdTagInfo] is set and:
+//   - its status is empty, as in the zero value IdTagInfo{}. The spec marks
+//     status as "Required" (section 7.27). The error wraps [ErrEmptyValue].
+//   - its status is not one of the [AuthorizationStatus] values
+//     (section 7.2). The error wraps [ErrInvalidValue].
+//
+// An IdTagInfo from [NewIdTagInfo] always passes. A nil IdTagInfo is valid,
+// because idTagInfo is optional (0..1, section 7.1).
+func NewAuthorizationData(
+	fields AuthorizationDataFields,
+) (AuthorizationData, error) {
+	if fields.IdTagInfo != nil {
+		err := fields.IdTagInfo.validate()
+		if err != nil {
+			return AuthorizationData{}, inField("idTagInfo", err)
+		}
+	}
+
+	return AuthorizationData{
+		idTag:     fields.IdTag,
+		idTagInfo: copyPointer(fields.IdTagInfo),
+	}, nil
+}
+
 // IdTag returns idTag (section 7.1): "The identifier to which this
 // authorization applies."
 func (a AuthorizationData) IdTag() IdToken {
@@ -81,32 +109,4 @@ func (a AuthorizationData) String() string {
 	result += "}"
 
 	return result
-}
-
-// NewAuthorizationData creates a new [AuthorizationData] from validated
-// fields.
-//
-// It returns a [*ValidationError] for the field "idTagInfo.status" if
-// [IdTagInfo] is set and:
-//   - its status is empty, as in the zero value IdTagInfo{}. The spec marks
-//     status as "Required" (section 7.27). The error wraps [ErrEmptyValue].
-//   - its status is not one of the [AuthorizationStatus] values
-//     (section 7.2). The error wraps [ErrInvalidValue].
-//
-// An IdTagInfo from [NewIdTagInfo] always passes. A nil IdTagInfo is valid,
-// because idTagInfo is optional (0..1, section 7.1).
-func NewAuthorizationData(
-	fields AuthorizationDataFields,
-) (AuthorizationData, error) {
-	if fields.IdTagInfo != nil {
-		err := fields.IdTagInfo.validate()
-		if err != nil {
-			return AuthorizationData{}, inField("idTagInfo", err)
-		}
-	}
-
-	return AuthorizationData{
-		idTag:     fields.IdTag,
-		idTagInfo: copyPointer(fields.IdTagInfo),
-	}, nil
 }

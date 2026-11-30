@@ -29,9 +29,19 @@ func TestNewSampledValue_AllFields(t *testing.T) {
 	*fields.Unit = UnitOfMeasureWh
 
 	wantString(t, "Value()", sampledValue.Value(), "12.5")
-	wantString(t, "Context()", sampledValue.Context().String(), "Sample.Periodic")
+	wantString(
+		t,
+		"Context()",
+		sampledValue.Context().String(),
+		"Sample.Periodic",
+	)
 	wantString(t, "Format()", sampledValue.Format().String(), "Raw")
-	wantString(t, "Measurand()", sampledValue.Measurand().String(), "Energy.Active.Import.Register")
+	wantString(
+		t,
+		"Measurand()",
+		sampledValue.Measurand().String(),
+		"Energy.Active.Import.Register",
+	)
 	wantString(t, "Phase()", sampledValue.Phase().String(), "L1")
 	wantString(t, "Location()", sampledValue.Location().String(), "Outlet")
 	wantString(t, "Unit()", sampledValue.Unit().String(), "kWh")
@@ -57,7 +67,10 @@ func TestNewSampledValue_Minimal(t *testing.T) {
 	if sampledValue.Context() != nil || sampledValue.Format() != nil ||
 		sampledValue.Measurand() != nil || sampledValue.Phase() != nil ||
 		sampledValue.Location() != nil || sampledValue.Unit() != nil {
-		t.Errorf("NewSampledValue() = %v, want no optional fields", sampledValue)
+		t.Errorf(
+			"NewSampledValue() = %v, want no optional fields",
+			sampledValue,
+		)
 	}
 
 	wantString(t, "String()", sampledValue.String(), "SampledValue{value: }")

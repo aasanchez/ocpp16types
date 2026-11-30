@@ -43,9 +43,9 @@ func (g GetCompositeScheduleStatus) String() string {
 	return string(g)
 }
 
-// ParseGetCompositeScheduleStatus returns the [GetCompositeScheduleStatus] whose
-// value is exactly input, as spelled in OCPP 1.6 Edition 2, section 7.26. The
-// match is case-sensitive and input is not trimmed. For example,
+// ParseGetCompositeScheduleStatus returns the [GetCompositeScheduleStatus]
+// whose value is exactly input, as spelled in OCPP 1.6 Edition 2, section 7.26.
+// The match is case-sensitive and input is not trimmed. For example,
 // ParseGetCompositeScheduleStatus("Accepted") returns
 // GetCompositeScheduleStatusAccepted, but
 // ParseGetCompositeScheduleStatus("accepted") returns an error.
@@ -54,6 +54,12 @@ func (g GetCompositeScheduleStatus) String() string {
 //   - [ErrEmptyValue] if input is empty.
 //   - [ErrInvalidValue] if input is any other text that is not one of the
 //     GetCompositeScheduleStatus values of section 7.26.
-func ParseGetCompositeScheduleStatus(input string) (GetCompositeScheduleStatus, error) {
-	return parseEnum[GetCompositeScheduleStatus](input, "GetCompositeScheduleStatus", "7.26")
+func ParseGetCompositeScheduleStatus(
+	input string,
+) (GetCompositeScheduleStatus, error) {
+	return parseEnum[GetCompositeScheduleStatus](
+		input,
+		"GetCompositeScheduleStatus",
+		"7.26",
+	)
 }

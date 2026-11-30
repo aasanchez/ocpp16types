@@ -49,5 +49,10 @@ func TestNewKeyValue_WithoutValue(t *testing.T) {
 		t.Errorf("Value() = %v, want nil", keyValue.Value())
 	}
 
-	wantString(t, "String()", keyValue.String(), "KeyValue{key: , readonly: false}")
+	wantString(
+		t,
+		"String()",
+		keyValue.String(),
+		"KeyValue{key: , readonly: false}",
+	)
 }

@@ -20,14 +20,39 @@ type equalCase struct {
 // letters A-Z and a-z is ignored.
 func equalCases() []equalCase {
 	return []equalCase{
-		{name: "same value", left: "RFID-ABC123", right: "RFID-ABC123", want: true},
-		{name: "upper and lower case", left: "RFID-ABC123", right: "rfid-abc123", want: true},
-		{name: "mixed case", left: "RfId-AbC123", right: "rFiD-aBc123", want: true},
+		{
+			name:  "same value",
+			left:  "RFID-ABC123",
+			right: "RFID-ABC123",
+			want:  true,
+		},
+		{
+			name:  "upper and lower case",
+			left:  "RFID-ABC123",
+			right: "rfid-abc123",
+			want:  true,
+		},
+		{
+			name:  "mixed case",
+			left:  "RfId-AbC123",
+			right: "rFiD-aBc123",
+			want:  true,
+		},
 		{name: "both empty", left: "", right: "", want: true},
 		{name: "empty and not empty", left: "", right: "A", want: false},
-		{name: "different value", left: "RFID-ABC123", right: "RFID-ABC124", want: false},
+		{
+			name:  "different value",
+			left:  "RFID-ABC123",
+			right: "RFID-ABC124",
+			want:  false,
+		},
 		{name: "different length", left: "ABC", right: "ABCD", want: false},
-		{name: "leading space is significant", left: " ABC", right: "ABC", want: false},
+		{
+			name:  "leading space is significant",
+			left:  " ABC",
+			right: "ABC",
+			want:  false,
+		},
 		// '[' (91) and '{' (123) differ by 32, like 'A' and 'a', but they are
 		// not letters, so they are not the same character.
 		{name: "punctuation is not folded", left: "[", right: "{", want: false},
@@ -167,6 +192,10 @@ func TestCiString20Type_Equal_KeepsCase(t *testing.T) {
 	}
 
 	if upper.Value() != "ABC" || lower.Value() != "abc" {
-		t.Errorf("Equal changed the values: %q, %q", upper.Value(), lower.Value())
+		t.Errorf(
+			"Equal changed the values: %q, %q",
+			upper.Value(),
+			lower.Value(),
+		)
 	}
 }

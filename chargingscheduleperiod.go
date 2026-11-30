@@ -66,11 +66,11 @@ type ChargingSchedulePeriod struct {
 //   - Limit has more than one fraction digit. Section 7.14: "Accepts at
 //     most one digit fraction (e.g. 8.1)."
 //
-// OCPP 1.6 section 7.14 defines limit as a decimal and states no minimum
-// value, so a negative limit is accepted. Section 7.14 gives startPeriod
-// the type integer and no minimum, so a negative startPeriod is accepted
-// here; [NewChargingSchedule] checks that the first one is 0. Section 7.14 gives numberPhases no
-// range, so this constructor does not limit it to 1 to 3.
+// OCPP 1.6 section 7.14 defines limit as a decimal and states no minimum value,
+// so a negative limit is accepted. Section 7.14 gives startPeriod the type
+// integer and no minimum, so a negative startPeriod is accepted here;
+// [NewChargingSchedule] checks that the first one is 0. Section 7.14 gives
+// numberPhases no range, so this constructor does not limit it to 1 to 3.
 func NewChargingSchedulePeriod(
 	fields ChargingSchedulePeriodFields,
 ) (ChargingSchedulePeriod, error) {
@@ -79,12 +79,12 @@ func NewChargingSchedulePeriod(
 		return ChargingSchedulePeriod{}, inField("limit", err)
 	}
 
-	return newChargingSchedulePeriod(fields), nil
+	return copyChargingSchedulePeriod(fields), nil
 }
 
-// newChargingSchedulePeriod copies checked fields into a
+// copyChargingSchedulePeriod copies checked fields into a
 // [ChargingSchedulePeriod].
-func newChargingSchedulePeriod(
+func copyChargingSchedulePeriod(
 	fields ChargingSchedulePeriodFields,
 ) ChargingSchedulePeriod {
 	return ChargingSchedulePeriod{

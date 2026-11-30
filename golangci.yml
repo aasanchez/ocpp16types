@@ -1,53 +1,52 @@
 version: "2"
 
-linters:
+# This file is shared by ocpp16types and ocpp16messages. Only the module
+# names under depguard and wrapcheck differ between the two copies.
+
+formatters:
   enable:
-    # Bug detection
-    - errcheck
-    - errorlint
-    - exhaustive
-    - copyloopvar
-    - nilerr
-    - nilnil
-
-    # Style & code quality
-    - asciicheck
-    - dupword
-    - errname
-    - gocritic
-    - godoclint
-    - misspell
-    - modernize
-    - nolintlint
-    - recvcheck
-    - revive
-    - whitespace
-
-    # Performance
-    - perfsprint
-    - unconvert
-    - usestdlibvars
-    - wastedassign
-
-    # Security
-    - gosec
-
-    # Static analysis
-    - govet
-    - ineffassign
-    - staticcheck
-    - unused
-
-    # Testing
-    - thelper
-
+    - gci
+    - gofmt
+    - gofumpt
+    - goimports
+    - golines
   settings:
+    golines:
+      # The same limit as the revive line-length-limit rule.
+      max-len: 80
+
+linters:
+  default: all
+  # wsl, exhaustruct and gomodguard are deprecated: their new major
+  # versions (wsl_v5, exhaustruct_v5, gomodguard_v2) replace them.
+  disable:
+    - wsl
+    - exhaustruct
+    - gomodguard
+    - testpackage
+    - godot
+  enable:
+    - wsl_v5
+    - exhaustruct_v5
+    - gomodguard_v2
+  settings:
+    wsl_v5:
+      allow-first-in-block: true
+      allow-whole-block: false
+      branch-max-lines: 2
     revive:
-      # Keep revive's default rules and change only the rules below.
-      enable-default-rules: true
+      enable-all-rules: true
       rules:
-        - name: exported
-          disabled: false
+        - name: package-directory-mismatch
+          disabled: true
+        # Examples print their result with fmt, and strings.Builder never
+        # returns an error; checking these errors is not useful.
+        - name: unhandled-error
+          arguments:
+            - fmt.Print
+            - fmt.Printf
+            - fmt.Println
+            - strings.Builder.WriteString
         # Go names use the OCPP 1.6 spec spelling: IdToken (7.28),
         # IdTagInfo (7.27), IdTag, ParentIdTag, TransactionId,
         # ChargingProfileId. The first argument is the list of initialisms
@@ -55,9 +54,40 @@ linters:
         # initialisms are still checked. See CONTRIBUTING.md, "Naming".
         - name: var-naming
           arguments:
-            - ["ID"]
+            - [ID] # allowlist - empty means use defaults
+            - [] # denylist - empty means use defaults
+            - - skipPackageNameChecks: true
+    wrapcheck:
+      # The errors of ocpp16types are *ValidationError values that carry
+      # their own field path. Wrapping them again would print the path twice.
+      ignore-package-globs:
+        - github.com/aasanchez/ocpp16types
+    depguard:
+      rules:
+        main:
+          allow:
+            - $gostd
+            - github.com/aasanchez/ocpp16types
+  exclusions:
+    rules:
+      # An enumeration constant takes its name and its value from the
+      # spec, so a long one cannot be shortened or wrapped.
+      - linters:
+          - revive
+        text: "line-length-limit"
+        source: '^\s+\w+ \w+ = "[^"]*"$'
+      # The "// Output:" comment of an example must match the printed text
+      # line by line, so a long output line cannot be wrapped.
+      - path: example.*_test\.go
+        linters:
+          - revive
+        text: "line-length-limit"
+        source: '^\t// '
 
-formatters:
-  enable:
-    - gofmt
-    - goimports
+output:
+  formats:
+    text:
+      path: reports/golangci-lint.txt
+      print-linter-name: true
+      print-issued-lines: true
+      colors: false

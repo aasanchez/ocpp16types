@@ -19,7 +19,12 @@ func TestNewAuthorizationData_WithIdTagInfo(t *testing.T) {
 	}
 
 	wantString(t, "IdTag()", data.IdTag().String(), "RFID-1")
-	wantString(t, "IdTagInfo().Status()", data.IdTagInfo().Status().String(), "Blocked")
+	wantString(
+		t,
+		"IdTagInfo().Status()",
+		data.IdTagInfo().Status().String(),
+		"Blocked",
+	)
 	wantString(
 		t,
 		"String()",
@@ -79,7 +84,11 @@ func TestNewAuthorizationData_InvalidIdTagInfoStatus(t *testing.T) {
 		t.Fatalf("ValidationErrors(%v) has %d errors, want 1", err, len(found))
 	}
 
-	if found[0].Field != "idTagInfo.status" || !errors.Is(err, ErrInvalidValue) {
-		t.Errorf("error = %v, want idTagInfo.status wrapping ErrInvalidValue", err)
+	if found[0].Field != "idTagInfo.status" ||
+		!errors.Is(err, ErrInvalidValue) {
+		t.Errorf(
+			"error = %v, want idTagInfo.status wrapping ErrInvalidValue",
+			err,
+		)
 	}
 }

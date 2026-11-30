@@ -82,8 +82,9 @@ type ValidationError struct {
 	// the errata item or the cardinality of a table, the note follows the
 	// spec text in square brackets. For example: "The startPeriod of the
 	// first ChargingSchedulePeriod SHALL always be 0. [errata v4.0 item
-	// 4.17]" and "Required. One or more measured values [cardinality 1..*]". For a package limit, Rule
-	// starts with "package limit: " and names the limit. For a rule that
+	// 4.17]" and "Required. One or more measured values [cardinality
+	// 1..*]". For a package limit, Rule starts with "package limit: " and
+	// names the limit. For a rule that
 	// the package states in its own words, such as the RFC 3339 profile of
 	// dateTime (section 3.15), Rule says where the rule comes from. Error
 	// prints a shorter form (see [ValidationError.Error]).
@@ -140,16 +141,25 @@ func (e *ValidationError) Error() string {
 		text.WriteString(rule)
 	}
 
-	switch {
-	case e.Type != "" && e.Section != "":
-		text.WriteString(" (" + e.Type + ", " + specName + e.Section + ")")
-	case e.Type != "":
-		text.WriteString(" (" + e.Type + ")")
-	case e.Section != "":
-		text.WriteString(" (" + specName + e.Section + ")")
+	if source := errorSource(e.Type, e.Section); source != "" {
+		text.WriteString(" (" + source + ")")
 	}
 
 	return text.String()
+}
+
+// errorSource returns the type and the spec section that Error prints at
+// the end, for example "CiString20Type, OCPP 1.6 section 7.13". It returns
+// "" when both are empty.
+func errorSource(typeName, section string) string {
+	switch {
+	case section == "":
+		return typeName
+	case typeName == "":
+		return specName + section
+	default:
+		return typeName + ", " + specName + section
+	}
 }
 
 // errorRule returns rule in the form of a Go error string, for Error. It
@@ -169,15 +179,27 @@ func errorRule(rule string) string {
 		return rule
 	}
 
-	return strings.ToLower(rule[:1]) + rule[1:]
+	return lowerFirstByte(rule)
+}
+
+// lowerFirstByte returns text with its first byte in lower case. text is not
+// empty.
+func lowerFirstByte(text string) string {
+	const firstLength = 1
+
+	return strings.ToLower(text[:firstLength]) + text[firstLength:]
 }
 
 // isCapitalWord reports whether word has two or more letters and its second
 // byte is an upper case ASCII letter, as in "RFC", "ISO" or "SHALL".
 func isCapitalWord(word string) bool {
-	const minLength = 2
+	const (
+		minLength    = 2
+		secondLetter = 1
+	)
 
-	return len(word) >= minLength && word[1] >= 'A' && word[1] <= 'Z'
+	return len(word) >= minLength &&
+		word[secondLetter] >= 'A' && word[secondLetter] <= 'Z'
 }
 
 // byteCount returns n as "1 byte" or "N bytes".
@@ -192,12 +214,14 @@ func itemCount(n int) string {
 }
 
 // countOf returns n followed by noun, with an "s" unless n is 1.
-func countOf(n int, noun string) string {
-	if n == 1 {
-		return "1 " + noun
+func countOf(count int, noun string) string {
+	const singular = 1
+
+	if count != singular {
+		noun += "s"
 	}
 
-	return strconv.Itoa(n) + " " + noun + "s"
+	return strconv.Itoa(count) + " " + noun
 }
 
 // Unwrap returns Err, so that errors.Is(err, [ErrInvalidValue]) and
@@ -236,11 +260,19 @@ func walkValidationErrors(err error, visit func(*ValidationError)) {
 			visit(wrapped)
 		}
 	case interface{ Unwrap() []error }:
-		for _, inner := range wrapped.Unwrap() {
-			walkValidationErrors(inner, visit)
-		}
+		walkEachValidationError(wrapped.Unwrap(), visit)
 	case interface{ Unwrap() error }:
 		walkValidationErrors(wrapped.Unwrap(), visit)
+	default:
+		// Any other error holds no *ValidationError.
+	}
+}
+
+// walkEachValidationError calls walkValidationErrors for each error of
+// errs, in order.
+func walkEachValidationError(errs []error, visit func(*ValidationError)) {
+	for _, inner := range errs {
+		walkValidationErrors(inner, visit)
 	}
 }
 

@@ -17,8 +17,18 @@ func TestNewMeterValue_ReusesSampledValues(t *testing.T) {
 
 	values[0] = SampledValue{}
 
-	wantString(t, "SampledValue()[0].Value()", meterValue.SampledValue()[0].Value(), "1250")
-	wantString(t, "Timestamp()", meterValue.Timestamp().String(), "2025-01-02T15:00:00Z")
+	wantString(
+		t,
+		"SampledValue()[0].Value()",
+		meterValue.SampledValue()[0].Value(),
+		"1250",
+	)
+	wantString(
+		t,
+		"Timestamp()",
+		meterValue.Timestamp().String(),
+		"2025-01-02T15:00:00Z",
+	)
 	wantString(
 		t,
 		"String()",

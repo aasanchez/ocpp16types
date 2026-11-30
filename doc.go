@@ -182,16 +182,16 @@
 //
 // # Errors
 //
-// A constructor returns an error only when the spec gives it a rule to
-// check, or when the value hits a package limit (see [ErrInvalidValue]). [NewIdToken] (section 7.28) and [NewKeyValue] (section 7.29) take
-// values that are already checked and add no rule of their own, so they
-// return no error. Every other New<Type> function and every Parse<Type>
-// function returns an error, and its godoc lists the errors in one layout:
-// a sentence that starts "It returns", followed by a list of the rules it
-// checks, each with its spec section. The sentence names the sentinel
-// error that the errors wrap, or each rule names it when the rules differ.
-// Notes, such as the canonical form or the size of the input, follow the
-// list.
+// A constructor returns an error only when the spec gives it a rule to check,
+// or when the value hits a package limit (see [ErrInvalidValue]). [NewIdToken]
+// (section 7.28) and [NewKeyValue] (section 7.29) take values that are already
+// checked and add no rule of their own, so they return no error. Every other
+// New<Type> function and every Parse<Type> function returns an error, and its
+// godoc lists the errors in one layout: a sentence that starts "It returns",
+// followed by a list of the rules it checks, each with its spec section. The
+// sentence names the sentinel error that the errors wrap, or each rule names it
+// when the rules differ. Notes, such as the canonical form or the size of the
+// input, follow the list.
 //
 // Each validation failure is a [*ValidationError]. It names the field
 // (Field), the OCPP type (Type), the rejected value (Value), the rule
@@ -211,15 +211,15 @@
 // and [ValidationErrors] to read every error that a constructor such as
 // [NewChargingProfile] joins.
 //
-// The error text ([ValidationError.Error]) follows the Go convention for
-// error strings: it starts in lower case and has no final period. It drops
-// a leading "Required." or "Optional." from the rule, because the error
-// already says the value is empty or invalid. ValidationError.Rule keeps
-// the exact spec text, with any package note after it in square brackets,
-// as in "<spec text> [errata v4.0 item 4.17]". The error text never includes the rejected value,
-// only its length in bytes: the value can be an idTag (an RFID
-// token) or an input of any size, and the application decides whether to
-// show or log ValidationError.Value.
+// The error text ([ValidationError.Error]) follows the Go convention for error
+// strings: it starts in lower case and has no final period. It drops a leading
+// "Required." or "Optional." from the rule, because the error already says the
+// value is empty or invalid. ValidationError.Rule keeps the exact spec text,
+// with any package note after it in square brackets, as in "<spec text> [errata
+// v4.0 item 4.17]". The error text never includes the rejected value, only its
+// length in bytes: the value can be an idTag (an RFID token) or an input of any
+// size, and the application decides whether to show or log
+// ValidationError.Value.
 //
 // The package only reports errors: it never panics, logs or exits, so the
 // application decides what to do. A nil error means that the value passed

@@ -48,6 +48,41 @@ type MeterValue struct {
 	sampledValue []SampledValue
 }
 
+// NewMeterValue creates a new [MeterValue] from validated fields.
+//
+// It returns a [*ValidationError] for the field "sampledValue" that wraps
+// [ErrEmptyValue] if:
+//   - [SampledValue] is empty, because its cardinality is 1..*
+//     (section 7.33). The rule comes from the cardinality in the table
+//     of section 7.33; the official OCPP 1.6 JSON schemas have no minItems
+//     for sampledValue.
+//
+// Not checked: whether Timestamp was set. The zero [DateTime] is the
+// valid value 0001-01-01T00:00:00Z, so a MeterValueFields without a
+// Timestamp passes with that point in time.
+//
+// Size: section 7.33 states no maximum number of sampled values, so
+// NewMeterValue accepts a list of any length. Limit the size of untrusted
+// input before you build the list, for example in the transport layer.
+func NewMeterValue(fields MeterValueFields) (MeterValue, error) {
+	meterValue := copyMeterValue(fields)
+
+	err := meterValue.validate()
+	if err != nil {
+		return MeterValue{}, err
+	}
+
+	return meterValue, nil
+}
+
+// copyMeterValue copies checked fields into a [MeterValue].
+func copyMeterValue(fields MeterValueFields) MeterValue {
+	return MeterValue{
+		timestamp:    fields.Timestamp,
+		sampledValue: slices.Clone(fields.SampledValue),
+	}
+}
+
 // Timestamp returns timestamp (section 7.33). Spec: "Timestamp for measured
 // value(s)."
 func (m MeterValue) Timestamp() DateTime {
@@ -74,6 +109,21 @@ func (m MeterValue) SampledValue() []SampledValue {
 	return copiedValues
 }
 
+// String returns a text form of the [MeterValue] for debugging. It lists
+// each field that is set, in spec order, under its spec field name.
+// Lists show only their length. For example:
+//
+//	MeterValue{timestamp: 2025-01-02T15:04:05Z, sampledValue: [1 item]}
+//
+// The format may change between releases; do not parse it.
+func (m MeterValue) String() string {
+	result := "MeterValue{timestamp: " + m.timestamp.String()
+	result += ", sampledValue: [" + itemCount(len(m.sampledValue)) + "]"
+	result += "}"
+
+	return result
+}
+
 // validate reports whether the [MeterValue] meets the rules of section 7.33.
 // It returns nil for every value from [NewMeterValue].
 //
@@ -96,54 +146,4 @@ func (m MeterValue) validate() error {
 	}
 
 	return nil
-}
-
-// String returns a text form of the [MeterValue] for debugging. It lists
-// each field that is set, in spec order, under its spec field name.
-// Lists show only their length. For example:
-//
-//	MeterValue{timestamp: 2025-01-02T15:04:05Z, sampledValue: [1 item]}
-//
-// The format may change between releases; do not parse it.
-func (m MeterValue) String() string {
-	result := "MeterValue{timestamp: " + m.timestamp.String()
-	result += ", sampledValue: [" + itemCount(len(m.sampledValue)) + "]"
-	result += "}"
-
-	return result
-}
-
-// NewMeterValue creates a new [MeterValue] from validated fields.
-//
-// It returns a [*ValidationError] for the field "sampledValue" that wraps
-// [ErrEmptyValue] if:
-//   - [SampledValue] is empty, because its cardinality is 1..*
-//     (section 7.33). The rule comes from the cardinality in the table
-//     of section 7.33; the official OCPP 1.6 JSON schemas have no minItems
-//     for sampledValue.
-//
-// Not checked: whether Timestamp was set. The zero [DateTime] is the
-// valid value 0001-01-01T00:00:00Z, so a MeterValueFields without a
-// Timestamp passes with that point in time.
-//
-// Size: section 7.33 states no maximum number of sampled values, so
-// NewMeterValue accepts a list of any length. Limit the size of untrusted
-// input before you build the list, for example in the transport layer.
-func NewMeterValue(fields MeterValueFields) (MeterValue, error) {
-	meterValue := newMeterValue(fields)
-
-	err := meterValue.validate()
-	if err != nil {
-		return MeterValue{}, err
-	}
-
-	return meterValue, nil
-}
-
-// newMeterValue copies checked fields into a [MeterValue].
-func newMeterValue(fields MeterValueFields) MeterValue {
-	return MeterValue{
-		timestamp:    fields.Timestamp,
-		sampledValue: slices.Clone(fields.SampledValue),
-	}
 }

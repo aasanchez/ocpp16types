@@ -62,7 +62,7 @@ type IdTagInfo struct {
 //   - Status is not one of the [AuthorizationStatus] values (section 7.2).
 //     The error wraps [ErrInvalidValue].
 func NewIdTagInfo(fields IdTagInfoFields) (IdTagInfo, error) {
-	info := newIdTagInfo(fields)
+	info := copyIdTagInfo(fields)
 
 	err := info.validate()
 	if err != nil {
@@ -72,32 +72,13 @@ func NewIdTagInfo(fields IdTagInfoFields) (IdTagInfo, error) {
 	return info, nil
 }
 
-// newIdTagInfo copies checked fields into an [IdTagInfo].
-func newIdTagInfo(fields IdTagInfoFields) IdTagInfo {
+// copyIdTagInfo copies checked fields into an [IdTagInfo].
+func copyIdTagInfo(fields IdTagInfoFields) IdTagInfo {
 	return IdTagInfo{
 		expiryDate:  copyPointer(fields.ExpiryDate),
 		parentIdTag: copyPointer(fields.ParentIdTag),
 		status:      fields.Status,
 	}
-}
-
-// validate reports whether the [IdTagInfo] meets the rules of section 7.27.
-// It returns nil for every value from [NewIdTagInfo].
-//
-// The zero value IdTagInfo{} does not pass: it has no status, and the spec
-// marks status as "Required" (section 7.27). For the zero value, validate
-// returns a [*ValidationError] for status that wraps [ErrEmptyValue]. A
-// constructor that takes an IdTagInfo calls validate to reject the zero
-// value. validate never panics.
-func (i IdTagInfo) validate() error {
-	return requiredEnum(
-		"status",
-		"AuthorizationStatus",
-		i.status,
-		idTagInfoStatusRule,
-		"7.27",
-		"7.2",
-	)
 }
 
 // ExpiryDate returns a copy of expiryDate (section 7.27), or nil if the
@@ -153,4 +134,23 @@ func (i IdTagInfo) String() string {
 	result += "status: " + i.status.String() + "}"
 
 	return result
+}
+
+// validate reports whether the [IdTagInfo] meets the rules of section 7.27.
+// It returns nil for every value from [NewIdTagInfo].
+//
+// The zero value IdTagInfo{} does not pass: it has no status, and the spec
+// marks status as "Required" (section 7.27). For the zero value, validate
+// returns a [*ValidationError] for status that wraps [ErrEmptyValue]. A
+// constructor that takes an IdTagInfo calls validate to reject the zero
+// value. validate never panics.
+func (i IdTagInfo) validate() error {
+	return requiredEnum(
+		"status",
+		"AuthorizationStatus",
+		i.status,
+		idTagInfoStatusRule,
+		"7.27",
+		"7.2",
+	)
 }

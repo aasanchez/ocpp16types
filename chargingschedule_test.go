@@ -36,8 +36,18 @@ func TestNewChargingSchedule_AllFields(t *testing.T) {
 		schedule.StartSchedule().String(),
 		"2025-01-02T15:00:00Z",
 	)
-	wantString(t, "ChargingRateUnit()", schedule.ChargingRateUnit().String(), "W")
-	wantString(t, "MinChargingRate()", schedule.MinChargingRate().String(), "6.1")
+	wantString(
+		t,
+		"ChargingRateUnit()",
+		schedule.ChargingRateUnit().String(),
+		"W",
+	)
+	wantString(
+		t,
+		"MinChargingRate()",
+		schedule.MinChargingRate().String(),
+		"6.1",
+	)
 	wantString(
 		t,
 		"ChargingSchedulePeriod()[0].Limit()",
@@ -61,7 +71,10 @@ func TestNewChargingSchedule_Minimal(t *testing.T) {
 
 	if schedule.Duration() != nil || schedule.StartSchedule() != nil ||
 		schedule.MinChargingRate() != nil {
-		t.Errorf("NewChargingSchedule() = %v, want no optional fields", schedule)
+		t.Errorf(
+			"NewChargingSchedule() = %v, want no optional fields",
+			schedule,
+		)
 	}
 
 	wantString(
@@ -86,9 +99,11 @@ func TestNewChargingSchedule_Rules(t *testing.T) {
 	rate := mustDecimal(t, "0.25")
 
 	_, err := NewChargingSchedule(ChargingScheduleFields{
-		ChargingRateUnit:       "kW",
-		ChargingSchedulePeriod: []ChargingSchedulePeriod{mustPeriod(t, 10, "16")},
-		MinChargingRate:        &rate,
+		ChargingRateUnit: "kW",
+		ChargingSchedulePeriod: []ChargingSchedulePeriod{
+			mustPeriod(t, 10, "16"),
+		},
+		MinChargingRate: &rate,
 	})
 
 	assertFields(t, err, []string{
@@ -108,9 +123,11 @@ func TestNewChargingSchedule_MinChargingRateTextKeepsDigits(t *testing.T) {
 	rate := mustDecimal(t, text)
 
 	_, err := NewChargingSchedule(ChargingScheduleFields{
-		ChargingRateUnit:       ChargingRateUnitTypeW,
-		ChargingSchedulePeriod: []ChargingSchedulePeriod{mustPeriod(t, 0, "16")},
-		MinChargingRate:        &rate,
+		ChargingRateUnit: ChargingRateUnitTypeW,
+		ChargingSchedulePeriod: []ChargingSchedulePeriod{
+			mustPeriod(t, 0, "16"),
+		},
+		MinChargingRate: &rate,
 	})
 
 	requireValidationError(t, err, ValidationError{
@@ -127,8 +144,10 @@ func TestNewChargingSchedule_FirstStartPeriod(t *testing.T) {
 	t.Parallel()
 
 	_, err := NewChargingSchedule(ChargingScheduleFields{
-		ChargingRateUnit:       ChargingRateUnitTypeA,
-		ChargingSchedulePeriod: []ChargingSchedulePeriod{mustPeriod(t, 10, "16")},
+		ChargingRateUnit: ChargingRateUnitTypeA,
+		ChargingSchedulePeriod: []ChargingSchedulePeriod{
+			mustPeriod(t, 10, "16"),
+		},
 	})
 
 	requireValidationError(t, err, ValidationError{

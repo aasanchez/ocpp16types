@@ -58,5 +58,9 @@ func (t TriggerMessageStatus) String() string {
 //   - [ErrInvalidValue] if input is any other text that is not one of the
 //     TriggerMessageStatus values of section 7.44.
 func ParseTriggerMessageStatus(input string) (TriggerMessageStatus, error) {
-	return parseEnum[TriggerMessageStatus](input, "TriggerMessageStatus", "7.44")
+	return parseEnum[TriggerMessageStatus](
+		input,
+		"TriggerMessageStatus",
+		"7.44",
+	)
 }

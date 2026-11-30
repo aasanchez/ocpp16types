@@ -20,6 +20,8 @@ const (
 	decimalPlus = "+"
 	// float64BitSize is the bit size used to format float64 values.
 	float64BitSize = 64
+	// float64Zero is the float64 value 0.
+	float64Zero = 0.0
 	// decimalType is the spec name of the field type decimal.
 	decimalType = "decimal"
 	// decimalRule is the rule that the text given to NewDecimal must
@@ -93,40 +95,21 @@ func NewDecimal(value string) (Decimal, error) {
 // parseDecimal reads decimal notation and returns the canonical [Decimal].
 // It reports false if the text is not decimal notation.
 func parseDecimal(text string) (Decimal, bool) {
-	negative := false
+	unsigned, negative := cutSign(text)
 
-	switch {
-	case strings.HasPrefix(text, decimalMinus):
-		negative = true
-		text = text[len(decimalMinus):]
-	case strings.HasPrefix(text, decimalPlus):
-		text = text[len(decimalPlus):]
-	}
-
-	integerPart, fractionPart, _ := strings.Cut(text, decimalPoint)
+	integerPart, fractionPart, _ := strings.Cut(unsigned, decimalPoint)
 
 	if integerPart == "" && fractionPart == "" {
-		return Decimal{}, false
+		return Decimal{value: ""}, false
 	}
 
 	if !isDigits(integerPart) || !isDigits(fractionPart) {
-		return Decimal{}, false
+		return Decimal{value: ""}, false
 	}
 
-	integerPart = strings.TrimLeft(integerPart, decimalZero)
-	fractionPart = strings.TrimRight(fractionPart, decimalZero)
-
-	if integerPart == "" {
-		integerPart = decimalZero
-	}
-
-	canonical := integerPart
-	if fractionPart != "" {
-		canonical += decimalPoint + fractionPart
-	}
-
+	canonical := canonicalUnsigned(integerPart, fractionPart)
 	if canonical == decimalZero {
-		return Decimal{}, true
+		return Decimal{value: ""}, true
 	}
 
 	if negative {
@@ -134,6 +117,36 @@ func parseDecimal(text string) (Decimal, bool) {
 	}
 
 	return Decimal{value: canonical}, true
+}
+
+// cutSign returns text without its leading "-" or "+", and reports whether
+// the sign was "-".
+func cutSign(text string) (string, bool) {
+	if unsigned, found := strings.CutPrefix(text, decimalMinus); found {
+		return unsigned, true
+	}
+
+	unsigned, _ := strings.CutPrefix(text, decimalPlus)
+
+	return unsigned, false
+}
+
+// canonicalUnsigned returns the digits without leading zeros in the integer
+// part and trailing zeros in the fraction part, and with no decimal point
+// when the fraction is zero. Zero is "0".
+func canonicalUnsigned(integerPart, fractionPart string) string {
+	integerPart = strings.TrimLeft(integerPart, decimalZero)
+	fractionPart = strings.TrimRight(fractionPart, decimalZero)
+
+	if integerPart == "" {
+		integerPart = decimalZero
+	}
+
+	if fractionPart == "" {
+		return integerPart
+	}
+
+	return integerPart + decimalPoint + fractionPart
 }
 
 // isDigits reports whether text holds only the ASCII digits 0 to 9. It
@@ -152,10 +165,7 @@ func isDigits(text string) bool {
 // without trailing zeros. For example, 8.1 and 8.10 have 1 fraction digit,
 // and 32 has 0.
 func (d Decimal) FractionDigits() int {
-	_, fraction, found := strings.Cut(d.value, decimalPoint)
-	if !found {
-		return 0
-	}
+	_, fraction, _ := strings.Cut(d.value, decimalPoint)
 
 	return len(fraction)
 }
@@ -169,8 +179,8 @@ func (d Decimal) FractionDigits() int {
 // to zero that the result would be 0.
 func (d Decimal) Float64() (float64, error) {
 	value, err := strconv.ParseFloat(d.String(), float64BitSize)
-	if err != nil || (value == 0 && d.value != "") {
-		return 0, invalidValue(
+	if err != nil || (value == float64Zero && d.value != "") {
+		return float64Zero, invalidValue(
 			"",
 			decimalType,
 			d.String(),
