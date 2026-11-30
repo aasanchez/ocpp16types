@@ -3,7 +3,6 @@
 package ocpp16types
 
 import (
-	"errors"
 	"math"
 	"testing"
 )
@@ -28,13 +27,8 @@ func TestNewInteger_OutOfRange(t *testing.T) {
 			t.Parallel()
 
 			intVal, err := NewInteger(input)
-			if err == nil {
-				t.Fatalf("NewInteger(%d) should return error, got nil", input)
-			}
 
-			if !errors.Is(err, ErrInvalidValue) {
-				t.Errorf("expected ErrInvalidValue, got: %v", err)
-			}
+			checkPackageLimit(t, name, err)
 
 			if intVal != (Integer{}) {
 				t.Errorf("expected zero Integer on error, got %v", intVal)

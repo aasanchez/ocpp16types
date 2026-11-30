@@ -9,7 +9,7 @@ func TestNewChargingSchedule_AllFields(t *testing.T) {
 	start := mustDateTime(t, testTimestamp2025)
 	rate := mustDecimal(t, "6.1")
 	periods := []ChargingSchedulePeriod{
-		mustPeriod(t, sampleZero, "16"),
+		mustPeriod(t, sampleZero, testLimitAmps),
 		mustPeriod(t, sampleMinute, "32"),
 	}
 	fields := ChargingScheduleFields{
@@ -105,7 +105,7 @@ func TestNewChargingSchedule_Rules(t *testing.T) {
 		StartSchedule:    nil,
 		ChargingRateUnit: "kW",
 		ChargingSchedulePeriod: []ChargingSchedulePeriod{
-			mustPeriod(t, 10, "16"),
+			mustPeriod(t, sampleTenSeconds, testLimitAmps),
 		},
 		MinChargingRate: &rate,
 	})
@@ -131,7 +131,7 @@ func TestNewChargingSchedule_MinChargingRateTextKeepsDigits(t *testing.T) {
 		StartSchedule:    nil,
 		ChargingRateUnit: ChargingRateUnitTypeW,
 		ChargingSchedulePeriod: []ChargingSchedulePeriod{
-			mustPeriod(t, sampleZero, "16"),
+			mustPeriod(t, sampleZero, testLimitAmps),
 		},
 		MinChargingRate: &rate,
 	})
@@ -154,7 +154,7 @@ func TestNewChargingSchedule_FirstStartPeriod(t *testing.T) {
 		StartSchedule:    nil,
 		ChargingRateUnit: ChargingRateUnitTypeA,
 		ChargingSchedulePeriod: []ChargingSchedulePeriod{
-			mustPeriod(t, 10, "16"),
+			mustPeriod(t, sampleTenSeconds, testLimitAmps),
 		},
 		MinChargingRate: nil,
 	})
@@ -178,9 +178,9 @@ func TestNewChargingSchedule_LaterPeriodsAnyOrder(t *testing.T) {
 		StartSchedule:    nil,
 		ChargingRateUnit: ChargingRateUnitTypeA,
 		ChargingSchedulePeriod: []ChargingSchedulePeriod{
-			mustPeriod(t, sampleZero, "16"),
-			mustPeriod(t, 600, "8"),
-			mustPeriod(t, 300, "8"),
+			mustPeriod(t, sampleZero, testLimitAmps),
+			mustPeriod(t, sampleTenMinutes, "8"),
+			mustPeriod(t, sampleFiveMinutes, "8"),
 		},
 		MinChargingRate: nil,
 	})
@@ -240,7 +240,7 @@ func TestNewChargingSchedule_NoSizeLimit(t *testing.T) {
 
 	periods := make([]ChargingSchedulePeriod, periodCount)
 	for i := range periodCount {
-		periods[i] = mustPeriod(t, i, "16")
+		periods[i] = mustPeriod(t, i, testLimitAmps)
 	}
 
 	schedule, err := NewChargingSchedule(ChargingScheduleFields{

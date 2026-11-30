@@ -77,7 +77,8 @@ func TestMeterValue_SampledValueReturnsCopy(t *testing.T) {
 	samples := meterValue.SampledValue()
 	samples[firstIndex] = SampledValue{}
 
-	if got := meterValue.SampledValue()[firstIndex].Value(); got != testMeterReading {
+	got := meterValue.SampledValue()[firstIndex].Value()
+	if got != testMeterReading {
 		t.Errorf(
 			ErrorMethodMismatch,
 			"SampledValue()[0].Value() after a change to a copy",

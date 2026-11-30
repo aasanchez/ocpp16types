@@ -94,6 +94,6 @@ func TestEquality_ClassWithOptionalFieldIsNotEqual(t *testing.T) {
 	}
 
 	if *first.ExpiryDate() != *second.ExpiryDate() {
-		t.Errorf("expiryDate differs, want the same value")
+		t.Error("expiryDate differs, want the same value")
 	}
 }

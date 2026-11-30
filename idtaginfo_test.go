@@ -62,7 +62,11 @@ func TestNewIdTagInfo_AllFields(t *testing.T) {
 func TestNewIdTagInfo_InvalidStatus(t *testing.T) {
 	t.Parallel()
 
-	_, err := NewIdTagInfo(IdTagInfoFields{Status: testUnknownValue})
+	_, err := NewIdTagInfo(IdTagInfoFields{
+		ExpiryDate:  nil,
+		ParentIdTag: nil,
+		Status:      testUnknownValue,
+	})
 
 	requireValidationError(t, err, ValidationError{
 		Field:   fieldStatus,
