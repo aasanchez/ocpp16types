@@ -27,8 +27,8 @@ const (
 // ChargingProfileFields holds the validated fields of a [ChargingProfile]
 // (section 7.8). Build each field with its own constructor (for example
 // [NewInteger], [NewDateTime], [ParseChargingProfilePurposeType] and
-// [NewChargingSchedule]); [NewChargingProfile] checks the rules that section 7.8
-// adds.
+// [NewChargingSchedule]); [NewChargingProfile] checks the rules that section
+// 7.8 adds.
 type ChargingProfileFields struct {
 	// ChargingProfileId is chargingProfileId, integer, 1..1. Spec:
 	// "Required. Unique identifier for this profile."
@@ -144,7 +144,7 @@ func NewChargingProfile(fields ChargingProfileFields) (ChargingProfile, error) {
 		return ChargingProfile{}, errors.Join(errs...)
 	}
 
-	return newChargingProfile(fields), nil
+	return copyChargingProfile(fields), nil
 }
 
 // checkChargingProfile checks the rules of section 7.8 on fields.
@@ -253,8 +253,8 @@ func checkChargingProfileEnums(fields ChargingProfileFields) []error {
 	return errs
 }
 
-// newChargingProfile copies checked fields into a [ChargingProfile].
-func newChargingProfile(fields ChargingProfileFields) ChargingProfile {
+// copyChargingProfile copies checked fields into a [ChargingProfile].
+func copyChargingProfile(fields ChargingProfileFields) ChargingProfile {
 	return ChargingProfile{
 		chargingProfileId:      fields.ChargingProfileId,
 		transactionId:          copyPointer(fields.TransactionId),

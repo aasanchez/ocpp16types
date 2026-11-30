@@ -411,11 +411,21 @@ func TestNewCiString20_TooLongAndNonASCII(t *testing.T) {
 
 	found := ValidationErrors(err)
 	if len(found) != 2 {
-		t.Fatalf("ValidationErrors() returned %d errors, want 2 (length and printable ASCII): %v", len(found), err)
+		t.Fatalf(
+			"ValidationErrors() returned %d errors, want 2 (length and printable ASCII): %v",
+			len(found),
+			err,
+		)
 	}
 
 	if found[0].Section != "7.15" || found[1].Section != printableASCIISection {
-		t.Errorf("sections = %q, %q, want %q, %q", found[0].Section, found[1].Section, "7.15", printableASCIISection)
+		t.Errorf(
+			"sections = %q, %q, want %q, %q",
+			found[0].Section,
+			found[1].Section,
+			"7.15",
+			printableASCIISection,
+		)
 	}
 }
 
@@ -430,11 +440,19 @@ func TestNewCiString20_LengthInCharacters(t *testing.T) {
 
 	found := ValidationErrors(err)
 	if len(found) != 1 {
-		t.Fatalf("ValidationErrors() returned %d errors, want 1 (printable ASCII): %v", len(found), err)
+		t.Fatalf(
+			"ValidationErrors() returned %d errors, want 1 (printable ASCII): %v",
+			len(found),
+			err,
+		)
 	}
 
 	if found[0].Section != printableASCIISection {
-		t.Errorf("section = %q, want %q", found[0].Section, printableASCIISection)
+		t.Errorf(
+			"section = %q, want %q",
+			found[0].Section,
+			printableASCIISection,
+		)
 	}
 }
 
@@ -447,7 +465,11 @@ func TestNewCiString20_TooManyCharacters(t *testing.T) {
 
 	found := ValidationErrors(err)
 	if len(found) != 2 {
-		t.Fatalf("ValidationErrors() returned %d errors, want 2 (length and printable ASCII): %v", len(found), err)
+		t.Fatalf(
+			"ValidationErrors() returned %d errors, want 2 (length and printable ASCII): %v",
+			len(found),
+			err,
+		)
 	}
 
 	if found[0].Section != "7.15" {

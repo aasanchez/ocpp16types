@@ -54,7 +54,11 @@ func FuzzInteger(f *testing.F) {
 			}
 
 			if i >= math.MinInt32 && i <= math.MaxInt32 {
-				t.Fatalf("NewInteger(%d) returned error for in-range value: %v", i, err)
+				t.Fatalf(
+					"NewInteger(%d) returned error for in-range value: %v",
+					i,
+					err,
+				)
 			}
 
 			return

@@ -165,7 +165,17 @@ func BenchmarkIntegerValue(b *testing.B) {
 func BenchmarkNewInteger_ParseStrings(b *testing.B) {
 	b.ReportAllocs()
 
-	inputs := []string{"0", "123", "65535", "86400", "2147483647", "2147483648", "-1", "-2147483648", "-2147483649"}
+	inputs := []string{
+		"0",
+		"123",
+		"65535",
+		"86400",
+		"2147483647",
+		"2147483648",
+		"-1",
+		"-2147483648",
+		"-2147483649",
+	}
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {

@@ -57,5 +57,9 @@ func (c ChargingProfileStatus) String() string {
 //   - [ErrInvalidValue] if input is any other text that is not one of the
 //     ChargingProfileStatus values of section 7.11.
 func ParseChargingProfileStatus(input string) (ChargingProfileStatus, error) {
-	return parseEnum[ChargingProfileStatus](input, "ChargingProfileStatus", "7.11")
+	return parseEnum[ChargingProfileStatus](
+		input,
+		"ChargingProfileStatus",
+		"7.11",
+	)
 }

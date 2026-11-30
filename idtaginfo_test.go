@@ -43,7 +43,12 @@ func TestNewIdTagInfo_AllFields(t *testing.T) {
 	// The IdTagInfo keeps its own copies of the caller's values.
 	*fields.ParentIdTag = mustIdToken(t, "OTHER")
 
-	wantString(t, "ExpiryDate()", info.ExpiryDate().String(), "2024-12-31T23:59:59Z")
+	wantString(
+		t,
+		"ExpiryDate()",
+		info.ExpiryDate().String(),
+		"2024-12-31T23:59:59Z",
+	)
 	wantString(t, "ParentIdTag()", info.ParentIdTag().String(), "PARENT")
 	wantString(
 		t,

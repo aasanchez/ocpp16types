@@ -45,7 +45,10 @@ func TestExamples_SelfContained(t *testing.T) {
 		name := "Example" + example.Name
 
 		if example.Play == nil {
-			t.Errorf("%s is not playable: it uses a name of its test package", name)
+			t.Errorf(
+				"%s is not playable: it uses a name of its test package",
+				name,
+			)
 
 			continue
 		}
@@ -59,7 +62,10 @@ func TestExamples_SelfContained(t *testing.T) {
 				continue
 			}
 
-			t.Errorf("%s uses a declaration of its file that pkg.go.dev does not show", name)
+			t.Errorf(
+				"%s uses a declaration of its file that pkg.go.dev does not show",
+				name,
+			)
 
 			break
 		}

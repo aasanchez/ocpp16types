@@ -14,6 +14,8 @@ type enumeration interface {
 // of OCPP 1.6 Edition 2. It returns a [*ValidationError] that wraps
 // [ErrEmptyValue] if input is empty, and one that wraps [ErrInvalidValue] if
 // input is any other text that is not a value of T.
+//
+//nolint:ireturn // T is a concrete enumeration type, not an interface.
 func parseEnum[T enumeration](input, typeName, section string) (T, error) {
 	if input == "" {
 		return "", emptyEnum("", typeName, section)

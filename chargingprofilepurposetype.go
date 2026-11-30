@@ -56,9 +56,9 @@ func (c ChargingProfilePurposeType) String() string {
 	return string(c)
 }
 
-// ParseChargingProfilePurposeType returns the [ChargingProfilePurposeType] whose
-// value is exactly input, as spelled in OCPP 1.6 Edition 2, section 7.10. The
-// match is case-sensitive and input is not trimmed. For example,
+// ParseChargingProfilePurposeType returns the [ChargingProfilePurposeType]
+// whose value is exactly input, as spelled in OCPP 1.6 Edition 2, section 7.10.
+// The match is case-sensitive and input is not trimmed. For example,
 // ParseChargingProfilePurposeType("ChargePointMaxProfile") returns
 // ChargingProfilePurposeTypeChargePointMaxProfile, but
 // ParseChargingProfilePurposeType("chargepointmaxprofile") returns an error.
@@ -67,6 +67,12 @@ func (c ChargingProfilePurposeType) String() string {
 //   - [ErrEmptyValue] if input is empty.
 //   - [ErrInvalidValue] if input is any other text that is not one of the
 //     ChargingProfilePurposeType values of section 7.10.
-func ParseChargingProfilePurposeType(input string) (ChargingProfilePurposeType, error) {
-	return parseEnum[ChargingProfilePurposeType](input, "ChargingProfilePurposeType", "7.10")
+func ParseChargingProfilePurposeType(
+	input string,
+) (ChargingProfilePurposeType, error) {
+	return parseEnum[ChargingProfilePurposeType](
+		input,
+		"ChargingProfilePurposeType",
+		"7.10",
+	)
 }

@@ -91,8 +91,13 @@ func checkParse[T interface {
 	}
 
 	if input == "" {
-		if !errors.Is(err, st.ErrEmptyValue) || errors.Is(err, st.ErrInvalidValue) {
-			t.Fatalf("Parse(%q) error = %v, want ErrEmptyValue only", input, err)
+		if !errors.Is(err, st.ErrEmptyValue) ||
+			errors.Is(err, st.ErrInvalidValue) {
+			t.Fatalf(
+				"Parse(%q) error = %v, want ErrEmptyValue only",
+				input,
+				err,
+			)
 		}
 	} else if !errors.Is(err, st.ErrInvalidValue) || errors.Is(err, st.ErrEmptyValue) {
 		t.Fatalf("Parse(%q) error = %v, want ErrInvalidValue only", input, err)

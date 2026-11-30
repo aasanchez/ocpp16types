@@ -61,10 +61,26 @@ func TestNewDateTime_Offsets(t *testing.T) {
 	}{
 		{"UTC Z", "2024-01-15T10:30:00Z", "2024-01-15T10:30:00Z"},
 		{"zero offset", "2024-01-15T10:30:00+00:00", "2024-01-15T10:30:00Z"},
-		{"positive offset", "2024-01-15T15:30:00+05:00", "2024-01-15T10:30:00Z"},
-		{"negative offset", "2024-01-15T05:30:00-05:00", "2024-01-15T10:30:00Z"},
-		{"half-hour offset", "2024-01-15T16:00:00+05:30", "2024-01-15T10:30:00Z"},
-		{"offset crosses date", "2024-01-14T23:30:00-11:00", "2024-01-15T10:30:00Z"},
+		{
+			"positive offset",
+			"2024-01-15T15:30:00+05:00",
+			"2024-01-15T10:30:00Z",
+		},
+		{
+			"negative offset",
+			"2024-01-15T05:30:00-05:00",
+			"2024-01-15T10:30:00Z",
+		},
+		{
+			"half-hour offset",
+			"2024-01-15T16:00:00+05:30",
+			"2024-01-15T10:30:00Z",
+		},
+		{
+			"offset crosses date",
+			"2024-01-14T23:30:00-11:00",
+			"2024-01-15T10:30:00Z",
+		},
 		{
 			"fractional seconds with offset",
 			"2024-01-15T12:30:00.123+02:00",
@@ -217,7 +233,11 @@ func TestNewDateTime_YearLimits(t *testing.T) {
 			}
 
 			if dateTime.String() != input {
-				t.Errorf("value mismatch: want %q, got %q", input, dateTime.String())
+				t.Errorf(
+					"value mismatch: want %q, got %q",
+					input,
+					dateTime.String(),
+				)
 			}
 		})
 	}
@@ -422,7 +442,10 @@ func TestNewDateTime_LongFraction(t *testing.T) {
 		want  string
 	}{
 		{"2024-01-15T10:30:00.123456789Z", "2024-01-15T10:30:00.123456789Z"},
-		{"2024-01-15T10:30:00.1234567890000Z", "2024-01-15T10:30:00.123456789Z"},
+		{
+			"2024-01-15T10:30:00.1234567890000Z",
+			"2024-01-15T10:30:00.123456789Z",
+		},
 		{"2024-01-15T10:30:00.000000000000Z", "2024-01-15T10:30:00Z"},
 		{"2024-01-15T10:30:00.1000000000+01:00", "2024-01-15T09:30:00.1Z"},
 	}
@@ -492,15 +515,30 @@ func TestNewDateTime_ProfileErrorsCiteSection(t *testing.T) {
 
 		found := ValidationErrors(err)
 		if len(found) != 1 {
-			t.Fatalf("NewDateTime(%q): %d errors, want 1: %v", input, len(found), err)
+			t.Fatalf(
+				"NewDateTime(%q): %d errors, want 1: %v",
+				input,
+				len(found),
+				err,
+			)
 		}
 
 		if found[0].Section != dateTimeSection {
-			t.Errorf("NewDateTime(%q): Section = %q, want %q", input, found[0].Section, dateTimeSection)
+			t.Errorf(
+				"NewDateTime(%q): Section = %q, want %q",
+				input,
+				found[0].Section,
+				dateTimeSection,
+			)
 		}
 
 		if !strings.HasPrefix(found[0].Rule, dateTimeProfile+": ") {
-			t.Errorf("NewDateTime(%q): Rule = %q, want prefix %q", input, found[0].Rule, dateTimeProfile)
+			t.Errorf(
+				"NewDateTime(%q): Rule = %q, want prefix %q",
+				input,
+				found[0].Rule,
+				dateTimeProfile,
+			)
 		}
 	}
 }

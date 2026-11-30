@@ -27,8 +27,25 @@ const (
 	// timestamp can hold: the full-date has a four-digit year.
 	minDateTimeYear = 0
 	maxDateTimeYear = 9999
-	// offsetLength is the length of an RFC 3339 numeric offset, "+hh:mm".
-	offsetLength = 6
+	// offsetLayout is an RFC 3339 numeric offset after its sign, where d is
+	// a digit. offsetLength is the length of the offset with its sign.
+	offsetLayout = "dd:dd"
+	offsetLength = len(plusSign) + len(offsetLayout)
+	// offsetHourStart, offsetHourEnd, offsetMinuteStart and offsetMinuteEnd
+	// bound the hour and the minute in "+hh:mm".
+	offsetHourStart   = 1
+	offsetHourEnd     = 3
+	offsetMinuteStart = 4
+	offsetMinuteEnd   = 6
+	// utcDesignator is the zone of a UTC date-time. RFC 3339 section 5.6
+	// also allows the lower case "z".
+	utcDesignator      = "Z"
+	utcDesignatorLower = "z"
+	// plusSign and minusSign start a numeric offset.
+	plusSign  = "+"
+	minusSign = "-"
+	// fractionSeparator starts the fraction of a second.
+	fractionSeparator = '.'
 	// maxOffsetHour and maxOffsetMinute are the largest offset parts that
 	// RFC 3339 allows (time-numoffset uses time-hour and time-minute).
 	maxOffsetHour   = 23
@@ -38,8 +55,9 @@ const (
 	dateTimeLayout = "dddd-dd-ddTdd:dd:dd"
 	secondsEnd     = len(dateTimeLayout)
 	// dateSeparatorIndex is the index of the letter T between the date and
-	// the time.
+	// the time. timeStart is the index of the hour.
 	dateSeparatorIndex = 10
+	timeStart          = dateSeparatorIndex + 1
 	// minDateTimeLength is the shortest RFC 3339 date-time, with "Z".
 	minDateTimeLength = secondsEnd + 1
 	// maxFractionLength is the number of fraction digits that time.Time
@@ -197,7 +215,11 @@ func NewDateTime(value string) (DateTime, error) {
 // nanosecond. It runs after the range check, so it sees only values whose
 // fields are in range. utc is the value in UTC, with a leap second read as
 // second 59.
-func checkPackageLimits(input string, parts dateTimeParts, utc time.Time) error {
+func checkPackageLimits(
+	input string,
+	parts dateTimeParts,
+	utc time.Time,
+) error {
 	if parts.leapSecond {
 		// RFC 3339 section 5.7 allows second 60 only for a leap second,
 		// which happens at 23:59:60 UTC.
@@ -295,12 +317,12 @@ func splitDateTime(input string) (dateTimeParts, error) {
 		return dateTimeParts{}, err
 	}
 
-	parts := dateTimeParts{}
+	var parts dateTimeParts
 
 	// RFC 3339 section 5.6 allows a lower case "t" and "z". time.Parse
 	// needs the upper case letters, and String writes them.
 	head := input[:dateSeparatorIndex] + "T" +
-		input[dateSeparatorIndex+1:secondsEnd]
+		input[timeStart:secondsEnd]
 	rest := input[secondsEnd:]
 
 	if head[secondsEnd-len(leapSecond):] == leapSecond {
@@ -311,8 +333,8 @@ func splitDateTime(input string) (dateTimeParts, error) {
 	zone := rest[strings.IndexAny(rest, "Zz+-"):]
 	fraction := strings.TrimSuffix(rest, zone)
 
-	if zone == "z" {
-		zone = "Z"
+	if zone == utcDesignatorLower {
+		zone = utcDesignator
 	}
 
 	if len(fraction) > maxFractionLength {
@@ -334,40 +356,70 @@ func hasDateTimeShape(input string) bool {
 		return false
 	}
 
-	for index := range secondsEnd {
-		want, got := dateTimeLayout[index], input[index]
-		if index == dateSeparatorIndex && got == 't' {
-			continue
-		}
+	// RFC 3339 section 5.6 allows a lower case "t".
+	head := []byte(input[:secondsEnd])
+	if head[dateSeparatorIndex] == 't' {
+		head[dateSeparatorIndex] = 'T'
+	}
 
+	if !matchesLayout(string(head), dateTimeLayout) {
+		return false
+	}
+
+	zone, ok := skipFraction(input[secondsEnd:])
+	if !ok {
+		return false
+	}
+
+	return isZone(zone)
+}
+
+// matchesLayout reports whether text has the length of layout and matches
+// it byte by byte, where d in layout stands for an ASCII digit.
+func matchesLayout(text, layout string) bool {
+	if len(text) != len(layout) {
+		return false
+	}
+
+	for index := range len(layout) {
+		want, got := layout[index], text[index]
 		if want == 'd' && !isDigit(got) || want != 'd' && got != want {
 			return false
 		}
 	}
 
-	rest := input[secondsEnd:]
+	return true
+}
 
-	if rest[0] == '.' {
-		digits := 1
-		for digits < len(rest) && isDigit(rest[digits]) {
-			digits++
-		}
-
-		if digits == 1 {
-			return false
-		}
-
-		rest = rest[digits:]
+// skipFraction returns rest without its leading fraction of a second, a
+// period and one or more digits. It reports false when rest has a period
+// with no digit after it.
+func skipFraction(rest string) (string, bool) {
+	if !strings.HasPrefix(rest, string(fractionSeparator)) {
+		return rest, true
 	}
 
-	if rest == "Z" || rest == "z" {
+	fraction := rest[len("."):]
+	remainder := strings.TrimLeft(fraction, "0123456789")
+
+	return remainder, len(remainder) < len(fraction)
+}
+
+// isZone reports whether zone is "Z", "z" or a numeric offset with the
+// shape +hh:mm or -hh:mm.
+func isZone(zone string) bool {
+	if zone == utcDesignator || zone == utcDesignatorLower {
 		return true
 	}
 
-	return len(rest) == offsetLength &&
-		(rest[0] == '+' || rest[0] == '-') &&
-		isDigit(rest[1]) && isDigit(rest[2]) && rest[3] == ':' &&
-		isDigit(rest[4]) && isDigit(rest[5])
+	if zone == "" {
+		return false
+	}
+
+	sign, offset := zone[:len(plusSign)], zone[len(plusSign):]
+
+	return (sign == plusSign || sign == minusSign) &&
+		matchesLayout(offset, offsetLayout)
 }
 
 // isDigit reports whether b is an ASCII digit.
@@ -379,14 +431,17 @@ func isDigit(b byte) bool {
 // must already have the RFC 3339 shape. [time.Parse] accepts offset hours up
 // to 24 and offset minutes up to 99, but RFC 3339 allows 00-23 and 00-59.
 func validateOffset(input string) error {
-	if strings.HasSuffix(input, "Z") || strings.HasSuffix(input, "z") {
+	if strings.HasSuffix(input, utcDesignator) ||
+		strings.HasSuffix(input, utcDesignatorLower) {
 		return nil
 	}
 
 	offset := input[len(input)-offsetLength:]
 
-	hour, hourErr := strconv.Atoi(offset[1:3])
-	minute, minuteErr := strconv.Atoi(offset[4:6])
+	hour, hourErr := strconv.Atoi(offset[offsetHourStart:offsetHourEnd])
+	minute, minuteErr := strconv.Atoi(
+		offset[offsetMinuteStart:offsetMinuteEnd],
+	)
 
 	if hourErr != nil || minuteErr != nil ||
 		hour > maxOffsetHour || minute > maxOffsetMinute {

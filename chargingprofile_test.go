@@ -43,14 +43,44 @@ func TestNewChargingProfile_AllFields(t *testing.T) {
 	// The profile keeps its own copies of the caller's values.
 	*fields.TransactionId = mustInteger(t, 1)
 
-	wantString(t, "ChargingProfileId()", profile.ChargingProfileId().String(), "7")
+	wantString(
+		t,
+		"ChargingProfileId()",
+		profile.ChargingProfileId().String(),
+		"7",
+	)
 	wantString(t, "TransactionId()", profile.TransactionId().String(), "42")
 	wantString(t, "StackLevel()", profile.StackLevel().String(), "2")
-	wantString(t, "ChargingProfilePurpose()", profile.ChargingProfilePurpose().String(), "TxProfile")
-	wantString(t, "ChargingProfileKind()", profile.ChargingProfileKind().String(), "Recurring")
-	wantString(t, "RecurrencyKind()", profile.RecurrencyKind().String(), "Daily")
-	wantString(t, "ValidFrom()", profile.ValidFrom().String(), "2025-01-01T00:00:00Z")
-	wantString(t, "ValidTo()", profile.ValidTo().String(), "2025-12-31T23:59:59Z")
+	wantString(
+		t,
+		"ChargingProfilePurpose()",
+		profile.ChargingProfilePurpose().String(),
+		"TxProfile",
+	)
+	wantString(
+		t,
+		"ChargingProfileKind()",
+		profile.ChargingProfileKind().String(),
+		"Recurring",
+	)
+	wantString(
+		t,
+		"RecurrencyKind()",
+		profile.RecurrencyKind().String(),
+		"Daily",
+	)
+	wantString(
+		t,
+		"ValidFrom()",
+		profile.ValidFrom().String(),
+		"2025-01-01T00:00:00Z",
+	)
+	wantString(
+		t,
+		"ValidTo()",
+		profile.ValidTo().String(),
+		"2025-12-31T23:59:59Z",
+	)
 	wantString(
 		t,
 		"ChargingSchedule()",
@@ -179,7 +209,10 @@ func TestNewChargingProfile_EveryRule(t *testing.T) {
 
 	for _, index := range []int{2, 3} {
 		if !errors.Is(ValidationErrors(err)[index], ErrEmptyValue) {
-			t.Errorf("chargingSchedule error = %v, want ErrEmptyValue", ValidationErrors(err)[index])
+			t.Errorf(
+				"chargingSchedule error = %v, want ErrEmptyValue",
+				ValidationErrors(err)[index],
+			)
 		}
 	}
 }
@@ -260,7 +293,10 @@ func TestNewChargingProfile_LinkedRulesNeedAValue(t *testing.T) {
 
 	_, err := NewChargingProfile(fields)
 	if !errors.Is(err, ErrEmptyValue) || errors.Is(err, ErrInvalidValue) {
-		t.Errorf("empty recurrencyKind: error = %v, want ErrEmptyValue only", err)
+		t.Errorf(
+			"empty recurrencyKind: error = %v, want ErrEmptyValue only",
+			err,
+		)
 	}
 }
 

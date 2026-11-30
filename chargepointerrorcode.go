@@ -1,4 +1,4 @@
-package ocpp16types
+package ocpp16types //nolint:dupl // Every enumeration file has the same layout.
 
 import "fmt"
 

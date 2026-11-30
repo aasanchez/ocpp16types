@@ -75,6 +75,83 @@ type SampledValue struct {
 	unit      *UnitOfMeasure
 }
 
+// NewSampledValue creates a new [SampledValue] from validated fields.
+//
+// It returns an error that joins one [*ValidationError] for each rule that
+// fails (see [ValidationErrors]). Each one wraps [ErrInvalidValue] unless
+// stated otherwise. The rules:
+//   - Value contains only printable ASCII characters (32-126), because its
+//     field type is String (sections 2.2 and 7.43). A value with any other
+//     character, such as "°" or a control character, fails. An empty Value
+//     is valid.
+//   - Each optional field that is set holds a value of its enumeration:
+//     Context (7.35), Format (7.49), [Measurand] (7.31), [Phase] (7.34),
+//     [Location] (7.30) and Unit (7.45). A field that points to an empty
+//     string wraps [ErrEmptyValue].
+//
+// Not checked, because the spec describes these links but states no rule
+// (no SHALL or MUST, and no grammar or table of allowed values):
+//   - Value against Format. Section 7.43 says value is "a 'Raw' (decimal)
+//     number or 'SignedData'", and section 7.49 says Raw is "Data is to be
+//     interpreted as integer/decimal numeric data." and SignedData is
+//     "Data is represented as a signed binary data block, encoded as hex
+//     data." The field type of value is String, so any printable ASCII
+//     text is accepted, also when it is not a number or not hex.
+//   - Phase against Measurand. Sections 7.34 and 7.43 say "not all values
+//     of phase are applicable to all Measurands", but give no table.
+//   - Unit against Measurand. Section 7.43 gives the default unit, "Wh if
+//     the (default) measurand is an 'Energy' type", and section 7.31 says
+//     the unit of Frequency is Hertz, which UnitOfMeasure (7.45) does not
+//     list. The spec states no rule that links a unit to a measurand.
+//
+// Interpreting a value, for example parsing a Raw number or checking a
+// signature, is the work of the application.
+//
+// Size: Value is a String, and the spec states no maximum length for it
+// (sections 2.2 and 7.43), so NewSampledValue accepts a Value of any
+// length. Limit the size of untrusted input before you call
+// NewSampledValue, for example in the transport layer.
+func NewSampledValue(fields SampledValueFields) (SampledValue, error) {
+	var errs []error
+
+	if !isPrintableASCII(fields.Value) {
+		errs = append(errs, invalidValue(
+			"value",
+			"String",
+			fields.Value,
+			printableASCIIRule,
+			printableASCIISection,
+		))
+	}
+
+	for _, err := range []error{
+		checkOptionalEnum("context", fields.Context, "ReadingContext", "7.35"),
+		checkOptionalEnum("format", fields.Format, "ValueFormat", "7.49"),
+		checkOptionalEnum("measurand", fields.Measurand, "Measurand", "7.31"),
+		checkOptionalEnum("phase", fields.Phase, "Phase", "7.34"),
+		checkOptionalEnum("location", fields.Location, "Location", "7.30"),
+		checkOptionalEnum("unit", fields.Unit, "UnitOfMeasure", "7.45"),
+	} {
+		if err != nil {
+			errs = append(errs, err)
+		}
+	}
+
+	if len(errs) > errCountZero {
+		return SampledValue{}, errors.Join(errs...)
+	}
+
+	return SampledValue{
+		value:     fields.Value,
+		context:   copyPointer(fields.Context),
+		format:    copyPointer(fields.Format),
+		measurand: copyPointer(fields.Measurand),
+		phase:     copyPointer(fields.Phase),
+		location:  copyPointer(fields.Location),
+		unit:      copyPointer(fields.Unit),
+	}, nil
+}
+
 // Value returns the spec field value (section 7.43), not the whole
 // [SampledValue]. Spec: "Value as a 'Raw' (decimal) number or 'SignedData'."
 // It can be an empty string, because the spec sets no minimum length.
@@ -198,81 +275,4 @@ func (s SampledValue) String() string {
 	result += "}"
 
 	return result
-}
-
-// NewSampledValue creates a new [SampledValue] from validated fields.
-//
-// It returns an error that joins one [*ValidationError] for each rule that fails
-// (see [ValidationErrors]). Each one wraps [ErrInvalidValue] unless stated
-// otherwise. The rules:
-//   - Value contains only printable ASCII characters (32-126), because its
-//     field type is String (sections 2.2 and 7.43). A value with any other
-//     character, such as "°" or a control character, fails. An empty Value
-//     is valid.
-//   - Each optional field that is set holds a value of its enumeration:
-//     Context (7.35), Format (7.49), [Measurand] (7.31), [Phase] (7.34),
-//     [Location] (7.30) and Unit (7.45). A field that points to an empty
-//     string wraps [ErrEmptyValue].
-//
-// Not checked, because the spec describes these links but states no rule
-// (no SHALL or MUST, and no grammar or table of allowed values):
-//   - Value against Format. Section 7.43 says value is "a 'Raw' (decimal)
-//     number or 'SignedData'", and section 7.49 says Raw is "Data is to be
-//     interpreted as integer/decimal numeric data." and SignedData is
-//     "Data is represented as a signed binary data block, encoded as hex
-//     data." The field type of value is String, so any printable ASCII
-//     text is accepted, also when it is not a number or not hex.
-//   - Phase against Measurand. Sections 7.34 and 7.43 say "not all values
-//     of phase are applicable to all Measurands", but give no table.
-//   - Unit against Measurand. Section 7.43 gives the default unit, "Wh if
-//     the (default) measurand is an 'Energy' type", and section 7.31 says
-//     the unit of Frequency is Hertz, which UnitOfMeasure (7.45) does not
-//     list. The spec states no rule that links a unit to a measurand.
-//
-// Interpreting a value, for example parsing a Raw number or checking a
-// signature, is the work of the application.
-//
-// Size: Value is a String, and the spec states no maximum length for it
-// (sections 2.2 and 7.43), so NewSampledValue accepts a Value of any
-// length. Limit the size of untrusted input before you call
-// NewSampledValue, for example in the transport layer.
-func NewSampledValue(fields SampledValueFields) (SampledValue, error) {
-	var errs []error
-
-	if !isPrintableASCII(fields.Value) {
-		errs = append(errs, invalidValue(
-			"value",
-			"String",
-			fields.Value,
-			printableASCIIRule,
-			printableASCIISection,
-		))
-	}
-
-	for _, err := range []error{
-		checkOptionalEnum("context", fields.Context, "ReadingContext", "7.35"),
-		checkOptionalEnum("format", fields.Format, "ValueFormat", "7.49"),
-		checkOptionalEnum("measurand", fields.Measurand, "Measurand", "7.31"),
-		checkOptionalEnum("phase", fields.Phase, "Phase", "7.34"),
-		checkOptionalEnum("location", fields.Location, "Location", "7.30"),
-		checkOptionalEnum("unit", fields.Unit, "UnitOfMeasure", "7.45"),
-	} {
-		if err != nil {
-			errs = append(errs, err)
-		}
-	}
-
-	if len(errs) > errCountZero {
-		return SampledValue{}, errors.Join(errs...)
-	}
-
-	return SampledValue{
-		value:     fields.Value,
-		context:   copyPointer(fields.Context),
-		format:    copyPointer(fields.Format),
-		measurand: copyPointer(fields.Measurand),
-		phase:     copyPointer(fields.Phase),
-		location:  copyPointer(fields.Location),
-		unit:      copyPointer(fields.Unit),
-	}, nil
 }

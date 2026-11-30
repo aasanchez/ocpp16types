@@ -10,6 +10,9 @@ import (
 var _ fmt.Stringer = (*ChargingSchedule)(nil)
 
 const (
+	// chargingScheduleSection is the section of OCPP 1.6 that defines
+	// ChargingSchedule.
+	chargingScheduleSection = "7.13"
 	// periodsLenZero is the empty periods length.
 	periodsLenZero = 0
 	// firstPeriodIndex is the index of the first ChargingSchedulePeriod.
@@ -139,7 +142,7 @@ func NewChargingSchedule(
 		return ChargingSchedule{}, errors.Join(errs...)
 	}
 
-	return newChargingSchedule(fields), nil
+	return copyChargingSchedule(fields), nil
 }
 
 // checkChargingSchedule checks the rules of section 7.13 on fields.
@@ -155,7 +158,7 @@ func checkChargingSchedule(fields ChargingScheduleFields) []error {
 		"ChargingRateUnitType",
 		fields.ChargingRateUnit,
 		chargingRateUnitRule,
-		"7.13",
+		chargingScheduleSection,
 		"7.12",
 	)
 	if err != nil {
@@ -170,7 +173,7 @@ func checkChargingSchedule(fields ChargingScheduleFields) []error {
 			"chargingSchedulePeriod",
 			"ChargingSchedulePeriod",
 			schedulePeriodRequiredRule,
-			"7.13",
+			chargingScheduleSection,
 		))
 	case periods[firstPeriodIndex].StartPeriod().Value() != firstStartPeriod:
 		errs = append(errs, invalidValue(
@@ -178,12 +181,17 @@ func checkChargingSchedule(fields ChargingScheduleFields) []error {
 			integerType,
 			periods[firstPeriodIndex].StartPeriod().String(),
 			firstStartPeriodRule,
-			"7.13",
+			chargingScheduleSection,
 		))
+	default:
+		// The list has a first period that starts at 0.
 	}
 
 	if fields.MinChargingRate != nil {
-		err := checkChargingRate(*fields.MinChargingRate, "7.13")
+		err := checkChargingRate(
+			*fields.MinChargingRate,
+			chargingScheduleSection,
+		)
 		if err != nil {
 			errs = append(errs, inField("minChargingRate", err))
 		}
@@ -192,8 +200,8 @@ func checkChargingSchedule(fields ChargingScheduleFields) []error {
 	return errs
 }
 
-// newChargingSchedule copies checked fields into a [ChargingSchedule].
-func newChargingSchedule(fields ChargingScheduleFields) ChargingSchedule {
+// copyChargingSchedule copies checked fields into a [ChargingSchedule].
+func copyChargingSchedule(fields ChargingScheduleFields) ChargingSchedule {
 	return ChargingSchedule{
 		duration:               copyPointer(fields.Duration),
 		startSchedule:          copyPointer(fields.StartSchedule),
@@ -201,46 +209,6 @@ func newChargingSchedule(fields ChargingScheduleFields) ChargingSchedule {
 		chargingSchedulePeriod: slices.Clone(fields.ChargingSchedulePeriod),
 		minChargingRate:        copyPointer(fields.MinChargingRate),
 	}
-}
-
-// validate reports whether the [ChargingSchedule] meets the rules of
-// section 7.13. It returns nil for every value from [NewChargingSchedule].
-//
-// The zero value ChargingSchedule{} does not pass. validate returns an
-// error that joins one [*ValidationError] for each rule that fails:
-//   - chargingRateUnit is "Required" (section 7.13). An empty unit wraps
-//     [ErrEmptyValue].
-//   - chargingSchedulePeriod has at least one entry, because its
-//     cardinality is 1..* (section 7.13). An empty list wraps
-//     ErrEmptyValue.
-//
-// A constructor that takes a ChargingSchedule calls validate to reject the
-// zero value. validate never panics.
-func (c ChargingSchedule) validate() error {
-	var errs []error
-
-	err := requiredEnum(
-		"chargingRateUnit",
-		"ChargingRateUnitType",
-		c.chargingRateUnit,
-		chargingRateUnitRule,
-		"7.13",
-		"7.12",
-	)
-	if err != nil {
-		errs = append(errs, err)
-	}
-
-	if len(c.chargingSchedulePeriod) == periodsLenZero {
-		errs = append(errs, emptyValue(
-			"chargingSchedulePeriod",
-			"ChargingSchedulePeriod",
-			schedulePeriodRequiredRule,
-			"7.13",
-		))
-	}
-
-	return errors.Join(errs...)
 }
 
 // Duration returns a copy of duration (section 7.13), or nil if the field
@@ -344,4 +312,44 @@ func (c ChargingSchedule) String() string {
 	result += "}"
 
 	return result
+}
+
+// validate reports whether the [ChargingSchedule] meets the rules of
+// section 7.13. It returns nil for every value from [NewChargingSchedule].
+//
+// The zero value ChargingSchedule{} does not pass. validate returns an
+// error that joins one [*ValidationError] for each rule that fails:
+//   - chargingRateUnit is "Required" (section 7.13). An empty unit wraps
+//     [ErrEmptyValue].
+//   - chargingSchedulePeriod has at least one entry, because its
+//     cardinality is 1..* (section 7.13). An empty list wraps
+//     ErrEmptyValue.
+//
+// A constructor that takes a ChargingSchedule calls validate to reject the
+// zero value. validate never panics.
+func (c ChargingSchedule) validate() error {
+	var errs []error
+
+	err := requiredEnum(
+		"chargingRateUnit",
+		"ChargingRateUnitType",
+		c.chargingRateUnit,
+		chargingRateUnitRule,
+		chargingScheduleSection,
+		"7.12",
+	)
+	if err != nil {
+		errs = append(errs, err)
+	}
+
+	if len(c.chargingSchedulePeriod) == periodsLenZero {
+		errs = append(errs, emptyValue(
+			"chargingSchedulePeriod",
+			"ChargingSchedulePeriod",
+			schedulePeriodRequiredRule,
+			chargingScheduleSection,
+		))
+	}
+
+	return errors.Join(errs...)
 }

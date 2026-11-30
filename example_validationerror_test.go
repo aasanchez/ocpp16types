@@ -7,8 +7,9 @@ import (
 	types "github.com/aasanchez/ocpp16types"
 )
 
-// ExampleValidationError shows how to use errors.AsType to read the field, the OCPP type, the
-// rejected value, the rule and the spec section of a validation error.
+// ExampleValidationError shows how to use errors.AsType to read the field, the
+// OCPP type, the rejected value, the rule and the spec section of a validation
+// error.
 func ExampleValidationError() {
 	limit, err := types.NewDecimal("8.15")
 	if err != nil {
@@ -67,7 +68,11 @@ func ExampleValidationErrors() {
 	})
 
 	for _, validationErr := range types.ValidationErrors(err) {
-		fmt.Printf("%s (section %s)\n", validationErr.Field, validationErr.Section)
+		fmt.Printf(
+			"%s (section %s)\n",
+			validationErr.Field,
+			validationErr.Section,
+		)
 	}
 	// Output:
 	// stackLevel (section 7.8)

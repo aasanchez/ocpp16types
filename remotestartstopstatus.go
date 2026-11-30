@@ -57,5 +57,9 @@ func (r RemoteStartStopStatus) String() string {
 //   - [ErrInvalidValue] if input is any other text that is not one of the
 //     RemoteStartStopStatus values of section 7.39.
 func ParseRemoteStartStopStatus(input string) (RemoteStartStopStatus, error) {
-	return parseEnum[RemoteStartStopStatus](input, "RemoteStartStopStatus", "7.39")
+	return parseEnum[RemoteStartStopStatus](
+		input,
+		"RemoteStartStopStatus",
+		"7.39",
+	)
 }

@@ -323,7 +323,11 @@ func Example_bootNotificationReq() {
 		ChargePointModel:  model,
 	}
 
-	fmt.Println(msg.ChargePointVendor, msg.ChargePointModel, msg.FirmwareVersion == nil)
+	fmt.Println(
+		msg.ChargePointVendor,
+		msg.ChargePointModel,
+		msg.FirmwareVersion == nil,
+	)
 	// Output:
 	// VendorX ModelY true
 }

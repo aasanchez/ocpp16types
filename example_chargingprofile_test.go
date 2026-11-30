@@ -17,10 +17,12 @@ func ExampleNewChargingProfile() {
 		return
 	}
 
-	period, err := types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodFields{
-		StartPeriod: types.Integer{}, // the first period starts at 0 (7.13)
-		Limit:       limit,
-	})
+	period, err := types.NewChargingSchedulePeriod(
+		types.ChargingSchedulePeriodFields{
+			StartPeriod: types.Integer{}, // the first period starts at 0 (7.13)
+			Limit:       limit,
+		},
+	)
 	if err != nil {
 		fmt.Println(err)
 
@@ -76,10 +78,12 @@ func ExampleNewChargingProfile_recurrencyKindOnlyWithRecurring() {
 		return
 	}
 
-	period, err := types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodFields{
-		StartPeriod: types.Integer{}, // the first period starts at 0 (7.13)
-		Limit:       limit,
-	})
+	period, err := types.NewChargingSchedulePeriod(
+		types.ChargingSchedulePeriodFields{
+			StartPeriod: types.Integer{}, // the first period starts at 0 (7.13)
+			Limit:       limit,
+		},
+	)
 	if err != nil {
 		fmt.Println(err)
 
@@ -141,10 +145,12 @@ func ExampleNewChargingProfile_emptyRecurrencyKind() {
 		return
 	}
 
-	period, err := types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodFields{
-		StartPeriod: types.Integer{},
-		Limit:       limit,
-	})
+	period, err := types.NewChargingSchedulePeriod(
+		types.ChargingSchedulePeriodFields{
+			StartPeriod: types.Integer{},
+			Limit:       limit,
+		},
+	)
 	if err != nil {
 		fmt.Println(err)
 
@@ -171,7 +177,10 @@ func ExampleNewChargingProfile_emptyRecurrencyKind() {
 		RecurrencyKind:         &empty,
 		ChargingSchedule:       schedule,
 	})
-	fmt.Println(len(types.ValidationErrors(err)), errors.Is(err, types.ErrEmptyValue))
+	fmt.Println(
+		len(types.ValidationErrors(err)),
+		errors.Is(err, types.ErrEmptyValue),
+	)
 	// Output:
 	// 1 true
 }

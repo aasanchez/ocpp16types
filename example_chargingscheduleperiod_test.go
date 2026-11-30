@@ -22,11 +22,13 @@ func ExampleNewChargingSchedulePeriod() {
 		return
 	}
 
-	period, err := types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodFields{
-		StartPeriod:  types.Integer{},
-		Limit:        limit,
-		NumberPhases: &phases,
-	})
+	period, err := types.NewChargingSchedulePeriod(
+		types.ChargingSchedulePeriodFields{
+			StartPeriod:  types.Integer{},
+			Limit:        limit,
+			NumberPhases: &phases,
+		},
+	)
 	if err != nil {
 		fmt.Println(err)
 
@@ -49,10 +51,12 @@ func ExampleNewChargingSchedulePeriod_oneFractionDigit() {
 			return
 		}
 
-		_, err = types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodFields{
-			StartPeriod: types.Integer{},
-			Limit:       limit,
-		})
+		_, err = types.NewChargingSchedulePeriod(
+			types.ChargingSchedulePeriodFields{
+				StartPeriod: types.Integer{},
+				Limit:       limit,
+			},
+		)
 		fmt.Printf("%s: %v\n", text, err)
 	}
 	// Output:
@@ -90,10 +94,12 @@ func ExampleNewChargingSchedulePeriod_wireText() {
 	}
 
 	for _, limit := range []types.Decimal{exact, rounded} {
-		_, err = types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodFields{
-			StartPeriod: types.Integer{},
-			Limit:       limit,
-		})
+		_, err = types.NewChargingSchedulePeriod(
+			types.ChargingSchedulePeriodFields{
+				StartPeriod: types.Integer{},
+				Limit:       limit,
+			},
+		)
 		fmt.Printf("%s: %v\n", limit, err)
 	}
 	// Output:

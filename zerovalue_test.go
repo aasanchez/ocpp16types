@@ -137,8 +137,10 @@ func TestValidate_ChargingScheduleNotAUnit(t *testing.T) {
 	t.Parallel()
 
 	err := ChargingSchedule{
-		chargingRateUnit:       "kW",
-		chargingSchedulePeriod: []ChargingSchedulePeriod{mustPeriod(t, 0, "16")},
+		chargingRateUnit: "kW",
+		chargingSchedulePeriod: []ChargingSchedulePeriod{
+			mustPeriod(t, 0, "16"),
+		},
 	}.validate()
 
 	requireValidateErrors(t, err, []wantField{

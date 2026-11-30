@@ -186,7 +186,12 @@ func TestValidationErrors_NoValidationError(t *testing.T) {
 	t.Parallel()
 
 	if got := ValidationErrors(ErrInvalidValue); got != nil {
-		t.Errorf(ErrorMethodMismatch, "ValidationErrors(ErrInvalidValue)", got, nil)
+		t.Errorf(
+			ErrorMethodMismatch,
+			"ValidationErrors(ErrInvalidValue)",
+			got,
+			nil,
+		)
 	}
 }
 
@@ -195,11 +200,19 @@ func TestValidationErrors_JoinedAndWrapped(t *testing.T) {
 
 	first := invalidValue("a", "integer", "1", "rule", "7.8")
 	second := emptyValue("b", "SampledValue", "rule", "7.33")
-	err := fmt.Errorf("context: %w", errors.Join(first, second, ErrInvalidValue))
+	err := fmt.Errorf(
+		"context: %w",
+		errors.Join(first, second, ErrInvalidValue),
+	)
 
 	got := ValidationErrors(err)
 	if len(got) != 2 || got[0] != first || got[1] != second {
-		t.Errorf(ErrorMethodMismatch, "ValidationErrors", got, []*ValidationError{first, second})
+		t.Errorf(
+			ErrorMethodMismatch,
+			"ValidationErrors",
+			got,
+			[]*ValidationError{first, second},
+		)
 	}
 }
 
@@ -213,7 +226,12 @@ func TestInField(t *testing.T) {
 		want  string
 	}{
 		{name: "empty field", field: "limit", inner: "", want: "limit"},
-		{name: "nested field", field: "chargingSchedule", inner: "duration", want: "chargingSchedule.duration"},
+		{
+			name:  "nested field",
+			field: "chargingSchedule",
+			inner: "duration",
+			want:  "chargingSchedule.duration",
+		},
 		{
 			name:  "index",
 			field: "chargingSchedulePeriod",
@@ -226,7 +244,13 @@ func TestInField(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			validationErr := invalidValue(tc.inner, "integer", "1", "rule", "7.8")
+			validationErr := invalidValue(
+				tc.inner,
+				"integer",
+				"1",
+				"rule",
+				"7.8",
+			)
 
 			err := inField(tc.field, validationErr)
 			if !errors.Is(err, validationErr) {
@@ -234,7 +258,12 @@ func TestInField(t *testing.T) {
 			}
 
 			if validationErr.Field != tc.want {
-				t.Errorf(ErrorMethodMismatch, "Field", validationErr.Field, tc.want)
+				t.Errorf(
+					ErrorMethodMismatch,
+					"Field",
+					validationErr.Field,
+					tc.want,
+				)
 			}
 		})
 	}
@@ -278,12 +307,22 @@ func assertFields(t *testing.T, err error, want []string) {
 
 	got := ValidationErrors(err)
 	if len(got) != len(want) {
-		t.Fatalf("ValidationErrors(%v) has %d errors, want %d", err, len(got), len(want))
+		t.Fatalf(
+			"ValidationErrors(%v) has %d errors, want %d",
+			err,
+			len(got),
+			len(want),
+		)
 	}
 
 	for i, field := range want {
 		if got[i].Field != field {
-			t.Errorf("ValidationErrors[%d].Field = %q, want %q", i, got[i].Field, field)
+			t.Errorf(
+				"ValidationErrors[%d].Field = %q, want %q",
+				i,
+				got[i].Field,
+				field,
+			)
 		}
 	}
 }
@@ -296,7 +335,10 @@ func TestErrorRule(t *testing.T) {
 		want string
 	}{
 		{"", ""},
-		{"Required. The unit of measure Limit is expressed in.", "the unit of measure Limit is expressed in"},
+		{
+			"Required. The unit of measure Limit is expressed in.",
+			"the unit of measure Limit is expressed in",
+		},
 		{"Optional. Raw or signed data.", "raw or signed data"},
 		{"Only printable ASCII allowed", "only printable ASCII allowed"},
 		{"A value", "a value"},
@@ -321,7 +363,12 @@ func checkPackageLimit(t *testing.T, name string, err error) {
 
 	errs := ValidationErrors(err)
 	if len(errs) != 1 {
-		t.Fatalf("%s: got %d validation errors, want 1: %v", name, len(errs), err)
+		t.Fatalf(
+			"%s: got %d validation errors, want 1: %v",
+			name,
+			len(errs),
+			err,
+		)
 	}
 
 	if !errors.Is(errs[0], ErrInvalidValue) {
@@ -333,7 +380,12 @@ func checkPackageLimit(t *testing.T, name string, err error) {
 	}
 
 	if !strings.HasPrefix(errs[0].Rule, "package limit: ") {
-		t.Errorf("%s: Rule = %q, want the prefix %q", name, errs[0].Rule, "package limit: ")
+		t.Errorf(
+			"%s: Rule = %q, want the prefix %q",
+			name,
+			errs[0].Rule,
+			"package limit: ",
+		)
 	}
 }
 

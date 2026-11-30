@@ -62,5 +62,9 @@ func (c ChargingRateUnitType) String() string {
 //   - [ErrInvalidValue] if input is any other text that is not one of the
 //     ChargingRateUnitType values of section 7.12.
 func ParseChargingRateUnitType(input string) (ChargingRateUnitType, error) {
-	return parseEnum[ChargingRateUnitType](input, "ChargingRateUnitType", "7.12")
+	return parseEnum[ChargingRateUnitType](
+		input,
+		"ChargingRateUnitType",
+		"7.12",
+	)
 }
