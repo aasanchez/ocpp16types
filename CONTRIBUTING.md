@@ -51,9 +51,10 @@ When changing validation or type definitions, include:
   takes it as a field, give the class an unexported `validate() error`
   method. A class that no other class takes as a field, such as
   `ChargingProfile`, needs none: its constructor checks its fields. It
-  returns nil for every value from the constructor and one `*ValidationError` for each missing required field of
-  the zero value. A constructor that takes the class as a field calls it to
-  reject the zero value. Use `requiredEnum` for a required enumeration
+  returns nil for every value from the constructor and one
+  `*ValidationError` for each missing required field of the zero value. A
+  constructor that takes the class as a field calls it to reject the zero
+  value. Use `requiredEnum` for a required enumeration
   field. Document the zero value in README.md and doc.go. Do not add a
   public method for it: the public API is the minimum the spec needs. No
   method may panic on a zero value.
