@@ -19,8 +19,9 @@ func ExampleValidationError() {
 	}
 
 	_, err = types.NewChargingSchedulePeriod(types.ChargingSchedulePeriodFields{
-		StartPeriod: types.Integer{},
-		Limit:       limit,
+		StartPeriod:  types.Integer{},
+		Limit:        limit,
+		NumberPhases: nil,
 	})
 
 	if validationErr, ok := errors.AsType[*types.ValidationError](err); ok {
@@ -58,12 +59,17 @@ func ExampleValidationErrors() {
 		return
 	}
 
+	purpose := types.ChargingProfilePurposeTypeTxDefaultProfile
+
 	_, err = types.NewChargingProfile(types.ChargingProfileFields{
 		ChargingProfileId:      types.Integer{},
 		TransactionId:          &transactionId,
 		StackLevel:             stackLevel,
-		ChargingProfilePurpose: types.ChargingProfilePurposeTypeTxDefaultProfile,
+		ChargingProfilePurpose: purpose,
 		ChargingProfileKind:    types.ChargingProfileKindType("Bogus"),
+		RecurrencyKind:         nil,
+		ValidFrom:              nil,
+		ValidTo:                nil,
 		ChargingSchedule:       types.ChargingSchedule{},
 	})
 

@@ -152,7 +152,7 @@ func TestNewDateTime_YearOutOfRange(t *testing.T) {
 				t.Errorf("expected ErrInvalidValue, got: %v", err)
 			}
 
-			validationErr := ValidationErrors(err)[0]
+			validationErr := ValidationErrors(err)[firstIndex]
 			if validationErr.Section != "" ||
 				!strings.HasPrefix(validationErr.Rule, "package limit: ") {
 				t.Errorf("want a package limit with no section, got %q (%q)",
@@ -388,7 +388,8 @@ func TestNewDateTime_LeapSecond(t *testing.T) {
 
 			requireInvalidDateTime(t, err)
 
-			if section := ValidationErrors(err)[0].Section; section != "" {
+			section := ValidationErrors(err)[firstIndex].Section
+			if section != "" {
 				t.Errorf("package limit has no spec section, got %q", section)
 			}
 		})
@@ -421,7 +422,7 @@ func TestNewDateTime_RangeBeforePackageLimit(t *testing.T) {
 
 			requireInvalidDateTime(t, err)
 
-			validationErr := ValidationErrors(err)[0]
+			validationErr := ValidationErrors(err)[firstIndex]
 			if validationErr.Section != dateTimeSection {
 				t.Errorf("want section %q, got %q",
 					dateTimeSection, validationErr.Section)
@@ -491,11 +492,12 @@ func requireInvalidDateTime(t *testing.T, err error) {
 	t.Helper()
 
 	found := ValidationErrors(err)
-	if len(found) != 1 {
+	if len(found) != oneItem {
 		t.Fatalf("ValidationErrors(%v) has %d errors, want 1", err, len(found))
 	}
 
-	if found[0].Type != dateTimeType || !errors.Is(err, ErrInvalidValue) {
+	if found[firstIndex].Type != dateTimeType ||
+		!errors.Is(err, ErrInvalidValue) {
 		t.Fatalf("want a dateTime ErrInvalidValue, got %v", err)
 	}
 }
@@ -514,7 +516,7 @@ func TestNewDateTime_ProfileErrorsCiteSection(t *testing.T) {
 		_, err := NewDateTime(input)
 
 		found := ValidationErrors(err)
-		if len(found) != 1 {
+		if len(found) != oneItem {
 			t.Fatalf(
 				"NewDateTime(%q): %d errors, want 1: %v",
 				input,
@@ -523,20 +525,20 @@ func TestNewDateTime_ProfileErrorsCiteSection(t *testing.T) {
 			)
 		}
 
-		if found[0].Section != dateTimeSection {
+		if found[firstIndex].Section != dateTimeSection {
 			t.Errorf(
 				"NewDateTime(%q): Section = %q, want %q",
 				input,
-				found[0].Section,
+				found[firstIndex].Section,
 				dateTimeSection,
 			)
 		}
 
-		if !strings.HasPrefix(found[0].Rule, dateTimeProfile+": ") {
+		if !strings.HasPrefix(found[firstIndex].Rule, dateTimeProfile+": ") {
 			t.Errorf(
 				"NewDateTime(%q): Rule = %q, want prefix %q",
 				input,
-				found[0].Rule,
+				found[firstIndex].Rule,
 				dateTimeProfile,
 			)
 		}

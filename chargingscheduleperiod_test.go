@@ -17,7 +17,7 @@ func TestNewChargingSchedulePeriod_Valid(t *testing.T) {
 		t.Fatalf("NewChargingSchedulePeriod() error = %v", err)
 	}
 
-	*fields.NumberPhases = mustInteger(t, 1)
+	*fields.NumberPhases = mustInteger(t, sampleOne)
 
 	wantString(t, "StartPeriod()", period.StartPeriod().String(), "60")
 	wantString(t, "Limit()", period.Limit().String(), "-8.1")
@@ -33,7 +33,7 @@ func TestNewChargingSchedulePeriod_Valid(t *testing.T) {
 func TestNewChargingSchedulePeriod_NoNumberPhases(t *testing.T) {
 	t.Parallel()
 
-	period := mustPeriod(t, 0, "16")
+	period := mustPeriod(t, sampleZero, "16")
 
 	if period.NumberPhases() != nil {
 		t.Errorf("NumberPhases() = %v, want nil", period.NumberPhases())
@@ -55,7 +55,7 @@ func TestNewChargingSchedulePeriod_AnyNumberPhases(t *testing.T) {
 		phases := mustInteger(t, value)
 
 		_, err := NewChargingSchedulePeriod(ChargingSchedulePeriodFields{
-			StartPeriod:  mustInteger(t, 0),
+			StartPeriod:  mustInteger(t, sampleZero),
 			Limit:        mustDecimal(t, "1"),
 			NumberPhases: &phases,
 		})
@@ -71,8 +71,9 @@ func TestNewChargingSchedulePeriod_OneFractionDigit(t *testing.T) {
 	// "8.10" is the number 8.1, which has one fraction digit.
 	for _, text := range []string{"8", "8.1", "8.10", "-0.5", "0"} {
 		_, err := NewChargingSchedulePeriod(ChargingSchedulePeriodFields{
-			StartPeriod: mustInteger(t, 0),
-			Limit:       mustDecimal(t, text),
+			StartPeriod:  mustInteger(t, sampleZero),
+			Limit:        mustDecimal(t, text),
+			NumberPhases: nil,
 		})
 		if err != nil {
 			t.Errorf("limit %q: error = %v, want nil", text, err)
@@ -89,8 +90,9 @@ func TestNewChargingSchedulePeriod_TextKeepsDigits(t *testing.T) {
 	const text = "8.10000000000000001"
 
 	_, err := NewChargingSchedulePeriod(ChargingSchedulePeriodFields{
-		StartPeriod: mustInteger(t, 0),
-		Limit:       mustDecimal(t, text),
+		StartPeriod:  mustInteger(t, sampleZero),
+		Limit:        mustDecimal(t, text),
+		NumberPhases: nil,
 	})
 
 	requireValidationError(t, err, ValidationError{
@@ -107,8 +109,9 @@ func TestNewChargingSchedulePeriod_TwoFractionDigits(t *testing.T) {
 	t.Parallel()
 
 	_, err := NewChargingSchedulePeriod(ChargingSchedulePeriodFields{
-		StartPeriod: mustInteger(t, 0),
-		Limit:       mustDecimal(t, "8.15"),
+		StartPeriod:  mustInteger(t, sampleZero),
+		Limit:        mustDecimal(t, "8.15"),
+		NumberPhases: nil,
 	})
 
 	requireValidationError(t, err, ValidationError{

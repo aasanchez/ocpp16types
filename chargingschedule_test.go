@@ -9,7 +9,7 @@ func TestNewChargingSchedule_AllFields(t *testing.T) {
 	start := mustDateTime(t, "2025-01-02T15:00:00Z")
 	rate := mustDecimal(t, "6.1")
 	periods := []ChargingSchedulePeriod{
-		mustPeriod(t, 0, "16"),
+		mustPeriod(t, sampleZero, "16"),
 		mustPeriod(t, 60, "32"),
 	}
 	fields := ChargingScheduleFields{
@@ -26,7 +26,7 @@ func TestNewChargingSchedule_AllFields(t *testing.T) {
 	}
 
 	// The schedule keeps its own copies of the caller's values.
-	periods[0] = mustPeriod(t, 0, "1")
+	periods[firstIndex] = mustPeriod(t, 0, "1")
 	*fields.MinChargingRate = mustDecimal(t, "1")
 
 	wantString(t, "Duration()", schedule.Duration().String(), "7200")
@@ -51,14 +51,15 @@ func TestNewChargingSchedule_AllFields(t *testing.T) {
 	wantString(
 		t,
 		"ChargingSchedulePeriod()[0].Limit()",
-		schedule.ChargingSchedulePeriod()[0].Limit().String(),
+		schedule.ChargingSchedulePeriod()[firstIndex].Limit().String(),
 		"16",
 	)
 	wantString(
 		t,
 		"String()",
 		schedule.String(),
-		"ChargingSchedule{duration: 7200, startSchedule: 2025-01-02T15:00:00Z, "+
+		"ChargingSchedule{duration: 7200, "+
+			"startSchedule: 2025-01-02T15:00:00Z, "+
 			"chargingRateUnit: W, chargingSchedulePeriod: [2 items], "+
 			"minChargingRate: 6.1}",
 	)
@@ -81,7 +82,8 @@ func TestNewChargingSchedule_Minimal(t *testing.T) {
 		t,
 		"String()",
 		schedule.String(),
-		"ChargingSchedule{chargingRateUnit: A, chargingSchedulePeriod: [2 items]}",
+		"ChargingSchedule{chargingRateUnit: A, chargingSchedulePeriod: [2 "+
+			"items]}",
 	)
 }
 
@@ -99,6 +101,8 @@ func TestNewChargingSchedule_Rules(t *testing.T) {
 	rate := mustDecimal(t, "0.25")
 
 	_, err := NewChargingSchedule(ChargingScheduleFields{
+		Duration:         nil,
+		StartSchedule:    nil,
 		ChargingRateUnit: "kW",
 		ChargingSchedulePeriod: []ChargingSchedulePeriod{
 			mustPeriod(t, 10, "16"),
@@ -123,9 +127,11 @@ func TestNewChargingSchedule_MinChargingRateTextKeepsDigits(t *testing.T) {
 	rate := mustDecimal(t, text)
 
 	_, err := NewChargingSchedule(ChargingScheduleFields{
+		Duration:         nil,
+		StartSchedule:    nil,
 		ChargingRateUnit: ChargingRateUnitTypeW,
 		ChargingSchedulePeriod: []ChargingSchedulePeriod{
-			mustPeriod(t, 0, "16"),
+			mustPeriod(t, sampleZero, "16"),
 		},
 		MinChargingRate: &rate,
 	})
@@ -144,10 +150,13 @@ func TestNewChargingSchedule_FirstStartPeriod(t *testing.T) {
 	t.Parallel()
 
 	_, err := NewChargingSchedule(ChargingScheduleFields{
+		Duration:         nil,
+		StartSchedule:    nil,
 		ChargingRateUnit: ChargingRateUnitTypeA,
 		ChargingSchedulePeriod: []ChargingSchedulePeriod{
 			mustPeriod(t, 10, "16"),
 		},
+		MinChargingRate: nil,
 	})
 
 	requireValidationError(t, err, ValidationError{
@@ -165,12 +174,15 @@ func TestNewChargingSchedule_LaterPeriodsAnyOrder(t *testing.T) {
 
 	// The spec states no order for the periods after the first.
 	_, err := NewChargingSchedule(ChargingScheduleFields{
+		Duration:         nil,
+		StartSchedule:    nil,
 		ChargingRateUnit: ChargingRateUnitTypeA,
 		ChargingSchedulePeriod: []ChargingSchedulePeriod{
-			mustPeriod(t, 0, "16"),
+			mustPeriod(t, sampleZero, "16"),
 			mustPeriod(t, 600, "8"),
 			mustPeriod(t, 300, "8"),
 		},
+		MinChargingRate: nil,
 	})
 	if err != nil {
 		t.Errorf("NewChargingSchedule() error = %v, want nil", err)
@@ -181,14 +193,19 @@ func TestNewChargingSchedule_NoPeriods(t *testing.T) {
 	t.Parallel()
 
 	_, err := NewChargingSchedule(ChargingScheduleFields{
-		ChargingRateUnit: ChargingRateUnitTypeA,
+		Duration:               nil,
+		StartSchedule:          nil,
+		ChargingRateUnit:       ChargingRateUnitTypeA,
+		ChargingSchedulePeriod: nil,
+		MinChargingRate:        nil,
 	})
 
 	requireValidationError(t, err, ValidationError{
-		Field:   "chargingSchedulePeriod",
-		Type:    "ChargingSchedulePeriod",
-		Value:   "",
-		Rule:    "Required. List of ChargingSchedulePeriod elements defining maximum power or current usage over time. [cardinality 1..*]",
+		Field: "chargingSchedulePeriod",
+		Type:  "ChargingSchedulePeriod",
+		Value: "",
+		Rule: "Required. List of ChargingSchedulePeriod elements defining " +
+			"maximum power or current usage over time. [cardinality 1..*]",
 		Section: "7.13",
 		Err:     ErrEmptyValue,
 	})
@@ -198,12 +215,12 @@ func TestChargingSchedule_ChargingSchedulePeriodReturnsCopy(t *testing.T) {
 	t.Parallel()
 
 	schedule := mustSchedule(t)
-	want := schedule.ChargingSchedulePeriod()[0].Limit().String()
+	want := schedule.ChargingSchedulePeriod()[firstIndex].Limit().String()
 
 	periods := schedule.ChargingSchedulePeriod()
-	periods[0] = ChargingSchedulePeriod{}
+	periods[firstIndex] = ChargingSchedulePeriod{}
 
-	got := schedule.ChargingSchedulePeriod()[0].Limit().String()
+	got := schedule.ChargingSchedulePeriod()[firstIndex].Limit().String()
 	if got != want {
 		t.Errorf(
 			ErrorMethodMismatch,
@@ -227,8 +244,11 @@ func TestNewChargingSchedule_NoSizeLimit(t *testing.T) {
 	}
 
 	schedule, err := NewChargingSchedule(ChargingScheduleFields{
+		Duration:               nil,
+		StartSchedule:          nil,
 		ChargingRateUnit:       ChargingRateUnitTypeW,
 		ChargingSchedulePeriod: periods,
+		MinChargingRate:        nil,
 	})
 	if err != nil {
 		t.Fatalf(errUnexpectedFmt, err)

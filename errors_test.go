@@ -111,15 +111,18 @@ func TestValidationError_Error(t *testing.T) {
 		{
 			name: "idTag value is left out",
 			err: ValidationError{
-				Field:   "idTag",
-				Type:    "CiString20Type",
-				Value:   "04A1B2C3D4E5F6A7B8C9D0",
-				Rule:    "A case insensitive string with a maximum length of 20 characters. [errata v4.0 item 3.58]",
+				Field: "idTag",
+				Type:  "CiString20Type",
+				Value: "04A1B2C3D4E5F6A7B8C9D0",
+				Rule: "A case insensitive string with a maximum length of " +
+					"20 characters. [errata v4.0 item 3.58]",
 				Section: "7.15",
 				Err:     ErrInvalidValue,
 			},
-			want: "idTag: invalid value (22 bytes): a case insensitive string " +
-				"with a maximum length of 20 characters. [errata v4.0 item 3.58] " +
+			want: "idTag: invalid value (22 bytes): a case insensitive " +
+				"string " +
+				"with a maximum length of 20 characters. [errata v4.0 item " +
+				"3.58] " +
 				"(CiString20Type, OCPP 1.6 section 7.15)",
 		},
 	}
@@ -206,7 +209,7 @@ func TestValidationErrors_JoinedAndWrapped(t *testing.T) {
 	)
 
 	got := ValidationErrors(err)
-	if len(got) != 2 || got[0] != first || got[1] != second {
+	if len(got) != twoItems || got[0] != first || got[1] != second {
 		t.Errorf(
 			ErrorMethodMismatch,
 			"ValidationErrors",
@@ -295,7 +298,7 @@ func TestValidationError_ErrorTextHasNoLongValue(t *testing.T) {
 		t.Errorf("Error() = %q, want the byte count", err.Error())
 	}
 
-	if got := ValidationErrors(err)[0].Value; got != long {
+	if got := ValidationErrors(err)[firstIndex].Value; got != long {
 		t.Errorf("Value has %d bytes, want %d", len(got), len(long))
 	}
 }
@@ -362,7 +365,7 @@ func checkPackageLimit(t *testing.T, name string, err error) {
 	t.Helper()
 
 	errs := ValidationErrors(err)
-	if len(errs) != 1 {
+	if len(errs) != oneItem {
 		t.Fatalf(
 			"%s: got %d validation errors, want 1: %v",
 			name,
@@ -371,19 +374,24 @@ func checkPackageLimit(t *testing.T, name string, err error) {
 		)
 	}
 
-	if !errors.Is(errs[0], ErrInvalidValue) {
-		t.Errorf("%s: error = %v, want %v", name, errs[0], ErrInvalidValue)
+	if !errors.Is(errs[firstIndex], ErrInvalidValue) {
+		t.Errorf(
+			"%s: error = %v, want %v",
+			name,
+			errs[firstIndex],
+			ErrInvalidValue,
+		)
 	}
 
-	if errs[0].Section != "" {
-		t.Errorf("%s: Section = %q, want empty", name, errs[0].Section)
+	if errs[firstIndex].Section != "" {
+		t.Errorf("%s: Section = %q, want empty", name, errs[firstIndex].Section)
 	}
 
-	if !strings.HasPrefix(errs[0].Rule, "package limit: ") {
+	if !strings.HasPrefix(errs[firstIndex].Rule, "package limit: ") {
 		t.Errorf(
 			"%s: Rule = %q, want the prefix %q",
 			name,
-			errs[0].Rule,
+			errs[firstIndex].Rule,
 			"package limit: ",
 		)
 	}

@@ -15,12 +15,12 @@ func TestNewMeterValue_ReusesSampledValues(t *testing.T) {
 		t.Fatalf("NewMeterValue() error = %v", err)
 	}
 
-	values[0] = SampledValue{}
+	values[firstIndex] = SampledValue{}
 
 	wantString(
 		t,
 		"SampledValue()[0].Value()",
-		meterValue.SampledValue()[0].Value(),
+		meterValue.SampledValue()[firstIndex].Value(),
 		"1250",
 	)
 	wantString(
@@ -75,9 +75,9 @@ func TestMeterValue_SampledValueReturnsCopy(t *testing.T) {
 	}
 
 	samples := meterValue.SampledValue()
-	samples[0] = SampledValue{}
+	samples[firstIndex] = SampledValue{}
 
-	if got := meterValue.SampledValue()[0].Value(); got != "1250" {
+	if got := meterValue.SampledValue()[firstIndex].Value(); got != "1250" {
 		t.Errorf(
 			ErrorMethodMismatch,
 			"SampledValue()[0].Value() after a change to a copy",

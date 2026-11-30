@@ -53,8 +53,9 @@ func ExampleNewChargingSchedulePeriod_oneFractionDigit() {
 
 		_, err = types.NewChargingSchedulePeriod(
 			types.ChargingSchedulePeriodFields{
-				StartPeriod: types.Integer{},
-				Limit:       limit,
+				StartPeriod:  types.Integer{},
+				Limit:        limit,
+				NumberPhases: nil,
 			},
 		)
 		fmt.Printf("%s: %v\n", text, err)
@@ -96,8 +97,9 @@ func ExampleNewChargingSchedulePeriod_wireText() {
 	for _, limit := range []types.Decimal{exact, rounded} {
 		_, err = types.NewChargingSchedulePeriod(
 			types.ChargingSchedulePeriodFields{
-				StartPeriod: types.Integer{},
-				Limit:       limit,
+				StartPeriod:  types.Integer{},
+				Limit:        limit,
+				NumberPhases: nil,
 			},
 		)
 		fmt.Printf("%s: %v\n", limit, err)

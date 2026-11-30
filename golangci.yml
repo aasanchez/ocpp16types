@@ -30,6 +30,12 @@ linters:
     - exhaustruct_v5
     - gomodguard_v2
   settings:
+    exhaustruct_v5:
+      # The zero value of an ocpp16types value type, such as Integer{},
+      # is a test input on purpose: the constructors must reject it. Its
+      # fields are unexported, so it cannot list them.
+      allow-empty-patterns:
+        - '^github\.com/aasanchez/ocpp16types\.(Integer|Decimal|DateTime|IdToken|IdTagInfo|AuthorizationData|KeyValue|ChargingSchedule|ChargingSchedulePeriod|ChargingProfile|MeterValue|SampledValue|CiString(20|25|50|255|500)Type|ValidationError)$'
     wsl_v5:
       allow-first-in-block: true
       allow-whole-block: false
@@ -80,9 +86,12 @@ linters:
       # line by line, so a long output line cannot be wrapped.
       - path: example.*_test\.go
         linters:
-          - lll
           - revive
         text: "line-length-limit"
+        source: '^\t// '
+      - path: example.*_test\.go
+        linters:
+          - lll
         source: '^\t// '
 
 output:

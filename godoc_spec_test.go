@@ -140,12 +140,13 @@ func TestGodoc_EnumerationValuesQuoteSpec(t *testing.T) {
 
 			for _, spec := range gen.Specs {
 				valueSpec, ok := spec.(*ast.ValueSpec)
-				if !ok || valueSpec.Type == nil || len(valueSpec.Values) == 0 {
+				if !ok || valueSpec.Type == nil ||
+					len(valueSpec.Values) == noItems {
 					continue
 				}
 
 				// Only string constants are enumeration values.
-				if !isStringLiteral(valueSpec.Values[0]) {
+				if !isStringLiteral(valueSpec.Values[firstIndex]) {
 					continue
 				}
 
@@ -187,13 +188,14 @@ func isConstructorName(name string) bool {
 // every New* and Parse* function that returns an error. See doc.go,
 // "Errors".
 var errorsLead = regexp.MustCompile(
-	`(?m)^It returns (a \[\*ValidationError\]|an error that joins one \[\*ValidationError\])`,
+	`(?m)^It returns (a \[\*ValidationError\]|`+
+		`an error that joins one \[\*ValidationError\])`,
 )
 
 // returnsError reports whether the last result of fn is of type error.
 func returnsError(fn *ast.FuncDecl) bool {
 	results := fn.Type.Results
-	if results == nil || len(results.List) == 0 {
+	if results == nil || len(results.List) == noItems {
 		return false
 	}
 
@@ -237,11 +239,11 @@ func TestGodoc_ConstructorsDocumentErrors(t *testing.T) {
 				continue
 			}
 
-			if !strings.Contains(doc[loc[1]:], "\n  - ") {
+			if !strings.Contains(doc[loc[secondIndex]:], "\n  - ") {
 				t.Errorf(
 					"%s: godoc lists no rule after %q",
 					fn.Name.Name,
-					doc[loc[0]:loc[1]],
+					doc[loc[firstIndex]:loc[1]],
 				)
 			}
 		}
@@ -274,7 +276,7 @@ func classNames(files []*ast.File) map[string]bool {
 
 // receiverName returns the type name of the receiver of fn.
 func receiverName(fn *ast.FuncDecl) string {
-	ident, ok := fn.Recv.List[0].Type.(*ast.Ident)
+	ident, ok := fn.Recv.List[firstIndex].Type.(*ast.Ident)
 	if !ok {
 		return ""
 	}
@@ -316,7 +318,7 @@ func TestGodoc_AccessorsFollowOnePattern(t *testing.T) {
 				continue
 			}
 
-			result := fn.Type.Results.List[0].Type
+			result := fn.Type.Results.List[firstIndex].Type
 			_, isPointer := result.(*ast.StarExpr)
 			_, isSlice := result.(*ast.ArrayType)
 

@@ -40,12 +40,12 @@ func requireValidationError(t *testing.T, err error, want ValidationError) {
 	t.Helper()
 
 	found := ValidationErrors(err)
-	if len(found) != 1 {
+	if len(found) != oneItem {
 		t.Fatalf("ValidationErrors(%v) has %d errors, want 1", err, len(found))
 	}
 
-	if *found[0] != want {
-		t.Errorf("ValidationError = %#v, want %#v", *found[0], want)
+	if *found[firstIndex] != want {
+		t.Errorf("ValidationError = %#v, want %#v", *found[firstIndex], want)
 	}
 }
 

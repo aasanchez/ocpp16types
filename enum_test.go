@@ -504,7 +504,7 @@ func TestParseEnum_RejectsInexactInput(t *testing.T) {
 	t.Parallel()
 
 	for _, tc := range parseEnumCases() {
-		for _, input := range invalidEnumInputs(tc.values[0]) {
+		for _, input := range invalidEnumInputs(tc.values[firstIndex]) {
 			if slices.Contains(tc.values, input) {
 				continue
 			}

@@ -37,7 +37,7 @@ func TestExamples_SelfContained(t *testing.T) {
 	}
 
 	examples := doc.Examples(files...)
-	if len(examples) == 0 {
+	if len(examples) == noItems {
 		t.Fatal("found no examples")
 	}
 
@@ -63,7 +63,8 @@ func TestExamples_SelfContained(t *testing.T) {
 			}
 
 			t.Errorf(
-				"%s uses a declaration of its file that pkg.go.dev does not show",
+				"%s uses a declaration of its file that pkg.go.dev does not "+
+					"show",
 				name,
 			)
 

@@ -7,6 +7,30 @@ const (
 	errUnexpectedFmt = "unexpected error: %v"
 	// testNotADate is text that is not a dateTime.
 	testNotADate = "not-a-date"
+	// firstIndex and secondIndex are the indexes of the first two elements
+	// of a list.
+	firstIndex  = 0
+	secondIndex = 1
+	// noItems, oneItem and twoItems are lengths of a list.
+	noItems  = 0
+	oneItem  = 1
+	twoItems = 2
+	// sampleZero, sampleOne and sampleTwo are integer values, such as a
+	// startPeriod, a stackLevel or a chargingProfileId.
+	sampleZero = 0
+	sampleOne  = 1
+	sampleTwo  = 2
+	// sampleNegative is an integer below the minimum of 0 that section 7.8
+	// sets for stackLevel.
+	sampleNegative = -1
+	// sampleTransactionId is the transactionId that the tests use.
+	sampleTransactionId = 42
+	// sampleMinute, sampleHour and sampleTwoHours are periods in seconds.
+	sampleMinute   = 60
+	sampleHour     = 3600
+	sampleTwoHours = 7200
+	// samplePhases is the numberPhases of a three-phase period.
+	samplePhases = 3
 )
 
 // Helpers that build validated values for the class tests. Each one fails
@@ -59,7 +83,15 @@ func mustIdToken(t *testing.T, text string) IdToken {
 func mustSampledValue(t *testing.T, value string) SampledValue {
 	t.Helper()
 
-	sampledValue, err := NewSampledValue(SampledValueFields{Value: value})
+	sampledValue, err := NewSampledValue(SampledValueFields{
+		Value:     value,
+		Context:   nil,
+		Format:    nil,
+		Measurand: nil,
+		Phase:     nil,
+		Location:  nil,
+		Unit:      nil,
+	})
 	if err != nil {
 		t.Fatalf("NewSampledValue(%q) error = %v", value, err)
 	}
@@ -71,8 +103,9 @@ func mustPeriod(t *testing.T, start int, limit string) ChargingSchedulePeriod {
 	t.Helper()
 
 	period, err := NewChargingSchedulePeriod(ChargingSchedulePeriodFields{
-		StartPeriod: mustInteger(t, start),
-		Limit:       mustDecimal(t, limit),
+		StartPeriod:  mustInteger(t, start),
+		Limit:        mustDecimal(t, limit),
+		NumberPhases: nil,
 	})
 	if err != nil {
 		t.Fatalf("NewChargingSchedulePeriod() error = %v", err)
@@ -85,11 +118,14 @@ func mustSchedule(t *testing.T) ChargingSchedule {
 	t.Helper()
 
 	schedule, err := NewChargingSchedule(ChargingScheduleFields{
+		Duration:         nil,
+		StartSchedule:    nil,
 		ChargingRateUnit: ChargingRateUnitTypeA,
 		ChargingSchedulePeriod: []ChargingSchedulePeriod{
-			mustPeriod(t, 0, "16"),
+			mustPeriod(t, sampleZero, "16"),
 			mustPeriod(t, 3600, "8.1"),
 		},
+		MinChargingRate: nil,
 	})
 	if err != nil {
 		t.Fatalf("NewChargingSchedule() error = %v", err)
@@ -101,7 +137,11 @@ func mustSchedule(t *testing.T) ChargingSchedule {
 func mustIdTagInfo(t *testing.T, status AuthorizationStatus) IdTagInfo {
 	t.Helper()
 
-	info, err := NewIdTagInfo(IdTagInfoFields{Status: status})
+	info, err := NewIdTagInfo(IdTagInfoFields{
+		ExpiryDate:  nil,
+		ParentIdTag: nil,
+		Status:      status,
+	})
 	if err != nil {
 		t.Fatalf("NewIdTagInfo() error = %v", err)
 	}

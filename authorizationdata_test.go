@@ -29,7 +29,8 @@ func TestNewAuthorizationData_WithIdTagInfo(t *testing.T) {
 		t,
 		"String()",
 		data.String(),
-		"AuthorizationData{idTag: RFID-1, idTagInfo: IdTagInfo{status: Blocked}}",
+		"AuthorizationData{idTag: RFID-1, idTagInfo: IdTagInfo{status: "+
+			"Blocked}}",
 	)
 }
 
@@ -75,16 +76,20 @@ func TestNewAuthorizationData_InvalidIdTagInfoStatus(t *testing.T) {
 	t.Parallel()
 
 	_, err := NewAuthorizationData(AuthorizationDataFields{
-		IdTag:     IdToken{},
-		IdTagInfo: &IdTagInfo{status: AuthorizationStatus("Bogus")},
+		IdTag: IdToken{},
+		IdTagInfo: &IdTagInfo{
+			expiryDate:  nil,
+			parentIdTag: nil,
+			status:      AuthorizationStatus("Bogus"),
+		},
 	})
 
 	found := ValidationErrors(err)
-	if len(found) != 1 {
+	if len(found) != oneItem {
 		t.Fatalf("ValidationErrors(%v) has %d errors, want 1", err, len(found))
 	}
 
-	if found[0].Field != "idTagInfo.status" ||
+	if found[firstIndex].Field != "idTagInfo.status" ||
 		!errors.Is(err, ErrInvalidValue) {
 		t.Errorf(
 			"error = %v, want idTagInfo.status wrapping ErrInvalidValue",
