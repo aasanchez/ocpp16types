@@ -68,13 +68,16 @@ type FirmwareType struct {
 
 // NewFirmwareType creates a new [FirmwareType] from fields.
 //
-// It returns an error that joins one [*ValidationError] for each field
-// that is too long (see [ValidationErrors]). Each one wraps
-// [ErrInvalidValue], has the Type "string" and has the field type as Rule.
-// The rules of section 6.9, counted in characters:
-//   - location: string[0..512].
-//   - signingCertificate: string[0..5500].
-//   - signature: string[0..800].
+// It returns an error that joins one [*ValidationError] for each rule that
+// a field breaks (see [ValidationErrors]). Each one wraps [ErrInvalidValue]
+// and has the Type "string". The rules:
+//   - location: string[0..512], counted in characters (section 6.9).
+//   - signingCertificate: string[0..5500] (section 6.9).
+//   - signature: string[0..800] (section 6.9).
+//   - Each field: "Only printable ASCII allowed." (OCPP 1.6 section 2.2),
+//     because the whitepaper does not define string. signingCertificate
+//     also accepts the line breaks CR and LF: it is a PEM encoded
+//     certificate (requirement A00.FR.507, whitepaper section 2.6.1).
 //
 // An empty string is valid: the field types allow a length of 0. Not
 // checked, because they are not rules of a field type: that location is a
@@ -82,19 +85,19 @@ type FirmwareType struct {
 // signature is Base64.
 func NewFirmwareType(fields FirmwareTypeFields) (FirmwareType, error) {
 	err := errors.Join(
-		checkStringLength(
+		checkString(
 			"location",
 			fields.Location,
 			firmwareLocationMax,
 			firmwareTypeSection,
 		),
-		checkStringLength(
+		checkPEMString(
 			"signingCertificate",
 			fields.SigningCertificate,
 			firmwareSigningCertificateMax,
 			firmwareTypeSection,
 		),
-		checkStringLength(
+		checkString(
 			"signature",
 			fields.Signature,
 			firmwareSignatureMax,

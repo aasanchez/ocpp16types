@@ -47,7 +47,9 @@ links the pull request.
   `hashAlgorithm` is set and valid, that `issuerNameHash` and `issuerKeyHash`
   are in hexbinary format, and that `serialNumber` is hexadecimal without
   leading zeroes. `NewFirmwareType` and `NewLogParametersType` check the
-  maximum length of each `string[0..N]` field, in characters.
+  maximum length of each `string[0..N]` field, in characters, and that it
+  is printable ASCII (section 2.2). `signingCertificate`, a PEM
+  certificate, also accepts CR and LF (requirement A00.FR.507).
 
 ### Documentation
 

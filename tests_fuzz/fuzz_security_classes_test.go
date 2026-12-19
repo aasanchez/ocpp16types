@@ -25,6 +25,9 @@ const (
 	maxLocation    = 512
 	maxCertificate = 5500
 	maxSignature   = 800
+	// pemLineBreaks are the characters that PEM text adds to printable
+	// ASCII.
+	pemLineBreaks = "\r\n"
 )
 
 // FuzzCertificateHashDataType checks that NewCertificateHashDataType
@@ -107,10 +110,12 @@ func isHexText(text string) bool {
 
 // FuzzFirmwareType checks that NewFirmwareType accepts the string fields
 // if and only if each one is within the maximum length of its field type
-// (section 6.9), counted in characters.
+// (section 6.9), counted in characters, and is printable ASCII (OCPP 1.6
+// section 2.2). signingCertificate, PEM text, may also hold CR and LF.
 func FuzzFirmwareType(f *testing.F) {
 	f.Add("https://example.com/fw.bin", "-----BEGIN CERTIFICATE-----", "c2ln")
 	f.Add("", "", "")
+	f.Add("https://example.com/é", "-----BEGIN-----\r\nMIIB\n", "c2ln\n")
 
 	f.Fuzz(func(t *testing.T, location, certificate, signature string) {
 		checkFirmware(t, st.FirmwareTypeFields{
@@ -129,9 +134,9 @@ func checkFirmware(t *testing.T, fields st.FirmwareTypeFields) {
 
 	firmware, err := st.NewFirmwareType(fields)
 
-	valid := withinLength(fields.Location, maxLocation) &&
-		withinLength(fields.SigningCertificate, maxCertificate) &&
-		withinLength(fields.Signature, maxSignature)
+	valid := isText(fields.Location, maxLocation, "") &&
+		isText(fields.SigningCertificate, maxCertificate, pemLineBreaks) &&
+		isText(fields.Signature, maxSignature, "")
 
 	if !valid {
 		checkRejectedClass(t, firmware, st.FirmwareType{}, err)
@@ -152,10 +157,11 @@ func checkFirmware(t *testing.T, fields st.FirmwareTypeFields) {
 
 // FuzzLogParametersType checks that NewLogParametersType accepts
 // remoteLocation if and only if it has at most 512 characters (section
-// 6.14).
+// 6.14) and is printable ASCII (OCPP 1.6 section 2.2).
 func FuzzLogParametersType(f *testing.F) {
 	f.Add("ftp://example.com/logs")
 	f.Add("")
+	f.Add("ftp://example.com/\x00")
 
 	f.Fuzz(func(t *testing.T, location string) {
 		params, err := st.NewLogParametersType(st.LogParametersTypeFields{
@@ -164,7 +170,7 @@ func FuzzLogParametersType(f *testing.F) {
 			LatestTimestamp: nil,
 		})
 
-		if !withinLength(location, maxLocation) {
+		if !isText(location, maxLocation, "") {
 			checkRejectedClass(t, params, st.LogParametersType{}, err)
 
 			return
@@ -176,7 +182,19 @@ func FuzzLogParametersType(f *testing.F) {
 	})
 }
 
-// withinLength reports whether text has at most maxLen characters.
-func withinLength(text string, maxLen int) bool {
-	return len([]rune(text)) <= maxLen
+// isText reports whether text has at most maxLen characters and each
+// character is printable ASCII (32 to 126) or one of extra.
+func isText(text string, maxLen int, extra string) bool {
+	if len([]rune(text)) > maxLen {
+		return false
+	}
+
+	for _, char := range text {
+		printable := char >= ' ' && char <= '~'
+		if !printable && !strings.ContainsRune(extra, char) {
+			return false
+		}
+	}
+
+	return true
 }

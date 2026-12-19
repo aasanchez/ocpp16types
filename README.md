@@ -653,7 +653,10 @@ The three whitepaper classes follow the same pattern as the OCPP 1.6 classes:
 joins one `ValidationError` for each failing rule. A field of field type
 `string[0..N]` is a Go `string`; its constructor checks the maximum length in
 characters, with the Type `string` and the field type as Rule, such as
-`string[0..512]`.
+`string[0..512]`. The whitepaper does not define `string`, so the value must
+also be printable ASCII (OCPP 1.6 section 2.2). A field that holds a PEM
+encoded certificate (`signingCertificate`) also accepts the line breaks CR
+and LF, because requirement A00.FR.507 makes certificates PEM text.
 
 | Type | Section | Description | Rules checked |
 |------|---------|-------------|---------------|
