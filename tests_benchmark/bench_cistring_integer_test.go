@@ -16,6 +16,9 @@ const (
 	// CiString255Type and CiString500Type.
 	ciString255Length = 255
 	ciString500Length = 500
+	// ciString128Length is the maximum length of CiString128Type (Security
+	// Whitepaper section 6.6).
+	ciString128Length = 128
 	integerRange      = 1 << 20
 	integerSample     = 12345
 	ciStringSample    = "RFID-ABC123"
@@ -97,6 +100,24 @@ func BenchmarkNewCiString500Type(b *testing.B) {
 
 	for b.Loop() {
 		_, err := st.NewCiString500Type(string(long))
+		if err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+// BenchmarkNewCiString128Type builds a SHA-512 hash in hexbinary format,
+// the longest issuerNameHash (Security Whitepaper section 6.1).
+func BenchmarkNewCiString128Type(b *testing.B) {
+	b.ReportAllocs()
+
+	long := make([]byte, ciString128Length)
+	for i := range long {
+		long[i] = 'F'
+	}
+
+	for b.Loop() {
+		_, err := st.NewCiString128Type(string(long))
 		if err != nil {
 			b.Fatal(err)
 		}

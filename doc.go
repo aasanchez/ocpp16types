@@ -313,4 +313,12 @@
 // "Security ", for example "Security 6.9", and Error prints it as "OCPP 1.6
 // Security section 6.9". A Section without that prefix is a section of OCPP
 // 1.6 Edition 2.
+//
+// The whitepaper types:
+//
+//   - [CiString40Type] and [CiString128Type] (sections 6.5 and 6.6):
+//     "Generic case insensitive string" of 40 and 128 characters. They
+//     follow the same rules as the OCPP 1.6 CiString types: printable ASCII
+//     (OCPP 1.6 section 2.2), a maximum length, and an empty value is
+//     valid.
 package ocpp16types
