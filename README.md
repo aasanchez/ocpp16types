@@ -613,6 +613,17 @@ in `GetLocalListVersion.conf` and `SendLocalList.req`, is not a chapter 7 type.
 The message package, such as `ocpp16messages`, defines its own type and rules
 for that field.
 
+### Security Whitepaper
+
+The package also covers section 6 (Datatypes) of the OCPP 1.6 Security
+Whitepaper, "Improved security for OCPP 1.6-J", Edition 4. A section number in
+this table is a section of the whitepaper.
+
+| Type | Section | Description | Constraints |
+|------|---------|-------------|-------------|
+| `CiString40Type` | 6.5 | "Generic case insensitive string of 40 characters."; compare with `Equal` | Printable ASCII (OCPP 1.6 section 2.2), max 40 chars, can be empty |
+| `CiString128Type` | 6.6 | "Generic case insensitive string of 128 characters."; compare with `Equal` | Printable ASCII (OCPP 1.6 section 2.2), max 128 chars, can be empty |
+
 ## Development
 
 ### Commands

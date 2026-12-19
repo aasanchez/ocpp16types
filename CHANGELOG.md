@@ -25,6 +25,10 @@ links the pull request.
   starts with `Security`, for example `Security 6.9`, and `Error` prints
   `OCPP 1.6 Security section 6.9`. Sections without the prefix print as
   before. This prepares the whitepaper datatypes of section 6.
+- New `CiString40Type` and `CiString128Type`, with `NewCiString40Type`,
+  `NewCiString128Type`, `Value`, `String` and `Equal`: the CiString types of
+  the Security Whitepaper, sections 6.5 and 6.6. Same rules as the OCPP 1.6
+  CiString types: printable ASCII (section 2.2) and a maximum length.
 
 ### Documentation
 

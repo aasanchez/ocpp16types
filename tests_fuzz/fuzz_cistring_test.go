@@ -16,6 +16,10 @@ const (
 	ciString50Length  = 50
 	ciString255Length = 255
 	ciString500Length = 500
+	// The maximum lengths of the Security Whitepaper CiString types
+	// (sections 6.5 and 6.6).
+	ciString40Length  = 40
+	ciString128Length = 128
 )
 
 // The seeds that every CiString fuzz test starts from, with a string of the
@@ -53,6 +57,14 @@ func FuzzCiString255(f *testing.F) {
 
 func FuzzCiString500(f *testing.F) {
 	fuzzCiString(f, ciString500Length, st.NewCiString500Type)
+}
+
+func FuzzCiString40(f *testing.F) {
+	fuzzCiString(f, ciString40Length, st.NewCiString40Type)
+}
+
+func FuzzCiString128(f *testing.F) {
+	fuzzCiString(f, ciString128Length, st.NewCiString128Type)
 }
 
 // fuzzCiString fuzzes the constructor build of a CiString type whose

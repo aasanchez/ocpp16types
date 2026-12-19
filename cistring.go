@@ -49,6 +49,27 @@ func newCiString(
 	ciStringType string,
 	section string,
 ) (ciString, error) {
+	return newCiStringWithRule(
+		input,
+		maxLen,
+		ciStringType,
+		"A case insensitive string with a maximum length of "+
+			strconv.Itoa(maxLen)+" characters. [errata v4.0 item "+
+			ciStringErratum(section)+"]",
+		section,
+	)
+}
+
+// newCiStringWithRule is newCiString with the text of the length rule
+// given by the caller, for a CiString type whose length rule is not in
+// errata v4.0, such as the Security Whitepaper types.
+func newCiStringWithRule(
+	input string,
+	maxLen int,
+	ciStringType string,
+	lengthRule string,
+	section string,
+) (ciString, error) {
 	var errs []error
 
 	// The spec counts the length in characters, not bytes. The two differ
@@ -59,9 +80,7 @@ func newCiString(
 			"",
 			ciStringType,
 			input,
-			"A case insensitive string with a maximum length of "+
-				strconv.Itoa(maxLen)+" characters. [errata v4.0 item "+
-				ciStringErratum(section)+"]",
+			lengthRule,
 			section,
 		))
 	}
