@@ -624,6 +624,30 @@ this table is a section of the whitepaper.
 | `CiString40Type` | 6.5 | "Generic case insensitive string of 40 characters."; compare with `Equal` | Printable ASCII (OCPP 1.6 section 2.2), max 40 chars, can be empty |
 | `CiString128Type` | 6.6 | "Generic case insensitive string of 128 characters."; compare with `Equal` | Printable ASCII (OCPP 1.6 section 2.2), max 128 chars, can be empty |
 
+The 14 whitepaper enumerations follow the same pattern as the OCPP 1.6
+enumerations: typed constants, `IsValid`, `String` and `Parse<Type>`. A
+`Parse<Type>` error has the `Section` `Security 6.N`. Three of them sit next to
+an OCPP 1.6 enumeration with other values: `FirmwareStatusEnumType` and
+`FirmwareStatus`, `MessageTriggerEnumType` and `MessageTrigger`,
+`TriggerMessageStatusEnumType` and `TriggerMessageStatus`.
+
+| Type | Section | Values |
+|------|---------|--------|
+| `CertificateSignedStatusEnumType` | 6.2 | Accepted, Rejected |
+| `CertificateStatusEnumType` | 6.3 | Accepted, Failed, Rejected |
+| `CertificateUseEnumType` | 6.4 | CentralSystemRootCertificate, ManufacturerRootCertificate |
+| `DeleteCertificateStatusEnumType` | 6.7 | Accepted, Failed, NotFound |
+| `FirmwareStatusEnumType` | 6.8 | Downloaded, DownloadFailed, Downloading, DownloadScheduled, DownloadPaused, Idle, InstallationFailed, Installing, Installed, InstallRebooting, InstallScheduled, InstallVerificationFailed, InvalidSignature, SignatureVerified |
+| `GenericStatusEnumType` | 6.10 | Accepted, Rejected |
+| `GetInstalledCertificateStatusEnumType` | 6.11 | Accepted, NotFound |
+| `HashAlgorithmEnumType` | 6.12 | SHA256, SHA384, SHA512 |
+| `LogEnumType` | 6.13 | DiagnosticsLog, SecurityLog |
+| `LogStatusEnumType` | 6.15 | Accepted, Rejected, AcceptedCanceled |
+| `MessageTriggerEnumType` | 6.16 | BootNotification, LogStatusNotification, FirmwareStatusNotification, Heartbeat, MeterValues, SignChargePointCertificate, StatusNotification |
+| `TriggerMessageStatusEnumType` | 6.17 | Accepted, Rejected, NotImplemented |
+| `UpdateFirmwareStatusEnumType` | 6.18 | Accepted, Rejected, AcceptedCanceled, InvalidCertificate, RevokedCertificate |
+| `UploadLogStatusEnumType` | 6.19 | BadMessage, Idle, NotSupportedOperation, PermissionDenied, Uploaded, UploadFailure, Uploading |
+
 ## Development
 
 ### Commands

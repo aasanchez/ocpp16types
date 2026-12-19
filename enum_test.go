@@ -477,7 +477,7 @@ func parseEnumCases() []parseEnumCase {
 func TestParseEnum_AcceptsEverySpecValue(t *testing.T) {
 	t.Parallel()
 
-	for _, test := range parseEnumCases() {
+	for _, test := range allParseEnumCases() {
 		for _, value := range test.values {
 			checkParseAccepts(t, test, value)
 		}
@@ -524,7 +524,7 @@ func invalidEnumInputs(first string) []string {
 func TestParseEnum_RejectsInexactInput(t *testing.T) {
 	t.Parallel()
 
-	for _, test := range parseEnumCases() {
+	for _, test := range allParseEnumCases() {
 		for _, input := range invalidEnumInputs(test.values[firstIndex]) {
 			if !slices.Contains(test.values, input) {
 				checkParseRejects(t, test, input)
@@ -559,7 +559,7 @@ func checkParseRejects(t *testing.T, test parseEnumCase, input string) {
 func TestParseEnum_RejectsEmptyInput(t *testing.T) {
 	t.Parallel()
 
-	for _, test := range parseEnumCases() {
+	for _, test := range allParseEnumCases() {
 		got, err := test.parse("")
 		if err == nil {
 			t.Errorf(ErrorWantNil, parseName(test.typeName)+"(\"\")")
@@ -592,7 +592,7 @@ func TestParseEnum_RejectsEmptyInput(t *testing.T) {
 func TestParseEnum_ErrorNamesTypeAndSection(t *testing.T) {
 	t.Parallel()
 
-	for _, test := range parseEnumCases() {
+	for _, test := range allParseEnumCases() {
 		_, err := test.parse(testNotAnEnumValue)
 		if err == nil {
 			t.Errorf(ErrorWantNil, parseName(test.typeName)+
@@ -610,6 +610,12 @@ func TestParseEnum_ErrorNamesTypeAndSection(t *testing.T) {
 			Err:     ErrInvalidValue,
 		})
 	}
+}
+
+// allParseEnumCases returns the cases of every enumeration of the
+// package: chapter 7 and section 6 of the Security Whitepaper.
+func allParseEnumCases() []parseEnumCase {
+	return append(parseEnumCases(), securityParseEnumCases()...)
 }
 
 // parseName returns the name of the Parse function of the enumeration

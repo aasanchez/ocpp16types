@@ -29,6 +29,17 @@ links the pull request.
   `NewCiString128Type`, `Value`, `String` and `Equal`: the CiString types of
   the Security Whitepaper, sections 6.5 and 6.6. Same rules as the OCPP 1.6
   CiString types: printable ASCII (section 2.2) and a maximum length.
+- The 14 enumerations of the Security Whitepaper, section 6, each with typed
+  constants, `IsValid`, `String` and `Parse<Type>`:
+  `CertificateSignedStatusEnumType`, `CertificateStatusEnumType`,
+  `CertificateUseEnumType`, `DeleteCertificateStatusEnumType`,
+  `FirmwareStatusEnumType`, `GenericStatusEnumType`,
+  `GetInstalledCertificateStatusEnumType`, `HashAlgorithmEnumType`,
+  `LogEnumType`, `LogStatusEnumType`, `MessageTriggerEnumType`,
+  `TriggerMessageStatusEnumType`, `UpdateFirmwareStatusEnumType` and
+  `UploadLogStatusEnumType`. The names are the whitepaper names, so they do
+  not clash with `FirmwareStatus`, `MessageTrigger` and
+  `TriggerMessageStatus`.
 
 ### Documentation
 

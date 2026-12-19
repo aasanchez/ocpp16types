@@ -321,4 +321,14 @@
 //     follow the same rules as the OCPP 1.6 CiString types: printable ASCII
 //     (OCPP 1.6 section 2.2), a maximum length, and an empty value is
 //     valid.
+//   - 14 enumerations, with the same pattern as the OCPP 1.6
+//     enumerations: [CertificateSignedStatusEnumType],
+//     [CertificateStatusEnumType], [CertificateUseEnumType],
+//     [DeleteCertificateStatusEnumType], [FirmwareStatusEnumType],
+//     [GenericStatusEnumType], [GetInstalledCertificateStatusEnumType],
+//     [HashAlgorithmEnumType], [LogEnumType], [LogStatusEnumType],
+//     [MessageTriggerEnumType], [TriggerMessageStatusEnumType],
+//     [UpdateFirmwareStatusEnumType] and [UploadLogStatusEnumType]
+//     (sections 6.2 to 6.19). Their Parse<Type> errors have the Section
+//     "Security 6.N".
 package ocpp16types
