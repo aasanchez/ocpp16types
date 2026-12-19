@@ -648,6 +648,19 @@ an OCPP 1.6 enumeration with other values: `FirmwareStatusEnumType` and
 | `UpdateFirmwareStatusEnumType` | 6.18 | Accepted, Rejected, AcceptedCanceled, InvalidCertificate, RevokedCertificate |
 | `UploadLogStatusEnumType` | 6.19 | BadMessage, Idle, NotSupportedOperation, PermissionDenied, Uploaded, UploadFailure, Uploading |
 
+The three whitepaper classes follow the same pattern as the OCPP 1.6 classes:
+`New<Class>(<Class>Fields)`, unexported fields, accessors, and an error that
+joins one `ValidationError` for each failing rule. A field of field type
+`string[0..N]` is a Go `string`; its constructor checks the maximum length in
+characters, with the Type `string` and the field type as Rule, such as
+`string[0..512]`.
+
+| Type | Section | Description | Rules checked |
+|------|---------|-------------|---------------|
+| `CertificateHashDataType` | 6.1 | Identifies a certificate by its issuer hashes and serial number. Used by DeleteCertificate.req and GetInstalledCertificateIds.conf | `hashAlgorithm` required; `issuerNameHash` and `issuerKeyHash` in hexbinary format (hex digits, two per byte); `serialNumber` hexadecimal without leading zeroes |
+| `FirmwareType` | 6.9 | The firmware of a SignedUpdateFirmware.req | `location` string[0..512], `signingCertificate` string[0..5500], `signature` string[0..800] |
+| `LogParametersType` | 6.14 | The log of a GetLog.req and where to upload it | `remoteLocation` string[0..512] |
+
 ## Development
 
 ### Commands
