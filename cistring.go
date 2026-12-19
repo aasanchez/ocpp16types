@@ -53,21 +53,25 @@ func newCiString(
 		input,
 		maxLen,
 		ciStringType,
-		"A case insensitive string with a maximum length of "+
-			strconv.Itoa(maxLen)+" characters. [errata v4.0 item "+
-			ciStringErratum(section)+"]",
+		func() string {
+			return "A case insensitive string with a maximum length of " +
+				strconv.Itoa(maxLen) + " characters. [errata v4.0 item " +
+				ciStringErratum(section) + "]"
+		},
 		section,
 	)
 }
 
 // newCiStringWithRule is newCiString with the text of the length rule
 // given by the caller, for a CiString type whose length rule is not in
-// errata v4.0, such as the Security Whitepaper types.
+// errata v4.0, such as the Security Whitepaper types. lengthRule is called
+// only when the input is too long, so a valid input does not build the
+// error text.
 func newCiStringWithRule(
 	input string,
 	maxLen int,
 	ciStringType string,
-	lengthRule string,
+	lengthRule func() string,
 	section string,
 ) (ciString, error) {
 	var errs []error
@@ -80,7 +84,7 @@ func newCiStringWithRule(
 			"",
 			ciStringType,
 			input,
-			lengthRule,
+			lengthRule(),
 			section,
 		))
 	}
