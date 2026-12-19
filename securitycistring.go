@@ -58,7 +58,7 @@ func NewCiString40Type(value string) (CiString40Type, error) {
 		value,
 		ciString40Max,
 		"CiString40Type",
-		ciString40Rule,
+		ciString40LengthRule,
 		ciString40Section,
 	)
 
@@ -113,7 +113,7 @@ func NewCiString128Type(value string) (CiString128Type, error) {
 		value,
 		ciString128Max,
 		"CiString128Type",
-		ciString128Rule,
+		ciString128LengthRule,
 		ciString128Section,
 	)
 
@@ -137,4 +137,14 @@ func (c CiString128Type) String() string {
 // case-sensitively; use Equal to compare as the spec does.
 func (c CiString128Type) Equal(other CiString128Type) bool {
 	return c.value.equal(other.value)
+}
+
+// ciString40LengthRule returns the length rule of [CiString40Type].
+func ciString40LengthRule() string {
+	return ciString40Rule
+}
+
+// ciString128LengthRule returns the length rule of [CiString128Type].
+func ciString128LengthRule() string {
+	return ciString128Rule
 }
