@@ -54,8 +54,9 @@ jobs:
 
       - name: Run tests with coverage
         run: |
+          set -o pipefail
           go test -mod=readonly \
-              -coverpkg=$(go list ./... | grep -v -e /tests -e tests_ | tr '\n' ',' | sed 's/,$//') \
+              -coverpkg=$(go list ./... | grep -v -e /scripts -e /tests -e tests_ -e /internal/testutil | tr '\n' ',' | sed 's/,$//') \
               -coverprofile=reports/coverage.out \
               -v ./... | tee reports/unittest.txt
 
@@ -95,7 +96,7 @@ jobs:
         run: go test -mod=readonly -run '^Example' -v ./...
 
   # The race, fuzz and bench suites are too slow for every pull request.
-  # They run here, as in ocpp16messages.
+  # They run here, as in the other OCPP libraries.
   suites:
     name: Race + Fuzz + Bench
     if: github.event_name != 'pull_request'
