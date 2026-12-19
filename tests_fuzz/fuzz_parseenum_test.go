@@ -60,6 +60,7 @@ func FuzzParseEnum(f *testing.F) {
 		checkParse(t, input, st.ParseUpdateStatus)
 		checkParse(t, input, st.ParseUpdateType)
 		checkParse(t, input, st.ParseValueFormat)
+		checkSecurityParse(t, input)
 	})
 }
 
@@ -109,4 +110,25 @@ func checkParseAccepted(t *testing.T, input, value string, err error) {
 	if value != input {
 		t.Fatalf("Parse(%q) = %q, want input unchanged", input, value)
 	}
+}
+
+// checkSecurityParse runs checkParse with input on every Parse function of
+// the Security Whitepaper enumerations.
+func checkSecurityParse(t *testing.T, input string) {
+	t.Helper()
+
+	checkParse(t, input, st.ParseCertificateSignedStatusEnumType)
+	checkParse(t, input, st.ParseCertificateStatusEnumType)
+	checkParse(t, input, st.ParseCertificateUseEnumType)
+	checkParse(t, input, st.ParseDeleteCertificateStatusEnumType)
+	checkParse(t, input, st.ParseFirmwareStatusEnumType)
+	checkParse(t, input, st.ParseGenericStatusEnumType)
+	checkParse(t, input, st.ParseGetInstalledCertificateStatusEnumType)
+	checkParse(t, input, st.ParseHashAlgorithmEnumType)
+	checkParse(t, input, st.ParseLogEnumType)
+	checkParse(t, input, st.ParseLogStatusEnumType)
+	checkParse(t, input, st.ParseMessageTriggerEnumType)
+	checkParse(t, input, st.ParseTriggerMessageStatusEnumType)
+	checkParse(t, input, st.ParseUpdateFirmwareStatusEnumType)
+	checkParse(t, input, st.ParseUploadLogStatusEnumType)
 }

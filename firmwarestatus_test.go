@@ -109,7 +109,7 @@ func TestFirmwareStatus_String(t *testing.T) {
 	t.Parallel()
 
 	got := FirmwareStatusDownloaded.String()
-	want := "Downloaded"
+	want := "Downloaded" //nolint:goconst // The spec value.
 
 	if got != want {
 		t.Errorf(

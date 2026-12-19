@@ -100,7 +100,7 @@ func TestMsgTrigger_String(t *testing.T) {
 	t.Parallel()
 
 	got := MessageTriggerBootNotification.String()
-	want := "BootNotification"
+	want := "BootNotification" //nolint:goconst // The spec value.
 
 	if got != want {
 		t.Errorf(
