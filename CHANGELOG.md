@@ -18,17 +18,24 @@ links the pull request.
 
 ## [Unreleased]
 
+## [1.1.0](https://github.com/aasanchez/ocpp16types/compare/v1.0.1...v1.1.0) (2026-12-19)
+
+v1.1.0 adds the datatypes of the OCPP 1.6 Security Whitepaper ("Improved
+security for OCPP 1.6-J", Edition 4, section 6). The new names do not clash
+with the OCPP 1.6 types, and the existing API does not change.
+
 ### Features
 
 - `ValidationError` can cite the OCPP 1.6 Security Whitepaper ("Improved
   security for OCPP 1.6-J", Edition 4). The `Section` of a whitepaper rule
   starts with `Security`, for example `Security 6.9`, and `Error` prints
   `OCPP 1.6 Security section 6.9`. Sections without the prefix print as
-  before. This prepares the whitepaper datatypes of section 6.
+  before. This prepares the whitepaper datatypes of section 6. ([#105])
 - New `CiString40Type` and `CiString128Type`, with `NewCiString40Type`,
   `NewCiString128Type`, `Value`, `String` and `Equal`: the CiString types of
   the Security Whitepaper, sections 6.5 and 6.6. Same rules as the OCPP 1.6
   CiString types: printable ASCII (section 2.2) and a maximum length.
+  ([#106])
 - The 14 enumerations of the Security Whitepaper, section 6, each with typed
   constants, `IsValid`, `String` and `Parse<Type>`:
   `CertificateSignedStatusEnumType`, `CertificateStatusEnumType`,
@@ -39,7 +46,7 @@ links the pull request.
   `TriggerMessageStatusEnumType`, `UpdateFirmwareStatusEnumType` and
   `UploadLogStatusEnumType`. The names are the whitepaper names, so they do
   not clash with `FirmwareStatus`, `MessageTrigger` and
-  `TriggerMessageStatus`.
+  `TriggerMessageStatus`. ([#107])
 - The 3 classes of the Security Whitepaper, section 6, each with
   `New<Class>(<Class>Fields)`, accessors and `String`:
   `CertificateHashDataType` (6.1), `FirmwareType` (6.9) and
@@ -49,7 +56,7 @@ links the pull request.
   leading zeroes. `NewFirmwareType` and `NewLogParametersType` check the
   maximum length of each `string[0..N]` field, in characters, and that it
   is printable ASCII (section 2.2). `signingCertificate`, a PEM
-  certificate, also accepts CR and LF (requirement A00.FR.507).
+  certificate, also accepts CR and LF (requirement A00.FR.507). ([#108])
 
 ### Documentation
 
@@ -495,7 +502,7 @@ with the new one.
 
 First tagged release.
 
-[Unreleased]: https://github.com/aasanchez/ocpp16types/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/aasanchez/ocpp16types/compare/v1.1.0...HEAD
 [0.1.0]: https://github.com/aasanchez/ocpp16types/releases/tag/v0.1.0
 [#15]: https://github.com/aasanchez/ocpp16types/pull/15
 [#16]: https://github.com/aasanchez/ocpp16types/pull/16
@@ -567,3 +574,7 @@ First tagged release.
 [#86]: https://github.com/aasanchez/ocpp16types/pull/86
 [#87]: https://github.com/aasanchez/ocpp16types/pull/87
 [#88]: https://github.com/aasanchez/ocpp16types/pull/88
+[#105]: https://github.com/aasanchez/ocpp16types/pull/105
+[#106]: https://github.com/aasanchez/ocpp16types/pull/106
+[#107]: https://github.com/aasanchez/ocpp16types/pull/107
+[#108]: https://github.com/aasanchez/ocpp16types/pull/108
