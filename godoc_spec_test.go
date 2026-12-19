@@ -6,6 +6,7 @@ import (
 	"go/token"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -216,18 +217,36 @@ func isEnumerationValue(valueSpec *ast.ValueSpec) bool {
 }
 
 // checkEnumerationDoc fails the test unless the godoc of each name of
-// valueSpec starts with the name and the quoted spec value.
+// valueSpec starts with the name and the quoted value of the constant.
 func checkEnumerationDoc(t *testing.T, valueSpec *ast.ValueSpec) {
 	t.Helper()
 
 	doc := oneLine(valueSpec.Doc.Text())
+	value := stringLiteral(valueSpec.Values[firstIndex])
 
 	for _, name := range valueSpec.Names {
-		want := name.Name + " is \""
+		want := name.Name + " is " + strconv.Quote(value)
 		if !strings.HasPrefix(doc, want) {
 			t.Errorf("%s: godoc does not start with %q", name.Name, want)
 		}
 	}
+}
+
+// stringLiteral returns the value of expr, a string literal that
+// isStringLiteral accepts.
+func stringLiteral(expr ast.Expr) string {
+	if paren, ok := expr.(*ast.ParenExpr); ok {
+		expr = paren.X
+	}
+
+	lit, ok := expr.(*ast.BasicLit)
+	if !ok {
+		return ""
+	}
+
+	value, _ := strconv.Unquote(lit.Value)
+
+	return value
 }
 
 // isStringLiteral reports whether expr is a string literal, optionally in

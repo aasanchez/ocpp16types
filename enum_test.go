@@ -2,9 +2,11 @@ package ocpp16types
 
 import (
 	"errors"
+	"go/ast"
 	"slices"
 	"strings"
 	"testing"
+	"unicode"
 )
 
 const (
@@ -614,4 +616,65 @@ func TestParseEnum_ErrorNamesTypeAndSection(t *testing.T) {
 // typeName, for example "ParseAuthorizationStatus".
 func parseName(typeName string) string {
 	return "Parse" + typeName
+}
+
+// TestParseEnum_ConstantNamesMatchValues checks that the name of every
+// enumeration constant is its type name followed by its value, with each
+// word of the value capitalised and other characters left out, for example
+// FirmwareStatusIdle = "Idle" and MeasurandEnergyActiveExportRegister =
+// "Energy.Active.Export.Register". The Parse tests use the spec values as
+// literals, so only this test catches two constants with swapped values.
+func TestParseEnum_ConstantNamesMatchValues(t *testing.T) {
+	t.Parallel()
+
+	for _, valueSpec := range constSpecs(parsePackageFiles(t)) {
+		if isEnumerationValue(valueSpec) {
+			checkConstantName(t, valueSpec)
+		}
+	}
+}
+
+// checkConstantName fails the test unless each name of valueSpec is its
+// type name followed by constantSuffix of its value.
+func checkConstantName(t *testing.T, valueSpec *ast.ValueSpec) {
+	t.Helper()
+
+	typeName, ok := valueSpec.Type.(*ast.Ident)
+	if !ok {
+		t.Fatalf("%s: type is not a plain name", valueSpec.Names[firstIndex])
+	}
+
+	value := stringLiteral(valueSpec.Values[firstIndex])
+	want := typeName.Name + constantSuffix(value)
+
+	for _, name := range valueSpec.Names {
+		if name.Name != want {
+			t.Errorf("%s = %q, want the name %s", name.Name, value, want)
+		}
+	}
+}
+
+// constantSuffix returns value with the first letter of each word in upper
+// case and every character that is not a letter or a digit left out.
+func constantSuffix(value string) string {
+	var suffix strings.Builder
+
+	wordStart := true
+
+	for _, char := range value {
+		if !unicode.IsLetter(char) && !unicode.IsDigit(char) {
+			wordStart = true
+
+			continue
+		}
+
+		if wordStart {
+			char = unicode.ToUpper(char)
+			wordStart = false
+		}
+
+		_, _ = suffix.WriteRune(char)
+	}
+
+	return suffix.String()
 }
