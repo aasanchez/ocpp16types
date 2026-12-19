@@ -40,6 +40,14 @@ links the pull request.
   `UploadLogStatusEnumType`. The names are the whitepaper names, so they do
   not clash with `FirmwareStatus`, `MessageTrigger` and
   `TriggerMessageStatus`.
+- The 3 classes of the Security Whitepaper, section 6, each with
+  `New<Class>(<Class>Fields)`, accessors and `String`:
+  `CertificateHashDataType` (6.1), `FirmwareType` (6.9) and
+  `LogParametersType` (6.14). `NewCertificateHashDataType` checks that
+  `hashAlgorithm` is set and valid, that `issuerNameHash` and `issuerKeyHash`
+  are in hexbinary format, and that `serialNumber` is hexadecimal without
+  leading zeroes. `NewFirmwareType` and `NewLogParametersType` check the
+  maximum length of each `string[0..N]` field, in characters.
 
 ### Documentation
 

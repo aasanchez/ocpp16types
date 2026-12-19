@@ -171,8 +171,8 @@ func securityValidationErrorCases() []validationErrorCase {
 		{
 			name: "Security Whitepaper section",
 			err: ValidationError{
-				Field:   "location",
-				Type:    "string[0..512]",
+				Field:   fieldLocation,
+				Type:    ruleString512,
 				Value:   "",
 				Rule:    "Required. URI defining the origin of the firmware.",
 				Section: "Security 6.9",
