@@ -49,10 +49,13 @@ type LogParametersType struct {
 
 // NewLogParametersType creates a new [LogParametersType] from fields.
 //
-// It returns a [*ValidationError] for the field "remoteLocation" if:
-//   - It has more than 512 characters: its field type is string[0..512]
-//     (section 6.14). The error wraps [ErrInvalidValue], has the Type
-//     "string" and has the field type as Rule.
+// It returns an error that joins one [*ValidationError] for each rule that
+// remoteLocation breaks (see [ValidationErrors]). Each one wraps
+// [ErrInvalidValue] and has the Type "string". The rules:
+//   - At most 512 characters: its field type is string[0..512] (section
+//     6.14). The Rule is the field type.
+//   - Only printable ASCII (OCPP 1.6 section 2.2), because the whitepaper
+//     does not define string.
 //
 // An empty remoteLocation is valid: the field type allows a length of 0.
 // Not checked, because section 6.14 states no rule for them: that
@@ -61,7 +64,7 @@ type LogParametersType struct {
 func NewLogParametersType(
 	fields LogParametersTypeFields,
 ) (LogParametersType, error) {
-	err := checkStringLength(
+	err := checkString(
 		"remoteLocation",
 		fields.RemoteLocation,
 		logRemoteLocationMax,

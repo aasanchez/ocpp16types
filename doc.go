@@ -337,6 +337,8 @@
 //     type string[0..N], such as location of FirmwareType, is a Go string;
 //     its constructor checks the maximum length in characters, and the
 //     error has the Type "string" and the field type, such as
-//     "string[0..512]", as Rule. CertificateHashDataType also checks the
+//     "string[0..512]", as Rule. The value must also be printable ASCII
+//     (section 2.2); a PEM certificate field also accepts CR and LF.
+//     CertificateHashDataType also checks the
 //     hex format that section 6.1 states for its hashes and serial number.
 package ocpp16types

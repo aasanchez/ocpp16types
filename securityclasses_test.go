@@ -6,6 +6,9 @@ import (
 )
 
 const (
+	// wantThreeErrorsFmt is the failure text of a test that wants three
+	// errors.
+	wantThreeErrorsFmt = "got %d errors, want 3: %v"
 	// testSHA256Hash is a SHA-256 hash in hexbinary format.
 	testSHA256Hash = "6A0B1C2D3E4F5A6B7C8D9E0F1A2B3C4D" +
 		"5E6F7A8B9C0D1E2F3A4B5C6D7E8F9A0B"
@@ -178,7 +181,7 @@ func TestNewCertificateHashDataType_SerialPrefix(t *testing.T) {
 
 	found := ValidationErrors(err)
 	if len(found) != threeItems {
-		t.Fatalf("got %d errors, want 3: %v", len(found), err)
+		t.Fatalf(wantThreeErrorsFmt, len(found), err)
 	}
 
 	for i, rule := range []string{
@@ -252,7 +255,9 @@ func TestNewFirmwareType_TooLong(t *testing.T) {
 	t.Parallel()
 
 	_, err := NewFirmwareType(FirmwareTypeFields{
-		Location:         strings.Repeat("é", firmwareLocationMax+oneItem),
+		Location: strings.Repeat(
+			repeatCharA, firmwareLocationMax+oneItem,
+		),
 		RetrieveDateTime: mustDateTime(t, testTimestamp2025),
 		InstallDateTime:  nil,
 		SigningCertificate: strings.Repeat(
@@ -265,7 +270,7 @@ func TestNewFirmwareType_TooLong(t *testing.T) {
 
 	found := ValidationErrors(err)
 	if len(found) != threeItems {
-		t.Fatalf("got %d errors, want 3: %v", len(found), err)
+		t.Fatalf(wantThreeErrorsFmt, len(found), err)
 	}
 
 	for index, want := range []struct{ field, rule string }{
@@ -282,18 +287,69 @@ func TestNewFirmwareType_TooLong(t *testing.T) {
 	}
 }
 
-func TestNewFirmwareType_LengthInCharacters(t *testing.T) {
+// TestNewFirmwareType_PrintableASCII checks the rule of OCPP 1.6 section
+// 2.2 on each field. signingCertificate is PEM text, so it also accepts the
+// line breaks CR and LF.
+func TestNewFirmwareType_PrintableASCII(t *testing.T) {
 	t.Parallel()
 
 	_, err := NewFirmwareType(FirmwareTypeFields{
-		Location:           strings.Repeat("é", firmwareLocationMax),
+		Location:           "https://example.com/é",
+		RetrieveDateTime:   mustDateTime(t, testTimestamp2025),
+		InstallDateTime:    nil,
+		SigningCertificate: "-----BEGIN CERTIFICATE-----\tMIIB",
+		Signature:          "c2ln\n",
+	})
+
+	found := ValidationErrors(err)
+	if len(found) != threeItems {
+		t.Fatalf(wantThreeErrorsFmt, len(found), err)
+	}
+
+	for index, field := range []string{
+		fieldLocation, "signingCertificate", "signature",
+	} {
+		got := found[index]
+		if got.Field != field || got.Rule != printableASCIIRule ||
+			got.Section != printableASCIISection {
+			t.Errorf("error %d = %+v, want field %q", index, *got, field)
+		}
+	}
+}
+
+func TestNewFirmwareType_PEMLineBreaks(t *testing.T) {
+	t.Parallel()
+
+	_, err := NewFirmwareType(FirmwareTypeFields{
+		Location:         testFirmwareURL,
+		RetrieveDateTime: mustDateTime(t, testTimestamp2025),
+		InstallDateTime:  nil,
+		SigningCertificate: "-----BEGIN CERTIFICATE-----\r\nMIIB\n" +
+			"-----END CERTIFICATE-----\n",
+		Signature: "c2lnbmF0dXJl",
+	})
+	if err != nil {
+		t.Errorf("PEM text with line breaks: "+errUnexpectedFmt, err)
+	}
+}
+
+// TestNewFirmwareType_LengthAndCharacters checks that a field that breaks
+// both rules gets both errors.
+func TestNewFirmwareType_LengthAndCharacters(t *testing.T) {
+	t.Parallel()
+
+	_, err := NewFirmwareType(FirmwareTypeFields{
+		Location:           strings.Repeat("é", firmwareLocationMax+oneItem),
 		RetrieveDateTime:   mustDateTime(t, testTimestamp2025),
 		InstallDateTime:    nil,
 		SigningCertificate: "",
 		Signature:          "",
 	})
-	if err != nil {
-		t.Errorf("512 two-byte characters: "+errUnexpectedFmt, err)
+
+	found := ValidationErrors(err)
+	if len(found) != twoItems || found[firstIndex].Rule != ruleString512 ||
+		found[secondIndex].Rule != printableASCIIRule {
+		t.Fatalf("got %v, want the length and printable ASCII errors", err)
 	}
 }
 
@@ -359,6 +415,26 @@ func TestNewLogParametersType_TooLong(t *testing.T) {
 		Value:   location,
 		Rule:    ruleString512,
 		Section: "Security 6.14",
+		Err:     ErrInvalidValue,
+	})
+}
+
+func TestNewLogParametersType_PrintableASCII(t *testing.T) {
+	t.Parallel()
+
+	location := "ftp://example.com/\x00logs"
+
+	_, err := NewLogParametersType(LogParametersTypeFields{
+		RemoteLocation:  location,
+		OldestTimestamp: nil,
+		LatestTimestamp: nil,
+	})
+	requireValidationError(t, err, ValidationError{
+		Field:   "remoteLocation",
+		Type:    stringType,
+		Value:   location,
+		Rule:    printableASCIIRule,
+		Section: printableASCIISection,
 		Err:     ErrInvalidValue,
 	})
 }
