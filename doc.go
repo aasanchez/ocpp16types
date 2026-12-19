@@ -8,6 +8,10 @@
 // of a type is also a guide to its part of the spec. The package uses only
 // the Go standard library.
 //
+// The package also implements the datatypes of the OCPP 1.6 Security
+// Whitepaper, "Improved security for OCPP 1.6-J", Edition 4, section 6
+// (Datatypes). See "Security Whitepaper" below.
+//
 // # Primitive types
 //
 //   - [CiString20Type], [CiString25Type], [CiString50Type],
@@ -291,4 +295,22 @@
 // rule. Where errata v4.0 changes the text, the godoc uses the errata text
 // and names the errata item. Rules that the spec states for a message, not
 // for a type, are named as not checked here.
+//
+// # Security Whitepaper
+//
+// "Improved security for OCPP 1.6-J", Edition 4, adds security to OCPP
+// 1.6-J: certificate management, security events, secure firmware update
+// and log upload. Its section 6 (Datatypes) defines types that this package
+// also implements. The whitepaper takes most of them from OCPP 2.0.1, so
+// their names end in "EnumType", like FirmwareStatusEnumType. The package
+// keeps those names, which differ from the OCPP 1.6 names, such as
+// [FirmwareStatus].
+//
+// The whitepaper numbers its sections from 1, like OCPP 1.6 Edition 2.
+// The godoc of a whitepaper type ends with a line such as "Spec: Improved
+// security for OCPP 1.6-J, Edition 4, section 6.9 FirmwareType." In a
+// [ValidationError], the Section of a whitepaper rule starts with
+// "Security ", for example "Security 6.9", and Error prints it as "OCPP 1.6
+// Security section 6.9". A Section without that prefix is a section of OCPP
+// 1.6 Edition 2.
 package ocpp16types

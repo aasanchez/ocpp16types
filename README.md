@@ -30,6 +30,14 @@ library of the part that states it:
 Every library follows OCPP 1.6 Edition 2 with errata v4.0. Where the
 libraries and the spec disagree, the spec wins: open an issue.
 
+`ocpp16types` also holds the datatypes of section 6 of the OCPP 1.6 Security
+Whitepaper, "Improved security for OCPP 1.6-J", Edition 4. They keep the
+whitepaper names, such as `FirmwareStatusEnumType`, next to the OCPP 1.6 names,
+such as `FirmwareStatus`. The whitepaper numbers its sections from 1 too, so
+the `Section` of a whitepaper rule in a `ValidationError` starts with
+`Security`, for example `Security 6.9`, and `Error` prints
+`OCPP 1.6 Security section 6.9`.
+
 The package has **zero external dependencies**: it uses only the Go standard
 library.
 

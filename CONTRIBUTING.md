@@ -182,6 +182,9 @@ text.
   `// Spec: OCPP 1.6 Edition 2, section 7.N Name.` Add the errata item when
   an errata sheet changes the text, for example
   `section 7.15 CiString20Type, as corrected by errata v4.0 item 3.58`.
+  A type of the Security Whitepaper ends with
+  `// Spec: Improved security for OCPP 1.6-J, Edition 4, section 6.N Name.`
+  and its `*ValidationError` values use the `Section` `Security 6.N`.
 - Enumeration value: `// NameValue is "Value": "<spec description>"`.
 - Constructor (`New*` and `Parse*`): use one layout. First the purpose.
   Then the errors: a sentence that starts `It returns a [*ValidationError]`

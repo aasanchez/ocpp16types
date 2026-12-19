@@ -18,6 +18,14 @@ links the pull request.
 
 ## [Unreleased]
 
+### Features
+
+- `ValidationError` can cite the OCPP 1.6 Security Whitepaper ("Improved
+  security for OCPP 1.6-J", Edition 4). The `Section` of a whitepaper rule
+  starts with `Security`, for example `Security 6.9`, and `Error` prints
+  `OCPP 1.6 Security section 6.9`. Sections without the prefix print as
+  before. This prepares the whitepaper datatypes of section 6.
+
 ### Documentation
 
 - `README.md`, `AGENTS.md` and `CONTRIBUTING.md` follow the same structure

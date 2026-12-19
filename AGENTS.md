@@ -15,6 +15,11 @@ errata v4.0. It holds nothing else:
 - JSON encoding, schemas and other transport rules belong to the OCPP-J
   (1.6J) library.
 
+It also holds the datatypes of section 6 of the OCPP 1.6 Security Whitepaper
+("Improved security for OCPP 1.6-J", Edition 4). They keep the whitepaper
+names, such as `FirmwareStatusEnumType`. Their errors use a `Section` that
+starts with `Security`, such as `Security 6.9`.
+
 ## Prerequisites
 
 - Go 1.26 or later (the minimum in `go.mod`).
@@ -54,7 +59,9 @@ The `Makefile` is the same in `ocpp16types` and `ocpp16messages`.
 - **Spec first.** Every rule cites its section of OCPP 1.6 Edition 2 or its
   errata item. When the code and the spec differ, the spec wins. The spec
   source is the repository `aasanchez/ocpp.md`: `OCPP16.md`, chapter 7, and
-  the PDF in `spec.d/`.
+  the PDF in `spec.d/`. The Security Whitepaper is the last part of
+  `OCPP16.md`, and its PDF and JSON schemas are in
+  `spec.d/whitepapers/OCPP-1.6-security-whitepaper-edition-4/`.
 - **Minimal API.** Export only what the spec needs. Weigh every new exported
   name.
 - **Report, do not decide.** Constructors return errors (`*ValidationError`
