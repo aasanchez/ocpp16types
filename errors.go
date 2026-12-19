@@ -37,6 +37,15 @@ var (
 // specName is the name of the specification that [ValidationError] cites.
 const specName = "OCPP 1.6 section "
 
+// securitySection starts the Section of a rule that the Security Whitepaper
+// states, such as "Security 6.9". The whitepaper numbers its sections from 1,
+// like OCPP 1.6 Edition 2, so the prefix tells the two apart.
+const securitySection = "Security "
+
+// securitySpecName is the name that [ValidationError.Error] prints for a
+// rule of the Security Whitepaper.
+const securitySpecName = "OCPP 1.6 Security section "
+
 // ValidationError describes one value that breaks a rule of the OCPP 1.6
 // specification, or a package limit (see [ErrInvalidValue]). Every
 // constructor in this package returns its validation failures as
@@ -90,7 +99,10 @@ type ValidationError struct {
 	// prints a shorter form (see [ValidationError.Error]).
 	Rule string
 	// Section is the section of OCPP 1.6 Edition 2 that states the rule,
-	// for example "7.14". It is empty when no section states the rule, in
+	// for example "7.14". For a rule of the Security Whitepaper ("Improved
+	// security for OCPP 1.6-J", Edition 4), Section starts with "Security ",
+	// for example "Security 6.9", because the whitepaper numbers its
+	// sections from 1 too. It is empty when no section states the rule, in
 	// two cases:
 	//   - A package limit, such as a leap second, which time.Time cannot
 	//     hold. Rule then starts with "package limit: ".
@@ -106,7 +118,8 @@ type ValidationError struct {
 
 // Error returns the error in the form
 // "field: invalid value (N bytes): rule (Type, OCPP 1.6 section N)". It
-// leaves out the parts that are empty.
+// leaves out the parts that are empty. For a rule of the Security
+// Whitepaper, the end reads "(Type, OCPP 1.6 Security section N)".
 //
 // The rule follows the Go convention for error strings: Error drops a
 // leading "Required. " or "Optional. " and a final period from Rule, and
@@ -149,17 +162,29 @@ func (e *ValidationError) Error() string {
 }
 
 // errorSource returns the type and the spec section that Error prints at
-// the end, for example "CiString20Type, OCPP 1.6 section 7.13". It returns
-// "" when both are empty.
+// the end, for example "CiString20Type, OCPP 1.6 section 7.13" or
+// "FirmwareType, OCPP 1.6 Security section 6.9". It returns "" when both
+// are empty.
 func errorSource(typeName, section string) string {
 	switch {
 	case section == "":
 		return typeName
 	case typeName == "":
-		return specName + section
+		return sectionSource(section)
 	default:
-		return typeName + ", " + specName + section
+		return typeName + ", " + sectionSource(section)
 	}
+}
+
+// sectionSource returns section with the name of its specification, for
+// example "OCPP 1.6 section 7.13" or, for "Security 6.9", "OCPP 1.6
+// Security section 6.9".
+func sectionSource(section string) string {
+	if number, ok := strings.CutPrefix(section, securitySection); ok {
+		return securitySpecName + number
+	}
+
+	return specName + section
 }
 
 // errorRule returns rule in the form of a Go error string, for Error. It

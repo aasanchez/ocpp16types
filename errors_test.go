@@ -71,7 +71,9 @@ func TestErrInvalidValue_Message(t *testing.T) {
 func TestValidationError_Error(t *testing.T) {
 	t.Parallel()
 
-	for _, test := range validationErrorCases() {
+	cases := append(validationErrorCases(), securityValidationErrorCases()...)
+
+	for _, test := range cases {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 
@@ -158,6 +160,39 @@ func validationErrorCases() []validationErrorCase {
 			want: "idTag: invalid value (22 bytes): a case insensitive " +
 				"string with a maximum length of 20 characters. [errata " +
 				"v4.0 item 3.58] (CiString20Type, OCPP 1.6 section 7.15)",
+		},
+	}
+}
+
+// securityValidationErrorCases returns the cases of
+// TestValidationError_Error with a Section of the Security Whitepaper.
+func securityValidationErrorCases() []validationErrorCase {
+	return []validationErrorCase{
+		{
+			name: "Security Whitepaper section",
+			err: ValidationError{
+				Field:   "location",
+				Type:    "string[0..512]",
+				Value:   "",
+				Rule:    "Required. URI defining the origin of the firmware.",
+				Section: "Security 6.9",
+				Err:     ErrEmptyValue,
+			},
+			want: "location: value cannot be empty: URI defining the " +
+				"origin of the firmware (string[0..512], OCPP 1.6 " +
+				"Security section 6.9)",
+		},
+		{
+			name: "Security Whitepaper section without type",
+			err: ValidationError{
+				Field:   "",
+				Type:    "",
+				Value:   "x",
+				Rule:    "",
+				Section: "Security 6.5",
+				Err:     ErrInvalidValue,
+			},
+			want: "invalid value (1 byte) (OCPP 1.6 Security section 6.5)",
 		},
 	}
 }

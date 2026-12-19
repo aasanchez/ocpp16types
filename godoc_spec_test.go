@@ -10,10 +10,12 @@ import (
 	"testing"
 )
 
-// specLine is the line that the godoc of every exported type must hold.
+// specLine is the line that the godoc of every exported type must hold:
+// a section of OCPP 1.6 Edition 2 or of the Security Whitepaper.
 // See CONTRIBUTING.md, "Godoc: cite the spec".
 var specLine = regexp.MustCompile(
-	`Spec: OCPP 1\.6 Edition 2, (chapter 7|sections? [0-9]+\.[0-9]+)`,
+	`Spec: (OCPP 1\.6 Edition 2, (chapter 7|sections? [0-9]+\.[0-9]+)|` +
+		`Improved security for OCPP 1\.6-J, Edition 4, section [0-9]+\.[0-9]+)`,
 )
 
 // nonSpecType is the one exported type that the spec does not define, so
