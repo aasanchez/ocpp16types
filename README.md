@@ -25,7 +25,7 @@ library of the part that states it:
 |---|---|
 | [`ocpp16types`](https://github.com/evcorehq/ocpp16types) | Chapter 7, Types, and their rules |
 | [`ocpp16messages`](https://github.com/evcorehq/ocpp16messages) | Chapter 6, Messages, and the rules of their fields |
-| OCPP-J 1.6 library (not yet published) | JSON encoding, schemas and `CallError` |
+| [`ocpp16j`](https://github.com/evcorehq/ocpp16j) | JSON encoding, schemas and `CallError` |
 
 Every library follows OCPP 1.6 Edition 2 with errata v4.0. Where the
 libraries and the spec disagree, the spec wins: open an issue.
