@@ -29,6 +29,7 @@ links the pull request.
   New `make` targets: `check`, `test-unit`, `test-functional`,
   `test-coverage-html`, `lint-levels`. `make test-all` is gone; `make test`
   replaces it. No API change.
+  ([#115](https://github.com/evcorehq/ocpp16types/pull/115))
 
 ## [1.2.0](https://github.com/evcorehq/ocpp16types/compare/v1.1.0...v1.2.0) (2026-12-20)
 
