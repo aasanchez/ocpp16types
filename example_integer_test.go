@@ -3,7 +3,7 @@ package ocpp16types_test
 import (
 	"fmt"
 
-	types "github.com/aasanchez/ocpp16types"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewInteger builds the duration of a one-hour charging schedule, in

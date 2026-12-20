@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	types "github.com/aasanchez/ocpp16types"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleValidationError shows how to use errors.AsType to read the field, the

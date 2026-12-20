@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	types "github.com/aasanchez/ocpp16types"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleParseAuthorizationStatus shows that the match is exact: the spec

@@ -5,7 +5,7 @@ package benchmark
 import (
 	"testing"
 
-	st "github.com/aasanchez/ocpp16types"
+	st "github.com/evcorehq/ocpp16types"
 )
 
 // Benchmarks of the class constructors and getters. Each one builds its

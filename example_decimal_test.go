@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	types "github.com/aasanchez/ocpp16types"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 func ExampleNewDecimal() {

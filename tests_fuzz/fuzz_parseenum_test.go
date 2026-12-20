@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	st "github.com/aasanchez/ocpp16types"
+	st "github.com/evcorehq/ocpp16types"
 )
 
 // FuzzParseEnum checks that every Parse<Enum> function accepts input if and

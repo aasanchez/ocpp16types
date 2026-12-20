@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	st "github.com/aasanchez/ocpp16types"
+	st "github.com/evcorehq/ocpp16types"
 )
 
 // Lengths of the longest valid values of the Security Whitepaper classes

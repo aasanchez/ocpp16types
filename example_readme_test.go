@@ -8,7 +8,7 @@ import (
 	"errors"
 	"fmt"
 
-	types "github.com/aasanchez/ocpp16types"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // Example_createCiString builds a CiString20Type, the type of an idTag or a

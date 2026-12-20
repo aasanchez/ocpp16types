@@ -3,7 +3,7 @@
 This file lists the changes in each release of `ocpp16types`. The version
 numbers follow [Semantic Versioning](https://semver.org/). From v1.0.0, the
 exported API is stable: a change that breaks code written for v1 needs a new
-major version, with the module path `github.com/aasanchez/ocpp16types/v2`.
+major version, with the module path `github.com/evcorehq/ocpp16types/v2`.
 
 From v1.0.0, each release groups its changes the [Conventional
 Changelog](https://github.com/conventional-changelog/conventional-changelog)
@@ -18,7 +18,20 @@ links the pull request.
 
 ## [Unreleased]
 
-## [1.1.0](https://github.com/aasanchez/ocpp16types/compare/v1.0.1...v1.1.0) (2026-12-19)
+## [1.2.0](https://github.com/evcorehq/ocpp16types/compare/v1.1.0...v1.2.0) (2026-12-20)
+
+v1.2.0 moves the module to the `evcorehq` GitHub organization. The API does
+not change.
+
+### ⚠ Module path change
+
+- The module path is now `github.com/evcorehq/ocpp16types`. It was
+  `github.com/aasanchez/ocpp16types`. To upgrade, replace the old path with
+  the new one in your imports and run `go get
+  github.com/evcorehq/ocpp16types@v1.2.0`. Versions up to v1.1.0 stay
+  available at the old path. ([#114])
+
+## [1.1.0](https://github.com/evcorehq/ocpp16types/compare/v1.0.1...v1.1.0) (2026-12-19)
 
 v1.1.0 adds the datatypes of the OCPP 1.6 Security Whitepaper ("Improved
 security for OCPP 1.6-J", Edition 4, section 6). The new names do not clash
@@ -104,7 +117,7 @@ with the OCPP 1.6 types, and the existing API does not change.
   issue templates and a pull request template. Dependabot opens at most 10 pull
   requests per ecosystem.
 
-## [1.0.1](https://github.com/aasanchez/ocpp16types/compare/v1.0.0...v1.0.1) (2026-11-30)
+## [1.0.1](https://github.com/evcorehq/ocpp16types/compare/v1.0.0...v1.0.1) (2026-11-30)
 
 v1.0.1 fixes five validation bugs and improves the documentation. The
 exported API does not change.
@@ -173,7 +186,7 @@ exported API does not change.
 
 - Remove the unused unexported `ChargingProfile.validate`. ([#75])
 
-## [1.0.0](https://github.com/aasanchez/ocpp16types/compare/v0.1.0...v1.0.0) (2026-11-29)
+## [1.0.0](https://github.com/evcorehq/ocpp16types/compare/v0.1.0...v1.0.0) (2026-11-29)
 
 v1.0.0 is the first stable release. `ocpp16types` holds the types of chapter 7
 of the OCPP 1.6 Edition 2 spec, with the errata v4.0, as Go types that are
@@ -502,79 +515,80 @@ with the new one.
 
 First tagged release.
 
-[Unreleased]: https://github.com/aasanchez/ocpp16types/compare/v1.1.0...HEAD
-[0.1.0]: https://github.com/aasanchez/ocpp16types/releases/tag/v0.1.0
-[#15]: https://github.com/aasanchez/ocpp16types/pull/15
-[#16]: https://github.com/aasanchez/ocpp16types/pull/16
-[#17]: https://github.com/aasanchez/ocpp16types/pull/17
-[#18]: https://github.com/aasanchez/ocpp16types/pull/18
-[#19]: https://github.com/aasanchez/ocpp16types/pull/19
-[#20]: https://github.com/aasanchez/ocpp16types/pull/20
-[#21]: https://github.com/aasanchez/ocpp16types/pull/21
-[#22]: https://github.com/aasanchez/ocpp16types/pull/22
-[#23]: https://github.com/aasanchez/ocpp16types/pull/23
-[#24]: https://github.com/aasanchez/ocpp16types/pull/24
-[#25]: https://github.com/aasanchez/ocpp16types/pull/25
-[#26]: https://github.com/aasanchez/ocpp16types/pull/26
-[#27]: https://github.com/aasanchez/ocpp16types/pull/27
-[#28]: https://github.com/aasanchez/ocpp16types/pull/28
-[#29]: https://github.com/aasanchez/ocpp16types/pull/29
-[#30]: https://github.com/aasanchez/ocpp16types/pull/30
-[#31]: https://github.com/aasanchez/ocpp16types/pull/31
-[#32]: https://github.com/aasanchez/ocpp16types/pull/32
-[#33]: https://github.com/aasanchez/ocpp16types/pull/33
-[#34]: https://github.com/aasanchez/ocpp16types/pull/34
-[#35]: https://github.com/aasanchez/ocpp16types/pull/35
-[#36]: https://github.com/aasanchez/ocpp16types/pull/36
-[#38]: https://github.com/aasanchez/ocpp16types/pull/38
-[#39]: https://github.com/aasanchez/ocpp16types/pull/39
-[#40]: https://github.com/aasanchez/ocpp16types/pull/40
-[#41]: https://github.com/aasanchez/ocpp16types/pull/41
-[#42]: https://github.com/aasanchez/ocpp16types/pull/42
-[#43]: https://github.com/aasanchez/ocpp16types/pull/43
-[#44]: https://github.com/aasanchez/ocpp16types/pull/44
-[#45]: https://github.com/aasanchez/ocpp16types/pull/45
-[#46]: https://github.com/aasanchez/ocpp16types/pull/46
-[#47]: https://github.com/aasanchez/ocpp16types/pull/47
-[#48]: https://github.com/aasanchez/ocpp16types/pull/48
-[#50]: https://github.com/aasanchez/ocpp16types/pull/50
-[#51]: https://github.com/aasanchez/ocpp16types/pull/51
-[#53]: https://github.com/aasanchez/ocpp16types/pull/53
-[#54]: https://github.com/aasanchez/ocpp16types/pull/54
-[#55]: https://github.com/aasanchez/ocpp16types/pull/55
-[#56]: https://github.com/aasanchez/ocpp16types/pull/56
-[#57]: https://github.com/aasanchez/ocpp16types/pull/57
-[#58]: https://github.com/aasanchez/ocpp16types/pull/58
-[#59]: https://github.com/aasanchez/ocpp16types/pull/59
-[#60]: https://github.com/aasanchez/ocpp16types/pull/60
-[#61]: https://github.com/aasanchez/ocpp16types/pull/61
-[#62]: https://github.com/aasanchez/ocpp16types/pull/62
-[#63]: https://github.com/aasanchez/ocpp16types/pull/63
-[#64]: https://github.com/aasanchez/ocpp16types/pull/64
-[#65]: https://github.com/aasanchez/ocpp16types/pull/65
-[#66]: https://github.com/aasanchez/ocpp16types/pull/66
-[#68]: https://github.com/aasanchez/ocpp16types/pull/68
-[#69]: https://github.com/aasanchez/ocpp16types/pull/69
-[#70]: https://github.com/aasanchez/ocpp16types/pull/70
-[#71]: https://github.com/aasanchez/ocpp16types/pull/71
-[#72]: https://github.com/aasanchez/ocpp16types/pull/72
-[#73]: https://github.com/aasanchez/ocpp16types/pull/73
-[#74]: https://github.com/aasanchez/ocpp16types/pull/74
-[#75]: https://github.com/aasanchez/ocpp16types/pull/75
-[#76]: https://github.com/aasanchez/ocpp16types/pull/76
-[#77]: https://github.com/aasanchez/ocpp16types/pull/77
-[#78]: https://github.com/aasanchez/ocpp16types/pull/78
-[#79]: https://github.com/aasanchez/ocpp16types/pull/79
-[#80]: https://github.com/aasanchez/ocpp16types/pull/80
-[#81]: https://github.com/aasanchez/ocpp16types/pull/81
-[#82]: https://github.com/aasanchez/ocpp16types/pull/82
-[#83]: https://github.com/aasanchez/ocpp16types/pull/83
-[#84]: https://github.com/aasanchez/ocpp16types/pull/84
-[#85]: https://github.com/aasanchez/ocpp16types/pull/85
-[#86]: https://github.com/aasanchez/ocpp16types/pull/86
-[#87]: https://github.com/aasanchez/ocpp16types/pull/87
-[#88]: https://github.com/aasanchez/ocpp16types/pull/88
-[#105]: https://github.com/aasanchez/ocpp16types/pull/105
-[#106]: https://github.com/aasanchez/ocpp16types/pull/106
-[#107]: https://github.com/aasanchez/ocpp16types/pull/107
-[#108]: https://github.com/aasanchez/ocpp16types/pull/108
+[Unreleased]: https://github.com/evcorehq/ocpp16types/compare/v1.2.0...HEAD
+[0.1.0]: https://github.com/evcorehq/ocpp16types/releases/tag/v0.1.0
+[#15]: https://github.com/evcorehq/ocpp16types/pull/15
+[#16]: https://github.com/evcorehq/ocpp16types/pull/16
+[#17]: https://github.com/evcorehq/ocpp16types/pull/17
+[#18]: https://github.com/evcorehq/ocpp16types/pull/18
+[#19]: https://github.com/evcorehq/ocpp16types/pull/19
+[#20]: https://github.com/evcorehq/ocpp16types/pull/20
+[#21]: https://github.com/evcorehq/ocpp16types/pull/21
+[#22]: https://github.com/evcorehq/ocpp16types/pull/22
+[#23]: https://github.com/evcorehq/ocpp16types/pull/23
+[#24]: https://github.com/evcorehq/ocpp16types/pull/24
+[#25]: https://github.com/evcorehq/ocpp16types/pull/25
+[#26]: https://github.com/evcorehq/ocpp16types/pull/26
+[#27]: https://github.com/evcorehq/ocpp16types/pull/27
+[#28]: https://github.com/evcorehq/ocpp16types/pull/28
+[#29]: https://github.com/evcorehq/ocpp16types/pull/29
+[#30]: https://github.com/evcorehq/ocpp16types/pull/30
+[#31]: https://github.com/evcorehq/ocpp16types/pull/31
+[#32]: https://github.com/evcorehq/ocpp16types/pull/32
+[#33]: https://github.com/evcorehq/ocpp16types/pull/33
+[#34]: https://github.com/evcorehq/ocpp16types/pull/34
+[#35]: https://github.com/evcorehq/ocpp16types/pull/35
+[#36]: https://github.com/evcorehq/ocpp16types/pull/36
+[#38]: https://github.com/evcorehq/ocpp16types/pull/38
+[#39]: https://github.com/evcorehq/ocpp16types/pull/39
+[#40]: https://github.com/evcorehq/ocpp16types/pull/40
+[#41]: https://github.com/evcorehq/ocpp16types/pull/41
+[#42]: https://github.com/evcorehq/ocpp16types/pull/42
+[#43]: https://github.com/evcorehq/ocpp16types/pull/43
+[#44]: https://github.com/evcorehq/ocpp16types/pull/44
+[#45]: https://github.com/evcorehq/ocpp16types/pull/45
+[#46]: https://github.com/evcorehq/ocpp16types/pull/46
+[#47]: https://github.com/evcorehq/ocpp16types/pull/47
+[#48]: https://github.com/evcorehq/ocpp16types/pull/48
+[#50]: https://github.com/evcorehq/ocpp16types/pull/50
+[#51]: https://github.com/evcorehq/ocpp16types/pull/51
+[#53]: https://github.com/evcorehq/ocpp16types/pull/53
+[#54]: https://github.com/evcorehq/ocpp16types/pull/54
+[#55]: https://github.com/evcorehq/ocpp16types/pull/55
+[#56]: https://github.com/evcorehq/ocpp16types/pull/56
+[#57]: https://github.com/evcorehq/ocpp16types/pull/57
+[#58]: https://github.com/evcorehq/ocpp16types/pull/58
+[#59]: https://github.com/evcorehq/ocpp16types/pull/59
+[#60]: https://github.com/evcorehq/ocpp16types/pull/60
+[#61]: https://github.com/evcorehq/ocpp16types/pull/61
+[#62]: https://github.com/evcorehq/ocpp16types/pull/62
+[#63]: https://github.com/evcorehq/ocpp16types/pull/63
+[#64]: https://github.com/evcorehq/ocpp16types/pull/64
+[#65]: https://github.com/evcorehq/ocpp16types/pull/65
+[#66]: https://github.com/evcorehq/ocpp16types/pull/66
+[#68]: https://github.com/evcorehq/ocpp16types/pull/68
+[#69]: https://github.com/evcorehq/ocpp16types/pull/69
+[#70]: https://github.com/evcorehq/ocpp16types/pull/70
+[#71]: https://github.com/evcorehq/ocpp16types/pull/71
+[#72]: https://github.com/evcorehq/ocpp16types/pull/72
+[#73]: https://github.com/evcorehq/ocpp16types/pull/73
+[#74]: https://github.com/evcorehq/ocpp16types/pull/74
+[#75]: https://github.com/evcorehq/ocpp16types/pull/75
+[#76]: https://github.com/evcorehq/ocpp16types/pull/76
+[#77]: https://github.com/evcorehq/ocpp16types/pull/77
+[#78]: https://github.com/evcorehq/ocpp16types/pull/78
+[#79]: https://github.com/evcorehq/ocpp16types/pull/79
+[#80]: https://github.com/evcorehq/ocpp16types/pull/80
+[#81]: https://github.com/evcorehq/ocpp16types/pull/81
+[#82]: https://github.com/evcorehq/ocpp16types/pull/82
+[#83]: https://github.com/evcorehq/ocpp16types/pull/83
+[#84]: https://github.com/evcorehq/ocpp16types/pull/84
+[#85]: https://github.com/evcorehq/ocpp16types/pull/85
+[#86]: https://github.com/evcorehq/ocpp16types/pull/86
+[#87]: https://github.com/evcorehq/ocpp16types/pull/87
+[#88]: https://github.com/evcorehq/ocpp16types/pull/88
+[#105]: https://github.com/evcorehq/ocpp16types/pull/105
+[#106]: https://github.com/evcorehq/ocpp16types/pull/106
+[#107]: https://github.com/evcorehq/ocpp16types/pull/107
+[#108]: https://github.com/evcorehq/ocpp16types/pull/108
+[#114]: https://github.com/evcorehq/ocpp16types/pull/114

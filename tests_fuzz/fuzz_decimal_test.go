@@ -5,7 +5,7 @@ package testsfuzz
 import (
 	"testing"
 
-	st "github.com/aasanchez/ocpp16types"
+	st "github.com/evcorehq/ocpp16types"
 )
 
 func FuzzDecimal(f *testing.F) {

@@ -3,7 +3,7 @@ package ocpp16types_test
 import (
 	"fmt"
 
-	types "github.com/aasanchez/ocpp16types"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // The examples in this file show the rule for Value: it returns the value in

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	st "github.com/aasanchez/ocpp16types"
+	st "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewCiString40Type builds the serialNumber of a certificate: the

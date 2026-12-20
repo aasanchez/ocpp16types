@@ -6,7 +6,7 @@ import (
 	"math"
 	"testing"
 
-	st "github.com/aasanchez/ocpp16types"
+	st "github.com/evcorehq/ocpp16types"
 )
 
 // An int outside the signed 32-bit range exists only where int has 64

@@ -5,7 +5,7 @@ package testsfuzz
 import (
 	"testing"
 
-	st "github.com/aasanchez/ocpp16types"
+	st "github.com/evcorehq/ocpp16types"
 )
 
 // asciiLower returns text with the letters A-Z changed to a-z and every

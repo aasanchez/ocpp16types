@@ -1,10 +1,10 @@
 # ocpp16types
 
-[![CI](https://github.com/aasanchez/ocpp16types/actions/workflows/ci.yml/badge.svg)](https://github.com/aasanchez/ocpp16types/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/aasanchez/ocpp16types.svg)](https://pkg.go.dev/github.com/aasanchez/ocpp16types)
-[![Go Report Card](https://goreportcard.com/badge/github.com/aasanchez/ocpp16types)](https://goreportcard.com/report/github.com/aasanchez/ocpp16types)
-[![codecov](https://codecov.io/gh/aasanchez/ocpp16types/branch/main/graph/badge.svg)](https://codecov.io/gh/aasanchez/ocpp16types)
-[![Go version](https://img.shields.io/github/go-mod/go-version/aasanchez/ocpp16types?logo=go)](#requirements)
+[![CI](https://github.com/evcorehq/ocpp16types/actions/workflows/ci.yml/badge.svg)](https://github.com/evcorehq/ocpp16types/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/evcorehq/ocpp16types.svg)](https://pkg.go.dev/github.com/evcorehq/ocpp16types)
+[![Go Report Card](https://goreportcard.com/badge/github.com/evcorehq/ocpp16types)](https://goreportcard.com/report/github.com/evcorehq/ocpp16types)
+[![codecov](https://codecov.io/gh/evcorehq/ocpp16types/branch/main/graph/badge.svg)](https://codecov.io/gh/evcorehq/ocpp16types)
+[![Go version](https://img.shields.io/github/go-mod/go-version/evcorehq/ocpp16types?logo=go)](#requirements)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 Strictly validated Go types for chapter 7 (Types) of the **Open Charge Point
@@ -23,8 +23,8 @@ library of the part that states it:
 
 | Library | Part of OCPP 1.6 Edition 2 |
 |---|---|
-| [`ocpp16types`](https://github.com/aasanchez/ocpp16types) | Chapter 7, Types, and their rules |
-| [`ocpp16messages`](https://github.com/aasanchez/ocpp16messages) | Chapter 6, Messages, and the rules of their fields |
+| [`ocpp16types`](https://github.com/evcorehq/ocpp16types) | Chapter 7, Types, and their rules |
+| [`ocpp16messages`](https://github.com/evcorehq/ocpp16messages) | Chapter 6, Messages, and the rules of their fields |
 | OCPP-J 1.6 library (not yet published) | JSON encoding, schemas and `CallError` |
 
 Every library follows OCPP 1.6 Edition 2 with errata v4.0. Where the
@@ -49,22 +49,25 @@ library.
 ## Installation
 
 ```bash
-go get github.com/aasanchez/ocpp16types
+go get github.com/evcorehq/ocpp16types
 ```
+
+Up to v1.1.0, the module path was `github.com/aasanchez/ocpp16types`. From
+v1.2.0 it is `github.com/evcorehq/ocpp16types`; the API is the same.
 
 ## Versioning
 
 The exported API follows [Semantic Versioning](https://semver.org/). v1.0.0
 is the first stable release: a change that breaks code written for v1 needs
 a new major version, with the module path
-`github.com/aasanchez/ocpp16types/v2`.
+`github.com/evcorehq/ocpp16types/v2`.
 
 ## Usage
 
 The examples below import the package with the `types` alias:
 
 ```go
-import types "github.com/aasanchez/ocpp16types"
+import types "github.com/evcorehq/ocpp16types"
 ```
 
 ### Creating a CiString
@@ -291,7 +294,7 @@ Converting wire text, such as JSON, into these types is the work of the
 transport library (OCPP-J); here `NewCiString20Type` stands in for it.
 
 ```go
-import types "github.com/aasanchez/ocpp16types"
+import types "github.com/evcorehq/ocpp16types"
 
 // AuthorizeReq is an OCPP 1.6 Authorize.req message (section 6.1).
 type AuthorizeReq struct {
@@ -315,7 +318,7 @@ status. Return a `*types.ValidationError`, as the constructors of this package
 do, so that `errors.As` and `types.ValidationErrors` work on the error:
 
 ```go
-import types "github.com/aasanchez/ocpp16types"
+import types "github.com/evcorehq/ocpp16types"
 
 // AuthorizeConf is an OCPP 1.6 Authorize.conf message (section 6.2).
 type AuthorizeConf struct {
@@ -361,7 +364,7 @@ Shows how types compose into a full OCPP message with required and optional
 fields:
 
 ```go
-import types "github.com/aasanchez/ocpp16types"
+import types "github.com/evcorehq/ocpp16types"
 
 // BootNotificationReq is an OCPP 1.6 BootNotification.req message
 // (section 6.3).
@@ -767,14 +770,14 @@ For local development, `.vscode/settings.json` configures `gopls` to include
 ## Documentation
 
 The godoc is the main documentation. Read it on
-[pkg.go.dev](https://pkg.go.dev/github.com/aasanchez/ocpp16types), or run a
+[pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/ocpp16types), or run a
 local pkgsite server with `make pkgsite` and open
-`http://localhost:8080/github.com/aasanchez/ocpp16types`.
+`http://localhost:8080/github.com/evcorehq/ocpp16types`.
 
 ## Security
 
 Report a vulnerability in private, with [GitHub private vulnerability
-reporting](https://github.com/aasanchez/ocpp16types/security). Do not open a
+reporting](https://github.com/evcorehq/ocpp16types/security). Do not open a
 public issue for it.
 
 The package checks every value when it is built, and its values are
