@@ -1,3 +1,5 @@
+//go:build !unit && !integration
+
 package ocpp16types
 
 import (
@@ -9,6 +11,18 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"unicode"
+)
+
+// Indexes and lengths for the functional tests. The unit tests have their
+// own (firstIndex, noItems, oneItem): a helper is declared once per level.
+const (
+	// astNone is the length of an empty list.
+	astNone = 0
+	// astFirst is the index of the first element.
+	astFirst = 0
+	// astOne is a length or index of one.
+	astOne = 1
 )
 
 // specLine is the line that the godoc of every exported type must hold:
@@ -214,8 +228,8 @@ func TestGodoc_EnumerationValuesQuoteSpec(t *testing.T) {
 // isEnumerationValue reports whether valueSpec declares an enumeration
 // value: a typed constant whose value is a string literal.
 func isEnumerationValue(valueSpec *ast.ValueSpec) bool {
-	return valueSpec.Type != nil && len(valueSpec.Values) != noItems &&
-		isStringLiteral(valueSpec.Values[firstIndex])
+	return valueSpec.Type != nil && len(valueSpec.Values) != astNone &&
+		isStringLiteral(valueSpec.Values[astFirst])
 }
 
 // checkEnumerationDoc fails the test unless the godoc of each name of
@@ -224,7 +238,7 @@ func checkEnumerationDoc(t *testing.T, valueSpec *ast.ValueSpec) {
 	t.Helper()
 
 	doc := oneLine(valueSpec.Doc.Text())
-	value := stringLiteral(valueSpec.Values[firstIndex])
+	value := stringLiteral(valueSpec.Values[astFirst])
 
 	for _, name := range valueSpec.Names {
 		want := name.Name + " is " + strconv.Quote(value)
@@ -279,11 +293,11 @@ var errorsLead = regexp.MustCompile(
 // returnsError reports whether the last result of funcDecl is of type error.
 func returnsError(funcDecl *ast.FuncDecl) bool {
 	results := funcDecl.Type.Results
-	if results == nil || len(results.List) == noItems {
+	if results == nil || len(results.List) == astNone {
 		return false
 	}
 
-	last := results.List[len(results.List)-oneItem]
+	last := results.List[len(results.List)-astOne]
 	ident, ok := last.Type.(*ast.Ident)
 
 	return ok && ident.Name == "error"
@@ -317,7 +331,7 @@ func checkErrorList(t *testing.T, name, doc string) {
 		return
 	}
 
-	start, end := location[firstIndex], location[secondIndex]
+	start, end := location[astFirst], location[astOne]
 	if !strings.Contains(doc[end:], "\n  - ") {
 		t.Errorf("%s: godoc lists no rule after %q", name, doc[start:end])
 	}
@@ -340,7 +354,7 @@ func classNames(files []*ast.File) map[string]bool {
 
 // receiverName returns the type name of the receiver of funcDecl.
 func receiverName(funcDecl *ast.FuncDecl) string {
-	ident, ok := funcDecl.Recv.List[firstIndex].Type.(*ast.Ident)
+	ident, ok := funcDecl.Recv.List[astFirst].Type.(*ast.Ident)
 	if !ok {
 		return ""
 	}
@@ -380,7 +394,7 @@ func checkAccessorDoc(t *testing.T, funcDecl *ast.FuncDecl) {
 
 	name := funcDecl.Name.Name
 	method := receiverName(funcDecl) + "." + name
-	field := strings.ToLower(name[:oneItem]) + name[oneItem:]
+	field := strings.ToLower(name[:astOne]) + name[astOne:]
 	doc := oneLine(funcDecl.Doc.Text())
 	lead := regexp.MustCompile(
 		"^" + name + ` returns (a copy of )?(the spec field )?` +
@@ -394,7 +408,7 @@ func checkAccessorDoc(t *testing.T, funcDecl *ast.FuncDecl) {
 		return
 	}
 
-	result := funcDecl.Type.Results.List[firstIndex].Type
+	result := funcDecl.Type.Results.List[astFirst].Type
 	_, isPointer := result.(*ast.StarExpr)
 	_, isSlice := result.(*ast.ArrayType)
 
@@ -438,4 +452,65 @@ func checkListItems(t *testing.T, group *ast.CommentGroup) {
 				comment.Text)
 		}
 	}
+}
+
+// TestParseEnum_ConstantNamesMatchValues checks that the name of every
+// enumeration constant is its type name followed by its value, with each
+// word of the value capitalised and other characters left out, for example
+// FirmwareStatusIdle = "Idle" and MeasurandEnergyActiveExportRegister =
+// "Energy.Active.Export.Register". The Parse tests use the spec values as
+// literals, so only this test catches two constants with swapped values.
+func TestParseEnum_ConstantNamesMatchValues(t *testing.T) {
+	t.Parallel()
+
+	for _, valueSpec := range constSpecs(parsePackageFiles(t)) {
+		if isEnumerationValue(valueSpec) {
+			checkConstantName(t, valueSpec)
+		}
+	}
+}
+
+// checkConstantName fails the test unless each name of valueSpec is its
+// type name followed by constantSuffix of its value.
+func checkConstantName(t *testing.T, valueSpec *ast.ValueSpec) {
+	t.Helper()
+
+	typeName, ok := valueSpec.Type.(*ast.Ident)
+	if !ok {
+		t.Fatalf("%s: type is not a plain name", valueSpec.Names[astFirst])
+	}
+
+	value := stringLiteral(valueSpec.Values[astFirst])
+	want := typeName.Name + constantSuffix(value)
+
+	for _, name := range valueSpec.Names {
+		if name.Name != want {
+			t.Errorf("%s = %q, want the name %s", name.Name, value, want)
+		}
+	}
+}
+
+// constantSuffix returns value with the first letter of each word in upper
+// case and every character that is not a letter or a digit left out.
+func constantSuffix(value string) string {
+	var suffix strings.Builder
+
+	wordStart := true
+
+	for _, char := range value {
+		if !unicode.IsLetter(char) && !unicode.IsDigit(char) {
+			wordStart = true
+
+			continue
+		}
+
+		if wordStart {
+			char = unicode.ToUpper(char)
+			wordStart = false
+		}
+
+		_, _ = suffix.WriteRune(char)
+	}
+
+	return suffix.String()
 }

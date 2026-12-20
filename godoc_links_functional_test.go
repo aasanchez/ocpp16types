@@ -1,3 +1,5 @@
+//go:build !unit && !integration
+
 package ocpp16types
 
 import (
@@ -55,7 +57,7 @@ func addFuncName(symbols map[string]bool, funcDecl *ast.FuncDecl) {
 // methodReceiver returns the type name of the receiver of fn, for a value
 // or a pointer receiver.
 func methodReceiver(fn *ast.FuncDecl) string {
-	expr := fn.Recv.List[firstIndex].Type
+	expr := fn.Recv.List[astFirst].Type
 	if star, ok := expr.(*ast.StarExpr); ok {
 		expr = star.X
 	}

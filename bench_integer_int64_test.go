@@ -1,6 +1,6 @@
-//go:build bench && !(386 || arm || mips || mipsle)
+//go:build !functional && !integration && !(386 || arm || mips || mipsle)
 
-package benchmark
+package ocpp16types_test
 
 import (
 	"math"

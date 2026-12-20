@@ -18,6 +18,18 @@ links the pull request.
 
 ## [Unreleased]
 
+### Build System and CI
+
+- Adopt the testing policy in [docs/testing.md](docs/testing.md): each test
+  file has one level (unit or functional) set by its name and build
+  constraint. Fuzz targets and benchmarks move from `tests_fuzz/` and
+  `tests_benchmark/` to beside the code, without build tags, so plain
+  `go test ./...` runs every fuzz seed. CI runs every level under `-race`,
+  holds each package to 90% coverage and checks the level of each test file.
+  New `make` targets: `check`, `test-unit`, `test-functional`,
+  `test-coverage-html`, `lint-levels`. `make test-all` is gone; `make test`
+  replaces it. No API change.
+
 ## [1.2.0](https://github.com/evcorehq/ocpp16types/compare/v1.1.0...v1.2.0) (2026-12-20)
 
 v1.2.0 moves the module to the `evcorehq` GitHub organization. The API does

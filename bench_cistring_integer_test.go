@@ -1,6 +1,6 @@
-//go:build bench
+//go:build !functional && !integration
 
-package benchmark
+package ocpp16types_test
 
 import (
 	"strconv"
@@ -9,20 +9,14 @@ import (
 	st "github.com/evcorehq/ocpp16types"
 )
 
-// Benchmarks are opt-in; run with `make test-bench`.
+// Benchmarks run only with `make test-bench`. The CiString lengths come
+// from fuzz_cistring_test.go.
 
 const (
-	// ciString255Length and ciString500Length are the maximum lengths of
-	// CiString255Type and CiString500Type.
-	ciString255Length = 255
-	ciString500Length = 500
-	// ciString128Length is the maximum length of CiString128Type (Security
-	// Whitepaper section 6.6).
-	ciString128Length = 128
-	integerRange      = 1 << 20
-	integerSample     = 12345
-	ciStringSample    = "RFID-ABC123"
-	sampleTimestamp   = "2025-01-02T15:00:00Z"
+	integerRange    = 1 << 20
+	integerSample   = 12345
+	ciStringSample  = "RFID-ABC123"
+	sampleTimestamp = "2025-01-02T15:00:00Z"
 )
 
 func BenchmarkNewCiString20Type(b *testing.B) {
