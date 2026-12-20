@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"math"
 
-	types "github.com/aasanchez/ocpp16types"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // An int outside the signed 32-bit range exists only where int has 64

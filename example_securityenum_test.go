@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	st "github.com/aasanchez/ocpp16types"
+	st "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleParseHashAlgorithmEnumType parses the hashAlgorithm of a

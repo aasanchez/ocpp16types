@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	st "github.com/aasanchez/ocpp16types"
+	st "github.com/evcorehq/ocpp16types"
 )
 
 // The maximum lengths of the CiString types (sections 7.15 to 7.19).

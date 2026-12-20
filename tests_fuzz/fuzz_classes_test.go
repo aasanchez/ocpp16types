@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"testing"
 
-	st "github.com/aasanchez/ocpp16types"
+	st "github.com/evcorehq/ocpp16types"
 )
 
 // The class fuzzers build each field with its own constructor, as a

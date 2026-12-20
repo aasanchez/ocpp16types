@@ -3,7 +3,7 @@ package ocpp16types_test
 import (
 	"fmt"
 
-	types "github.com/aasanchez/ocpp16types"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewChargingSchedule builds a schedule of two periods: 32 A from

@@ -36,7 +36,7 @@ When changing validation or type definitions, include:
 - Add public API tests in `tests/` subdirectory using `package ocpp16types_test`.
 - Add examples only when they improve discoverability.
 - An example imports the package as `types`, as the README does:
-  `types "github.com/aasanchez/ocpp16types"`. It builds every value inline,
+  `types "github.com/evcorehq/ocpp16types"`. It builds every value inline,
   with no helper or constant of its file, so pkg.go.dev shows all of its
   code.
 - Follow the constructor + validation pattern (`New*`).
@@ -241,7 +241,7 @@ its base commit. An incompatible change fails the job, unless a commit of the
 pull request declares it breaking, in the Conventional Commits form
 (`type!:` in the subject or a `BREAKING CHANGE:` footer). From v1.0.0, the API is
 stable: an incompatible change needs a new major version, with the module
-path `github.com/aasanchez/ocpp16types/v2`. Run it locally before you open a
+path `github.com/evcorehq/ocpp16types/v2`. Run it locally before you open a
 pull request:
 
 - `make api-diff` compares your working tree with `origin/main`
