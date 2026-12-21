@@ -20,6 +20,12 @@ links the pull request.
 
 ### Build System and CI
 
+- Add bats tests of the release scripts (`scripts/*.bats`, from the shared
+  template), the `make test-scripts` target and the CI job "Script tests",
+  which the required checks now include.
+- Fix `scripts/release.sh`: it ran `make test-all`, a target that the
+  testing policy removed, so every release stopped at the quality gates.
+  It now runs `make check test`.
 - Adopt the testing policy in [docs/testing.md](docs/testing.md): each test
   file has one level (unit or functional) set by its name and build
   constraint. Fuzz targets and benchmarks move from `tests_fuzz/` and
