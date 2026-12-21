@@ -1,3 +1,5 @@
+//go:build !unit && !integration
+
 package ocpp16types
 
 import (
@@ -19,7 +21,7 @@ func TestExamples_SelfContained(t *testing.T) {
 	t.Parallel()
 
 	examples := doc.Examples(parseExampleFiles(t)...)
-	if len(examples) == noItems {
+	if len(examples) == astNone {
 		t.Fatal("found no examples")
 	}
 

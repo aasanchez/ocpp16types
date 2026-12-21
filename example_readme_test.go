@@ -1,3 +1,5 @@
+//go:build !functional && !integration
+
 package ocpp16types_test
 
 // The examples in this file mirror the code blocks in README.md, and show

@@ -55,7 +55,7 @@ When changing validation or type definitions, include:
   itself, not a short alias such as `type m = Measurand`: `go doc` and
   pkg.go.dev list a constant under its type only when the declaration names
   that type. Add the values to the table in `enum_test.go`
-  and the function to `tests_fuzz/fuzz_parseenum_test.go`.
+  and the function to `fuzz_parseenum_test.go`.
 - If the zero value of a new class breaks the spec, for example because a
   required (1..1 or 1..*) field is empty, and another class of chapter 7
   takes it as a field, give the class an unexported `validate() error`
@@ -224,15 +224,12 @@ settings, not type rules. A constructor that takes a list or a String with no
 maximum length says in its godoc that the caller must limit the size of
 untrusted input.
 
-## Opt-in suites
+## Tests
 
-This repo has opt-in suites. CI runs the race detector on every pull request
-and compiles the fuzz and benchmark suites; the Weekly workflow runs all of
-them. Run them locally with:
-
-- Fuzz: `make test-fuzz` (`./tests_fuzz`, build tag `fuzz`)
-- Race: `make test-race` (every test with the race detector)
-- Bench: `make test-bench` (`./tests_benchmark`, build tag `bench`)
+Follow [docs/testing.md](docs/testing.md). A change adds the tests that
+its section 3 asks for, in the same pull request, in a file of the right
+level. Run `make check` before you push; `make test-fuzz` and
+`make test-bench` when you touch a parser or a named hot path.
 
 ## API changes
 
